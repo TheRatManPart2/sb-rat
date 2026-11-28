@@ -14,3 +14,13 @@ bin/
 # backend build artifacts
 backend/node_modules/
 backend/.wrangler/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
+
+# stray root wrangler scaffold (real config is backend/wrangler.toml)
+wrangler.jsonc
