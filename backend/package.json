@@ -1,0 +1,13 @@
+{
+  "name": "sb-rat-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Profile data backend for the SB-Rat Minecraft mod. Holds one Hypixel API key server-side.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.160.0"
+  }
+}

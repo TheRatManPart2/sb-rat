@@ -1,0 +1,96 @@
+package com.skytools.util;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** Helpers for chat components: stripping colours and editing text while keeping click/hover styles. */
+public final class Text {
+	private static final Pattern CODES = Pattern.compile("§[0-9a-fk-orA-FK-OR]");
+
+	private Text() {}
+
+	/** Plain text with all § colour codes removed. */
+	public static String strip(Component component) {
+		return component == null ? "" : strip(component.getString());
+	}
+
+	public static String strip(String text) {
+		if (text == null) return "";
+		String plain = ChatFormatting.stripFormatting(text);
+		return plain == null ? "" : plain;
+	}
+
+	/** Raw text including any legacy § codes Hypixel embeds in the text itself. */
+	public static String raw(Component component) {
+		return component == null ? "" : component.getString();
+	}
+
+	public static MutableComponent literal(String text) {
+		return Component.literal(text);
+	}
+
+	private record Segment(Style style, String text) {}
+
+	private static List<Segment> segments(Component component) {
+		List<Segment> out = new ArrayList<>();
+		component.visit((style, text) -> {
+			if (!text.isEmpty()) out.add(new Segment(style, text));
+			return Optional.empty();
+		}, Style.EMPTY);
+		return out;
+	}
+
+	/**
+	 * Removes every match of {@code regex} (matched against the raw text, § codes included)
+	 * and returns the edited component with all other styling preserved.
+	 * Returns the original component if nothing matched.
+	 */
+	public static Component removeMatches(Component component, Pattern regex) {
+		String raw = raw(component);
+		Matcher m = regex.matcher(raw);
+		List<int[]> ranges = new ArrayList<>();
+		while (m.find()) {
+			if (m.end() > m.start()) ranges.add(new int[]{m.start(), m.end()});
+		}
+		if (ranges.isEmpty()) return component;
+		return cut(component, ranges);
+	}
+
+	/** Rebuilds the component without the characters inside the given [start, end) ranges. */
+	public static Component cut(Component component, List<int[]> ranges) {
+		MutableComponent result = Component.empty();
+		int pos = 0;
+		for (Segment seg : segments(component)) {
+			StringBuilder kept = new StringBuilder();
+			for (int i = 0; i < seg.text().length(); i++, pos++) {
+				if (!inside(pos, ranges)) kept.append(seg.text().charAt(i));
+			}
+			if (!kept.isEmpty()) result.append(Component.literal(kept.toString()).setStyle(seg.style()));
+		}
+		return result;
+	}
+
+	private static boolean inside(int pos, List<int[]> ranges) {
+		for (int[] r : ranges) {
+			if (pos >= r[0] && pos < r[1]) return true;
+		}
+		return false;
+	}
+
+	/** Collapses runs of spaces left behind after cutting pieces out of the action bar. */
+	public static Component collapseSpaces(Component component) {
+		return removeMatches(component, Pattern.compile("(?<= ) {3,}"));
+	}
+
+	public static String stripCodes(String text) {
+		return CODES.matcher(text).replaceAll("");
+	}
+}

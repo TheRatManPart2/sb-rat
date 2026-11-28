@@ -1,0 +1,50 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+base {
+	archivesName = project.name
+}
+
+repositories {
+	maven { name = 'isXander'; url = 'https://maven.isxander.dev/releases' }
+	maven { name = 'TerraformersMC'; url = 'https://maven.terraformersmc.com/releases' }
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Settings screen library, bundled inside our jar so players don't need to install it separately.
+	implementation("dev.isxander:yet-another-config-lib:${project.yacl_version}") { transitive = false }
+	include "dev.isxander:yet-another-config-lib:${project.yacl_version}"
+
+	// Mod Menu integration (optional at runtime: only used if Mod Menu is installed).
+	compileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive = false }
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+// ./gradlew runClient -Pselftest  runs the built-in self-test and closes the game.
+def selftest = project.hasProperty('selftest')
+tasks.matching { it.name == 'runClient' }.configureEach {
+	if (selftest) jvmArgs '-Dskytools.selftest=true'
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}

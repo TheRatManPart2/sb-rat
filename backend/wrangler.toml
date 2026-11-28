@@ -1,0 +1,17 @@
+name = "sb-rat-backend"
+main = "src/index.js"
+compatibility_date = "2026-11-17"
+
+# Per-client-IP rate limit: 30 profile requests per minute, per Cloudflare location.
+# Combined with the 5-minute cache, this keeps the single Hypixel key well under its limit.
+[[ratelimits]]
+name = "RL"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+# The Hypixel key is NOT stored here. Set it as an encrypted secret, once, with:
+#   npx wrangler secret put HYPIXEL_KEY
+# For local testing, put it in backend/.dev.vars (which is gitignored).

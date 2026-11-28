@@ -1,0 +1,123 @@
+# SB-Rat
+
+A Fabric quality-of-life mod for Hypixel SkyBlock on Minecraft **26.2**, with features inspired by
+SkyHanni, Skyblocker, SkyOcean, Coflnet (SkyCofl) and Autotip. All code is written from scratch.
+
+**Not affiliated with Hypixel.** SB-Rat never reads or sends your account, session token, or any
+private data — see "Network use" below. To publish it yourself, see **[RELEASE.md](RELEASE.md)**.
+
+See **[FEATURES.md](FEATURES.md)** for the full roadmap: what's done, what's planned, and what will never be added.
+
+## What's in it
+
+- **Prices**: bazaar, lowest BIN (Coflnet) and NPC price in tooltips; auction listings compared to lowest BIN;
+  value of open chests, backpacks, vaults, minions and sacks; `/skytools price` and `/skytools bzflips`.
+- **Chat**: filter with 15 toggleable categories, your own filter regexes, custom chat rules
+  (hide / title / sound / replace), hide SkyBlock level, rare drop titles, server restart warning,
+  marked players, coordinates → waypoint, `/rboop`, command aliases (`/f7`, `/m7`, `/t5`, `/pt`, ...).
+- **Items**: slot text (pet level, minion tier, book level, dungeon stars, skill/collection levels),
+  rarity border, ability cooldowns, Ctrl+F inventory search, F4 wiki lookup.
+- **HUD** (move everything with `/skytools hud`): status, health/mana bars (optionally hidden from the action bar),
+  skill XP tracker, pet, mayor, clock, yaw/pitch, custom text, tab-list widgets, fishing timer with bite alert.
+- **Misc**: auto tip (off by default), fire sale notifications, waypoints per island.
+- **Profile viewer** (`/pv [player]`): overview and net worth, skills, dungeons, slayers, inventory, ender chest,
+  backpacks, wardrobe, accessories, pets, vault. Needs your own Hypixel API key (below).
+
+## Profile viewer setup
+
+Hypixel only gives profile data to apps with an API key, and its [API policy](https://developer.hypixel.net/policies)
+forbids shipping a key in a public mod or asking players to type one in. So `/pv` reads profiles through
+**SB-Rat's own backend** (a tiny Cloudflare Worker in `backend/`) that holds one key server-side.
+
+- **Publishing it:** deploy the backend once and bake its URL into the build — full steps in **[RELEASE.md](RELEASE.md)**.
+  Players then just run `/pv` with nothing to set up.
+- **Testing before deploy:** run `/skytools pvbackend <worker-url>` in game to point at your Worker.
+- **Dev without a backend:** a developer with their own key can run `/skytools apikey <key>` to query Hypixel
+  directly. That key is saved only in `config/skytools/hypixel-api-key.txt`, never in the repo, and is only ever
+  sent to `api.hypixel.net`. Don't use this path for a public build.
+
+The backend rate-limits per player and caches every profile for 5 minutes, so the single key stays well under
+Hypixel's limit however many people use the mod.
+
+## Safety
+
+- **Scam warnings:** SB-Rat flags chat messages that carry external links or classic "free coins / double your
+  coins / claim your reward" bait, so account-stealing links passed around in chat are easy to spot. It only warns —
+  it never hides the message or acts for you. Toggle it in Misc → Safety.
+- SB-Rat never reads or sends your Microsoft/Minecraft session, access token, or Discord — and it never will.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/skytools` | Settings |
+| `/skytools hud` | Drag HUD boxes around |
+| `/skytools price <item>` | Bazaar, lowest BIN and NPC price |
+| `/skytools bzflips [count]` | Best bazaar order flips right now |
+| `/skytools calc <expr>` | Calculator, understands `k`/`m`/`b` (`1.5m*64`) |
+| `/skytools sendcoords [party]` | Post your coordinates |
+| `/skytools waypoint add/remove/clear/list` | Waypoints on the current island |
+| `/skytools mark <player>` / `marks` | Mark players (star in chat, outline in world) |
+| `/skytools mayor` | Current mayor and minister |
+| `/skytools refresh` / `reload` | Re-download data / reload the config file |
+| `/pv [player]` | Profile viewer |
+| `/skytools pvbackend <url>` | Point `/pv` at your profile backend (owner) |
+| `/wiki <term>` | Search the wiki |
+| `/rboop` | Boop whoever messaged you last |
+
+Key binds (Options → Controls → SkyTools): wiki lookup on hovered item (F4), price lookup, open settings, open HUD editor.
+
+## Network use
+
+SkyTools only downloads public data, plus profile data for `/pv` using your own API key. Downloads start once
+you're on SkyBlock. It never sends your Minecraft session, account or any player data anywhere:
+
+| URL | What | How often |
+|---|---|---|
+| `api.hypixel.net/v2/skyblock/bazaar` | Bazaar prices | every 5 min (configurable) |
+| `sky.coflnet.com/api/prices/neu` | Lowest BIN prices | every 10 min |
+| `api.hypixel.net/v2/resources/skyblock/items` | Item names, rarity, NPC prices | once a day |
+| `api.hypixel.net/v2/resources/skyblock/election` | Mayor / minister | hourly |
+| `api.hypixel.net/v2/skyblock/firesales` | Fire sales | every 10 min (if enabled) |
+| `api.hypixel.net/v2/resources/skyblock/skills` | Skill level tables | once a day |
+| `raw.githubusercontent.com/NotEnoughUpdates/...` | Catacombs, slayer and pet level tables | once a day |
+| `api.mojang.com/users/profiles/minecraft/<name>` | Player name → UUID for `/pv` | when you open `/pv` |
+| your SB-Rat backend (Cloudflare Worker) | SkyBlock profiles for `/pv` | when you open `/pv` (cached) |
+
+Responses are cached in `config/skytools/cache/`. All requests live in `data/Http.java`.
+
+## Installing
+
+Needs Java 25, Fabric Loader 0.20.1+ and Fabric API for 26.2. YACL (the settings screen library) is bundled.
+Mod Menu is optional.
+
+```
+./gradlew build
+```
+
+Copy `build/libs/skytools-<version>.jar` into `.minecraft/mods`.
+
+## Testing
+
+`./gradlew runClient -Pselftest` starts a test client that feeds sample Hypixel chat, action bar text and
+item data through the real handlers, opens the settings and HUD screens, downloads live prices,
+writes the results to `run/skytools-selftest.txt` and closes. The test client uses an offline account,
+so it can't join Hypixel; anything that depends on real Hypixel screens still needs checking in game.
+
+## Layout
+
+```
+src/main/java/com/skytools/
+  SkyTools.java      entrypoint: registers everything
+  Commands.java      all /skytools commands, /wiki, /rboop
+  SelfTest.java      dev-only self-test (-Pselftest)
+  config/            settings model (JSON), YACL screen, Mod Menu hook
+  core/              ChatBus (read/hide/edit chat), HUD manager + editor, keybinds, waypoints, notifications
+  data/              HTTP + cached data: items, prices, election, fire sales
+  util/              SkyBlock state (scoreboard/tab), tab widgets, item helpers, text, numbers, calculator
+  feature/chat/      filter, rules, player chat tweaks, alerts
+  feature/item/      price tooltips, chest value, slot text, ability cooldowns, inventory search, hotkeys
+  feature/hud/       status/pet/mayor/clock/... widgets, stat bars, skill tracker, fishing
+  feature/misc/      auto tip, command aliases, price commands, marked players
+  feature/pv/        profile viewer: API fetch, profile parsing, level tables, legacy item conversion, screen
+```
