@@ -13,6 +13,17 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   - Type maths (`1.5m*64 - 20k`) to see the answer; Enter copies it.
   - Ctrl+F jumps to the bar.
 - **`/pd`** runs `/party disband`.
+- **More accurate item prices:** a new **Est. value** line adds what's on the item to its lowest
+  BIN, each at current bazaar/AH prices:
+  - enchantment books, Recombobulator, Hot/Fuming Potato Books, Art of War/Peace
+  - gemstones, master stars, ability scrolls, dye, and more
+  - Hold **Shift** for the breakdown. Lowest BINs now refresh every 5 minutes (was 10).
+  - Not counted (no public price data): regular dungeon-star essence, reforges, skins.
+- **Missing enchants:** hold **Shift** over a weapon, tool or armor piece to see which enchants it
+  could still get. It skips ones blocked by an enchant it already has (Sharpness/Smite/Bane...) and
+  folds every ultimate into one entry. The enchant data comes from the NotEnoughUpdates repo.
+- **Dungeon door highlights:** wither doors in black, the blood door in red, and either one in
+  green once your team has its key. A door's highlight disappears as soon as it's opened.
 - **HUD editor:** hold **Delete** (or Backspace) and click a box to turn it off; **Ctrl+Z** brings
   it back.
 - **Commissions as `#/#`:** a setting to show `157/350` instead of `45%`. SB-Rat learns each

@@ -115,6 +115,10 @@ public final class SkyToolsConfig {
 		public boolean auctionInfo = true;
 		/** Bazaar menus: spread, margin, profit after tax, weekly volume. */
 		public boolean bazaarInfo = true;
+		/** "Est. value" in tooltips: item price + enchants, recomb, gems, stars... */
+		public boolean estimatedValue = true;
+		/** Hold Shift over an item to list the enchants it could still have. */
+		public boolean missingEnchants = true;
 		public boolean wikiOfficial = true;
 		public int priceRefreshMinutes = 5;
 	}
@@ -171,6 +175,8 @@ public final class SkyToolsConfig {
 		public boolean starredMobsThroughWalls = true;
 		/** Dungeon mini-map HUD (Hypixel's map, always visible). */
 		public boolean dungeonMap = true;
+		/** Highlight wither (black) and blood (red) doors; green once you have the key; gone once opened. */
+		public boolean doorHighlight = true;
 	}
 
 	public static final class Misc {

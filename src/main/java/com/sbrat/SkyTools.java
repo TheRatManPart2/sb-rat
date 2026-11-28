@@ -86,6 +86,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.calendar.EventsHud.init();
 
 		com.sbrat.feature.dungeon.DungeonMap.init();
+		com.sbrat.feature.dungeon.DungeonDoors.init();
 		com.sbrat.feature.mining.CrystalHollowsMap.init();
 
 		ClientTickEvents.END_CLIENT_TICK.register(SkyTools::onTick);
@@ -107,6 +108,7 @@ public class SkyTools implements ClientModInitializer {
 			dataLoaded = true;
 			Prices.loadCache();
 			ItemRepo.load();
+			com.sbrat.feature.item.MissingEnchants.load();
 			Election.refresh();
 			com.sbrat.feature.misc.UpdateChecker.checkOnce();
 		}
@@ -125,5 +127,6 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.mining.Commissions.tick(mc);
 		com.sbrat.feature.item.CooldownHud.tick(mc);
 		com.sbrat.feature.mining.CrystalHollowsMap.tick(mc);
+		com.sbrat.feature.dungeon.DungeonDoors.tick(mc);
 	}
 }

@@ -78,7 +78,7 @@ public final class Prices {
 		long now = System.currentTimeMillis();
 		long interval = Math.max(1, SkyToolsConfig.get().items.priceRefreshMinutes) * 60_000L;
 		if (now - lastBazaarFetch >= interval) refreshBazaar();
-		if (now - lastBinFetch >= interval * 2) refreshBins();
+		if (now - lastBinFetch >= interval) refreshBins(); // lowest BINs move fast: refresh as often as the bazaar
 	}
 
 	public static void refreshAll() {

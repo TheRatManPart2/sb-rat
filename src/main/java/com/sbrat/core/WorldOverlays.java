@@ -21,6 +21,7 @@ public final class WorldOverlays {
 			run("mining", () -> com.sbrat.feature.mining.Commissions.render(mc));
 			run("crystal hollows", () -> com.sbrat.feature.mining.CrystalHollowsMap.render(mc));
 			run("starred mobs", () -> com.sbrat.feature.dungeon.StarredMobs.render(mc));
+			run("dungeon doors", () -> com.sbrat.feature.dungeon.DungeonDoors.render(mc));
 			run("marked players", () -> com.sbrat.feature.misc.MarkedPlayers.render(mc));
 		});
 	}

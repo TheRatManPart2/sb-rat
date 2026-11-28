@@ -61,6 +61,10 @@ public final class SettingsRegistry {
 						t("Bazaar prices", "Insta-buy and insta-sell price from the bazaar.", c -> c.items.tooltipBazaar, (c, v) -> c.items.tooltipBazaar = v),
 						t("Lowest BIN", "Cheapest Buy It Now on the auction house (Coflnet).", c -> c.items.tooltipLowestBin, (c, v) -> c.items.tooltipLowestBin = v),
 						t("NPC sell price", "What an NPC pays for it.", c -> c.items.tooltipNpc, (c, v) -> c.items.tooltipNpc = v),
+						t("Estimated item value", "Item price plus what's on it: enchants, Recombobulator, potato books, gemstones, master stars, scrolls. Hold Shift for the breakdown.",
+								c -> c.items.estimatedValue, (c, v) -> c.items.estimatedValue = v),
+						t("Missing enchants (Shift)", "Hold Shift over a weapon, tool or armor piece to see the enchants it could still get.",
+								c -> c.items.missingEnchants, (c, v) -> c.items.missingEnchants = v),
 						t("Stack total", "Also show the price for the whole stack.", c -> c.items.tooltipStackTotal, (c, v) -> c.items.tooltipStackTotal = v),
 						t("SkyBlock ID", "Show the internal item ID.", c -> c.items.tooltipSkyblockId, (c, v) -> c.items.tooltipSkyblockId = v),
 						s("Price refresh", "How often bazaar and lowest BIN prices are downloaded.", 1, 30, 1, v -> v + " min",
@@ -184,9 +188,11 @@ public final class SettingsRegistry {
 
 		Toggle starred = t("Highlight starred mobs", "Outline starred (✯) mobs in dungeons.", c -> c.dungeons.starredMobs, (c, v) -> c.dungeons.starredMobs = v);
 		out.add(cat("Dungeons", "☠", "Dungeon mini-map and starred mob highlighting.",
-				sec("Map", "",
+				sec("Map & doors", "",
 						t("Dungeon mini-map", "Hypixel's dungeon map on your HUD, always visible. Move or resize it in the HUD layout editor.",
-								c -> c.dungeons.dungeonMap, (c, v) -> c.dungeons.dungeonMap = v)),
+								c -> c.dungeons.dungeonMap, (c, v) -> c.dungeons.dungeonMap = v),
+						t("Door highlights", "Wither doors in black, the blood door in red, green once your team has the key. A door's highlight goes away when it's opened.",
+								c -> c.dungeons.doorHighlight, (c, v) -> c.dungeons.doorHighlight = v)),
 				master("Starred mobs", "", starred,
 						t("Through walls", "See the outline through walls.", c -> c.dungeons.starredMobsThroughWalls, (c, v) -> c.dungeons.starredMobsThroughWalls = v))));
 

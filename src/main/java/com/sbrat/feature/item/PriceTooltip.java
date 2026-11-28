@@ -56,6 +56,32 @@ public final class PriceTooltip {
 			priceId = SkyblockItems.priceId(stack);
 		}
 		appendPrices(id, priceId, stack.getCount(), () -> SkyblockItems.lore(stack), lines);
+		if (SkyToolsConfig.get().items.estimatedValue && stack.getCount() == 1) {
+			valueLines(com.sbrat.data.ItemValue.estimate(SkyblockItems.customData(stack), priceId), lines);
+		}
+		if (SkyToolsConfig.get().items.missingEnchants && Minecraft.getInstance().hasShiftDown()) {
+			MissingEnchants.appendTo(stack, lines);
+		}
+	}
+
+	/**
+	 * "Est. value" for items whose upgrades are worth something (enchants, recomb, gems, stars...), with the
+	 * breakdown while holding Shift. Public for the self-test.
+	 */
+	public static void valueLines(com.sbrat.data.ItemValue.Estimate est, List<Component> lines) {
+		double extras = est.extras();
+		double base = Double.isNaN(est.base()) ? 0 : est.base();
+		if (extras < 50_000 || extras < base * 0.02) return;
+		lines.add(Component.literal("Est. value: ").withStyle(ChatFormatting.GRAY)
+				.append(Component.literal(Numbers.coins(est.total())).withStyle(ChatFormatting.GOLD))
+				.append(Component.literal(base > 0 ? " (item " + Numbers.coins(base) + " + upgrades " + Numbers.coins(extras) + ")"
+						: " (upgrades)").withStyle(ChatFormatting.DARK_GRAY)));
+		if (Minecraft.getInstance().hasShiftDown()) {
+			for (com.sbrat.data.ItemValue.Part p : est.parts()) {
+				lines.add(Component.literal("  + " + p.label() + " ").withStyle(ChatFormatting.DARK_GRAY)
+						.append(Component.literal(Numbers.coins(p.value())).withStyle(ChatFormatting.YELLOW)));
+			}
+		}
 	}
 
 	private static String screenTitle() {

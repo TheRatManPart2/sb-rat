@@ -656,6 +656,35 @@ public final class SelfTest {
 			}
 			return false;
 		});
+		valueTest();
+		check("missing enchants respects groups and ultimates", () -> {
+			com.sbrat.feature.item.MissingEnchants.parse("{\"enchants\":{\"SWORD\":[\"sharpness\",\"smite\",\"bane_of_arthropods\",\"critical\","
+					+ "\"ultimate_wise\",\"ultimate_one_for_all\"]},\"enchant_pools\":[[\"sharpness\",\"smite\",\"bane_of_arthropods\"],"
+					+ "[\"ultimate_wise\",\"ultimate_one_for_all\"]]}");
+			String type = com.sbrat.feature.item.MissingEnchants.typeOf(List.of("Damage: +260", "", "a LEGENDARY DUNGEON SWORD a"));
+			var noUlt = com.sbrat.feature.item.MissingEnchants.missing("SWORD", java.util.Set.of("sharpness"));
+			var withUlt = com.sbrat.feature.item.MissingEnchants.missing("SWORD", java.util.Set.of("smite", "ultimate_wise"));
+			return "SWORD".equals(type) && noUlt.equals(List.of("an Ultimate enchant", "Critical")) && withUlt.equals(List.of("Critical"));
+		});
+		check("dungeon door blocks and keys", () -> {
+			var D = com.sbrat.feature.dungeon.DungeonDoors.class;
+			boolean blocks = com.sbrat.feature.dungeon.DungeonDoors.kindOf("coal_block") == com.sbrat.feature.dungeon.DungeonDoors.Kind.WITHER
+					&& com.sbrat.feature.dungeon.DungeonDoors.kindOf("red_terracotta") == com.sbrat.feature.dungeon.DungeonDoors.Kind.BLOOD
+					&& com.sbrat.feature.dungeon.DungeonDoors.kindOf("stone_bricks") == null;
+			com.sbrat.feature.dungeon.DungeonDoors.resetForTest();
+			com.sbrat.feature.dungeon.DungeonDoors.handleChat("[287] Bob: I has obtained Wither Key lol");
+			boolean ignoresChat = !com.sbrat.feature.dungeon.DungeonDoors.witherKeyReady();
+			com.sbrat.feature.dungeon.DungeonDoors.handleChat("[MVP+] Bob has obtained Wither Key!");
+			boolean wither = com.sbrat.feature.dungeon.DungeonDoors.witherKeyReady();
+			com.sbrat.feature.dungeon.DungeonDoors.handleChat("Bob opened a WITHER door!");
+			boolean used = !com.sbrat.feature.dungeon.DungeonDoors.witherKeyReady();
+			com.sbrat.feature.dungeon.DungeonDoors.handleChat("A Blood Key was picked up!");
+			boolean blood = com.sbrat.feature.dungeon.DungeonDoors.bloodKeyReady();
+			com.sbrat.feature.dungeon.DungeonDoors.handleChat("The BLOOD DOOR has been opened!");
+			boolean bloodUsed = !com.sbrat.feature.dungeon.DungeonDoors.bloodKeyReady();
+			com.sbrat.feature.dungeon.DungeonDoors.resetForTest();
+			return D != null && blocks && ignoresChat && wither && used && blood && bloodUsed;
+		});
 		check("settings toggle round trip", () -> {
 			for (var c : com.sbrat.config.ui.SettingsRegistry.categories())
 				for (var s : c.sections())
@@ -670,6 +699,36 @@ public final class SelfTest {
 			return false;
 		});
 	}
+
+	/** Estimated item value with fixed prices, so the sum can be checked exactly. */
+	private static void valueTest() {
+		{
+			net.minecraft.nbt.CompoundTag d = new net.minecraft.nbt.CompoundTag();
+			net.minecraft.nbt.CompoundTag ench = new net.minecraft.nbt.CompoundTag();
+			ench.putInt("sharpness", 7);
+			ench.putInt("ultimate_wise", 5);
+			d.put("enchantments", ench);
+			d.putInt("rarity_upgrades", 1);
+			d.putInt("hot_potato_count", 15);
+			d.putInt("upgrade_level", 7);
+			net.minecraft.nbt.CompoundTag gems = new net.minecraft.nbt.CompoundTag();
+			gems.putString("JASPER_0", "FINE");
+			gems.putString("COMBAT_0", "PERFECT");
+			gems.putString("COMBAT_0_gem", "SAPPHIRE");
+			d.put("gems", gems);
+			net.minecraft.nbt.ListTag scrolls = new net.minecraft.nbt.ListTag();
+			scrolls.add(net.minecraft.nbt.StringTag.valueOf("IMPLOSION_SCROLL"));
+			d.put("ability_scroll", scrolls);
+			java.util.Map<String, Double> p = java.util.Map.of("ENCHANTMENT_SHARPNESS_7", 10e6, "ENCHANTMENT_ULTIMATE_WISE_5", 2e6,
+					"RECOMBOBULATOR_3000", 6e6, "HOT_POTATO_BOOK", 80e3, "FUMING_POTATO_BOOK", 1e6, "FINE_JASPER_GEM", 100e3,
+					"PERFECT_SAPPHIRE_GEM", 5e6, "FIRST_MASTER_STAR", 10e6, "SECOND_MASTER_STAR", 20e6, "IMPLOSION_SCROLL", 300e6);
+			var est = com.sbrat.data.ItemValue.estimate(d, "HYPERION", id -> p.getOrDefault(id, 0.0), 700e6);
+			// 12M enchants + 6M recomb + 5.8M potato books + 30M master stars + 5.1M gems + 300M scroll = 358.9M
+			check("estimated item value adds up upgrades", Math.abs(est.extras() - 358.9e6) < 1
+					&& Math.abs(est.total() - 1058.9e6) < 1 && est.parts().size() == 6, "extras " + est.extras() + " parts " + est.parts());
+		}
+	}
+
 
 	private static void chatTests() {
 		SkyblockState.overrideForSelfTest("Hub");

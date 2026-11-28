@@ -97,6 +97,13 @@ public final class Waypoints {
 		label(mc, label, at, at.y + 0.3, rgb);
 	}
 
+	/** A box of any size (a door, an area) with its own outline/fill color and a separate label color. */
+	public static void drawBox(Minecraft mc, String label, AABB box, int boxRgb, int labelRgb) {
+		var g = Gizmos.cuboid(box, GizmoStyle.strokeAndFill(0xFF000000 | boxRgb, 3.0f, 0x70000000 | boxRgb));
+		if (SkyToolsConfig.get().misc.waypointsThroughWalls) g.setAlwaysOnTop();
+		label(mc, label, box.getCenter(), box.maxY, labelRgb);
+	}
+
 	/** Outlines an entity (an NPC, a mob) with a label just above its head. */
 	public static void drawEntity(Minecraft mc, String label, net.minecraft.world.entity.Entity e, int rgb) {
 		AABB box = lerpedBox(e);

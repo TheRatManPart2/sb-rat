@@ -51,7 +51,10 @@ Features are inspired by SkyHanni, Skyblocker, SkyOcean, Coflnet and Autotip, bu
 - **Mining**: commission tracker with a "done" alert; Dwarven Mines waypoints for the areas your commissions
   need, the Emissaries (outlined on the NPC itself), and Glacite Tunnels gemstone spots; a Crystal Hollows
   mini-map with zones, you, the places you've found in your lobby, and your waypoints.
-- **Dungeons**: Hypixel's dungeon map always on your HUD, and starred (✯) mobs outlined through walls.
+- **Dungeons**: Hypixel's dungeon map always on your HUD, starred (✯) mobs outlined through walls, and
+  wither / blood door highlights (green once you have the key, gone once opened).
+- **Item value & enchants**: an estimated value that counts enchants, Recombobulator, potato books, gemstones,
+  master stars and scrolls (Shift for the breakdown), and Shift to list an item's missing enchants.
 - **Texture packs**: Catharsis is built in, so SkyBlock texture packs that need it just work
   (third-party licences in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 - **Waypoints** (`/sbr waypoints`): coordinates posted in chat become a list you manage — pick which chats
@@ -130,7 +133,7 @@ you're on SkyBlock. It never sends your Minecraft session, account or any player
 | `api.hypixel.net/v2/resources/skyblock/election` | Mayor / minister | hourly |
 | `api.hypixel.net/v2/skyblock/firesales` | Fire sales | every 10 min (if enabled) |
 | `api.hypixel.net/v2/resources/skyblock/skills` | Skill level tables | once a day |
-| `raw.githubusercontent.com/NotEnoughUpdates/...` | Catacombs, slayer and pet level tables | once a day |
+| `raw.githubusercontent.com/NotEnoughUpdates/...` | Catacombs, slayer and pet level tables; which enchants each item type can have | once a day |
 | `api.mojang.com/users/profiles/minecraft/<name>` | Player name → UUID for `/pv` | when you open `/pv` |
 | your SB-Rat backend (Cloudflare Worker) | SkyBlock profiles for `/pv` | when you open `/pv` (cached) |
 | `api.github.com/repos/itsme235again/sb-rat/releases/latest` | Is there a newer SB-Rat? | once per session |
