@@ -57,17 +57,21 @@ public final class CopyChat {
 		});
 	}
 
-	/** The plain text of the chat line under (x, y) in the open chat, or null. */
+	/**
+	 * The plain text of the chat line under (x, y) in the open chat, or null.
+	 * Mirrors vanilla ChatScreen#mouseClicked exactly: the mouse coords go into the finder's
+	 * constructor, and captureClickableText takes (finder, screenHeight, guiTicks, displayMode).
+	 */
 	private static String messageAt(Minecraft mc, int x, int y) {
 		try {
 			ChatComponent chat = mc.gui.hud.getChat();
 			ActiveTextCollector.ClickableStyleFinder finder =
 					new ActiveTextCollector.ClickableStyleFinder(mc.font, x, y).includeInsertions(true);
-			chat.captureClickableText(finder, x, y, ChatComponent.DisplayMode.FOREGROUND);
+			int screenHeight = mc.getWindow().getGuiScaledHeight();
+			int guiTicks = mc.gui.hud.getGuiTicks();
+			chat.captureClickableText(finder, screenHeight, guiTicks, ChatComponent.DisplayMode.FOREGROUND);
 			Style style = finder.result();
-			if (style == null) return null;
-			String insertion = style.getInsertion();
-			return insertion == null || insertion.isBlank() ? null : insertion;
+			return fromStyle(style);
 		} catch (RuntimeException e) {
 			return null; // never break a normal chat click
 		}
