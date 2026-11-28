@@ -1,12 +1,31 @@
-# SB-Rat
+<div align="center">
 
-A Fabric quality-of-life mod for Hypixel SkyBlock on Minecraft **26.2**, with features inspired by
-SkyHanni, Skyblocker, SkyOcean, Coflnet (SkyCofl) and Autotip. All code is written from scratch.
+# 🐀 SB-Rat
 
-**Not affiliated with Hypixel.** SB-Rat never reads or sends your account, session token, or any
-private data — see "Network use" below. To publish it yourself, see **[RELEASE.md](RELEASE.md)**.
+**Hypixel SkyBlock quality-of-life for Fabric — Minecraft 26.2**
 
-See **[FEATURES.md](FEATURES.md)** for the full roadmap: what's done, what's planned, and what will never be added.
+[![Latest release](https://img.shields.io/github/v/release/itsme235again/sb-rat?label=download&color=5c3df2)](https://github.com/itsme235again/sb-rat/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/itsme235again/sb-rat/total?color=55e0d0)](https://github.com/itsme235again/sb-rat/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![Minecraft 26.2](https://img.shields.io/badge/Minecraft-26.2-brightgreen)
+![Fabric](https://img.shields.io/badge/loader-Fabric-c29d61)
+
+[**⬇ Download**](https://github.com/itsme235again/sb-rat/releases/latest) · [**🌐 Website**](https://itsme235again.github.io/sb-rat/) · [**📋 Features**](FEATURES.md) · [**🐞 Report a bug**](https://github.com/itsme235again/sb-rat/issues)
+
+</div>
+
+Prices, chat tools, a movable HUD, a profile viewer and scam warnings — in one client-side mod.
+Features are inspired by SkyHanni, Skyblocker, SkyOcean, Coflnet and Autotip, but all code is written from scratch.
+
+> **Not affiliated with Hypixel.** SB-Rat never reads or sends your account, session token, or any
+> private data — see [Network use](#network-use). To publish your own copy, see [RELEASE.md](RELEASE.md).
+
+## Quick start
+
+1. Install [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1+ for Minecraft **26.2**.
+2. Put [Fabric API](https://modrinth.com/mod/fabric-api) (26.2) in your `mods` folder.
+3. [**Download the latest SB-Rat jar**](https://github.com/itsme235again/sb-rat/releases/latest) and drop it in `mods`.
+4. Launch SkyBlock and run `/sbrat` for settings, or `/sbrat hud` to arrange the HUD.
 
 ## What's in it
 
