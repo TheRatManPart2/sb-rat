@@ -48,7 +48,11 @@ Features are inspired by SkyHanni, Skyblocker, SkyOcean, Coflnet and Autotip, bu
   cooldowns (item and pickaxe abilities, with a "ready" alert), commissions, health/mana bars, skill XP
   tracker, pet, calendar & events, mayor, clock, yaw/pitch, custom text, tab-list widgets, fishing timer.
 - **Mining**: commission tracker with a "done" alert; Dwarven Mines waypoints for the areas your commissions
-  need, the Emissaries, and Glacite Tunnels gemstone spots.
+  need, the Emissaries (outlined on the NPC itself), and Glacite Tunnels gemstone spots; a Crystal Hollows
+  mini-map with zones, you, the places you've found in your lobby, and your waypoints.
+- **Dungeons**: Hypixel's dungeon map always on your HUD, and starred (✯) mobs outlined through walls.
+- **Texture packs**: Catharsis is built in, so SkyBlock texture packs that need it just work
+  (third-party licences in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 - **Waypoints** (`/sbr waypoints`): coordinates posted in chat become a list you manage — pick which chats
   count, optional keywords, hide / keep / delete each one; they update instead of stacking, only show on the
   island they were posted on, and vanish when you arrive. Plus your own saved waypoints per island.

@@ -1,0 +1,43 @@
+# Third-party software bundled in SB-Rat
+
+SB-Rat's jar contains these other mods, unmodified, as nested ("jar-in-jar") mods. Each keeps its own
+license, and each nested jar carries its own license file. If you already have a newer version of one of
+them installed, Fabric uses yours instead.
+
+| Component | Version | License | Source |
+|---|---|---|---|
+| Catharsis (Meowdding) | 1.0.0-beta.23 for 26.2 | MIT | https://github.com/meowdding/catharsis |
+| Fabric Language Kotlin (FabricMC) | 1.14.2+kotlin.2.4.21 | Apache-2.0 | https://github.com/FabricMC/fabric-language-kotlin |
+| YetAnotherConfigLib (isXander) | 3.9.7+26.2-fabric | LGPL-3.0-or-later | https://github.com/isXander/YetAnotherConfigLib |
+
+The bundled Catharsis and Fabric Language Kotlin jars are the exact files published on Modrinth; the
+build checks each against Modrinth's published SHA-512 and fails if they differ.
+
+## Catharsis — MIT License
+
+Copyright (c) 2025 Meowdding
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## Fabric Language Kotlin — Apache License 2.0
+
+Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+Distributed unmodified, as published by FabricMC.
+
+## YetAnotherConfigLib — GNU LGPL 3.0 or later
+
+Licensed under the GNU Lesser General Public License v3.0 or later: https://www.gnu.org/licenses/lgpl-3.0.html
+Distributed unmodified, as published by isXander; its source is at the link above.

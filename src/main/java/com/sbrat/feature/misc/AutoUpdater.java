@@ -45,7 +45,7 @@ import java.util.zip.ZipInputStream;
  *       x.y.z version that's newer than the running one;</li>
  *   <li>it has been public for at least {@link #MIN_RELEASE_AGE_MS} (12 h) — a window to notice and pull a
  *       release that shouldn't be there before any player auto-installs it;</li>
- *   <li>the jar is downloaded over HTTPS from GitHub only (every redirect checked), and is under 20 MB;</li>
+ *   <li>the jar is downloaded over HTTPS from GitHub only (every redirect checked), and is under 48 MB;</li>
  *   <li>its SHA-256 matches the release's SHA256SUMS.txt and GitHub's own recorded digest;</li>
  *   <li>GitHub has a build-provenance attestation for that exact file in this repository — i.e. it was
  *       built by this repo's release workflow, not uploaded by hand;</li>
@@ -57,7 +57,8 @@ import java.util.zip.ZipInputStream;
 public final class AutoUpdater {
 	private static final String REPO = "itsme235again/sb-rat";
 	public static final long MIN_RELEASE_AGE_MS = 12 * 60 * 60 * 1000L;
-	private static final int MAX_JAR_BYTES = 20 * 1024 * 1024;
+	/** SB-Rat bundles Catharsis + Kotlin (~17 MB together), so allow room to grow. */
+	private static final int MAX_JAR_BYTES = 48 * 1024 * 1024;
 	private static final int MAX_SUMS_BYTES = 8 * 1024;
 	private static final Pattern VERSION = Pattern.compile("^\\d{1,4}\\.\\d{1,4}\\.\\d{1,4}$");
 	private static final Pattern HEX64 = Pattern.compile("^[0-9a-f]{64}$");

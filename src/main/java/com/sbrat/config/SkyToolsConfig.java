@@ -30,6 +30,7 @@ public final class SkyToolsConfig {
 	public Hud hud = new Hud();
 	public Misc misc = new Misc();
 	public Mining mining = new Mining();
+	public Dungeons dungeons = new Dungeons();
 	public ProfileViewer profileViewer = new ProfileViewer();
 	public Map<String, HudPos> hudPositions = new HashMap<>();
 	/** Per-widget HUD scale (widget id -> 0.5..2.0). */
@@ -158,6 +159,16 @@ public final class SkyToolsConfig {
 		/** Gemstone spots in the Glacite Tunnels. */
 		public boolean gemstoneWaypoints = false;
 		public boolean commissionDoneAlert = true;
+		/** Crystal Hollows mini-map HUD (zones, you, structures you've found, waypoints). */
+		public boolean crystalHollowsMap = true;
+	}
+
+	public static final class Dungeons {
+		/** Outline starred (✯) mobs in dungeons. */
+		public boolean starredMobs = true;
+		public boolean starredMobsThroughWalls = true;
+		/** Dungeon mini-map HUD (Hypixel's map, always visible). */
+		public boolean dungeonMap = true;
 	}
 
 	public static final class Misc {
@@ -265,6 +276,7 @@ public final class SkyToolsConfig {
 		if (hud == null) hud = d.hud;
 		if (misc == null) misc = d.misc;
 		if (mining == null) mining = d.mining;
+		if (dungeons == null) dungeons = d.dungeons;
 		if (profileViewer == null) profileViewer = d.profileViewer;
 		if (hudPositions == null) hudPositions = new HashMap<>();
 		if (hudScales == null) hudScales = new HashMap<>();

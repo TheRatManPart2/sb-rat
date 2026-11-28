@@ -174,8 +174,19 @@ public final class SettingsRegistry {
 				master("Waypoints", "Needs Misc › Waypoints on.", commWaypoints,
 						t("Only active commissions", "Only the areas your current commissions need. Off: every area.", c -> c.mining.onlyActiveCommissions, (c, v) -> c.mining.onlyActiveCommissions = v)),
 				sec("More waypoints", "",
-						t("Emissaries", "Where to claim. Shown once a commission is done.", c -> c.mining.emissaryWaypoints, (c, v) -> c.mining.emissaryWaypoints = v),
-						t("Glacite gemstones", "Aquamarine, Onyx, Peridot and Citrine spots in the Glacite Tunnels.", c -> c.mining.gemstoneWaypoints, (c, v) -> c.mining.gemstoneWaypoints = v))));
+						t("Emissaries", "Where to claim. Shown once a commission is done; outlines the Emissary itself when it's nearby.", c -> c.mining.emissaryWaypoints, (c, v) -> c.mining.emissaryWaypoints = v),
+						t("Glacite gemstones", "Aquamarine, Onyx, Peridot and Citrine spots in the Glacite Tunnels.", c -> c.mining.gemstoneWaypoints, (c, v) -> c.mining.gemstoneWaypoints = v)),
+				sec("Crystal Hollows", "",
+						t("Crystal Hollows mini-map", "Zones, you, the places you've found in this lobby and your waypoints. Found places also get a marker in the world.",
+								c -> c.mining.crystalHollowsMap, (c, v) -> c.mining.crystalHollowsMap = v))));
+
+		Toggle starred = t("Highlight starred mobs", "Outline starred (✯) mobs in dungeons.", c -> c.dungeons.starredMobs, (c, v) -> c.dungeons.starredMobs = v);
+		out.add(cat("Dungeons", "☠", "Dungeon mini-map and starred mob highlighting.",
+				sec("Map", "",
+						t("Dungeon mini-map", "Hypixel's dungeon map on your HUD, always visible. Move or resize it in the HUD layout editor.",
+								c -> c.dungeons.dungeonMap, (c, v) -> c.dungeons.dungeonMap = v)),
+				master("Starred mobs", "", starred,
+						t("Through walls", "See the outline through walls.", c -> c.dungeons.starredMobsThroughWalls, (c, v) -> c.dungeons.starredMobsThroughWalls = v))));
 
 		Toggle tip = t("Auto tip", "Runs /tip all on a timer while on Hypixel.", c -> c.misc.autoTip, (c, v) -> c.misc.autoTip = v);
 		Toggle wp = t("Waypoints", "Show saved, chat and mining waypoints.", c -> c.misc.waypoints, (c, v) -> c.misc.waypoints = v);

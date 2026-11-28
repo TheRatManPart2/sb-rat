@@ -12,7 +12,8 @@ import java.util.List;
 public final class MarkedPlayers {
 	private MarkedPlayers() {}
 
-	public static void tick(Minecraft mc) {
+	/** Called every frame from {@link com.sbrat.core.WorldOverlays}. */
+	public static void render(Minecraft mc) {
 		SkyToolsConfig config = SkyToolsConfig.get();
 		if (!config.misc.markedPlayersHighlight || config.markedPlayers.isEmpty() || mc.level == null) return;
 		if (!SkyblockState.onHypixel()) return;
@@ -21,7 +22,7 @@ public final class MarkedPlayers {
 			if (p == mc.player) continue;
 			String name = p.getGameProfile().name();
 			if (marked.stream().anyMatch(n -> n.equalsIgnoreCase(name))) {
-				Waypoints.outline(p.getBoundingBox(), 0xFFFF55);
+				Waypoints.outline(Waypoints.lerpedBox(p), 0xFFFF55);
 			}
 		}
 	}

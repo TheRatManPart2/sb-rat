@@ -17,7 +17,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
+import com.sbrat.util.Text;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -122,7 +129,11 @@ public final class Commissions {
 	public static void tick(Minecraft mc) {
 		if (mc.player == null || !SkyblockState.inSkyblock()) return;
 		if (++tick % 10 == 0) update();
-		if (!SkyToolsConfig.get().misc.waypoints || !SkyblockState.areaIs("Dwarven Mines")) return;
+	}
+
+	/** Called every frame from {@link com.sbrat.core.WorldOverlays}. */
+	public static void render(Minecraft mc) {
+		if (!SkyblockState.inSkyblock() || !SkyToolsConfig.get().misc.waypoints || !SkyblockState.areaIs("Dwarven Mines")) return;
 		drawWaypoints(mc);
 	}
 
@@ -145,6 +156,7 @@ public final class Commissions {
 	private static void drawWaypoints(Minecraft mc) {
 		SkyToolsConfig.Mining cfg = SkyToolsConfig.get().mining;
 		boolean anyDone = false;
+		// Areas and gemstone patches are only roughly known, so they get a marker, not a block box.
 		if (cfg.commissionWaypoints) {
 			if (cfg.onlyActiveCommissions && !current.isEmpty()) {
 				for (Commission c : current) {
@@ -153,18 +165,46 @@ public final class Commissions {
 						continue;
 					}
 					Spot s = areaFor(c.name());
-					if (s != null) Waypoints.draw(mc, s.name() + " · " + c.progress(), s.pos(), s.color());
+					if (s != null) Waypoints.drawMarker(mc, s.name() + " · " + c.progress(), Vec3.atCenterOf(s.pos()), s.color());
 				}
 			} else {
-				for (Spot s : AREAS.values()) Waypoints.draw(mc, s.name(), s.pos(), s.color());
+				for (Spot s : AREAS.values()) Waypoints.drawMarker(mc, s.name(), Vec3.atCenterOf(s.pos()), s.color());
 			}
 		}
 		if (cfg.emissaryWaypoints && (anyDone || !cfg.onlyActiveCommissions)) {
-			for (Spot s : EMISSARIES) Waypoints.draw(mc, s.name(), s.pos(), s.color());
+			for (Spot s : EMISSARIES) drawEmissary(mc, s);
 		}
 		if (cfg.gemstoneWaypoints) {
-			for (Spot s : GEMSTONES) Waypoints.draw(mc, s.name(), s.pos(), s.color());
+			for (Spot s : GEMSTONES) Waypoints.drawMarker(mc, s.name(), Vec3.atCenterOf(s.pos()), s.color());
 		}
+	}
+
+	/**
+	 * Emissaries: when the NPC is loaded nearby, outline the NPC itself (found by its "Emissary ..." name
+	 * tag) and use its real name; otherwise show a marker at the known spot.
+	 */
+	private static void drawEmissary(Minecraft mc, Spot s) {
+		if (mc.level != null) {
+			AABB search = new AABB(s.pos()).inflate(12);
+			List<ArmorStand> tags = mc.level.getEntitiesOfClass(ArmorStand.class, search,
+					a -> a.hasCustomName() && Text.strip(a.getCustomName()).contains("Emissary"));
+			if (!tags.isEmpty()) {
+				Vec3 near = Vec3.atCenterOf(s.pos());
+				tags.sort(Comparator.comparingDouble(a -> a.position().distanceToSqr(near)));
+				ArmorStand tag = tags.get(0);
+				String name = Text.strip(tag.getCustomName()).trim();
+				List<LivingEntity> bodies = mc.level.getEntitiesOfClass(LivingEntity.class,
+						tag.getBoundingBox().inflate(0.8, 3.0, 0.8), b -> !(b instanceof ArmorStand) && b != mc.player);
+				if (!bodies.isEmpty()) {
+					bodies.sort(Comparator.comparingDouble(b -> b.position().distanceToSqr(tag.position())));
+					Waypoints.drawEntity(mc, name, bodies.get(0), s.color());
+				} else {
+					Waypoints.drawMarker(mc, name, tag.position(), s.color());
+				}
+				return;
+			}
+		}
+		Waypoints.drawMarker(mc, s.name(), Vec3.atCenterOf(s.pos()), s.color());
 	}
 
 	/** The area a commission is about, from its name ("Lava Springs Mithril" -> Lava Springs). */
@@ -183,10 +223,12 @@ public final class Commissions {
 		@Override public boolean enabled() { return SkyToolsConfig.get().hud.commissions; }
 		@Override public boolean visible() { return SkyblockState.inSkyblock() && !current.isEmpty(); }
 
-		/** Top-right corner, above the scoreboard. */
+		/** Top-right corner, above the scoreboard — or under the Crystal Hollows map when that's showing. */
 		@Override
 		public int[] defaultPosition(int screenW, int screenH, int width, int height) {
-			return new int[]{screenW - width - 2, 2};
+			boolean mapAbove = CrystalHollowsMap.inHollows() && SkyToolsConfig.get().mining.crystalHollowsMap
+					&& !SkyToolsConfig.get().hudPositions.containsKey("crystal_hollows_map");
+			return new int[]{screenW - width - 2, mapAbove ? 2 + 117 + 4 : 2};
 		}
 
 		@Override

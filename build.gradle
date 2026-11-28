@@ -9,7 +9,28 @@ base {
 repositories {
 	maven { name = 'isXander'; url = 'https://maven.isxander.dev/releases' }
 	maven { name = 'TerraformersMC'; url = 'https://maven.terraformersmc.com/releases' }
+	// Modrinth's maven is only ever asked for Modrinth projects (nothing else can be swapped in through it).
+	exclusiveContent {
+		forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+		filter { includeGroup 'maven.modrinth' }
+	}
 }
+
+configurations {
+	// Same files as the bundled `include`s, but resolvable so their hashes can be checked.
+	bundledCheck { canBeResolved = true; canBeConsumed = false; transitive = false }
+}
+
+// Bundled third-party mods, pinned to exact Modrinth version IDs and checked against the SHA-512 Modrinth
+// publishes for each file — the build fails if a download doesn't match (see verifyBundledMods).
+def bundled = [
+		// Catharsis 1.0.0-beta.23 for 26.2 (MIT): lets resource packs retexture SkyBlock items.
+		[id: 'catharsis', version: '9tkI9gF4',
+		 sha512: 'c8be6e8426ed6b87354710212c831308c23ddea26b37f0405c642323919f2ddec699ce22cb8a1221e3a791601423352054a5cbd7b68a20e19fa93d70e9345f6d'],
+		// Fabric Language Kotlin 1.14.2+kotlin.2.4.21 (Apache-2.0): Catharsis needs it.
+		[id: 'fabric-language-kotlin', version: 'SKW1BTL3',
+		 sha512: '7fb475c4a7e7bdf8d0aca4b5798a58a354c51443d5b1fbde3e8cf34dfbf7191ef4238b5f07d08ec9490ec180b371624523326c3ad45d4ed2b2be541de9407e5d'],
+]
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -22,7 +43,35 @@ dependencies {
 
 	// Mod Menu integration (optional at runtime: only used if Mod Menu is installed).
 	compileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive = false }
+
+	// Catharsis + Fabric Language Kotlin, bundled inside our jar so SkyBlock texture packs just work.
+	// Also on the dev runtime so the self-test runs with them loaded.
+	bundled.each { m ->
+		include("maven.modrinth:${m.id}:${m.version}") { transitive = false }
+		localRuntime("maven.modrinth:${m.id}:${m.version}") { transitive = false }
+		bundledCheck("maven.modrinth:${m.id}:${m.version}") { transitive = false }
+	}
 }
+
+// Fails the build unless every bundled jar matches the SHA-512 pinned above.
+def bundledJars = configurations.bundledCheck
+def expectedHashes = bundled.collectEntries { m -> [("${m.id}-${m.version}.jar".toString()): m.sha512] }
+tasks.register('verifyBundledMods') {
+	inputs.files(bundledJars)
+	doLast {
+		def seen = [] as Set
+		bundledJars.files.each { f ->
+			def expected = expectedHashes[f.name]
+			if (expected == null) return
+			def actual = java.security.MessageDigest.getInstance('SHA-512').digest(f.bytes).encodeHex().toString()
+			if (actual != expected) throw new GradleException("Bundled ${f.name} does not match its pinned SHA-512 (got ${actual})")
+			seen << f.name
+		}
+		def missing = expectedHashes.keySet() - seen
+		if (!missing.isEmpty()) throw new GradleException("Bundled mods not found: ${missing}")
+	}
+}
+tasks.named('jar') { dependsOn 'verifyBundledMods' }
 
 processResources {
 	def version = project.version
@@ -36,6 +85,7 @@ processResources {
 jar {
 	// Ship the licence inside the jar, and stamp who built what.
 	from("LICENSE") { rename { "${it}_sbrat" } }
+	from("THIRD_PARTY_NOTICES.md")
 	manifest {
 		attributes(
 				'Implementation-Title': 'SB-Rat',

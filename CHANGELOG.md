@@ -2,6 +2,34 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.5.0
+
+### New
+- **Dungeon mini-map:** Hypixel's dungeon map, always on your HUD (rooms, doors, every player's
+  marker). Move and resize it in the HUD editor. Settings › Dungeons.
+- **Starred mob highlighting:** starred (✯) dungeon mobs get an outline, through walls by default.
+- **Crystal Hollows mini-map:**
+  - Shows the five zones, your position and facing, and your chat and saved waypoints.
+  - Remembers places you've found in this lobby: Jungle Temple, Mines of Divan, Goblin Queen's Den,
+    Lost Precursor City, Khazad-dûm, Fairy Grotto, Dragon's Lair, Odawa and King Yolkar.
+  - Found places also get a marker in the world.
+- **Catharsis built in:** SB-Rat now bundles Catharsis (MIT, by Meowdding) and Fabric Language Kotlin,
+  so SkyBlock texture packs that need Catharsis work without installing anything else. The bundled
+  files are the exact ones published on Modrinth; the build checks their SHA-512 and fails on any
+  mismatch. If you already have newer versions installed, Fabric uses yours. Licences in
+  `THIRD_PARTY_NOTICES.md`.
+
+### Fixed
+- **Waypoints were slightly off:**
+  - Labels now sit just above their box at any distance (they used to float higher the further
+    away you were).
+  - Everything in the world is now drawn every frame instead of every tick, so outlines on moving
+    mobs and players no longer trail behind.
+- **Mining waypoints:**
+  - Commission areas and gemstone spots are approximate, so they're now markers instead of
+    pretend-exact block boxes.
+  - Emissaries are outlined on the actual NPC (with its real name) when it's nearby.
+
 ## 0.4.0
 
 ### New

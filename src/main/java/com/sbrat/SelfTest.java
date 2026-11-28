@@ -123,7 +123,7 @@ public final class SelfTest {
 						return;
 					}
 					check("new settings renders every category", mc.gui.screen() instanceof com.sbrat.config.ui.SettingsScreen
-							&& settingsCat == 7, "categories shown " + settingsCat + ", screen " + mc.gui.screen());
+							&& settingsCat == 8, "categories shown " + settingsCat + ", screen " + mc.gui.screen());
 					if (mc.gui.screen() instanceof com.sbrat.config.ui.SettingsScreen s) s.searchFor("tip");
 					waitTicks = 3;
 				}
@@ -556,8 +556,31 @@ public final class SelfTest {
 			var cats = com.sbrat.config.ui.SettingsRegistry.categories();
 			int settings = 0;
 			for (var c : cats) for (var s : c.sections()) settings += s.settings().size();
-			return cats.size() == 7 && settings > 90;
+			return cats.size() == 8 && settings > 90;
 		});
+		// --- 0.5.0: waypoint labels, starred mobs, Crystal Hollows map, bundled Catharsis ---
+		check("waypoint label sits just above its box", () -> {
+			double near = com.sbrat.core.Waypoints.labelAnchorY(71, com.sbrat.core.Waypoints.labelScale(5, 100));
+			double far = com.sbrat.core.Waypoints.labelAnchorY(71, com.sbrat.core.Waypoints.labelScale(200, 100));
+			float farScale = com.sbrat.core.Waypoints.labelScale(200, 100);
+			// the text's bottom edge (anchor minus its height) is always 0.25 above the box top
+			return Math.abs((far - 9.0 * farScale / 16.0) - 71.25) < 1e-6 && near > 71.25 && near < 72.0;
+		});
+		check("starred mob tags", () -> com.sbrat.feature.dungeon.StarredMobs.isStarredTag("✯ Zombie Commander 1.2M❤")
+				&& !com.sbrat.feature.dungeon.StarredMobs.isStarredTag("Zombie Soldier 50k❤")
+				&& !com.sbrat.feature.dungeon.StarredMobs.isStarredTag("✯ Skeleton Master 0❤"));
+		check("crystal hollows zones", () -> com.sbrat.feature.mining.CrystalHollowsMap.zoneAt(300, 120, 300).equals("Jungle")
+				&& com.sbrat.feature.mining.CrystalHollowsMap.zoneAt(700, 120, 300).equals("Mithril Deposits")
+				&& com.sbrat.feature.mining.CrystalHollowsMap.zoneAt(300, 120, 700).equals("Goblin Holdout")
+				&& com.sbrat.feature.mining.CrystalHollowsMap.zoneAt(700, 120, 700).equals("Precursor Remnants")
+				&& com.sbrat.feature.mining.CrystalHollowsMap.zoneAt(512, 120, 512).equals("Crystal Nucleus")
+				&& com.sbrat.feature.mining.CrystalHollowsMap.zoneAt(300, 40, 300).equals("Magma Fields"));
+		check("crystal hollows map scale", () -> com.sbrat.feature.mining.CrystalHollowsMap.toMap(202) == 0
+				&& com.sbrat.feature.mining.CrystalHollowsMap.toMap(823) == 100
+				&& com.sbrat.feature.mining.CrystalHollowsMap.toMap(5000) == 100
+				&& Math.abs(com.sbrat.feature.mining.CrystalHollowsMap.toMap(512) - 50) <= 1);
+		check("catharsis and kotlin load alongside SB-Rat", () -> FabricLoader.getInstance().isModLoaded("catharsis")
+				&& FabricLoader.getInstance().isModLoaded("fabric-language-kotlin"));
 		check("settings toggle round trip", () -> {
 			for (var c : com.sbrat.config.ui.SettingsRegistry.categories())
 				for (var s : c.sections())

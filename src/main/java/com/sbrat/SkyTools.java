@@ -85,7 +85,11 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.calendar.CalendarEvents.init();
 		com.sbrat.feature.calendar.EventsHud.init();
 
+		com.sbrat.feature.dungeon.DungeonMap.init();
+		com.sbrat.feature.mining.CrystalHollowsMap.init();
+
 		ClientTickEvents.END_CLIENT_TICK.register(SkyTools::onTick);
+		com.sbrat.core.WorldOverlays.register();
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> AutoTip.onJoin());
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> SkyblockState.reset());
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> Commands.register(dispatcher));
@@ -118,9 +122,8 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.calendar.CalendarEvents.tick();
 		AutoTip.tick(mc);
 		FishingHelper.tick(mc);
-		Waypoints.tick(mc);
 		com.sbrat.feature.mining.Commissions.tick(mc);
 		com.sbrat.feature.item.CooldownHud.tick(mc);
-		MarkedPlayers.tick(mc);
+		com.sbrat.feature.mining.CrystalHollowsMap.tick(mc);
 	}
 }

@@ -35,6 +35,7 @@ public final class SkyblockState {
 	private static String serverId = "";
 	private static String dungeonFloor = "";
 	private static String closingIn = "";
+	private static String location = "";
 	private static double purse = Double.NaN;
 	private static double bits = Double.NaN;
 	private static List<String> sidebar = List.of();
@@ -55,6 +56,8 @@ public final class SkyblockState {
 	public static boolean inDungeon() { return !dungeonFloor.isEmpty(); }
 	/** "01:30" when the scoreboard says the server is closing, otherwise empty. */
 	public static String closingIn() { return closingIn; }
+	/** The sidebar's "⏣ ..." line: the exact spot you're in ("Jungle Temple", "Lava Springs"). Empty if none. */
+	public static String location() { return location; }
 	public static double purse() { return purse; }
 	public static double bits() { return bits; }
 	/** Sidebar lines top to bottom, plain text. */
@@ -122,6 +125,7 @@ public final class SkyblockState {
 		serverId = "";
 		dungeonFloor = "";
 		closingIn = "";
+		location = "";
 		purse = Double.NaN;
 		bits = Double.NaN;
 		sidebar = List.of();
@@ -184,8 +188,10 @@ public final class SkyblockState {
 		serverId = "";
 		closingIn = "";
 		dungeonFloor = "";
+		location = "";
 		for (String line : sidebar) {
 			Matcher m;
+			if (location.isEmpty() && (line.startsWith("⏣") || line.startsWith("ф"))) location = line.substring(1).trim();
 			if ((m = PURSE.matcher(line)).find()) purse = Numbers.parse(m.group(1));
 			else if ((m = BITS.matcher(line)).find()) bits = Numbers.parse(m.group(1));
 			else if ((m = CLOSING.matcher(line)).find()) closingIn = m.group(1);

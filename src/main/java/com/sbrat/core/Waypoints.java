@@ -55,7 +55,21 @@ public final class Waypoints {
 		}
 	}
 
-	public static void tick(Minecraft mc) {
+	/** Partial tick of the frame being drawn, so moving entities are outlined where they're drawn. */
+	private static float partialTick = 1f;
+
+	public static void setPartialTick(float pt) {
+		partialTick = pt;
+	}
+
+	/** An entity's hitbox at its on-screen (interpolated) position this frame, not its last-tick position. */
+	public static AABB lerpedBox(net.minecraft.world.entity.Entity e) {
+		Vec3 drawn = e.getPosition(partialTick);
+		return e.getBoundingBox().move(drawn.subtract(e.position()));
+	}
+
+	/** Draws saved and chat waypoints. Called every frame from {@link WorldOverlays}. */
+	public static void render(Minecraft mc) {
 		if (mc.player == null || !SkyToolsConfig.get().misc.waypoints) return;
 		ChatWaypoints.tick(mc);
 		if (!SkyblockState.inSkyblock()) return;
@@ -64,20 +78,51 @@ public final class Waypoints {
 		}
 	}
 
-	/** Draws a highlighted block with a name and distance label. */
+	/** Draws a highlighted block with a name and distance label sitting just above it. */
 	public static void draw(Minecraft mc, String label, BlockPos pos, int rgb) {
 		boolean onTop = SkyToolsConfig.get().misc.waypointsThroughWalls;
 		int stroke = 0xFF000000 | rgb;
-		int fill = 0x50000000 | rgb;
-		var box = Gizmos.cuboid(pos, GizmoStyle.strokeAndFill(stroke, 2.0f, fill));
+		var box = Gizmos.cuboid(pos, GizmoStyle.strokeAndFill(stroke, 2.0f, 0x50000000 | rgb));
 		if (onTop) box.setAlwaysOnTop();
+		label(mc, label, Vec3.atCenterOf(pos), pos.getY() + 1.0, rgb);
+	}
 
-		double dist = mc.player.position().distanceTo(Vec3.atCenterOf(pos));
+	/**
+	 * A spot that's only roughly known (an area, a gemstone patch): a dot and a label, no block box, so
+	 * it doesn't pretend to be one exact block.
+	 */
+	public static void drawMarker(Minecraft mc, String label, Vec3 at, int rgb) {
+		var dot = Gizmos.point(at, 0xFF000000 | rgb, 8.0f);
+		if (SkyToolsConfig.get().misc.waypointsThroughWalls) dot.setAlwaysOnTop();
+		label(mc, label, at, at.y + 0.3, rgb);
+	}
+
+	/** Outlines an entity (an NPC, a mob) with a label just above its head. */
+	public static void drawEntity(Minecraft mc, String label, net.minecraft.world.entity.Entity e, int rgb) {
+		AABB box = lerpedBox(e);
+		var outline = Gizmos.cuboid(box, GizmoStyle.strokeAndFill(0xFF000000 | rgb, 2.0f, 0x30000000 | rgb));
+		if (SkyToolsConfig.get().misc.waypointsThroughWalls) outline.setAlwaysOnTop();
+		label(mc, label, box.getCenter(), box.maxY, rgb);
+	}
+
+	/**
+	 * Name + distance, centred over {@code at} with its bottom edge a little above {@code topY}. Gizmo text
+	 * hangs down from its anchor (height = 9 px × scale / 16), so the anchor is raised by the text's height —
+	 * that keeps the label right above the box at every distance instead of drifting away from it.
+	 */
+	private static void label(Minecraft mc, String text, Vec3 at, double topY, int rgb) {
+		if (mc.player == null) return;
+		double dist = mc.player.position().distanceTo(at);
 		float scale = labelScale(dist, SkyToolsConfig.get().misc.waypointTextScale);
-		Vec3 textPos = Vec3.atCenterOf(pos).add(0, 1.2 + Math.min(dist / 40.0, 2.0), 0);
-		var text = Gizmos.billboardText(label + " (" + (int) dist + "m)", textPos,
-				TextGizmo.Style.forColorAndCentered(stroke).withScale(scale));
-		if (onTop) text.setAlwaysOnTop();
+		Vec3 anchor = new Vec3(at.x, labelAnchorY(topY, scale), at.z);
+		var gizmo = Gizmos.billboardText(text + " (" + (int) dist + "m)", anchor,
+				TextGizmo.Style.forColorAndCentered(0xFF000000 | rgb).withScale(scale));
+		if (SkyToolsConfig.get().misc.waypointsThroughWalls) gizmo.setAlwaysOnTop();
+	}
+
+	/** Where a label's anchor goes for a box whose top is at {@code topY}. Public for the self-test. */
+	public static double labelAnchorY(double topY, float scale) {
+		return topY + 0.25 + 9.0 * scale / 16.0;
 	}
 
 	/** Full on-screen label size (far away), relative to the old fixed size. */
@@ -102,6 +147,11 @@ public final class Waypoints {
 
 	/** Outline box around an entity-sized area (used for marked players). */
 	public static void outline(AABB box, int rgb) {
-		Gizmos.cuboid(box, GizmoStyle.stroke(0xFF000000 | rgb, 2.0f)).setAlwaysOnTop();
+		outline(box, rgb, true);
+	}
+
+	public static void outline(AABB box, int rgb, boolean throughWalls) {
+		var g = Gizmos.cuboid(box, GizmoStyle.stroke(0xFF000000 | rgb, 2.5f));
+		if (throughWalls) g.setAlwaysOnTop();
 	}
 }

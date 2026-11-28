@@ -1,0 +1,35 @@
+package com.sbrat.core;
+
+import com.sbrat.SkyTools;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
+import net.minecraft.client.Minecraft;
+
+/**
+ * Everything SB-Rat draws in the world (waypoints, mining markers, starred mobs, marked players) is drawn
+ * here once per frame, at the end of Minecraft's level extraction — inside the game's per-frame gizmo
+ * collection. Per-frame (instead of per-tick) means moving things are outlined exactly where they're drawn.
+ */
+public final class WorldOverlays {
+	private WorldOverlays() {}
+
+	public static void register() {
+		LevelExtractionEvents.END_EXTRACTION.register(ctx -> {
+			Minecraft mc = Minecraft.getInstance();
+			if (mc.player == null || mc.level == null) return;
+			Waypoints.setPartialTick(ctx.deltaTracker().getGameTimeDeltaPartialTick(false));
+			run("waypoints", () -> Waypoints.render(mc));
+			run("mining", () -> com.sbrat.feature.mining.Commissions.render(mc));
+			run("crystal hollows", () -> com.sbrat.feature.mining.CrystalHollowsMap.render(mc));
+			run("starred mobs", () -> com.sbrat.feature.dungeon.StarredMobs.render(mc));
+			run("marked players", () -> com.sbrat.feature.misc.MarkedPlayers.render(mc));
+		});
+	}
+
+	private static void run(String what, Runnable r) {
+		try {
+			r.run();
+		} catch (RuntimeException e) {
+			SkyTools.LOGGER.error("Drawing {} failed", what, e);
+		}
+	}
+}
