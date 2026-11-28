@@ -14,7 +14,7 @@ public final class AutoTip {
 	private static final long FIRST_TIP_DELAY_MS = 60_000L;
 	private static final long HIDE_WINDOW_MS = 10_000L;
 
-	private static long nextTipAt;
+	private static long joinedAt;
 	private static long lastTipSentAt;
 
 	private AutoTip() {}
@@ -24,20 +24,33 @@ public final class AutoTip {
 	}
 
 	public static void onJoin() {
-		nextTipAt = System.currentTimeMillis() + FIRST_TIP_DELAY_MS;
+		joinedAt = System.currentTimeMillis();
+		lastTipSentAt = 0;
+	}
+
+	/** Milliseconds until the next tip, or -1 if autotip is off / not applicable. */
+	public static long millisUntilNextTip() {
+		SkyToolsConfig.Misc config = SkyToolsConfig.get().misc;
+		if (!config.autoTip || !SkyblockState.onHypixel()) return -1;
+		return Math.max(0, dueAt(config) - System.currentTimeMillis());
+	}
+
+	private static long dueAt(SkyToolsConfig.Misc config) {
+		long intervalMs = Math.max(1, config.autoTipIntervalMinutes) * 60_000L;
+		// First tip a short while after joining, then exactly every set interval. Recomputed each
+		// tick from the last tip, so changing the interval in settings takes effect immediately.
+		return lastTipSentAt == 0
+				? (joinedAt == 0 ? System.currentTimeMillis() : joinedAt) + FIRST_TIP_DELAY_MS
+				: lastTipSentAt + intervalMs;
 	}
 
 	public static void tick(Minecraft mc) {
 		SkyToolsConfig.Misc config = SkyToolsConfig.get().misc;
 		if (!config.autoTip || !SkyblockState.onHypixel() || mc.getConnection() == null) return;
-
-		long now = System.currentTimeMillis();
-		if (nextTipAt == 0) nextTipAt = now + FIRST_TIP_DELAY_MS;
-		if (now < nextTipAt) return;
+		if (System.currentTimeMillis() < dueAt(config)) return;
 
 		mc.getConnection().sendCommand("tip all");
-		lastTipSentAt = now;
-		nextTipAt = now + config.autoTipIntervalMinutes * 60_000L;
+		lastTipSentAt = System.currentTimeMillis();
 	}
 
 	private static boolean shouldHide(String plain) {

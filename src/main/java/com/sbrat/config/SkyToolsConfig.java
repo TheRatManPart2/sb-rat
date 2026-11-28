@@ -215,7 +215,7 @@ public final class SkyToolsConfig {
 		if (hud.customTextLines == null) hud.customTextLines = new ArrayList<>();
 		if (hud.tabWidgetNames == null) hud.tabWidgetNames = new ArrayList<>();
 		if (misc.commandAliases == null) misc.commandAliases = new ArrayList<>();
-		misc.autoTipIntervalMinutes = Math.max(5, misc.autoTipIntervalMinutes);
+		misc.autoTipIntervalMinutes = Math.max(1, Math.min(60, misc.autoTipIntervalMinutes));
 		items.priceRefreshMinutes = Math.max(1, items.priceRefreshMinutes);
 	}
 

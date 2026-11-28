@@ -15,8 +15,8 @@ import com.sbrat.config.SkyToolsConfig;
  * Hypixel directly, with no backend.
  */
 public final class Backend {
-	/** Baked-in backend URL for release builds. Leave empty for source; the owner sets it before publishing. */
-	public static final String DEFAULT_URL = "";
+	/** Baked-in backend URL for release builds (the deployed Cloudflare Worker). */
+	public static final String DEFAULT_URL = "https://sb-rat-backend.1itsme235again2.workers.dev";
 
 	private Backend() {}
 
