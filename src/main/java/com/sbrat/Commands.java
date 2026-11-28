@@ -210,13 +210,18 @@ public final class Commands {
 
 	private static void help() {
 		String[] lines = {
-				"/sbrat - settings", "/sbrat hud - move HUD boxes", "/sbrat price <item>",
-				"/sbrat bzflips [count]", "/sbrat calc <expression>", "/sbrat sendcoords [party]",
-				"/sbrat waypoints - manage chat and saved waypoints", "/sbrat waypoint add|remove|clear|list",
-				"/sbrat mark <player>", "/sbrat marks",
-				"/sbrat mayor", "/sbrat refresh", "/sbrat reload", "/pv [player] - profile viewer",
-				"/sbrat copy [n] - copy a recent chat message (or Ctrl+click one)",
-				"/sbrat pvbackend <url> - profile viewer server (owner)", "/wiki <term>", "/rboop"};
+				"/sbr (or /sbrat) - settings · /sbr classic - old settings screen",
+				"/sbr hud - move & resize HUD boxes", "/sbr party - party panel (or press P)",
+				"/sbr waypoints - chat & saved waypoints", "/sbr waypoint add|remove|clear|list",
+				"/sbr souls [markall|reset] - fairy souls on this island",
+				"/sbr price <item> · /sbr bzflips [count] · /sbr calc <maths>",
+				"/sbr mayor · /sbr calendar · /sbr sendcoords [party]",
+				"/sbr mark <player> · /sbr marks",
+				"/sbr copy [n] - copy a recent chat message (or Ctrl+click one)",
+				"/sbr update · /sbr refresh · /sbr reload · /sbr debug",
+				"/pv [player] - profile viewer · /wiki <term> · /rboop",
+				"/bz <item> · /ahs <item> - with Tab item autofill · /pd - party disband",
+				"Shortcuts: /f1-/f7, /m1-/m7 (dungeons), /t1-/t5 (Kuudra)"};
 		Notify.chat(Component.literal("SB-Rat commands:").withStyle(ChatFormatting.YELLOW));
 		for (String l : lines) Notify.chat(Component.literal("  " + l).withStyle(ChatFormatting.GRAY));
 		Notify.chat(Component.literal("SB-Rat is not affiliated with Hypixel.").withStyle(ChatFormatting.DARK_GRAY));
