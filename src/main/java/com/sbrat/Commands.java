@@ -135,6 +135,7 @@ public final class Commands {
 						Notify.chat("Marked players: " + (SkyToolsConfig.get().markedPlayers.isEmpty()
 								? "none" : String.join(", ", SkyToolsConfig.get().markedPlayers))))))
 				.then(literal("waypoints").executes(c -> ok(() -> openLater(com.sbrat.core.WaypointsScreen::new))))
+				.then(literal("party").executes(c -> ok(() -> openLater(com.sbrat.feature.party.PartyPanelScreen::new))))
 				.then(literal("waypoint")
 						.executes(c -> ok(() -> openLater(com.sbrat.core.WaypointsScreen::new)))
 						.then(literal("add").then(argument("name", StringArgumentType.greedyString())

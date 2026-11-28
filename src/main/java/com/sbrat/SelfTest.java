@@ -70,6 +70,7 @@ public final class SelfTest {
 		try {
 			check(name, test.getAsBoolean(), "");
 		} catch (Throwable t) {
+			SkyTools.LOGGER.error("Self-test check '{}' threw", name, t);
 			check(name, false, t.toString());
 		}
 	}
@@ -161,8 +162,17 @@ public final class SelfTest {
 						if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "waypoints-saved");
 						if (mc.gui.screen() instanceof com.sbrat.core.WaypointsScreen ws) ws.showTab(0);
 						com.sbrat.core.ChatWaypoints.clear();
-						mc.setScreenAndShow(new HudEditorScreen(null));
+						mc.setScreenAndShow(new com.sbrat.feature.party.PartyPanelScreen(null));
 						wpStep = 2;
+						step--;
+						waitTicks = 5;
+						return;
+					}
+					if (wpStep == 2) {
+						check("party panel renders", mc.gui.screen() instanceof com.sbrat.feature.party.PartyPanelScreen, String.valueOf(mc.gui.screen()));
+						if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "party-panel");
+						mc.setScreenAndShow(new HudEditorScreen(null));
+						wpStep = 3;
 						step--;
 						waitTicks = 10;
 						return;
@@ -765,6 +775,31 @@ public final class SelfTest {
 		check("filter: blocks in the way hidden", () -> chat("§cThere are blocks in the way!") == null);
 		check("filter: ability damage hidden", () -> chat("§7Your Implosion hit §c3 §7enemies for §c1,234,567 §7damage.") == null);
 		check("filter: player chat kept", () -> chat("[287] [MVP+] Steve: hello") != null);
+		check("party list read with online dots", () -> {
+			com.sbrat.feature.party.Party.resetForTest();
+			chat("§9§m-----------------------------------------------------");
+			chat("§6Party Members (3)");
+			chat("§eParty Leader: §b[MVP§c+§b] Bob §a●");
+			chat("§eParty Members: §7Carl §c● §a[VIP] Dave §a●");
+			chat("§9§m-----------------------------------------------------");
+			var m = com.sbrat.feature.party.Party.members();
+			return com.sbrat.feature.party.Party.inParty() && m.size() == 3
+					&& m.get(0).name().equals("Bob") && m.get(0).rank().equals("MVP+") && m.get(0).role() == com.sbrat.feature.party.Party.Role.LEADER
+					&& Boolean.TRUE.equals(m.get(0).online())
+					&& m.get(1).name().equals("Carl") && Boolean.FALSE.equals(m.get(1).online())
+					&& m.get(2).name().equals("Dave") && m.get(2).rank().equals("VIP") && Boolean.TRUE.equals(m.get(2).online());
+		});
+		check("party list reply hidden only when the panel asked", () -> {
+			boolean shownNormally = chat("§6Party Members (2)") != null;
+			com.sbrat.feature.party.Party.hideRepliesForTest();
+			// (realistic colours: Hypixel always colours the dot, and Catharsis's bundled SkyBlockAPI expects that)
+			boolean hidden = chat("§6Party Members (2)") == null && chat("§eParty Leader: §b[MVP§c+§b] Bob §a●") == null;
+			boolean otherChatKept = chat("[287] Steve: hello") != null;
+			chat("You are not currently in a party.");
+			boolean notInParty = !com.sbrat.feature.party.Party.inParty();
+			com.sbrat.feature.party.Party.resetForTest();
+			return shownNormally && hidden && otherChatKept && notInParty;
+		});
 		check("commission complete message recognised", () ->
 				"MITHRIL MINER".equals(com.sbrat.feature.mining.Commissions.completedName("MITHRIL MINER Commission Complete! Visit the King to claim your rewards!"))
 						&& "".equals(com.sbrat.feature.mining.Commissions.completedName("COMMISSION COMPLETE!"))

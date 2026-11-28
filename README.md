@@ -100,6 +100,7 @@ Hypixel's limit however many people use the mod.
 | `/sbr` or `/sbrat` | Settings (every `/sbrat` command also works as `/sbr`) |
 | `/sbrat hud` | Drag HUD boxes around |
 | `/sbrat debug` | Show what SB-Rat reads from the scoreboard and tab list |
+| **P** or `/sbr party` | Party panel: members with online status, transfer / promote / kick, warp, invite, leave, disband |
 | `/pd` | `/party disband` |
 | `/bz <item>` / `/ahs <item>` | Hypixel's bazaar / auction search, with Tab item-name autofill |
 | `/sbrat classic` | The older long-form settings screen |

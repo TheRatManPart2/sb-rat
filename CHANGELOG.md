@@ -12,6 +12,14 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
     chest you open.
   - Type maths (`1.5m*64 - 20k`) to see the answer; Enter copies it.
   - Ctrl+F jumps to the bar.
+- **Party panel (press P, or `/sbr party`):**
+  - Everyone in your party with a green / red online dot and their role (★ leader, ◆ moderator).
+  - **Transfer**, **Promote/Demote** and **Kick** buttons for each member.
+  - **Warp**, **Kick offline**, **Party chat**, **All chat**, **Leave** and **Disband** (click twice).
+  - An **Invite** box.
+  - It reads `/party list` quietly when it opens and refreshes when the party changes.
+  - P replaces Minecraft's Social Interactions screen; rebind it in Controls › SB-Rat if you want
+    that back.
 - **`/pd`** runs `/party disband`.
 - **`/bz` and `/ahs` autofill:** start typing an item and press **Tab** for matching names. `/bz`
   only suggests things sold on the bazaar; `/ahs` suggests any item. The command still goes to

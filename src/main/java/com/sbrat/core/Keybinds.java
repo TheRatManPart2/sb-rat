@@ -17,6 +17,8 @@ public final class Keybinds {
 	/** Used inside inventories, on the hovered item. */
 	public static KeyMapping wikiLookup;
 	public static KeyMapping priceLookup;
+	/** Opens the party control panel. */
+	public static KeyMapping partyPanel;
 
 	private Keybinds() {}
 
@@ -29,5 +31,7 @@ public final class Keybinds {
 				"key.sbrat.wiki", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F4, CATEGORY));
 		priceLookup = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.sbrat.price", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
+		partyPanel = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.sbrat.party", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_P, CATEGORY));
 	}
 }

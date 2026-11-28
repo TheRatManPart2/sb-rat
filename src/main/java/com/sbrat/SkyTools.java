@@ -60,6 +60,7 @@ public class SkyTools implements ClientModInitializer {
 		CopyChat.init();
 		com.sbrat.feature.chat.ChatChannels.init();
 		com.sbrat.feature.chat.PartyCommands.init();
+		com.sbrat.feature.party.Party.init();
 		Alerts.init();
 		CommandAliases.init();
 		AutoTip.init();
@@ -111,6 +112,14 @@ public class SkyTools implements ClientModInitializer {
 			com.sbrat.feature.item.MissingEnchants.load();
 			Election.refresh();
 			com.sbrat.feature.misc.UpdateChecker.checkOnce();
+		}
+		// P: party panel. Minecraft's Social Interactions screen is also on P by default and opens first in the
+		// same tick, so replace it when both fired together.
+		while (Keybinds.partyPanel.consumeClick()) {
+			var open = mc.gui.screen();
+			if (mc.player != null && (open == null || open instanceof net.minecraft.client.gui.screens.social.SocialInteractionsScreen)) {
+				Commands.openLater(com.sbrat.feature.party.PartyPanelScreen::new);
+			}
 		}
 		if (mc.player != null && mc.gui.screen() == null) {
 			while (Keybinds.openConfig.consumeClick()) Commands.openSettings();
