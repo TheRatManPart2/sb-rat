@@ -96,7 +96,7 @@ public final class ListEditScreen extends Screen {
 			g.text(font, "No lines yet. Click “+ Add line”.", x, listTop() + 4, Theme.FAINT, false);
 		}
 		if (working.size() > visibleRows()) {
-			String more = (offset + 1) + "–" + Math.min(working.size(), offset + visibleRows()) + " of " + working.size() + " · scroll for more";
+			String more = (offset + 1) + "–" + Math.min(working.size(), offset + visibleRows()) + " of " + working.size();
 			g.text(font, more, x + 96, height - 24, Theme.FAINT, false);
 		}
 		super.extractRenderState(g, mx, my, delta);

@@ -2,6 +2,14 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.3.1
+
+### Changed
+- Scrollable tooltips no longer add "Scroll to read more", "▲ N above", "▼ N below" or "— end —"
+  lines; the tooltip shows only the item's own text (name pinned on top), with more room for it.
+- Removed the "open /calendar for more" line from the events box and the "scroll for more" note in
+  the list editor.
+
 ## 0.3.0
 
 ### Fixed

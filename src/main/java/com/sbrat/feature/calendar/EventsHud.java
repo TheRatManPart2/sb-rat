@@ -35,9 +35,6 @@ public final class EventsHud extends HudWidget {
 			out.add(Component.literal(u.name()).withStyle(ChatFormatting.WHITE)
 					.append(Component.literal(" " + SkyblockTime.durationShort(u.atRealMs() - now)).withStyle(ChatFormatting.YELLOW)));
 		}
-		if (!CalendarEvents.hasMenuData()) {
-			out.add(Component.literal("open /calendar for more").withStyle(ChatFormatting.DARK_GRAY));
-		}
 		return out;
 	}
 

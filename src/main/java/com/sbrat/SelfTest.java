@@ -385,6 +385,19 @@ public final class SelfTest {
 			com.sbrat.feature.item.AbilityCooldowns.clear();
 			return ok;
 		});
+		check("tall tooltip shows only its own lines, name on top", () -> {
+			List<net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent> all = new ArrayList<>();
+			for (int i = 0; i < 80; i++) {
+				all.add(net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent.create(
+						Component.literal("Line " + i).getVisualOrderText()));
+			}
+			var shown = com.sbrat.feature.tooltip.TooltipScroll.window(all, Minecraft.getInstance().font, 240);
+			boolean onlyOwn = true;
+			for (var c : shown) onlyOwn &= all.stream().anyMatch(a -> a == c);
+			var small = all.subList(0, 5);
+			return shown.size() > 5 && shown.size() < all.size() && shown.get(0) == all.get(0) && shown.get(1) == all.get(1)
+					&& onlyOwn && com.sbrat.feature.tooltip.TooltipScroll.window(small, Minecraft.getInstance().font, 240) == small;
+		});
 		// --- 0.3.0: balance display, footer, waypoint labels, auto-updater ---
 		check("coins never 1000K", () -> Numbers.coins(999_999).equals("1M") && Numbers.coins(999_960).equals("1M")
 				&& Numbers.coins(999_999_999).equals("1B") && Numbers.coins(1_000).equals("1K") && Numbers.coins(-2_500_000).equals("-2.5M"));

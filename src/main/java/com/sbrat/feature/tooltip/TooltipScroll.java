@@ -3,11 +3,9 @@ package com.sbrat.feature.tooltip;
 import com.sbrat.config.SkyToolsConfig;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,8 +13,7 @@ import java.util.List;
 /**
  * Keeps a tall tooltip inside the screen: the item name stays pinned at the top, and only the lines that
  * fit are shown below it. Scrolling slides that window, so the box stays put and the text scrolls inside
- * it. "▲ N above" / "▼ N below" hints show how much is hidden. Hold Shift to scroll faster.
- * Used by {@link com.sbrat.mixin.GuiGraphicsExtractorMixin}.
+ * it. Hold Shift to scroll faster. Used by {@link com.sbrat.mixin.GuiGraphicsExtractorMixin}.
  */
 public final class TooltipScroll {
 	private static final int MARGIN = 8;    // keep a little space above and below the tooltip
@@ -60,13 +57,9 @@ public final class TooltipScroll {
 		return Math.max(lo, Math.min(hi, v));
 	}
 
-	private static ClientTooltipComponent hint(String text) {
-		return ClientTooltipComponent.create(Component.literal(text).withStyle(ChatFormatting.DARK_GRAY).getVisualOrderText());
-	}
-
 	/**
-	 * The lines to actually draw. If the whole tooltip fits, returns it unchanged; otherwise the pinned title,
-	 * a hint line, the window of body lines starting at the scroll position, and a closing hint line.
+	 * The lines to actually draw. If the whole tooltip fits, returns it unchanged; otherwise the pinned title
+	 * followed by the window of body lines starting at the scroll position.
 	 */
 	public static List<ClientTooltipComponent> window(List<ClientTooltipComponent> all, Font font, int screenHeight) {
 		int n = all.size();
@@ -85,8 +78,7 @@ public final class TooltipScroll {
 		}
 		needsScroll = true;
 
-		int hintH = font.lineHeight + 1;
-		int bodyBudget = Math.max(hintH, budget - PADDING - h[0] - TITLE_GAP - 2 * hintH);
+		int bodyBudget = Math.max(font.lineHeight + 1, budget - PADDING - h[0] - TITLE_GAP);
 		int bodyCount = n - 1;
 
 		// How many body lines fit counting from the bottom -> the furthest we can scroll.
@@ -117,13 +109,9 @@ public final class TooltipScroll {
 			end++;
 		}
 
-		List<ClientTooltipComponent> out = new ArrayList<>(end - start + 3);
+		List<ClientTooltipComponent> out = new ArrayList<>(end - start + 1);
 		out.add(all.get(0));
-		int above = start - 1;
-		int below = n - end;
-		out.add(hint(above > 0 ? "▲ " + above + " above" : "⇅ Scroll to read more"));
 		out.addAll(all.subList(start, end));
-		out.add(hint(below > 0 ? "▼ " + below + " below" : "— end —"));
 		return out;
 	}
 }
