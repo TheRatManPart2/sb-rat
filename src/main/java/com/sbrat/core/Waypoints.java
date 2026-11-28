@@ -16,14 +16,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Saved waypoints (per island) plus temporary ones (from coordinates in chat).
- * Drawn every tick with Minecraft's gizmo renderer, through walls.
+ * Saved waypoints (per island), plus drawing for every kind of waypoint. Chat waypoints live in
+ * {@link ChatWaypoints}. Drawn every tick with Minecraft's gizmo renderer, optionally through walls.
  */
 public final class Waypoints {
-	public record Temporary(String name, BlockPos pos, int color, long expiresAt) {}
-
-	private static final List<Temporary> temporary = new ArrayList<>();
-
 	private Waypoints() {}
 
 	public static String islandKey() {
@@ -51,19 +47,17 @@ public final class Waypoints {
 		SkyToolsConfig.save();
 	}
 
-	public static void addTemporary(String name, BlockPos pos, int color, int seconds) {
-		temporary.removeIf(t -> t.name().equals(name));
-		temporary.add(new Temporary(name, pos, color, System.currentTimeMillis() + seconds * 1000L));
+	public static void removeAt(int index) {
+		List<SkyToolsConfig.Waypoint> list = forCurrentIsland();
+		if (index >= 0 && index < list.size()) {
+			list.remove(index);
+			SkyToolsConfig.save();
+		}
 	}
 
 	public static void tick(Minecraft mc) {
 		if (mc.player == null || !SkyToolsConfig.get().misc.waypoints) return;
-		long now = System.currentTimeMillis();
-		for (Iterator<Temporary> it = temporary.iterator(); it.hasNext(); ) {
-			Temporary t = it.next();
-			if (t.expiresAt() < now) it.remove();
-			else draw(mc, t.name(), t.pos(), t.color());
-		}
+		ChatWaypoints.tick(mc);
 		if (!SkyblockState.inSkyblock()) return;
 		for (SkyToolsConfig.Waypoint w : forCurrentIsland()) {
 			draw(mc, w.name, new BlockPos(w.x, w.y, w.z), w.color);

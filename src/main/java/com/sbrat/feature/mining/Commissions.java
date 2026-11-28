@@ -56,8 +56,9 @@ public final class Commissions {
 		emissary("Emissary · Rampart's Quarry", -72, 153, -10);
 		emissary("Emissary · Upper Mines", -132, 174, -50);
 		emissary("Emissary · Royal Mines", 171, 150, 31);
-		emissary("Emissary · Dwarven Village", -37, 200, -131);
-		emissary("Emissary · Forge", 89, 198, -92);
+		// Two emissaries stand in the Dwarven Village: one on the west side, one on the east side.
+		emissary("Emissary · Dwarven Village (west)", -37, 200, -131);
+		emissary("Emissary · Dwarven Village (east)", 89, 198, -92);
 
 		gem("Aquamarine", 0x3E8EDE, new int[][]{{20, 136, 370}, {-14, 132, 386}, {6, 137, 411}, {50, 117, 302}});
 		gem("Onyx", 0x9A9A9A, new int[][]{{4, 127, 307}, {-3, 139, 434}, {77, 118, 411}, {-68, 130, 404}});

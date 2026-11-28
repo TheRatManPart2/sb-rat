@@ -24,7 +24,7 @@ public final class SkyToolsConfig {
 	private static SkyToolsConfig instance = new SkyToolsConfig();
 	private static final List<Runnable> reloadListeners = new ArrayList<>();
 
-	public int configVersion = 2;
+	public int configVersion = 3;
 	public Chat chat = new Chat();
 	public Items items = new Items();
 	public Hud hud = new Hud();
@@ -65,8 +65,25 @@ public final class SkyToolsConfig {
 		public boolean rareDropSound = true;
 		public boolean serverRestartAlert = true;
 		public boolean markedPlayersInChat = true;
+		/** Coordinates posted in chat become waypoints (listed in /sbr waypoints). */
 		public boolean coordsToWaypoint = true;
-		public int coordsWaypointSeconds = 60;
+		public int coordsWaypointSeconds = 180;
+		/** Which chats chat waypoints may come from. */
+		public boolean chatWaypointsFromAll = true;
+		public boolean chatWaypointsFromParty = true;
+		public boolean chatWaypointsFromGuild = true;
+		public boolean chatWaypointsFromCoop = true;
+		public boolean chatWaypointsFromPrivate = true;
+		/** Only make a waypoint if the message mentions one of these words. Empty = any message with coords. */
+		public List<String> chatWaypointKeywords = new ArrayList<>();
+		/** Party members can type !pt (party transfer to them) and !w (party warp) in party chat. */
+		public boolean partyCommands = true;
+		public boolean partyCommandTransfer = true;
+		public boolean partyCommandWarp = true;
+		/** Remove a chat waypoint once you're standing at it. */
+		public boolean chatWaypointsRemoveOnArrival = true;
+		/** Only show a chat waypoint on the island it was posted on. */
+		public boolean chatWaypointsSameIsland = true;
 		/** Hold Ctrl and click a chat message to copy it. */
 		public boolean copyOnClick = true;
 		/** All / Party / Guild / Co-op / Officer buttons above the chat box. */
@@ -145,14 +162,11 @@ public final class SkyToolsConfig {
 
 	public static final class Misc {
 		public boolean autoTip = false;
-		/** Minutes between /tip all. 15 is the sweet spot: boosters refresh in 15-minute waves. */
-		public int autoTipIntervalMinutes = 15;
 		/** Tip on the quarter hour (:00 :15 :30 :45) so you catch each booster wave. */
 		public boolean autoTipAligned = true;
 		public boolean hideTipMessages = true;
 		/** "alias = command" pairs, without the leading slash. */
 		public List<String> commandAliases = new ArrayList<>(List.of(
-				"pt = party transfer",
 				"f1 = joininstance catacombs_floor_one", "f2 = joininstance catacombs_floor_two",
 				"f3 = joininstance catacombs_floor_three", "f4 = joininstance catacombs_floor_four",
 				"f5 = joininstance catacombs_floor_five", "f6 = joininstance catacombs_floor_six",
@@ -258,11 +272,17 @@ public final class SkyToolsConfig {
 		if (markedPlayers == null) markedPlayers = new ArrayList<>();
 		if (chat.customFilters == null) chat.customFilters = new ArrayList<>();
 		if (chat.chatRules == null) chat.chatRules = new ArrayList<>();
+		if (chat.chatWaypointKeywords == null) chat.chatWaypointKeywords = new ArrayList<>();
 		if (hud.customTextLines == null) hud.customTextLines = new ArrayList<>();
 		if (hud.tabWidgetNames == null) hud.tabWidgetNames = new ArrayList<>();
 		if (misc.commandAliases == null) misc.commandAliases = new ArrayList<>();
 		if (misc.lastVersion == null) misc.lastVersion = "";
-		misc.autoTipIntervalMinutes = Math.max(15, Math.min(60, misc.autoTipIntervalMinutes));
+		if (configVersion < 3) {
+			// 0.3.2: the old default "/pt = party transfer" alias hid Hypixel's /pt (playtime). Party transfer
+			// is now "!pt" in party chat instead.
+			misc.commandAliases.removeIf(a -> a != null && a.replace(" ", "").equalsIgnoreCase("pt=partytransfer"));
+			configVersion = 3;
+		}
 		items.priceRefreshMinutes = Math.max(1, items.priceRefreshMinutes);
 	}
 

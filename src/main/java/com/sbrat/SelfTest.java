@@ -49,6 +49,7 @@ public final class SelfTest {
 	private static long priceWaitStart;
 	private static int pvTab;
 	private static int settingsCat;
+	private static int wpStep;
 
 	private SelfTest() {}
 
@@ -139,10 +140,33 @@ public final class SelfTest {
 				}
 				case 6 -> {
 					check("list editor opens", mc.gui.screen() instanceof com.sbrat.config.ui.ListEditScreen, String.valueOf(mc.gui.screen()));
-					mc.setScreenAndShow(new HudEditorScreen(null));
-					waitTicks = 10;
+					com.sbrat.core.ChatWaypoints.onChat("Party > [MVP+] Bob: x: 10, y: 70, z: -5 Inquisitor here!");
+					mc.setScreenAndShow(new com.sbrat.core.WaypointsScreen(null));
+					waitTicks = 5;
 				}
 				case 7 -> {
+					if (wpStep == 0) {
+						check("waypoints screen chat tab renders", mc.gui.screen() instanceof com.sbrat.core.WaypointsScreen ws
+								&& ws.tab() == 0, String.valueOf(mc.gui.screen()));
+						if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "waypoints-chat");
+						if (mc.gui.screen() instanceof com.sbrat.core.WaypointsScreen ws) ws.showTab(1);
+						wpStep = 1;
+						step--;
+						waitTicks = 4;
+						return;
+					}
+					if (wpStep == 1) {
+						check("waypoints screen saved tab renders", mc.gui.screen() instanceof com.sbrat.core.WaypointsScreen ws
+								&& ws.tab() == 1, String.valueOf(mc.gui.screen()));
+						if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "waypoints-saved");
+						if (mc.gui.screen() instanceof com.sbrat.core.WaypointsScreen ws) ws.showTab(0);
+						com.sbrat.core.ChatWaypoints.clear();
+						mc.setScreenAndShow(new HudEditorScreen(null));
+						wpStep = 2;
+						step--;
+						waitTicks = 10;
+						return;
+					}
 					if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "hud-editor");
 					check("HUD editor opens", mc.gui.screen() instanceof HudEditorScreen, String.valueOf(mc.gui.screen()));
 					mc.setScreenAndShow(null);
@@ -283,6 +307,53 @@ public final class SelfTest {
 		java.nio.file.Files.deleteIfExists(dir);
 		if (!ok) SkyTools.LOGGER.warn("Helper test output: {}", out);
 		return ok;
+	}
+
+	private static void chatWaypointTests() {
+		SkyToolsConfig.Chat cc = SkyToolsConfig.get().chat;
+		com.sbrat.core.ChatWaypoints.clear();
+		check("chat waypoint from party with label", () -> {
+			var e = com.sbrat.core.ChatWaypoints.onChat("Party > [MVP+] Bob: x: 10, y: 70, z: -5 Inquisitor here!");
+			return e != null && e.source == com.sbrat.core.ChatWaypoints.Source.PARTY && e.pos.getX() == 10
+					&& e.label().equals("Bob · Inquisitor here!");
+		});
+		check("same spot updates instead of stacking", () -> {
+			com.sbrat.core.ChatWaypoints.onChat("Party > Alice: x: 11, y: 70, z: -4");
+			var all = com.sbrat.core.ChatWaypoints.all();
+			return all.size() == 1 && all.get(0).sender.equals("Alice");
+		});
+		check("chat waypoint source switches", () -> {
+			cc.chatWaypointsFromGuild = false;
+			boolean blocked = com.sbrat.core.ChatWaypoints.onChat("Guild > Carl: x: 500, y: 70, z: 500") == null;
+			cc.chatWaypointsFromGuild = true;
+			boolean allowed = com.sbrat.core.ChatWaypoints.onChat("Guild > Carl: x: 500, y: 70, z: 500") != null;
+			boolean ownDm = com.sbrat.core.ChatWaypoints.onChat("To Carl: x: 1, y: 2, z: 3") == null;
+			return blocked && allowed && ownDm;
+		});
+		check("chat waypoint keywords", () -> {
+			cc.chatWaypointKeywords = new ArrayList<>(List.of("inquis", "corpse"));
+			boolean skip = com.sbrat.core.ChatWaypoints.onChat("[287] Dan: x: 900, y: 70, z: 900 come here") == null;
+			boolean hit = com.sbrat.core.ChatWaypoints.onChat("[287] Dan: x: 900, y: 70, z: 900 INQUIS!!") != null;
+			cc.chatWaypointKeywords = new ArrayList<>();
+			return skip && hit;
+		});
+		check("chat waypoint hide, keep, delete", () -> {
+			var list = com.sbrat.core.ChatWaypoints.all();
+			int before = list.size();
+			var first = list.get(0);
+			com.sbrat.core.ChatWaypoints.toggleHidden(first.id);
+			boolean hidden = com.sbrat.core.ChatWaypoints.all().get(0).hidden;
+			int saved = com.sbrat.core.Waypoints.forCurrentIsland().size();
+			com.sbrat.core.ChatWaypoints.save(first.id);
+			boolean kept = com.sbrat.core.Waypoints.forCurrentIsland().size() == saved + 1
+					&& com.sbrat.core.ChatWaypoints.all().size() == before - 1;
+			com.sbrat.core.Waypoints.removeAt(com.sbrat.core.Waypoints.forCurrentIsland().size() - 1);
+			var next = com.sbrat.core.ChatWaypoints.all().get(0);
+			com.sbrat.core.ChatWaypoints.remove(next.id);
+			boolean deleted = com.sbrat.core.ChatWaypoints.all().size() == before - 2;
+			com.sbrat.core.ChatWaypoints.clear();
+			return hidden && kept && deleted;
+		});
 	}
 
 	private static boolean swapTest() throws java.io.IOException {
@@ -558,8 +629,32 @@ public final class SelfTest {
 
 		check("alias f7", () -> ClientSendMessageEvents.MODIFY_COMMAND.invoker().modifySendCommandMessage("f7")
 				.equals("joininstance catacombs_floor_seven"));
-		check("alias pt", () -> ClientSendMessageEvents.MODIFY_COMMAND.invoker().modifySendCommandMessage("pt Bob")
-				.equals("party transfer Bob"));
+		check("/pt left alone for Hypixel's playtime", () -> ClientSendMessageEvents.MODIFY_COMMAND.invoker().modifySendCommandMessage("pt")
+				.equals("pt") && SkyToolsConfig.get().misc.commandAliases.stream().noneMatch(a -> a.replace(" ", "").startsWith("pt=")));
+		check("party !pt variations transfer", () -> "party transfer Bob".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > [MVP+] Bob: !pt", "Me"))
+				&& "party transfer Bob".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > [MVP+] Bob: !PT", "Me"))
+				&& "party transfer Bob".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > Bob: !Ptme", "Me"))
+				&& "party transfer Bob".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > [VIP] Bob ♲: !transfer", "Me")));
+		check("party !w variations warp", () -> "party warp".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > [MVP+] Bob: !w", "Me"))
+				&& "party warp".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > Bob: !W", "Me"))
+				&& "party warp".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > Bob: !warp", "Me")));
+		check("party commands only from others in party", () -> com.sbrat.feature.chat.PartyCommands.commandFor("Guild > Bob: !pt", "Me") == null
+				&& com.sbrat.feature.chat.PartyCommands.commandFor("[287] Bob: !pt", "Me") == null
+				&& com.sbrat.feature.chat.PartyCommands.commandFor("From Bob: !pt", "Me") == null
+				&& com.sbrat.feature.chat.PartyCommands.commandFor("Party > [MVP+] Me: !pt", "Me") == null
+				&& com.sbrat.feature.chat.PartyCommands.commandFor("Party > Bob: please !pt me", "Me") == null
+				&& com.sbrat.feature.chat.PartyCommands.commandFor("Party > Bob: !ptt", "Me") == null);
+		check("party commands respect settings", () -> {
+			SkyToolsConfig.Chat cc = SkyToolsConfig.get().chat;
+			cc.partyCommandWarp = false;
+			boolean warpOff = com.sbrat.feature.chat.PartyCommands.commandFor("Party > Bob: !w", "Me") == null;
+			cc.partyCommandWarp = true;
+			cc.partyCommands = false;
+			boolean allOff = com.sbrat.feature.chat.PartyCommands.commandFor("Party > Bob: !pt", "Me") == null;
+			cc.partyCommands = true;
+			return warpOff && allOff;
+		});
+		chatWaypointTests();
 		check("non-alias untouched", () -> ClientSendMessageEvents.MODIFY_COMMAND.invoker().modifySendCommandMessage("warp hub")
 				.equals("warp hub"));
 

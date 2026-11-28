@@ -2,6 +2,33 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.4.0
+
+### New
+- **Waypoint manager** (`/sbr waypoints`, or Settings › Misc › Manage waypoints).
+  - **Chat tab:** every coordinate posted in chat, with who posted it and the text next to it
+    ("Bob · Inquisitor here!"), distance and age. Click a row to hide or show it, ★ to keep it as a
+    saved waypoint, ✕ to delete it, or Clear all.
+  - **Saved tab:** your own waypoints on this island. Add one by name at your position ("Here") or at
+    typed X / Y / Z, and delete any.
+- **Smart chat waypoints:**
+  - Pick which chats count: all chat, party, guild, co-op, private.
+  - Optional "only if it mentions" keywords (e.g. `inquis, corpse`).
+  - The same spot posted twice updates one entry instead of stacking.
+  - Only shown on the island where it was posted, and removed once you reach it.
+  - Adjustable lifetime (default 3 minutes).
+- **Party commands:** when someone in your party types `!pt` (or `!PT`, `!ptme`, `!transfer`...) the
+  party is transferred to them; `!w` (or `!W`, `!warp`, `!pw`...) runs `/party warp`. Party chat only,
+  never your own messages, and the whole message has to be the command. Toggles in Settings › Chat ›
+  Party commands.
+
+### Changed
+- **`/pt` is Hypixel's playtime command again.** The old `/pt = party transfer` alias is removed,
+  including from existing settings.
+- Auto tip no longer has an interval setting: it's always every 15 minutes, lined up with booster waves.
+- The Dwarven Village emissaries are labelled "Dwarven Village (west)" and "(east)" (one was wrongly
+  called "Forge").
+
 ## 0.3.1
 
 ### Changed

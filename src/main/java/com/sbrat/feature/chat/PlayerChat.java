@@ -2,13 +2,12 @@ package com.sbrat.feature.chat;
 
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.ChatBus;
+import com.sbrat.core.ChatWaypoints;
 import com.sbrat.core.Notify;
-import com.sbrat.core.Waypoints;
 import com.sbrat.util.SkyblockState;
 import com.sbrat.util.Text;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
@@ -24,8 +23,6 @@ public final class PlayerChat {
 	/** The same prefix in raw text, allowing colour codes around the digits. */
 	private static final Pattern LEVEL_PREFIX_RAW =
 			Pattern.compile("^(?:§[0-9a-fk-or])*\\[(?:§[0-9a-fk-or])*\\d{1,3}(?:§[0-9a-fk-or])*](?:§[0-9a-fk-or])* ");
-	private static final Pattern COORDS = Pattern.compile(
-			"x:? ?(-?\\d{1,7})(?:\\.\\d+)?,? ?y:? ?(-?\\d{1,4})(?:\\.\\d+)?,? ?z:? ?(-?\\d{1,7})", Pattern.CASE_INSENSITIVE);
 	private static final Pattern DM_FROM = Pattern.compile("^From (?:\\[[^\\]]+] )?(\\w{1,16}): ");
 	private static final Pattern NAME = Pattern.compile("^\\w{1,16}$");
 
@@ -59,16 +56,7 @@ public final class PlayerChat {
 		Matcher dm = DM_FROM.matcher(plain);
 		if (dm.find()) lastMessager = dm.group(1);
 
-		if (config.coordsToWaypoint) {
-			String sender = sender(plain);
-			if (!sender.isEmpty()) {
-				Matcher m = COORDS.matcher(plain.substring(plain.indexOf(": ") + 2));
-				if (m.find()) {
-					BlockPos pos = new BlockPos(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3)));
-					Waypoints.addTemporary(sender, pos, 0x55FFFF, config.coordsWaypointSeconds);
-				}
-			}
-		}
+		if (config.coordsToWaypoint) ChatWaypoints.onChat(plain);
 	}
 
 	private static Component modify(Component message, String plain) {

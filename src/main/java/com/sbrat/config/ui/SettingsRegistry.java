@@ -10,6 +10,7 @@ import com.sbrat.config.ui.Setting.Slider;
 import com.sbrat.config.ui.Setting.StringList;
 import com.sbrat.config.ui.Setting.Toggle;
 import com.sbrat.core.HudEditorScreen;
+import com.sbrat.core.WaypointsScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 
@@ -93,11 +94,15 @@ public final class SettingsRegistry {
 						t("Official wiki", "Wiki lookup (F4 / /wiki) uses wiki.hypixel.net. Off: the fandom wiki.", c -> c.items.wikiOfficial, (c, v) -> c.items.wikiOfficial = v))));
 
 		Toggle filter = t("Spam filter", "Master switch for the filters below. Only active on Hypixel.", c -> c.chat.filterEnabled, (c, v) -> c.chat.filterEnabled = v);
-		out.add(cat("Chat", "✉", "Channel buttons, colored tags, spam filters and chat rules.",
+		Toggle partyCmds = t("Party commands", "Let people in your party use ! commands in party chat (you need to be party leader).", c -> c.chat.partyCommands, (c, v) -> c.chat.partyCommands = v);
+		out.add(cat("Chat", "✉", "Channel buttons, colored tags, party commands, spam filters and chat rules.",
 				sec("Channels", "",
 						t("Channel buttons", "All / Party / Guild / Co-op / Officer buttons above the chat box. Click to switch.", c -> c.chat.channelButtons, (c, v) -> c.chat.channelButtons = v),
 						t("Colored channel tags", "A colored bar in front of party, guild, co-op, officer and private messages.", c -> c.chat.channelTags, (c, v) -> c.chat.channelTags = v),
 						t("Ctrl+click to copy", "Hold Ctrl and click a chat message to copy it (also /sbr copy).", c -> c.chat.copyOnClick, (c, v) -> c.chat.copyOnClick = v)),
+				master("Party commands", "Only from party chat, never your own messages.", partyCmds,
+						t("!pt transfers the party", "!pt, !PT, !ptme, !transfer... from a party member: /party transfer to them.", c -> c.chat.partyCommandTransfer, (c, v) -> c.chat.partyCommandTransfer = v),
+						t("!w warps the party", "!w, !W, !warp, !pw... from a party member: /party warp.", c -> c.chat.partyCommandWarp, (c, v) -> c.chat.partyCommandWarp = v)),
 				master("Spam filter", "Hide common Hypixel spam.", filter,
 						t("Lobby joins", "\"X joined the lobby!\" and similar.", c -> c.chat.hideLobbyJoins, (c, v) -> c.chat.hideLobbyJoins = v),
 						t("Watchdog", "Watchdog and staff ban statistics.", c -> c.chat.hideWatchdog, (c, v) -> c.chat.hideWatchdog = v),
@@ -174,20 +179,30 @@ public final class SettingsRegistry {
 
 		Toggle tip = t("Auto tip", "Runs /tip all on a timer while on Hypixel.", c -> c.misc.autoTip, (c, v) -> c.misc.autoTip = v);
 		Toggle wp = t("Waypoints", "Show saved, chat and mining waypoints.", c -> c.misc.waypoints, (c, v) -> c.misc.waypoints = v);
+		Toggle chatWp = t("Chat waypoints", "Coordinates posted in chat become waypoints you can manage in /sbr waypoints.", c -> c.chat.coordsToWaypoint, (c, v) -> c.chat.coordsToWaypoint = v);
 		out.add(cat("Misc", "⚙", "Auto tip, waypoints, safety, commands and updates.",
-				master("Auto tip", "Boosters come in 15-minute waves, so every 15 minutes is the best rate.", tip,
-						s("Interval", "Time between /tip all.", 15, 60, 15, v -> v + " min",
-								c -> c.misc.autoTipIntervalMinutes, (c, v) -> c.misc.autoTipIntervalMinutes = v),
+				master("Auto tip", "Every 15 minutes, the best rate (boosters come in 15-minute waves).", tip,
 						t("Line up with booster waves", "Tip at :00 / :15 / :30 / :45 (+30s) so every new booster is caught.", c -> c.misc.autoTipAligned, (c, v) -> c.misc.autoTipAligned = v),
 						t("Hide tip replies", "Hide Hypixel's reply to the automatic /tip all.", c -> c.misc.hideTipMessages, (c, v) -> c.misc.hideTipMessages = v)),
 				master("Waypoints & players", "", wp,
+						new Action("Manage waypoints", "Your chat and saved waypoints: hide, keep, delete or add your own (/sbr waypoints).", "Open",
+								s -> Minecraft.getInstance().setScreenAndShow(new WaypointsScreen(s))),
 						t("Through walls", "Draw waypoints on top of everything.", c -> c.misc.waypointsThroughWalls, (c, v) -> c.misc.waypointsThroughWalls = v),
 						s("Waypoint text size", "How big waypoint labels are. They also shrink as you walk up to them.", 50, 200, 10, v -> v + "%",
 								c -> c.misc.waypointTextScale, (c, v) -> c.misc.waypointTextScale = v),
-						t("Coordinates → waypoint", "When someone posts coordinates a temporary waypoint appears.", c -> c.chat.coordsToWaypoint, (c, v) -> c.chat.coordsToWaypoint = v),
-						s("Chat waypoint time", "How long coordinate waypoints stay.", 10, 600, 10, v -> v + "s",
-								c -> c.chat.coordsWaypointSeconds, (c, v) -> c.chat.coordsWaypointSeconds = v),
 						t("Highlight marked players", "Outline players you marked with /sbr mark.", c -> c.misc.markedPlayersHighlight, (c, v) -> c.misc.markedPlayersHighlight = v)),
+				master("Chat waypoints", "Coordinates people post in chat.", chatWp,
+						t("From all chat", "Coordinates from public chat.", c -> c.chat.chatWaypointsFromAll, (c, v) -> c.chat.chatWaypointsFromAll = v),
+						t("From party", "Coordinates from party chat.", c -> c.chat.chatWaypointsFromParty, (c, v) -> c.chat.chatWaypointsFromParty = v),
+						t("From guild", "Coordinates from guild and officer chat.", c -> c.chat.chatWaypointsFromGuild, (c, v) -> c.chat.chatWaypointsFromGuild = v),
+						t("From co-op", "Coordinates from co-op chat.", c -> c.chat.chatWaypointsFromCoop, (c, v) -> c.chat.chatWaypointsFromCoop = v),
+						t("From private messages", "Coordinates someone /msg'd you.", c -> c.chat.chatWaypointsFromPrivate, (c, v) -> c.chat.chatWaypointsFromPrivate = v),
+						l("Only if it mentions", "Only make a waypoint when the message contains one of these words (e.g. inquis, corpse). Empty = any message with coordinates.",
+								c -> c.chat.chatWaypointKeywords, (c, v) -> c.chat.chatWaypointKeywords = v, "inquis"),
+						s("Keep for", "How long a chat waypoint stays.", 30, 1800, 30, v -> v < 60 ? v + "s" : v % 60 == 0 ? v / 60 + " min" : v / 60 + "m " + v % 60 + "s",
+								c -> c.chat.coordsWaypointSeconds, (c, v) -> c.chat.coordsWaypointSeconds = v),
+						t("Remove when reached", "Delete it once you're standing at it.", c -> c.chat.chatWaypointsRemoveOnArrival, (c, v) -> c.chat.chatWaypointsRemoveOnArrival = v),
+						t("Only on the island it was posted", "A Hub waypoint won't show on your island, and so on.", c -> c.chat.chatWaypointsSameIsland, (c, v) -> c.chat.chatWaypointsSameIsland = v)),
 				sec("Safety", "",
 						t("Scam warnings", "Flag chat links and \"free coins / claim reward\" scam phrases from other players.", c -> c.misc.scamWarnings, (c, v) -> c.misc.scamWarnings = v),
 						t("Fire sale notifications", "Chat message when a fire sale starts.", c -> c.misc.fireSaleNotify, (c, v) -> c.misc.fireSaleNotify = v)),

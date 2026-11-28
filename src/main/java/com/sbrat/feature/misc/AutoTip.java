@@ -37,6 +37,8 @@ public final class AutoTip {
 		return Math.max(0, dueAt(config) - System.currentTimeMillis());
 	}
 
+	/** Fixed: every 15 minutes is the best rate, so it isn't a setting. */
+	private static final int INTERVAL_MINUTES = 15;
 	/** Boosters on Hypixel start in 15-minute waves; tipping just after each wave catches all of them. */
 	private static final long WAVE_MS = 15 * 60_000L;
 	private static final long WAVE_OFFSET_MS = 30_000L;
@@ -46,7 +48,7 @@ public final class AutoTip {
 			// First tip a short while after joining (catches the boosters that are already running).
 			return (joinedAt == 0 ? System.currentTimeMillis() : joinedAt) + FIRST_TIP_DELAY_MS;
 		}
-		return nextTipAfter(lastTipSentAt, config.autoTipIntervalMinutes, config.autoTipAligned);
+		return nextTipAfter(lastTipSentAt, INTERVAL_MINUTES, config.autoTipAligned);
 	}
 
 	/**

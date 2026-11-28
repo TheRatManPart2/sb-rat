@@ -134,7 +134,9 @@ public final class Commands {
 				.then(literal("marks").executes(c -> ok(() ->
 						Notify.chat("Marked players: " + (SkyToolsConfig.get().markedPlayers.isEmpty()
 								? "none" : String.join(", ", SkyToolsConfig.get().markedPlayers))))))
+				.then(literal("waypoints").executes(c -> ok(() -> openLater(com.sbrat.core.WaypointsScreen::new))))
 				.then(literal("waypoint")
+						.executes(c -> ok(() -> openLater(com.sbrat.core.WaypointsScreen::new)))
 						.then(literal("add").then(argument("name", StringArgumentType.greedyString())
 								.executes(c -> ok(() -> addWaypoint(StringArgumentType.getString(c, "name"))))))
 						.then(literal("remove").then(argument("name", StringArgumentType.greedyString())
@@ -196,7 +198,8 @@ public final class Commands {
 		String[] lines = {
 				"/sbrat - settings", "/sbrat hud - move HUD boxes", "/sbrat price <item>",
 				"/sbrat bzflips [count]", "/sbrat calc <expression>", "/sbrat sendcoords [party]",
-				"/sbrat waypoint add|remove|clear|list", "/sbrat mark <player>", "/sbrat marks",
+				"/sbrat waypoints - manage chat and saved waypoints", "/sbrat waypoint add|remove|clear|list",
+				"/sbrat mark <player>", "/sbrat marks",
 				"/sbrat mayor", "/sbrat refresh", "/sbrat reload", "/pv [player] - profile viewer",
 				"/sbrat copy [n] - copy a recent chat message (or Ctrl+click one)",
 				"/sbrat pvbackend <url> - profile viewer server (owner)", "/wiki <term>", "/rboop"};

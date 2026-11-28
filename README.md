@@ -39,8 +39,9 @@ Features are inspired by SkyHanni, Skyblocker, SkyOcean, Coflnet and Autotip, bu
   menu items — or anywhere while holding Shift).
 - **Chat**: All / Party / Guild / Co-op / Officer buttons when chat is open, colored channel tags, filter with
   15 toggleable categories, your own filter regexes, custom chat rules (hide / title / sound / replace), hide
-  SkyBlock level, rare drop titles, server restart warning, marked players, coordinates → waypoint, Ctrl+click
-  to copy, `/rboop`, command aliases (`/f7`, `/m7`, `/t5`, `/pt`, ...).
+  SkyBlock level, rare drop titles, server restart warning, marked players, Ctrl+click to copy, `/rboop`,
+  command aliases (`/f7`, `/m7`, `/t5`, ...), and party commands: party members type `!pt` to get the party
+  transferred to them or `!w` to warp it (toggleable).
 - **Items**: slot text (pet level, minion tier, book level, dungeon stars, skill/collection levels), rarity
   border, scrollable tooltips (name pinned on top, Shift scrolls faster), Ctrl+F inventory search, F4 wiki lookup.
 - **HUD** (move and resize everything with `/sbr hud`): custom scoreboard (K / M / B / T money), status,
@@ -48,8 +49,11 @@ Features are inspired by SkyHanni, Skyblocker, SkyOcean, Coflnet and Autotip, bu
   tracker, pet, calendar & events, mayor, clock, yaw/pitch, custom text, tab-list widgets, fishing timer.
 - **Mining**: commission tracker with a "done" alert; Dwarven Mines waypoints for the areas your commissions
   need, the Emissaries, and Glacite Tunnels gemstone spots.
+- **Waypoints** (`/sbr waypoints`): coordinates posted in chat become a list you manage — pick which chats
+  count, optional keywords, hide / keep / delete each one; they update instead of stacking, only show on the
+  island they were posted on, and vanish when you arrive. Plus your own saved waypoints per island.
 - **Misc**: auto tip (off by default; every 15 minutes, lined up with Hypixel's booster waves), fire sale
-  notifications, waypoints per island, SkyBlock calendar with event reminders.
+  notifications, SkyBlock calendar with event reminders.
 - **Profile viewer** (`/pv [player]`): overview and net worth, skills, dungeons, slayers, inventory, ender chest,
   backpacks, wardrobe, accessories, pets, vault. Needs your own Hypixel API key (below).
 
@@ -92,6 +96,7 @@ Hypixel's limit however many people use the mod.
 | `/sbrat bzflips [count]` | Best bazaar order flips right now |
 | `/sbrat calc <expr>` | Calculator, understands `k`/`m`/`b` (`1.5m*64`) |
 | `/sbrat sendcoords [party]` | Post your coordinates |
+| `/sbrat waypoints` | Manage chat and saved waypoints |
 | `/sbrat waypoint add/remove/clear/list` | Waypoints on the current island |
 | `/sbrat mark <player>` / `marks` | Mark players (star in chat, outline in world) |
 | `/sbrat mayor` | Current mayor and minister |
