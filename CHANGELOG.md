@@ -23,11 +23,14 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   away). They no longer shrink up close. The size slider still works.
 - **Dwarven Mines waypoints:** every commission area is always shown in **yellow**. The areas your
   current commissions need are **green**, and so are the Emissaries when you have one to claim.
-- **More accurate commission tracker:**
-  - Completions are counted from the tab list, so no double counts with chat.
-  - A chat-only completion still counts if the tab list misses it.
-  - `100%` counts as done straight away.
-  - Counts like `120/250` are read correctly.
+- **Commission tracker fixed and more accurate:**
+  - Completed commissions are counted again. SB-Rat was looking for the wrong chat wording; it now
+    matches Hypixel's real "*Name* Commission Complete! Visit the King…" message.
+  - A finished commission shows **DONE** (and its waypoint updates) the moment that message
+    arrives, instead of waiting for the tab list.
+  - Each completion is counted exactly once, whether chat or the tab list reports it first.
+  - The box only shows on mining islands, and an old list is cleared instead of showing stale numbers.
+  - `100%` counts as done; counts like `120/250` are read correctly.
 
 ## 0.5.0
 

@@ -45,7 +45,11 @@ import java.util.regex.Pattern;
 public final class Commissions {
 	/** "Mithril Miner: 45%", "Goblin Slayer: DONE", "Ice Walker Slayer: 3/10". */
 	private static final Pattern LINE = Pattern.compile("^(.+?):\\s*(DONE|[\\d.]+%|\\d+/\\d+)$");
-	private static final Pattern COMPLETE = Pattern.compile("(?i)^\\s*COMMISSION COMPLETE!");
+	/**
+	 * Hypixel's message when you finish one: "MITHRIL MINER Commission Complete! Visit the King to claim your
+	 * rewards!" (name first). The older "COMMISSION COMPLETE!" wording is accepted too.
+	 */
+	private static final Pattern COMPLETE = Pattern.compile("(?i)^\\s*(?:(.+?) )?commission complete!(?: visit the king.*)?$");
 
 	public record Commission(String name, String progress, double fraction, boolean done) {}
 
@@ -98,9 +102,12 @@ public final class Commissions {
 	private static final Map<String, Boolean> lastDone = new HashMap<>();
 	private static int completedThisSession;
 	private static int tick;
-	/** A "COMMISSION COMPLETE!" chat line we haven't matched to a tab change yet (0 = none). */
-	private static long chatCompleteAt;
-	private static long lastTabCompleteAt;
+	/** Commission name (lower case) -> when its completion was counted, so chat + tab never count it twice. */
+	private static final Map<String, Long> countedAt = new HashMap<>();
+	/** Updates in a row where a mining island's tab list had no Commissions section. */
+	private static int missingReads;
+	private static final java.util.Set<String> MINING_AREAS = java.util.Set.of(
+			"dwarven mines", "crystal hollows", "mineshaft", "glacite mineshafts", "glacite tunnels");
 
 	/** Exact "current/required" read from the Commissions menu, by commission name. */
 	private record Exact(int current, int required, long at) {}
@@ -115,9 +122,8 @@ public final class Commissions {
 	public static void init() {
 		HudManager.add(new Hud());
 		ChatBus.onChat((message, plain) -> {
-			long now = System.currentTimeMillis();
-			// Ignore the chat line if the tab list already reported this completion.
-			if (COMPLETE.matcher(plain).find() && now - lastTabCompleteAt > 15_000) chatCompleteAt = now;
+			String name = completedName(plain);
+			if (name != null) onCompleted(name, true);
 		});
 		// Learn exact amounts whenever the Commissions menu is open (Emissary or /hotm → Commissions).
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
@@ -235,11 +241,58 @@ public final class Commissions {
 	public static void tick(Minecraft mc) {
 		if (mc.player == null || !SkyblockState.inSkyblock()) return;
 		if (++tick % 10 == 0) update();
-		// A completion seen only in chat (tab list hidden or not updated): count it after 10 s.
-		if (chatCompleteAt != 0 && System.currentTimeMillis() - chatCompleteAt > 10_000) {
-			chatCompleteAt = 0;
-			completedThisSession++;
+	}
+
+	/**
+	 * The commission a chat line says you just finished ("" if the line doesn't name it), or null if the
+	 * line isn't a completion. Player chat never counts. Public for the self-test.
+	 */
+	public static String completedName(String plain) {
+		if (plain.contains(": ")) return null; // someone typing it in chat
+		Matcher m = COMPLETE.matcher(plain.trim());
+		if (!m.matches()) return null;
+		return m.group(1) == null ? "" : m.group(1).trim();
+	}
+
+	/**
+	 * A commission was finished — seen in chat (instantly) or as DONE in the tab list (a few seconds later).
+	 * Counted once either way, and marked DONE right away so the box and waypoints update immediately.
+	 */
+	static void onCompleted(String chatOrTabName, boolean fromChat) {
+		long now = System.currentTimeMillis();
+		Commission match = null;
+		for (Commission c : current) {
+			if (!chatOrTabName.isEmpty() && c.name().equalsIgnoreCase(chatOrTabName)) match = c;
 		}
+		// Chat without a recognisable name: the one closest to finishing is the one that just completed.
+		if (match == null && fromChat) {
+			for (Commission c : current) if (!c.done() && (match == null || c.fraction() > match.fraction())) match = c;
+		}
+		String key = (match != null ? match.name() : chatOrTabName).toLowerCase(Locale.ROOT);
+		Long last = countedAt.get(key);
+		if (last != null && now - last < 60_000) return; // already counted from the other source
+		countedAt.put(key, now);
+		completedThisSession++;
+		if (match != null) {
+			String doneName = match.name();
+			List<Commission> updated = new ArrayList<>();
+			for (Commission c : current) {
+				updated.add(c.name().equals(doneName) ? new Commission(c.name(), "DONE", 1, true) : c);
+			}
+			current = List.copyOf(updated);
+			lastDone.put(doneName, true);
+		}
+		if (SkyToolsConfig.get().mining.commissionDoneAlert) {
+			String shown = match != null ? match.name() : chatOrTabName.isEmpty() ? "Commission" : chatOrTabName;
+			Notify.title(Component.literal("Commission done!").withStyle(ChatFormatting.GREEN),
+					Component.literal(shown + " · claim it at an Emissary").withStyle(ChatFormatting.GRAY), 50);
+			Notify.sound(SoundEvents.PLAYER_LEVELUP, 1.6f);
+		}
+	}
+
+	/** True on islands where commissions exist (and the tab list should show them). */
+	static boolean inMiningArea() {
+		return SkyblockState.inSkyblock() && MINING_AREAS.contains(SkyblockState.area().toLowerCase(Locale.ROOT));
 	}
 
 	/** Called every frame from {@link com.sbrat.core.WorldOverlays}. */
@@ -249,25 +302,43 @@ public final class Commissions {
 	}
 
 	private static void update() {
-		List<Commission> parsed = parse(TabList.widget("Commissions"));
-		if (parsed.isEmpty()) return; // keep the last known list while the tab is briefly empty
-		boolean firstRead = lastDone.isEmpty();
-		for (Commission c : parsed) {
-			Boolean was = lastDone.put(c.name(), c.done());
-			if (!firstRead && c.done() && Boolean.FALSE.equals(was)) {
-				// Counted from the tab list (reliable); a matching chat line within the last 10 s is the same one.
-				completedThisSession++;
-				chatCompleteAt = 0;
-				lastTabCompleteAt = System.currentTimeMillis();
-				if (SkyToolsConfig.get().mining.commissionDoneAlert) {
-					Notify.title(Component.literal("Commission done!").withStyle(ChatFormatting.GREEN),
-							Component.literal(c.name() + " · claim it at an Emissary").withStyle(ChatFormatting.GRAY), 50);
-					Notify.sound(SoundEvents.PLAYER_LEVELUP, 1.6f);
-				}
-			}
+		apply(parse(TabList.widget("Commissions")), inMiningArea());
+	}
+
+	/** Takes a fresh read of the tab list's commissions. Public for the self-test. */
+	public static void apply(List<Commission> parsed, boolean onMiningIsland) {
+		if (parsed.isEmpty()) {
+			// A missing section for ~3 s on a mining island means nothing to show: drop the old list instead of
+			// showing stale numbers. Elsewhere the list is just kept for when you come back.
+			if (onMiningIsland && ++missingReads >= 6) current = List.of();
+			return;
 		}
-		lastDone.keySet().retainAll(parsed.stream().map(Commission::name).toList());
-		current = parsed;
+		missingReads = 0;
+		long now = System.currentTimeMillis();
+		boolean firstRead = lastDone.isEmpty();
+		List<Commission> merged = new ArrayList<>();
+		for (Commission c : parsed) {
+			Boolean was = lastDone.get(c.name());
+			if (!firstRead && c.done() && Boolean.FALSE.equals(was)) onCompleted(c.name(), false); // counted once, chat or tab
+			// Chat already said it's done but the tab list hasn't caught up: keep showing DONE.
+			Long counted = countedAt.get(c.name().toLowerCase(Locale.ROOT));
+			if (!c.done() && Boolean.TRUE.equals(was) && counted != null && now - counted < 60_000 && c.fraction() >= 0.9) {
+				c = new Commission(c.name(), "DONE", 1, true);
+			}
+			lastDone.put(c.name(), c.done());
+			merged.add(c);
+		}
+		lastDone.keySet().retainAll(merged.stream().map(Commission::name).toList());
+		current = List.copyOf(merged);
+	}
+
+	/** Self-test only: start from a clean slate. */
+	public static void resetForTest() {
+		current = List.of();
+		lastDone.clear();
+		countedAt.clear();
+		completedThisSession = 0;
+		missingReads = 0;
 	}
 
 	/** Every Dwarven Mines waypoint is yellow; the ones you need right now (an active commission's area,
@@ -345,7 +416,7 @@ public final class Commissions {
 		Hud() { super("commissions", "Commissions", 4, 96); }
 
 		@Override public boolean enabled() { return SkyToolsConfig.get().hud.commissions; }
-		@Override public boolean visible() { return SkyblockState.inSkyblock() && !current.isEmpty(); }
+		@Override public boolean visible() { return inMiningArea() && !current.isEmpty(); }
 
 		/** Top-right corner, above the scoreboard — or under the Crystal Hollows map when that's showing. */
 		@Override

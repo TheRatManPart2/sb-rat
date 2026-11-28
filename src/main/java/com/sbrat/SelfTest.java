@@ -680,6 +680,36 @@ public final class SelfTest {
 		check("filter: blocks in the way hidden", () -> chat("§cThere are blocks in the way!") == null);
 		check("filter: ability damage hidden", () -> chat("§7Your Implosion hit §c3 §7enemies for §c1,234,567 §7damage.") == null);
 		check("filter: player chat kept", () -> chat("[287] [MVP+] Steve: hello") != null);
+		check("commission complete message recognised", () ->
+				"MITHRIL MINER".equals(com.sbrat.feature.mining.Commissions.completedName("MITHRIL MINER Commission Complete! Visit the King to claim your rewards!"))
+						&& "".equals(com.sbrat.feature.mining.Commissions.completedName("COMMISSION COMPLETE!"))
+						&& com.sbrat.feature.mining.Commissions.completedName("[287] Bob: Commission Complete!") == null
+						&& com.sbrat.feature.mining.Commissions.completedName("Mithril Miner: 45%") == null);
+		check("commission completions counted exactly once", () -> {
+			var C = com.sbrat.feature.mining.Commissions.class;
+			com.sbrat.feature.mining.Commissions.resetForTest();
+			com.sbrat.feature.mining.Commissions.apply(com.sbrat.feature.mining.Commissions.parse(
+					List.of("Commissions:", "Mithril Miner: 95%", "Goblin Slayer: 10%")), true);
+			// chat says Mithril Miner is done before the tab list knows
+			chat("MITHRIL MINER Commission Complete! Visit the King to claim your rewards!");
+			boolean instant = com.sbrat.feature.mining.Commissions.completedThisSession() == 1
+					&& com.sbrat.feature.mining.Commissions.current().get(0).done();
+			// tab still lagging, then catching up: no extra count, stays DONE
+			com.sbrat.feature.mining.Commissions.apply(com.sbrat.feature.mining.Commissions.parse(
+					List.of("Commissions:", "Mithril Miner: 97%", "Goblin Slayer: 40%")), true);
+			boolean stillDone = com.sbrat.feature.mining.Commissions.current().get(0).done();
+			com.sbrat.feature.mining.Commissions.apply(com.sbrat.feature.mining.Commissions.parse(
+					List.of("Commissions:", "Mithril Miner: DONE", "Goblin Slayer: 40%")), true);
+			// Goblin Slayer finishes and only the tab list says so
+			com.sbrat.feature.mining.Commissions.apply(com.sbrat.feature.mining.Commissions.parse(
+					List.of("Commissions:", "Mithril Miner: DONE", "Goblin Slayer: DONE")), true);
+			boolean two = com.sbrat.feature.mining.Commissions.completedThisSession() == 2;
+			// leaving the commission section empty on a mining island clears the stale list
+			for (int i = 0; i < 6; i++) com.sbrat.feature.mining.Commissions.apply(List.of(), true);
+			boolean cleared = com.sbrat.feature.mining.Commissions.current().isEmpty();
+			com.sbrat.feature.mining.Commissions.resetForTest();
+			return C != null && instant && stillDone && two && cleared;
+		});
 		check("filter: implosion 1 enemy decimal", () -> chat("§7Your Implosion hit §c1 §7enemy for §c188,887.4 §7damage.") == null);
 		check("filter works if Fabric swaps event order", () -> chatModifyFirst("§7Your Implosion hit §c1 §7enemy for §c188,887.4 §7damage.") == null
 				&& chatModifyFirst("[287] [MVP+] Steve: hello") != null && chatModifyFirst("Watchdog has banned 5 players in the last 7 days.") == null);
