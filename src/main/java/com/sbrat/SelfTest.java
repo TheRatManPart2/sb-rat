@@ -48,6 +48,7 @@ public final class SelfTest {
 	private static int waitTicks = 100;
 	private static long priceWaitStart;
 	private static int pvTab;
+	private static int settingsCat;
 
 	private SelfTest() {}
 
@@ -96,19 +97,50 @@ public final class SelfTest {
 					waitTicks = 10;
 				}
 				case 3 -> {
-					check("settings screen opens", mc.gui.screen() != null
+					check("classic settings screen opens", mc.gui.screen() != null
 							&& mc.gui.screen().getClass().getName().contains("yacl"), String.valueOf(mc.gui.screen()));
+					mc.setScreenAndShow(new com.sbrat.config.ui.SettingsScreen(null));
+					waitTicks = 5;
+				}
+				case 4 -> {
+					// Render every category (scrolled to the bottom) once.
+					if (mc.gui.screen() instanceof com.sbrat.config.ui.SettingsScreen s && settingsCat < s.categoryCount()) {
+						if (Boolean.getBoolean("sbrat.screenshots") && settingsCat > 0) shot(mc, "settings-" + (settingsCat - 1));
+						s.showCategory(settingsCat++);
+						step--;
+						waitTicks = 3;
+						return;
+					}
+					check("new settings renders every category", mc.gui.screen() instanceof com.sbrat.config.ui.SettingsScreen
+							&& settingsCat == 7, "categories shown " + settingsCat + ", screen " + mc.gui.screen());
+					if (mc.gui.screen() instanceof com.sbrat.config.ui.SettingsScreen s) s.searchFor("tip");
+					waitTicks = 3;
+				}
+				case 5 -> {
+					check("settings search finds auto tip", mc.gui.screen() instanceof com.sbrat.config.ui.SettingsScreen s
+							&& s.settingRowCount() >= 3, String.valueOf(mc.gui.screen()));
+					com.sbrat.config.ui.Setting.StringList list = null;
+					for (var c : com.sbrat.config.ui.SettingsRegistry.categories())
+						for (var sec : c.sections())
+							for (var st : sec.settings())
+								if (list == null && st instanceof com.sbrat.config.ui.Setting.StringList l) list = l;
+					mc.setScreenAndShow(new com.sbrat.config.ui.ListEditScreen(mc.gui.screen(), list));
+					waitTicks = 5;
+				}
+				case 6 -> {
+					check("list editor opens", mc.gui.screen() instanceof com.sbrat.config.ui.ListEditScreen, String.valueOf(mc.gui.screen()));
 					mc.setScreenAndShow(new HudEditorScreen(null));
 					waitTicks = 10;
 				}
-				case 4 -> {
+				case 7 -> {
+					if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "hud-editor");
 					check("HUD editor opens", mc.gui.screen() instanceof HudEditorScreen, String.valueOf(mc.gui.screen()));
 					mc.setScreenAndShow(null);
 					Prices.refreshAll();
 					ItemRepo.refresh();
 					priceWaitStart = System.currentTimeMillis();
 				}
-				case 5 -> {
+				case 8 -> {
 					boolean loaded = Prices.bazaarCount() > 0 && Prices.binCount() > 0 && ItemRepo.count() > 0;
 					if (!loaded && System.currentTimeMillis() - priceWaitStart < 45_000) {
 						step--;
@@ -119,7 +151,7 @@ public final class SelfTest {
 					Leveling.load();
 					priceWaitStart = System.currentTimeMillis();
 				}
-				case 6 -> {
+				case 9 -> {
 					if (!Leveling.ready() && System.currentTimeMillis() - priceWaitStart < 30_000) {
 						step--;
 						waitTicks = 10;
@@ -128,7 +160,7 @@ public final class SelfTest {
 					pvTests(mc);
 					waitTicks = 10;
 				}
-				case 7 -> {
+				case 10 -> {
 					if (mc.gui.screen() instanceof ProfileViewerScreen pv && pvTab < ProfileViewerScreen.tabCount()) {
 						pv.showTab(pvTab++);
 						step--;
@@ -140,7 +172,7 @@ public final class SelfTest {
 					mc.setScreenAndShow(new ProfileViewerScreen("Notch"));
 					waitTicks = 20;
 				}
-				case 8 -> {
+				case 11 -> {
 					check("profile viewer without key opens", mc.gui.screen() instanceof ProfileViewerScreen, String.valueOf(mc.gui.screen()));
 					mc.setScreenAndShow(null);
 				}
@@ -158,6 +190,10 @@ public final class SelfTest {
 		check("roman", () -> Numbers.roman("XIV") == 14 && Numbers.roman("L") == 50);
 		check("parse", () -> Numbers.parse("1.2k") == 1200 && Numbers.parse("3,456") == 3456);
 		check("coins", () -> Numbers.coins(1_234_567).equals("1.23M"));
+		check("coins K/B/T", () -> Numbers.coins(950).equals("950") && Numbers.coins(12_345).equals("12.3K")
+				&& Numbers.coins(4_560_000_000d).equals("4.56B") && Numbers.coins(2.5e12).equals("2.5T"));
+		check("parse suffix", () -> Numbers.parse("1.5B") == 1.5e9 && Numbers.parse("12.3k") == 12_300);
+		newFeatureTests();
 		check("update isNewer", () -> com.sbrat.feature.misc.UpdateChecker.isNewer("0.2.0", "0.1.0")
 				&& com.sbrat.feature.misc.UpdateChecker.isNewer("v1.0.0", "0.9.9")
 				&& com.sbrat.feature.misc.UpdateChecker.isNewer("1.2.3", "1.2.0")
@@ -204,6 +240,85 @@ public final class SelfTest {
 		runes.putInt("ZAP", 3);
 		rune.put("runes", runes);
 		check("rune price id", () -> SkyblockItems.priceId(rune).equals("RUNE_ZAP_3"));
+	}
+
+	/** Dev only (-Dsbrat.screenshots=true): saves a screenshot to run/screenshots/ for checking the look. */
+	private static void shot(Minecraft mc, String name) {
+		SkyTools.LOGGER.info("Self-test screenshot: {}", name);
+		net.minecraft.client.Screenshot.grab(mc, true);
+	}
+
+	/** 0.2.0 features: commissions, scoreboard money, auction tax, autotip waves, chat channels, cooldowns, settings. */
+	private static void newFeatureTests() {
+		check("commissions parse", () -> {
+			var list = com.sbrat.feature.mining.Commissions.parse(java.util.List.of("Commissions:",
+					"Mithril Miner: 45%", "Goblin Slayer: DONE", "Royal Mines Titanium: 3/10", "garbage line"));
+			return list.size() == 3 && Math.abs(list.get(0).fraction() - 0.45) < 1e-9 && list.get(1).done()
+					&& Math.abs(list.get(2).fraction() - 0.3) < 1e-9;
+		});
+		check("scoreboard compact money keeps color", () -> {
+			net.minecraft.network.chat.Component line = net.minecraft.network.chat.Component.literal("Purse: ")
+					.append(net.minecraft.network.chat.Component.literal("12,345,678").withStyle(net.minecraft.ChatFormatting.GOLD))
+					.append(net.minecraft.network.chat.Component.literal(" (+5)").withStyle(net.minecraft.ChatFormatting.YELLOW));
+			net.minecraft.network.chat.Component out = com.sbrat.feature.hud.ScoreboardHud.compactNumbers(line);
+			boolean[] goldNumber = {false};
+			out.visit((style, text) -> {
+				if (text.contains("12.35M") && style.getColor() != null
+						&& style.getColor().getValue() == 0xFFAA00) goldNumber[0] = true;
+				return java.util.Optional.empty();
+			}, net.minecraft.network.chat.Style.EMPTY);
+			return out.getString().equals("Purse: 12.35M (+5)") && goldNumber[0];
+		});
+		check("scoreboard small numbers untouched", () -> com.sbrat.feature.hud.ScoreboardHud.compactNumbers(
+				net.minecraft.network.chat.Component.literal("Bits: 4,500")).getString().equals("Bits: 4,500"));
+		check("AH tax tiers", () -> Math.abs(com.sbrat.data.AuctionStats.afterTax(500_000) - 495_000) < 1
+				&& Math.abs(com.sbrat.data.AuctionStats.afterTax(5_000_000) - 4_900_000) < 1
+				&& Math.abs(com.sbrat.data.AuctionStats.afterTax(50_000_000) - 48_500_000) < 1
+				&& Math.abs(com.sbrat.data.AuctionStats.afterTax(200_000_000) - 193_000_000) < 1);
+		check("coflnet stats parse", () -> {
+			var s = com.sbrat.data.AuctionStats.parse("{\"min\":1,\"max\":9,\"median\":5000000,\"mean\":4,\"mode\":3,\"volume\":42}",
+					"{\"lowest\":4900000,\"secondLowest\":5100000}", 1L);
+			return s.median() == 5_000_000 && s.volume() == 42 && s.secondLowest() == 5_100_000;
+		});
+		check("coflnet stats bad bin json", () -> Double.isNaN(com.sbrat.data.AuctionStats.parse("{\"median\":5}", "oops", 1L).lowest()));
+		long wave = 15 * 60_000L;
+		long base = (1_800_000_000_000L / wave) * wave;
+		check("autotip next wave after join", () -> com.sbrat.feature.misc.AutoTip.nextTipAfter(base + 450_000, 15, true) == base + wave + 30_000);
+		check("autotip every wave", () -> com.sbrat.feature.misc.AutoTip.nextTipAfter(base + 30_000, 15, true) == base + wave + 30_000);
+		check("autotip 30 min skips a wave", () -> com.sbrat.feature.misc.AutoTip.nextTipAfter(base + 30_000, 30, true) == base + 2 * wave + 30_000);
+		check("autotip unaligned", () -> com.sbrat.feature.misc.AutoTip.nextTipAfter(base + 1234, 20, false) == base + 1234 + 20 * 60_000L);
+		check("chat channel names", () -> com.sbrat.feature.chat.ChatChannels.fromServerName("PARTY") == com.sbrat.feature.chat.ChatChannels.Channel.PARTY
+				&& com.sbrat.feature.chat.ChatChannels.fromServerName("SKYBLOCK CO-OP") == com.sbrat.feature.chat.ChatChannels.Channel.COOP
+				&& com.sbrat.feature.chat.ChatChannels.fromServerName("ALL") == com.sbrat.feature.chat.ChatChannels.Channel.ALL);
+		check("chat channel tags", () -> com.sbrat.feature.chat.ChatChannels.tagColor("Party > [MVP+] Bob: hi") == com.sbrat.feature.chat.ChatChannels.Channel.PARTY.color
+				&& com.sbrat.feature.chat.ChatChannels.tagColor("Guild > Bob: hi") == com.sbrat.feature.chat.ChatChannels.Channel.GUILD.color
+				&& com.sbrat.feature.chat.ChatChannels.tagColor("[287] Bob: hi") == 0);
+		check("cooldown tracking", () -> {
+			com.sbrat.feature.item.AbilityCooldowns.putForTest("pickaxe", "Mining Speed Boost", 120);
+			var all = com.sbrat.feature.item.AbilityCooldowns.all();
+			boolean ok = all.size() == 1 && all.get(0).name().equals("Mining Speed Boost") && all.get(0).secondsLeft() > 100;
+			com.sbrat.feature.item.AbilityCooldowns.clear();
+			return ok;
+		});
+		check("settings registry", () -> {
+			var cats = com.sbrat.config.ui.SettingsRegistry.categories();
+			int settings = 0;
+			for (var c : cats) for (var s : c.sections()) settings += s.settings().size();
+			return cats.size() == 7 && settings > 90;
+		});
+		check("settings toggle round trip", () -> {
+			for (var c : com.sbrat.config.ui.SettingsRegistry.categories())
+				for (var s : c.sections())
+					for (var st : s.settings())
+						if (st instanceof com.sbrat.config.ui.Setting.Toggle t && t.name.equals("Bazaar details")) {
+							boolean before = t.get();
+							t.flip();
+							boolean flipped = t.get() != before && SkyToolsConfig.get().items.bazaarInfo == !before;
+							t.flip();
+							return flipped && t.get() == before;
+						}
+			return false;
+		});
 	}
 
 	private static void chatTests() {

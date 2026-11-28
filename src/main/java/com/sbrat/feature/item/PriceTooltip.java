@@ -45,8 +45,31 @@ public final class PriceTooltip {
 
 	private static void append(ItemStack stack, List<Component> lines) {
 		String id = SkyblockItems.skyblockId(stack);
-		if (id.isEmpty()) return;
-		appendPrices(id, SkyblockItems.priceId(stack), stack.getCount(), () -> SkyblockItems.lore(stack), lines);
+		String priceId;
+		if (id.isEmpty()) {
+			// Bazaar menu items have no SkyBlock ID; look them up by name.
+			if (!inBazaar()) return;
+			id = com.sbrat.data.ItemRepo.idByName(com.sbrat.util.Text.strip(stack.getHoverName()));
+			if (id.isEmpty() || Prices.bazaar(id) == null) return;
+			priceId = id;
+		} else {
+			priceId = SkyblockItems.priceId(stack);
+		}
+		appendPrices(id, priceId, stack.getCount(), () -> SkyblockItems.lore(stack), lines);
+	}
+
+	private static String screenTitle() {
+		var screen = Minecraft.getInstance().gui.screen();
+		return screen == null ? "" : screen.getTitle().getString().toLowerCase(Locale.ROOT);
+	}
+
+	static boolean inBazaar() {
+		String t = screenTitle();
+		return t.contains("bazaar") || t.contains("➜");
+	}
+
+	private static boolean showDetails(boolean inMenu) {
+		return inMenu || Minecraft.getInstance().hasShiftDown();
 	}
 
 	/** Adds the price lines for an item; split out from the stack version so it can be self-tested. */
@@ -62,6 +85,7 @@ public final class PriceTooltip {
 				addedHeader = true;
 				lines.add(price("Bazaar Buy: ", bz.instaBuy(), count, c.tooltipStackTotal));
 				lines.add(price("Bazaar Sell: ", bz.instaSell(), count, c.tooltipStackTotal));
+				if (c.bazaarInfo && showDetails(inBazaar())) bazaarDetails(bz, lines);
 			}
 		}
 		if (c.tooltipLowestBin) {
@@ -70,10 +94,12 @@ public final class PriceTooltip {
 				if (!addedHeader) lines.add(Component.empty());
 				addedHeader = true;
 				lines.add(price("Lowest BIN: ", bin, count, c.tooltipStackTotal));
-				if (c.ahComparison && inAuctionHouse()) {
+				boolean inAh = inAuctionHouse();
+				if (c.ahComparison && inAh) {
 					Component cmp = compareToBin(lore.get(), count, bin);
 					if (cmp != null) lines.add(cmp);
 				}
+				if (c.auctionInfo && showDetails(inAh)) auctionDetails(priceId, inAh ? listedPrice(lore.get(), count) : Double.NaN, inAh, lines);
 			}
 		}
 		if (c.tooltipNpc) {
@@ -100,10 +126,67 @@ public final class PriceTooltip {
 	}
 
 	private static boolean inAuctionHouse() {
-		var screen = Minecraft.getInstance().gui.screen();
-		if (screen == null) return false;
-		String title = screen.getTitle().getString().toLowerCase(Locale.ROOT);
+		String title = screenTitle();
 		return title.contains("auction") || title.contains("auctions") || title.contains("bin ");
+	}
+
+	private static Component kv(String label, String value, ChatFormatting color) {
+		return Component.literal(label).withStyle(ChatFormatting.GRAY)
+				.append(Component.literal(value).withStyle(color));
+	}
+
+	/** Spread, flip margin after tax, volume and order counts for a bazaar product. */
+	public static void bazaarDetails(Prices.Bazaar bz, List<Component> lines) {
+		double buy = bz.instaBuy();
+		double sell = bz.instaSell();
+		double tax = SkyToolsConfig.get().misc.bazaarTaxPercent / 100.0;
+		if (buy > 0 && sell > 0) {
+			double spread = buy - sell;
+			double profit = buy * (1 - tax) - sell;
+			lines.add(kv("Spread: ", Numbers.coins(spread) + String.format(Locale.ROOT, " (%.1f%%)", spread / buy * 100),
+					ChatFormatting.YELLOW));
+			lines.add(kv("Order flip: ", (profit >= 0 ? "+" : "") + Numbers.coins(profit) + "/unit after tax",
+					profit > 0 ? ChatFormatting.GREEN : ChatFormatting.RED));
+		}
+		long perHour = (bz.buyWeek() + bz.sellWeek()) / 2 / 168;
+		lines.add(kv("Weekly: ", Numbers.coins(bz.buyWeek()) + " bought · " + Numbers.coins(bz.sellWeek()) + " sold",
+				ChatFormatting.AQUA).copy().append(Component.literal(" (~" + Numbers.coins(perHour) + "/h)").withStyle(ChatFormatting.DARK_GRAY)));
+		lines.add(kv("Orders: ", bz.buyOrders() + " buy · " + bz.sellOrders() + " sell", ChatFormatting.WHITE));
+	}
+
+	/** Coflnet median / volume / 2nd-lowest BIN, and resale profit after AH tax for a listing. */
+	private static void auctionDetails(String priceId, double listed, boolean inAh, List<Component> lines) {
+		com.sbrat.data.AuctionStats.Stats s = com.sbrat.data.AuctionStats.get(priceId);
+		if (s == null) {
+			if (inAh) lines.add(Component.literal("Auction stats loading…").withStyle(ChatFormatting.DARK_GRAY));
+			return;
+		}
+		if (!Double.isNaN(s.median())) {
+			Component line = kv("AH Median: ", Numbers.coins(s.median()), ChatFormatting.GOLD);
+			if (!Double.isNaN(s.volume())) {
+				line = line.copy().append(Component.literal(" · " + Numbers.coins(s.volume()) + " sold/day").withStyle(ChatFormatting.DARK_GRAY));
+			}
+			lines.add(line);
+		}
+		if (!Double.isNaN(s.secondLowest())) lines.add(kv("2nd Lowest BIN: ", Numbers.coins(s.secondLowest()), ChatFormatting.GOLD));
+		if (!Double.isNaN(listed)) {
+			double target = !Double.isNaN(s.secondLowest()) && listed <= s.lowest() ? s.secondLowest() : s.median();
+			double net = com.sbrat.data.AuctionStats.afterTax(target);
+			if (!Double.isNaN(net)) {
+				double profit = net - listed;
+				lines.add(kv("Resell: ", (profit >= 0 ? "+" : "") + Numbers.coins(profit) + " after tax",
+						profit > 0 ? ChatFormatting.GREEN : ChatFormatting.RED));
+			}
+		}
+	}
+
+	/** Price per item of an auction listing, from its lore, or NaN. */
+	private static double listedPrice(List<String> lore, int count) {
+		for (String line : lore) {
+			Matcher m = AH_PRICE.matcher(line.trim());
+			if (m.find()) return Numbers.parse(m.group(2)) / Math.max(1, count);
+		}
+		return Double.NaN;
 	}
 
 	private static Component compareToBin(List<String> lore, int count, double lowestBin) {

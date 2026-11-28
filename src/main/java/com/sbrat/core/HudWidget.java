@@ -39,10 +39,15 @@ public abstract class HudWidget {
 		return List.of(Component.literal(title));
 	}
 
+	/** Where the widget sits before the player moves it. Override for right-aligned / centered defaults. */
+	public int[] defaultPosition(int screenW, int screenH, int width, int height) {
+		return new int[]{defaultX, defaultY};
+	}
+
 	public int width(Font font, List<Component> lines) {
 		int w = 0;
 		for (Component line : lines) w = Math.max(w, font.width(line));
-		return w + 6;
+		return w + 8;
 	}
 
 	public int height(Font font, List<Component> lines) {
@@ -52,10 +57,10 @@ public abstract class HudWidget {
 	public void draw(GuiGraphicsExtractor g, Font font, int x, int y, List<Component> lines) {
 		int w = width(font, lines);
 		int h = height(font, lines);
-		if (HudManager.backgrounds()) g.fill(x, y, x + w, y + h, 0x80000000);
+		if (HudManager.backgrounds()) Theme.hudBox(g, x, y, w, h);
 		int ty = y + 3;
 		for (Component line : lines) {
-			g.text(font, line, x + 3, ty, 0xFFFFFFFF, true);
+			g.text(font, line, x + 4, ty, 0xFFFFFFFF, true);
 			ty += font.lineHeight + 1;
 		}
 	}

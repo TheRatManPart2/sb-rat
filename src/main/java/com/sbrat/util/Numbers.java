@@ -9,14 +9,14 @@ public final class Numbers {
 
 	private Numbers() {}
 
-	/** 1234567 -> "1.23M". */
+	/** Compact coins: 950 -> "950", 12_345 -> "12.3K", 1_234_567 -> "1.23M", then B and T. */
 	public static String coins(double value) {
 		double abs = Math.abs(value);
 		String sign = value < 0 ? "-" : "";
-		if (abs >= 1_000_000_000) return sign + trim(abs / 1_000_000_000, 2) + "B";
-		if (abs >= 1_000_000) return sign + trim(abs / 1_000_000, 2) + "M";
-		if (abs >= 10_000) return sign + trim(abs / 1_000, 1) + "k";
-		if (abs >= 100) return sign + String.format(Locale.ROOT, "%,.0f", abs);
+		if (abs >= 1e12) return sign + trim(abs / 1e12, 2) + "T";
+		if (abs >= 1e9) return sign + trim(abs / 1e9, 2) + "B";
+		if (abs >= 1e6) return sign + trim(abs / 1e6, 2) + "M";
+		if (abs >= 1e3) return sign + trim(abs / 1e3, 1) + "K";
 		return sign + trim(abs, 1);
 	}
 

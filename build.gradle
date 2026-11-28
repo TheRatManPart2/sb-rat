@@ -33,10 +33,29 @@ processResources {
 	}
 }
 
+jar {
+	// Ship the licence inside the jar, and stamp who built what.
+	from("LICENSE") { rename { "${it}_sbrat" } }
+	manifest {
+		attributes(
+				'Implementation-Title': 'SB-Rat',
+				'Implementation-Version': project.version,
+				'Implementation-Vendor': 'TheRatMan'
+		)
+	}
+}
+
+// Reproducible jars: same source -> byte-identical jar, so anyone can check a release against the code.
+tasks.withType(AbstractArchiveTask).configureEach {
+	preserveFileTimestamps = false
+	reproducibleFileOrder = true
+}
+
 // ./gradlew runClient -Pselftest  runs the built-in self-test and closes the game.
 def selftest = project.hasProperty('selftest')
 tasks.matching { it.name == 'runClient' }.configureEach {
 	if (selftest) jvmArgs '-Dsbrat.selftest=true'
+	if (project.hasProperty('screenshots')) jvmArgs '-Dsbrat.screenshots=true'
 }
 
 tasks.withType(JavaCompile).configureEach {

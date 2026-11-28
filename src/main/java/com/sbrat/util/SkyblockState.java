@@ -23,8 +23,8 @@ import java.util.regex.Pattern;
  * sidebar and tab list as plain text. Updated twice a second from the client tick.
  */
 public final class SkyblockState {
-	private static final Pattern PURSE = Pattern.compile("^(?:Purse|Piggy): ([\\d,.]+)");
-	private static final Pattern BITS = Pattern.compile("^Bits: ([\\d,.]+)");
+	private static final Pattern PURSE = Pattern.compile("^(?:Purse|Piggy): ([\\d,.]+[kKmMbBtT]?)");
+	private static final Pattern BITS = Pattern.compile("^Bits: ([\\d,.]+[kKmMbBtT]?)");
 	private static final Pattern SERVER = Pattern.compile("\\b([mM]\\d+[A-Za-z]+|mega\\d+[A-Za-z]*|mini\\d+[A-Za-z]*)\\b");
 	private static final Pattern CLOSING = Pattern.compile("^Server closing: (\\d+:\\d+)");
 	private static final Pattern DUNGEON_FLOOR = Pattern.compile("The Catacombs \\(([FM]\\d|E)\\)");
@@ -38,6 +38,8 @@ public final class SkyblockState {
 	private static double purse = Double.NaN;
 	private static double bits = Double.NaN;
 	private static List<String> sidebar = List.of();
+	private static List<Component> sidebarStyled = List.of();
+	private static Component sidebarTitle = Component.empty();
 	private static List<String> tabLines = List.of();
 	private static int tickCounter;
 
@@ -57,6 +59,10 @@ public final class SkyblockState {
 	public static double bits() { return bits; }
 	/** Sidebar lines top to bottom, plain text. */
 	public static List<String> sidebar() { return sidebar; }
+	/** Sidebar lines with their original colors, same order as {@link #sidebar()}. */
+	public static List<Component> sidebarStyled() { return sidebarStyled; }
+	/** The sidebar's title ("SKYBLOCK", with colors). */
+	public static Component sidebarTitle() { return sidebarTitle; }
 	/** Tab list entries in display order, plain text. */
 	public static List<String> tabLines() { return tabLines; }
 
@@ -98,6 +104,7 @@ public final class SkyblockState {
 			return;
 		}
 
+		sidebarTitle = objective.getDisplayName();
 		sidebar = readSidebar(scoreboard, objective);
 		tabLines = readTab(mc.getConnection());
 		parseSidebar();
@@ -118,6 +125,8 @@ public final class SkyblockState {
 		purse = Double.NaN;
 		bits = Double.NaN;
 		sidebar = List.of();
+		sidebarStyled = List.of();
+		sidebarTitle = Component.empty();
 		tabLines = List.of();
 	}
 
@@ -132,13 +141,16 @@ public final class SkyblockState {
 		entries.removeIf(PlayerScoreEntry::isHidden);
 		entries.sort(Comparator.comparingInt(PlayerScoreEntry::value).reversed());
 		List<String> lines = new ArrayList<>(entries.size());
+		List<Component> styled = new ArrayList<>(entries.size());
 		for (PlayerScoreEntry entry : entries) {
 			PlayerTeam team = scoreboard.getPlayersTeam(entry.owner());
 			Component text = entry.display() != null
 					? entry.display()
 					: PlayerTeam.formatNameForTeam(team, Component.literal(entry.owner()));
 			lines.add(clean(Text.strip(text)));
+			styled.add(text);
 		}
+		sidebarStyled = List.copyOf(styled);
 		return List.copyOf(lines);
 	}
 

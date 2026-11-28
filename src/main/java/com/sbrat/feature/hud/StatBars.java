@@ -102,7 +102,7 @@ public final class StatBars extends HudWidget {
 		double mp = example ? 600 : mana, maxMp = example ? 900 : maxMana;
 		double def = example ? 450 : defense;
 
-		if (HudManager.backgrounds()) g.fill(x, y, x + 124, y + 34, 0x80000000);
+		if (HudManager.backgrounds()) com.sbrat.core.Theme.hudBox(g, x, y, 124, 34);
 		bar(g, font, x + 2, y + 2, 120, hp, maxHp, 0xFFFF5555, 0xFF551111,
 				Numbers.full(hp) + "/" + Numbers.full(maxHp) + " ❤");
 		bar(g, font, x + 2, y + 13, 120, mp, maxMp, 0xFF5555FF, 0xFF111155,

@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Least privilege: building only needs to read the code.
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,8 +22,12 @@ jobs:
           java-version: '25'
       - name: Build
         run: ./gradlew build --no-daemon
+      - name: Checksums
+        run: cd build/libs && sha256sum *.jar > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Upload jar
         uses: actions/upload-artifact@v4
         with:
           name: sb-rat-jar
-          path: build/libs/*.jar
+          path: |
+            build/libs/*.jar
+            build/libs/SHA256SUMS.txt

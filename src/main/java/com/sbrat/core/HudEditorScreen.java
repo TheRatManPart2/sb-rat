@@ -24,12 +24,14 @@ public class HudEditorScreen extends Screen {
 
 	@Override
 	protected void init() {
-		addRenderableWidget(Button.builder(Component.literal("Reset positions & sizes"), b -> {
+		// Toolbar in the middle of the screen, where HUD boxes rarely sit (they hug the edges).
+		int y = height / 2 + 14;
+		addRenderableWidget(Button.builder(Component.literal("Reset all"), b -> {
 			SkyToolsConfig.get().hudPositions.clear();
 			SkyToolsConfig.get().hudScales.clear();
-		}).bounds(width / 2 - 155, height - 28, 150, 20).build());
+		}).bounds(width / 2 - 82, y, 80, 18).build());
 		addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
-				.bounds(width / 2 + 5, height - 28, 150, 20).build());
+				.bounds(width / 2 + 2, y, 80, 18).build());
 	}
 
 	private List<Component> linesFor(HudWidget w) {
@@ -65,12 +67,26 @@ public class HudEditorScreen extends Screen {
 				g.text(font, w.title + " §7" + Math.round(scale * 100) + "%", pos[0], pos[1] - 10, 0xFFFFFF55, true);
 			}
 		}
-		g.centeredText(font, Component.literal("Drag to move · scroll over a box to resize · turn widgets on/off in /sbrat"),
-				width / 2, height - 42, 0xFFAAAAAA);
+		String help = "Drag to move · scroll to resize · right-click to reset";
+		int tw = font.width(help) + 12;
+		Theme.panel(g, width / 2 - tw / 2, height / 2 - 4, tw, 14, 0xB0101018);
+		g.centeredText(font, Component.literal(help), width / 2, height / 2 - 1, 0xFFC8C8D8);
 	}
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (event.button() == 1) {
+			// Right-click a box: back to its default place and size.
+			List<HudWidget> list = HudManager.widgets();
+			for (int i = list.size() - 1; i >= 0; i--) {
+				HudWidget w = list.get(i);
+				if (w.enabled() && hit(w, event.x(), event.y())) {
+					SkyToolsConfig.get().hudPositions.remove(w.id);
+					SkyToolsConfig.get().hudScales.remove(w.id);
+					return true;
+				}
+			}
+		}
 		if (event.button() == 0) {
 			// Topmost (last drawn) first.
 			List<HudWidget> list = HudManager.widgets();

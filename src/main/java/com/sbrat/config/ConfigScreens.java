@@ -188,7 +188,7 @@ public final class ConfigScreens {
 				.tooltip(Component.literal("Auto tip, waypoints, safety and commands."))
 				.group(groupD("Auto tip", "Runs /tip all on a fixed interval while on Hypixel. Off by default.",
 						bool("Auto tip", "Runs /tip all on a timer while on Hypixel.", d.misc.autoTip, () -> c.misc.autoTip, v -> c.misc.autoTip = v),
-						slider("Interval (minutes)", "Fixed time between /tip all. Takes effect immediately.", 1, 60, 1, d.misc.autoTipIntervalMinutes, () -> c.misc.autoTipIntervalMinutes, v -> c.misc.autoTipIntervalMinutes = v),
+						slider("Interval (minutes)", "Fixed time between /tip all. 15 is the best rate (boosters come in 15-minute waves).", 15, 60, 15, d.misc.autoTipIntervalMinutes, () -> c.misc.autoTipIntervalMinutes, v -> c.misc.autoTipIntervalMinutes = v),
 						bool("Hide tip replies", "Hide Hypixel's reply to the automatic /tip all.", d.misc.hideTipMessages, () -> c.misc.hideTipMessages, v -> c.misc.hideTipMessages = v)))
 				.group(groupD("Waypoints & players", "Saved / chat waypoints and marked players.",
 						bool("Waypoints", "Show saved and chat waypoints.", d.misc.waypoints, () -> c.misc.waypoints, v -> c.misc.waypoints = v),

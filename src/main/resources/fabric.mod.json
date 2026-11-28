@@ -3,9 +3,15 @@
 	"id": "sbrat",
 	"version": "${version}",
 	"name": "SB-Rat",
-	"description": "Hypixel SkyBlock quality-of-life: price tooltips, chest value, chat filters, HUD widgets, waypoints, a profile viewer, scam warnings and more. Not affiliated with Hypixel.",
+	"description": "Hypixel SkyBlock quality-of-life: price, auction and bazaar info, a custom scoreboard, commission tracker, mining waypoints, cooldowns, chat channel buttons, a profile viewer, scam warnings and more. Not affiliated with Hypixel.",
 	"authors": ["TheRatMan"],
+	"contact": {
+		"homepage": "https://itsme235again.github.io/sb-rat/",
+		"sources": "https://github.com/itsme235again/sb-rat",
+		"issues": "https://github.com/itsme235again/sb-rat/issues"
+	},
 	"license": "MIT",
+	"icon": "assets/sbrat/icon.png",
 	"environment": "client",
 	"entrypoints": {
 		"client": [

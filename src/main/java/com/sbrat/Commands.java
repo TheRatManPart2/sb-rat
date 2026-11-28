@@ -85,12 +85,18 @@ public final class Commands {
 		return 1;
 	}
 
+	public static void openSettings() {
+		openLater(com.sbrat.config.ui.SettingsScreen::new);
+	}
+
 	public static void register(CommandDispatcher<FabricClientCommandSource> d) {
-		d.register(literal("sbrat")
-				.executes(c -> ok(() -> openLater(ConfigScreens::create)))
-				.then(literal("config").executes(c -> ok(() -> openLater(ConfigScreens::create))))
+		com.mojang.brigadier.tree.LiteralCommandNode<FabricClientCommandSource> root = d.register(literal("sbrat")
+				.executes(c -> ok(Commands::openSettings))
+				.then(literal("config").executes(c -> ok(Commands::openSettings)))
+				.then(literal("classic").executes(c -> ok(() -> openLater(ConfigScreens::create))))
 				.then(literal("hud").executes(c -> ok(() -> openLater(HudEditorScreen::new))))
 				.then(literal("help").executes(c -> ok(Commands::help)))
+				.then(literal("debug").executes(c -> ok(Commands::debug)))
 				.then(literal("refresh").executes(c -> ok(() -> {
 					Prices.refreshAll();
 					ItemRepo.refresh();
@@ -171,6 +177,9 @@ public final class Commands {
 						})))
 						.then(argument("url", StringArgumentType.greedyString())
 								.executes(c -> ok(() -> setPvBackend(StringArgumentType.getString(c, "url")))))));
+
+		// /sbr is a short alias for /sbrat (same subcommands).
+		d.register(literal("sbr").executes(c -> ok(Commands::openSettings)).redirect(root));
 
 		d.register(literal("pv")
 				.executes(c -> ok(() -> profileViewer(null)))
@@ -265,6 +274,24 @@ public final class Commands {
 		String name = player != null ? player : mc.player != null ? mc.player.getGameProfile().name() : "";
 		if (name.isEmpty()) return;
 		openLater(parent -> new ProfileViewerScreen(name));
+	}
+
+	/** /sbrat debug — what SB-Rat currently reads from the scoreboard and tab list. */
+	private static void debug() {
+		Notify.chat(Component.literal("SB-Rat debug").withStyle(ChatFormatting.YELLOW));
+		Notify.chat("Hypixel: " + com.sbrat.util.SkyblockState.onHypixel()
+				+ " · SkyBlock: " + com.sbrat.util.SkyblockState.inSkyblock()
+				+ " · Area: " + com.sbrat.util.SkyblockState.area()
+				+ " · Server: " + com.sbrat.util.SkyblockState.serverId());
+		double purse = com.sbrat.util.SkyblockState.purse();
+		double bits = com.sbrat.util.SkyblockState.bits();
+		Notify.chat("Purse: " + (Double.isNaN(purse) ? "not found" : Numbers.full(purse) + " (" + Numbers.coins(purse) + ")")
+				+ " · Bits: " + (Double.isNaN(bits) ? "not found" : Numbers.full(bits)));
+		java.util.List<String> lines = com.sbrat.util.SkyblockState.sidebar();
+		Notify.chat("Sidebar (" + lines.size() + " lines):");
+		for (String l : lines) Notify.chat(Component.literal("  | " + l).withStyle(ChatFormatting.GRAY));
+		java.util.List<String> comm = com.sbrat.util.TabList.widget("Commissions");
+		if (!comm.isEmpty()) Notify.chat("Commissions: " + String.join(" / ", comm));
 	}
 
 	private static void printCalendar() {

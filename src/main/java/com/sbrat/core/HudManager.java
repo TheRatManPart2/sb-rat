@@ -60,11 +60,18 @@ public final class HudManager {
 	/** Saved position, clamped so the (scaled) widget stays on screen. */
 	public static int[] position(HudWidget w, Font font, List<Component> lines, int screenW, int screenH) {
 		SkyToolsConfig.HudPos p = SkyToolsConfig.get().hudPositions.get(w.id);
-		int x = p != null ? p.x : w.defaultX;
-		int y = p != null ? p.y : w.defaultY;
 		float scale = scaleOf(w.id);
 		int width = Math.round(w.width(font, lines) * scale);
 		int height = Math.round(w.height(font, lines) * scale);
+		int x, y;
+		if (p != null) {
+			x = p.x;
+			y = p.y;
+		} else {
+			int[] d = w.defaultPosition(screenW, screenH, width, height);
+			x = d[0];
+			y = d[1];
+		}
 		x = Math.max(0, Math.min(x, Math.max(0, screenW - width)));
 		y = Math.max(0, Math.min(y, Math.max(0, screenH - height)));
 		return new int[]{x, y};

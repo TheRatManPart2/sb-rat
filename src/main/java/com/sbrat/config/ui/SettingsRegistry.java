@@ -1,0 +1,241 @@
+package com.sbrat.config.ui;
+
+import com.sbrat.config.ConfigScreens;
+import com.sbrat.config.SkyToolsConfig;
+import com.sbrat.config.ui.Setting.Action;
+import com.sbrat.config.ui.Setting.Category;
+import com.sbrat.config.ui.Setting.Info;
+import com.sbrat.config.ui.Setting.Section;
+import com.sbrat.config.ui.Setting.Slider;
+import com.sbrat.config.ui.Setting.StringList;
+import com.sbrat.config.ui.Setting.Toggle;
+import com.sbrat.core.HudEditorScreen;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+import java.util.function.IntFunction;
+import java.util.function.ObjIntConsumer;
+import java.util.function.ToIntFunction;
+
+/** Every option in the settings screen, grouped into categories and sections. */
+public final class SettingsRegistry {
+	public static final String REPO_URL = "https://github.com/itsme235again/sb-rat";
+
+	private static List<Category> categories;
+
+	private SettingsRegistry() {}
+
+	public static List<Category> categories() {
+		if (categories == null) categories = build();
+		return categories;
+	}
+
+	private static List<Category> build() {
+		List<Category> out = new ArrayList<>();
+
+		out.add(cat("General", "⌂", "Welcome to SB-Rat. Quick switches for the most-used features.",
+				sec("Get started", "",
+						new Info("Turn features on and off here. Hover a row to see what it does; right-click to reset it."),
+						new Info("Type anywhere to search. Commands: /sbr help · Move HUD boxes: /sbr hud"),
+						new Action("HUD layout", "Drag boxes to move them, scroll over a box to resize it.", "Edit",
+								s -> Minecraft.getInstance().setScreenAndShow(new HudEditorScreen(s))),
+						new Action("Website & help", "Guide, changelog and downloads on GitHub.", "Open",
+								s -> ConfirmLinkScreen.confirmLinkNow(s, REPO_URL)),
+						new Action("Classic settings", "The older, long-form settings screen (YACL).", "Open",
+								s -> Minecraft.getInstance().setScreenAndShow(ConfigScreens.create(s)))),
+				sec("Quick switches", "",
+						t("Custom scoreboard", "SB-Rat's movable scoreboard with K / M / B / T money.", c -> c.hud.scoreboard, (c, v) -> c.hud.scoreboard = v),
+						t("Chat channel buttons", "All / Party / Guild / Co-op / Officer buttons when chat is open.", c -> c.chat.channelButtons, (c, v) -> c.chat.channelButtons = v),
+						t("Scrollable tooltips", "Scroll over a tall tooltip to read the rest. Shift scrolls faster.", c -> c.items.scrollableTooltips, (c, v) -> c.items.scrollableTooltips = v),
+						t("Auto tip", "Runs /tip all every 15 minutes, right after each booster wave.", c -> c.misc.autoTip, (c, v) -> c.misc.autoTip = v),
+						t("Scam warnings", "Flags links and classic scam phrases from other players.", c -> c.misc.scamWarnings, (c, v) -> c.misc.scamWarnings = v))));
+
+		out.add(cat("Prices", "$", "Prices on items, plus auction house and bazaar details.",
+				sec("Item tooltips", "Prices added to the tooltip of a SkyBlock item.",
+						t("Bazaar prices", "Insta-buy and insta-sell price from the bazaar.", c -> c.items.tooltipBazaar, (c, v) -> c.items.tooltipBazaar = v),
+						t("Lowest BIN", "Cheapest Buy It Now on the auction house (Coflnet).", c -> c.items.tooltipLowestBin, (c, v) -> c.items.tooltipLowestBin = v),
+						t("NPC sell price", "What an NPC pays for it.", c -> c.items.tooltipNpc, (c, v) -> c.items.tooltipNpc = v),
+						t("Stack total", "Also show the price for the whole stack.", c -> c.items.tooltipStackTotal, (c, v) -> c.items.tooltipStackTotal = v),
+						t("SkyBlock ID", "Show the internal item ID.", c -> c.items.tooltipSkyblockId, (c, v) -> c.items.tooltipSkyblockId = v),
+						s("Price refresh", "How often bazaar and lowest BIN prices are downloaded.", 1, 30, 1, v -> v + " min",
+								c -> c.items.priceRefreshMinutes, (c, v) -> c.items.priceRefreshMinutes = v)),
+				sec("Auction house", "Shown in the auction house, or anywhere while holding Shift.",
+						t("Compare to lowest BIN", "How a listing's price compares to the lowest BIN.", c -> c.items.ahComparison, (c, v) -> c.items.ahComparison = v),
+						t("Auction details", "Median price, sales per day, 2nd-lowest BIN and resale profit after AH tax.", c -> c.items.auctionInfo, (c, v) -> c.items.auctionInfo = v)),
+				sec("Bazaar", "Shown in bazaar menus, or anywhere while holding Shift.",
+						t("Bazaar details", "Spread, order-flip profit after tax, weekly volume and order counts.", c -> c.items.bazaarInfo, (c, v) -> c.items.bazaarInfo = v),
+						s("Bazaar tax", "Your bazaar tax (1.25% base, lower with the Bazaar Flipper account upgrade).", 0, 200, 5,
+								v -> String.format(Locale.ROOT, "%.2f%%", v / 100.0),
+								c -> (int) Math.round(c.misc.bazaarTaxPercent * 100), (c, v) -> c.misc.bazaarTaxPercent = v / 100.0)),
+				sec("Inventory value", "Totals over open chests, backpacks and sacks.",
+						t("Chest / sack value", "What the items in an open chest, backpack, ender chest or sack are worth.", c -> c.items.chestValue, (c, v) -> c.items.chestValue = v),
+						s("Top items listed", "How many of the most valuable items to list.", 0, 15, 1, Integer::toString,
+								c -> c.items.chestValueTopItems, (c, v) -> c.items.chestValueTopItems = v))));
+
+		out.add(cat("Items", "⚔", "Numbers drawn on items, tooltips and item tools.",
+				sec("Slot text", "Small numbers in the corner of items.",
+						t("Pet level", "Pet level on pet items.", c -> c.items.slotPetLevel, (c, v) -> c.items.slotPetLevel = v),
+						t("Minion tier", "Tier on minion items.", c -> c.items.slotMinionTier, (c, v) -> c.items.slotMinionTier = v),
+						t("Enchanted book level", "Level on single-enchant books.", c -> c.items.slotBookLevel, (c, v) -> c.items.slotBookLevel = v),
+						t("Dungeon stars", "Star count on dungeon items.", c -> c.items.slotDungeonStars, (c, v) -> c.items.slotDungeonStars = v),
+						t("Menu levels", "Skill, collection and slayer levels in SkyBlock menus.", c -> c.items.slotMenuLevels, (c, v) -> c.items.slotMenuLevels = v)),
+				sec("Visuals", "",
+						t("Rarity border", "Thin colored border showing item rarity.", c -> c.items.rarityBorder, (c, v) -> c.items.rarityBorder = v),
+						t("Ability cooldowns", "Track item and pickaxe ability cooldowns (hotbar overlay and Cooldowns HUD).", c -> c.items.abilityCooldowns, (c, v) -> c.items.abilityCooldowns = v)),
+				sec("Tools", "",
+						t("Scrollable tooltips", "Scroll over a tall tooltip to read the rest. The name stays on top; Shift scrolls faster.", c -> c.items.scrollableTooltips, (c, v) -> c.items.scrollableTooltips = v),
+						t("Ctrl+F search", "Press Ctrl+F in an inventory to search; other items are dimmed.", c -> c.items.inventorySearch, (c, v) -> c.items.inventorySearch = v),
+						t("Official wiki", "Wiki lookup (F4 / /wiki) uses wiki.hypixel.net. Off: the fandom wiki.", c -> c.items.wikiOfficial, (c, v) -> c.items.wikiOfficial = v))));
+
+		Toggle filter = t("Spam filter", "Master switch for the filters below. Only active on Hypixel.", c -> c.chat.filterEnabled, (c, v) -> c.chat.filterEnabled = v);
+		out.add(cat("Chat", "✉", "Channel buttons, colored tags, spam filters and chat rules.",
+				sec("Channels", "",
+						t("Channel buttons", "All / Party / Guild / Co-op / Officer buttons above the chat box. Click to switch.", c -> c.chat.channelButtons, (c, v) -> c.chat.channelButtons = v),
+						t("Colored channel tags", "A colored bar in front of party, guild, co-op, officer and private messages.", c -> c.chat.channelTags, (c, v) -> c.chat.channelTags = v),
+						t("Ctrl+click to copy", "Hold Ctrl and click a chat message to copy it (also /sbr copy).", c -> c.chat.copyOnClick, (c, v) -> c.chat.copyOnClick = v)),
+				master("Spam filter", "Hide common Hypixel spam.", filter,
+						t("Lobby joins", "\"X joined the lobby!\" and similar.", c -> c.chat.hideLobbyJoins, (c, v) -> c.chat.hideLobbyJoins = v),
+						t("Watchdog", "Watchdog and staff ban statistics.", c -> c.chat.hideWatchdog, (c, v) -> c.chat.hideWatchdog = v),
+						t("Warping", "\"Warping...\", \"Sending to server...\" and friends.", c -> c.chat.hideWarping, (c, v) -> c.chat.hideWarping = v),
+						t("Welcome", "\"Welcome to Hypixel SkyBlock!\" and update notes.", c -> c.chat.hideWelcome, (c, v) -> c.chat.hideWelcome = v),
+						t("Profile info", "\"You are playing on profile: ...\" lines.", c -> c.chat.hideProfileInfo, (c, v) -> c.chat.hideProfileInfo = v),
+						t("Ability cooldown", "\"This ability is on cooldown for Xs.\"", c -> c.chat.hideAbilityCooldown, (c, v) -> c.chat.hideAbilityCooldown = v),
+						t("Blocks in the way", "\"There are blocks in the way!\" (AOTE / AOTV).", c -> c.chat.hideBlocksInWay, (c, v) -> c.chat.hideBlocksInWay = v),
+						t("Ability damage", "\"Your Implosion hit 3 enemies for ...\"", c -> c.chat.hideAbilityDamage, (c, v) -> c.chat.hideAbilityDamage = v),
+						t("Kill combo", "Kill combo gained / expired.", c -> c.chat.hideKillCombo, (c, v) -> c.chat.hideKillCombo = v),
+						t("Teleport pads", "Teleport pad warp messages.", c -> c.chat.hideTeleportPad, (c, v) -> c.chat.hideTeleportPad = v),
+						t("Sky Mall", "Daily Sky Mall buff messages.", c -> c.chat.hideSkyMall, (c, v) -> c.chat.hideSkyMall = v),
+						t("Sacks", "\"[Sacks] +123 items\" summaries.", c -> c.chat.hideSacks, (c, v) -> c.chat.hideSacks = v),
+						t("Empty lines", "Blank chat lines.", c -> c.chat.hideEmptyLines, (c, v) -> c.chat.hideEmptyLines = v),
+						t("Friend / guild join & leave", "\"Friend > X joined.\" and \"Guild > X left.\"", c -> c.chat.hideFriendGuildStatus, (c, v) -> c.chat.hideFriendGuildStatus = v),
+						t("Autopet", "\"Autopet equipped your ...\"", c -> c.chat.hideAutopet, (c, v) -> c.chat.hideAutopet = v)),
+				sec("Alerts & tweaks", "",
+						t("Hide SkyBlock level", "Removes the [123] level prefix from player messages.", c -> c.chat.hideSkyblockLevel, (c, v) -> c.chat.hideSkyblockLevel = v),
+						t("Rare drop title", "Big title for RARE / CRAZY RARE / RNGesus drops.", c -> c.chat.rareDropAlert, (c, v) -> c.chat.rareDropAlert = v),
+						t("Rare drop sound", "Play a sound with the rare drop title.", c -> c.chat.rareDropSound, (c, v) -> c.chat.rareDropSound = v),
+						t("Server restart warning", "Title when your server is about to restart.", c -> c.chat.serverRestartAlert, (c, v) -> c.chat.serverRestartAlert = v),
+						t("Mark players in chat", "★ before messages from players you marked with /sbr mark.", c -> c.chat.markedPlayersInChat, (c, v) -> c.chat.markedPlayersInChat = v)),
+				sec("Your rules", "",
+						l("Custom filters", "Your own regexes. Any chat line matching one is hidden (matched without colors).",
+								c -> c.chat.customFilters, (c, v) -> c.chat.customFilters = v, "^Some message$"),
+						l("Chat rules", "One per line: regex => action. Actions: hide, sound, title: Text, replace: Text, title+sound: Text.",
+								c -> c.chat.chatRules, (c, v) -> c.chat.chatRules = v, "^example$ => title: Hello"))));
+
+		Toggle board = t("Custom scoreboard", "SB-Rat's own sidebar: movable, scalable, compact money.", c -> c.hud.scoreboard, (c, v) -> c.hud.scoreboard = v);
+		out.add(cat("HUD", "▣", "On-screen boxes. Move and resize them in the HUD layout editor.",
+				sec("Layout", "",
+						new Action("HUD layout", "Drag boxes to move them, scroll over a box to resize it.", "Edit",
+								s -> Minecraft.getInstance().setScreenAndShow(new HudEditorScreen(s))),
+						t("Box backgrounds", "Dark rounded background behind HUD boxes.", c -> c.hud.backgrounds, (c, v) -> c.hud.backgrounds = v)),
+				master("Scoreboard", "", board,
+						t("Hide vanilla scoreboard", "Hide Hypixel's sidebar while SB-Rat's is showing.", c -> c.hud.scoreboardHideVanilla, (c, v) -> c.hud.scoreboardHideVanilla = v),
+						t("Compact money", "Purse, bank and bits as 12.3K / 4.56M / 1.2B / 3T.", c -> c.hud.scoreboardCompactNumbers, (c, v) -> c.hud.scoreboardCompactNumbers = v),
+						t("Hide www.hypixel.net", "Drop the footer line.", c -> c.hud.scoreboardHideFooter, (c, v) -> c.hud.scoreboardHideFooter = v),
+						t("Collapse blank lines", "Never show two empty lines in a row.", c -> c.hud.scoreboardCollapseBlank, (c, v) -> c.hud.scoreboardCollapseBlank = v)),
+				sec("Widgets", "Each box can be placed in the HUD layout editor.",
+						t("Status", "Area, purse, bits and server.", c -> c.hud.status, (c, v) -> c.hud.status = v),
+						t("Cooldowns", "Running item and pickaxe ability cooldowns.", c -> c.hud.cooldowns, (c, v) -> c.hud.cooldowns = v),
+						t("Cooldown ready alert", "Subtitle and sound when a tracked ability is ready.", c -> c.hud.cooldownReadyAlert, (c, v) -> c.hud.cooldownReadyAlert = v),
+						t("Commissions", "Your commissions with progress bars.", c -> c.hud.commissions, (c, v) -> c.hud.commissions = v),
+						t("Skill tracker", "Last skill XP gain, progress and XP per hour.", c -> c.hud.skillTracker, (c, v) -> c.hud.skillTracker = v),
+						t("Health / mana bars", "Bars built from the action bar stats.", c -> c.hud.statBars, (c, v) -> c.hud.statBars = v),
+						t("Hide action bar stats", "Removes health / defense / mana from the action bar (use with the bars).", c -> c.hud.hideActionBarStats, (c, v) -> c.hud.hideActionBarStats = v),
+						t("Current pet", "Your active pet.", c -> c.hud.pet, (c, v) -> c.hud.pet = v),
+						t("Calendar & events", "SkyBlock date/time and the next events.", c -> c.hud.events, (c, v) -> c.hud.events = v),
+						t("Mayor & minister", "Current mayor, perks and minister.", c -> c.hud.mayor, (c, v) -> c.hud.mayor = v),
+						t("Fishing timer", "How long your bobber has been out.", c -> c.hud.fishingTimer, (c, v) -> c.hud.fishingTimer = v),
+						t("Bite alert", "Title and sound when a fish bites.", c -> c.hud.biteAlert, (c, v) -> c.hud.biteAlert = v),
+						t("Clock", "Real-world time.", c -> c.hud.clock, (c, v) -> c.hud.clock = v),
+						t("24-hour clock", "Off: 12-hour with am/pm.", c -> c.hud.clock24h, (c, v) -> c.hud.clock24h = v),
+						t("Yaw / pitch", "Camera angles (useful for farming).", c -> c.hud.yawPitch, (c, v) -> c.hud.yawPitch = v),
+						t("Tab list widgets", "Chosen tab list sections on screen.", c -> c.hud.tabWidgets, (c, v) -> c.hud.tabWidgets = v),
+						t("Custom text box", "Your own lines of text.", c -> c.hud.customText, (c, v) -> c.hud.customText = v)),
+				sec("Lists", "",
+						l("Tab widgets to show", "Tab list section names: Commissions, Powders, Pet, Skills, Garden, Pests...",
+								c -> c.hud.tabWidgetNames, (c, v) -> c.hud.tabWidgetNames = v, "Powders"),
+						l("Custom text lines", "Lines for the custom text box. Use & for colors (&a green, &l bold).",
+								c -> c.hud.customTextLines, (c, v) -> c.hud.customTextLines = v, "&bHello"))));
+
+		Toggle commWaypoints = t("Commission waypoints", "Waypoints at the Dwarven Mines areas your commissions need.", c -> c.mining.commissionWaypoints, (c, v) -> c.mining.commissionWaypoints = v);
+		out.add(cat("Mining", "⛏", "Commission tracker and Dwarven Mines waypoints.",
+				sec("Commissions", "",
+						t("Commissions HUD", "Your commissions with progress bars and how many you finished this session.", c -> c.hud.commissions, (c, v) -> c.hud.commissions = v),
+						t("Done alert", "Title and sound when a commission is done (go claim it).", c -> c.mining.commissionDoneAlert, (c, v) -> c.mining.commissionDoneAlert = v)),
+				master("Waypoints", "Needs Misc › Waypoints on.", commWaypoints,
+						t("Only active commissions", "Only the areas your current commissions need. Off: every area.", c -> c.mining.onlyActiveCommissions, (c, v) -> c.mining.onlyActiveCommissions = v)),
+				sec("More waypoints", "",
+						t("Emissaries", "Where to claim. Shown once a commission is done.", c -> c.mining.emissaryWaypoints, (c, v) -> c.mining.emissaryWaypoints = v),
+						t("Glacite gemstones", "Aquamarine, Onyx, Peridot and Citrine spots in the Glacite Tunnels.", c -> c.mining.gemstoneWaypoints, (c, v) -> c.mining.gemstoneWaypoints = v))));
+
+		Toggle tip = t("Auto tip", "Runs /tip all on a timer while on Hypixel.", c -> c.misc.autoTip, (c, v) -> c.misc.autoTip = v);
+		Toggle wp = t("Waypoints", "Show saved, chat and mining waypoints.", c -> c.misc.waypoints, (c, v) -> c.misc.waypoints = v);
+		out.add(cat("Misc", "⚙", "Auto tip, waypoints, safety, commands and updates.",
+				master("Auto tip", "Boosters come in 15-minute waves, so every 15 minutes is the best rate.", tip,
+						s("Interval", "Time between /tip all.", 15, 60, 15, v -> v + " min",
+								c -> c.misc.autoTipIntervalMinutes, (c, v) -> c.misc.autoTipIntervalMinutes = v),
+						t("Line up with booster waves", "Tip at :00 / :15 / :30 / :45 (+30s) so every new booster is caught.", c -> c.misc.autoTipAligned, (c, v) -> c.misc.autoTipAligned = v),
+						t("Hide tip replies", "Hide Hypixel's reply to the automatic /tip all.", c -> c.misc.hideTipMessages, (c, v) -> c.misc.hideTipMessages = v)),
+				master("Waypoints & players", "", wp,
+						t("Through walls", "Draw waypoints on top of everything.", c -> c.misc.waypointsThroughWalls, (c, v) -> c.misc.waypointsThroughWalls = v),
+						t("Coordinates → waypoint", "When someone posts coordinates a temporary waypoint appears.", c -> c.chat.coordsToWaypoint, (c, v) -> c.chat.coordsToWaypoint = v),
+						s("Chat waypoint time", "How long coordinate waypoints stay.", 10, 600, 10, v -> v + "s",
+								c -> c.chat.coordsWaypointSeconds, (c, v) -> c.chat.coordsWaypointSeconds = v),
+						t("Highlight marked players", "Outline players you marked with /sbr mark.", c -> c.misc.markedPlayersHighlight, (c, v) -> c.misc.markedPlayersHighlight = v)),
+				sec("Safety", "",
+						t("Scam warnings", "Flag chat links and \"free coins / claim reward\" scam phrases from other players.", c -> c.misc.scamWarnings, (c, v) -> c.misc.scamWarnings = v),
+						t("Fire sale notifications", "Chat message when a fire sale starts.", c -> c.misc.fireSaleNotify, (c, v) -> c.misc.fireSaleNotify = v)),
+				sec("Commands & updates", "",
+						t("Event reminders", "Chat + sound a few minutes before a SkyBlock event (/sbr calendar).", c -> c.misc.eventReminders, (c, v) -> c.misc.eventReminders = v),
+						t("Check for updates", "Tell me when a newer SB-Rat release is on GitHub (never auto-downloads).", c -> c.misc.checkUpdates, (c, v) -> c.misc.checkUpdates = v),
+						t("/wiki command", "Registers /wiki <term> (after restart).", c -> c.misc.wikiCommand, (c, v) -> c.misc.wikiCommand = v),
+						l("Command aliases", "One per line: alias = command (no slashes). Example: pt = party transfer",
+								c -> c.misc.commandAliases, (c, v) -> c.misc.commandAliases = v, "alias = command"))));
+		return List.copyOf(out);
+	}
+
+	// ---- tiny builders ----
+
+	static Toggle t(String name, String desc, Function<SkyToolsConfig, Boolean> get, BiConsumer<SkyToolsConfig, Boolean> set) {
+		return new Toggle(name, desc, get, set);
+	}
+
+	static Slider s(String name, String desc, int min, int max, int step, IntFunction<String> format,
+					ToIntFunction<SkyToolsConfig> get, ObjIntConsumer<SkyToolsConfig> set) {
+		return new Slider(name, desc, min, max, step, format, get, set);
+	}
+
+	static StringList l(String name, String desc, Function<SkyToolsConfig, List<String>> get,
+						BiConsumer<SkyToolsConfig, List<String>> set, String placeholder) {
+		return new StringList(name, desc, get, set, placeholder);
+	}
+
+	static Section sec(String title, String desc, Setting... settings) {
+		return new Section(title, desc, List.of(settings));
+	}
+
+	/** A section whose first row is a master switch; the rest fade while it's off. */
+	static Section master(String title, String desc, Toggle master, Setting... rest) {
+		List<Setting> list = new ArrayList<>();
+		list.add(master);
+		for (Setting s : rest) {
+			s.master = master;
+			list.add(s);
+		}
+		return new Section(title, desc, List.copyOf(list));
+	}
+
+	static Category cat(String name, String icon, String blurb, Section... sections) {
+		for (Section sec : sections) {
+			for (Setting s : sec.settings()) {
+				s.category = name;
+				s.section = sec.title();
+			}
+		}
+		return new Category(name, icon, blurb, List.of(sections));
+	}
+}

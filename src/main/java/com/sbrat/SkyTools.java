@@ -57,6 +57,7 @@ public class SkyTools implements ClientModInitializer {
 		ChatRules.init();
 		PlayerChat.init();
 		CopyChat.init();
+		com.sbrat.feature.chat.ChatChannels.init();
 		Alerts.init();
 		CommandAliases.init();
 		AutoTip.init();
@@ -73,6 +74,9 @@ public class SkyTools implements ClientModInitializer {
 
 		// HUD (registration order = drawing order)
 		Widgets.init();
+		com.sbrat.feature.hud.ScoreboardHud.init();
+		com.sbrat.feature.mining.Commissions.init();
+		com.sbrat.feature.item.CooldownHud.init();
 		StatBars.init();
 		SkillTracker.init();
 		FishingHelper.init();
@@ -101,7 +105,7 @@ public class SkyTools implements ClientModInitializer {
 			com.sbrat.feature.misc.UpdateChecker.checkOnce();
 		}
 		if (mc.player != null && mc.gui.screen() == null) {
-			while (Keybinds.openConfig.consumeClick()) Commands.openLater(ConfigScreens::create);
+			while (Keybinds.openConfig.consumeClick()) Commands.openSettings();
 			while (Keybinds.openHudEditor.consumeClick()) Commands.openLater(HudEditorScreen::new);
 		}
 
@@ -113,6 +117,8 @@ public class SkyTools implements ClientModInitializer {
 		AutoTip.tick(mc);
 		FishingHelper.tick(mc);
 		Waypoints.tick(mc);
+		com.sbrat.feature.mining.Commissions.tick(mc);
+		com.sbrat.feature.item.CooldownHud.tick(mc);
 		MarkedPlayers.tick(mc);
 	}
 }

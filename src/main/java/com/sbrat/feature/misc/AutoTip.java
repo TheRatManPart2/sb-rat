@@ -6,7 +6,9 @@ import com.sbrat.util.SkyblockState;
 import net.minecraft.client.Minecraft;
 
 /**
- * Runs "/tip all" on a timer while on Hypixel, like the classic Autotip mod.
+ * Runs "/tip all" on a timer while on Hypixel, like the classic Autotip mod. Default: every 15 minutes,
+ * lined up with Hypixel's booster waves (:00, :15, :30, :45) — the best rate, since each booster can
+ * only be tipped once and /tip all does nothing when no new boosters are active.
  * Off by default. (Autotip's online "tip other Autotip users" service is not included:
  * it logs in to a third-party server with your Minecraft session.)
  */
@@ -35,13 +37,30 @@ public final class AutoTip {
 		return Math.max(0, dueAt(config) - System.currentTimeMillis());
 	}
 
+	/** Boosters on Hypixel start in 15-minute waves; tipping just after each wave catches all of them. */
+	private static final long WAVE_MS = 15 * 60_000L;
+	private static final long WAVE_OFFSET_MS = 30_000L;
+
 	private static long dueAt(SkyToolsConfig.Misc config) {
-		long intervalMs = Math.max(1, config.autoTipIntervalMinutes) * 60_000L;
-		// First tip a short while after joining, then exactly every set interval. Recomputed each
-		// tick from the last tip, so changing the interval in settings takes effect immediately.
-		return lastTipSentAt == 0
-				? (joinedAt == 0 ? System.currentTimeMillis() : joinedAt) + FIRST_TIP_DELAY_MS
-				: lastTipSentAt + intervalMs;
+		if (lastTipSentAt == 0) {
+			// First tip a short while after joining (catches the boosters that are already running).
+			return (joinedAt == 0 ? System.currentTimeMillis() : joinedAt) + FIRST_TIP_DELAY_MS;
+		}
+		return nextTipAfter(lastTipSentAt, config.autoTipIntervalMinutes, config.autoTipAligned);
+	}
+
+	/**
+	 * When to tip next. Without alignment it's simply last + interval. With alignment it's the next booster
+	 * wave (:00 / :15 / :30 / :45, +30s) after the last tip — skipping waves for longer intervals (30 min =
+	 * every other wave). Recomputed every tick, so changing the interval takes effect immediately.
+	 * Public for the self-test.
+	 */
+	public static long nextTipAfter(long last, int intervalMinutes, boolean aligned) {
+		int minutes = Math.max(15, intervalMinutes);
+		if (!aligned) return last + minutes * 60_000L;
+		long earliest = last + (minutes - 15) * 60_000L + 1;
+		long slot = Math.floorDiv(earliest - WAVE_OFFSET_MS + WAVE_MS - 1, WAVE_MS) * WAVE_MS + WAVE_OFFSET_MS;
+		return Math.max(slot, last + 60_000L);
 	}
 
 	public static void tick(Minecraft mc) {

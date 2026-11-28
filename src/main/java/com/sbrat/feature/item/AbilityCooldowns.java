@@ -7,7 +7,9 @@ import com.sbrat.util.SkyblockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -15,16 +17,32 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Tracks item ability cooldowns. When the action bar shows "-50 Mana (Ability Name)",
- * the held item's lore is read for that ability's "Cooldown: Xs".
+ * Tracks ability cooldowns:
+ * - item abilities: when the action bar shows "-50 Mana (Ability Name)", the held item's lore is read for
+ *   that ability's "Cooldown: Xs";
+ * - pickaxe abilities: "You used your Mining Speed Boost Pickaxe Ability!" and "... is now available!".
  */
 public final class AbilityCooldowns {
 	private static final Pattern MANA_USE = Pattern.compile("-([\\d,]+) Mana \\(([^)]+)\\)");
 	private static final Pattern ON_COOLDOWN = Pattern.compile("^This ability is on cooldown for ([\\d.]+)s\\.$");
 	private static final Pattern COOLDOWN_LINE = Pattern.compile("^Cooldown: ([\\d.]+)s");
+	private static final Pattern PICKAXE_USED = Pattern.compile("^You used your (.+?) Pickaxe Ability!$");
+	private static final Pattern PICKAXE_READY = Pattern.compile("^(.+?) is now available!$");
+	private static final Pattern PICKAXE_COOLDOWN = Pattern.compile("^Your pickaxe ability is on cooldown for ([\\d.]+)s\\.$");
 
-	/** SkyBlock item ID → time the cooldown ends. */
-	private static final Map<String, Long> readyAt = new HashMap<>();
+	/** One running cooldown. {@code key} is the SkyBlock item ID, or "pickaxe". */
+	public record Entry(String key, String name, long startedAt, long readyAt) {
+		public double secondsLeft() {
+			return Math.max(0, (readyAt - System.currentTimeMillis()) / 1000.0);
+		}
+
+		public double fractionDone() {
+			long total = Math.max(1, readyAt - startedAt);
+			return Math.max(0, Math.min(1, (System.currentTimeMillis() - startedAt) / (double) total));
+		}
+	}
+
+	private static final Map<String, Entry> running = new LinkedHashMap<>();
 	private static String lastAbility = "";
 	private static long lastAbilityAt;
 
@@ -44,16 +62,30 @@ public final class AbilityCooldowns {
 			}
 			lastAbility = ability;
 			lastAbilityAt = now;
-			start(ability, -1);
+			startHeld(ability, -1);
 		});
 		ChatBus.onChat((message, plain) -> {
 			if (!SkyToolsConfig.get().items.abilityCooldowns) return;
-			Matcher m = ON_COOLDOWN.matcher(plain);
-			if (m.find()) start(null, Double.parseDouble(m.group(1)));
+			Matcher m;
+			if ((m = ON_COOLDOWN.matcher(plain)).find()) {
+				startHeld(null, Double.parseDouble(m.group(1)));
+			} else if ((m = PICKAXE_USED.matcher(plain)).find()) {
+				String name = m.group(1).trim();
+				double seconds = heldPickaxeCooldown(name);
+				put("pickaxe", name, seconds > 0 ? seconds : 120);
+			} else if ((m = PICKAXE_COOLDOWN.matcher(plain)).find()) {
+				Entry e = running.get("pickaxe");
+				put("pickaxe", e != null ? e.name() : "Pickaxe Ability", Double.parseDouble(m.group(1)));
+			} else if ((m = PICKAXE_READY.matcher(plain)).find()) {
+				Entry e = running.get("pickaxe");
+				if (e != null && e.name().equalsIgnoreCase(m.group(1).trim())) {
+					running.put("pickaxe", new Entry("pickaxe", e.name(), e.startedAt(), System.currentTimeMillis()));
+				}
+			}
 		});
 	}
 
-	private static void start(String abilityName, double knownSeconds) {
+	private static void startHeld(String abilityName, double knownSeconds) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;
 		ItemStack held = mc.player.getMainHandItem();
@@ -63,11 +95,24 @@ public final class AbilityCooldowns {
 
 		double seconds = knownSeconds;
 		if (seconds < 0) {
-			Long ready = readyAt.get(id);
-			if (ready != null && ready > now) return; // already cooling down
+			Entry e = running.get(id);
+			if (e != null && e.readyAt() > now) return; // already cooling down
 			seconds = cooldownFromLore(held, abilityName);
 		}
-		if (seconds > 0) readyAt.put(id, now + (long) (seconds * 1000));
+		if (seconds <= 0) return;
+		String name = abilityName != null ? abilityName : running.containsKey(id) ? running.get(id).name() : held.getHoverName().getString();
+		put(id, name, seconds);
+	}
+
+	private static void put(String key, String name, double seconds) {
+		long now = System.currentTimeMillis();
+		running.put(key, new Entry(key, name, now, now + (long) (seconds * 1000)));
+	}
+
+	private static double heldPickaxeCooldown(String abilityName) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) return -1;
+		return cooldownFromLore(mc.player.getMainHandItem(), abilityName);
 	}
 
 	private static double cooldownFromLore(ItemStack stack, String abilityName) {
@@ -76,8 +121,9 @@ public final class AbilityCooldowns {
 		String wanted = abilityName == null ? "" : abilityName.toLowerCase(Locale.ROOT);
 		for (String raw : lore) {
 			String line = raw.trim();
-			if (line.toLowerCase(Locale.ROOT).startsWith("ability: ")) {
-				inAbility = abilityName == null || line.toLowerCase(Locale.ROOT).contains(wanted);
+			String lower = line.toLowerCase(Locale.ROOT);
+			if (lower.startsWith("ability: ") || lower.startsWith("pickaxe ability: ")) {
+				inAbility = abilityName == null || lower.contains(wanted);
 				continue;
 			}
 			if (!inAbility) continue;
@@ -89,16 +135,28 @@ public final class AbilityCooldowns {
 
 	/** Seconds left on this item's ability, or 0. */
 	public static double remaining(ItemStack stack) {
-		if (readyAt.isEmpty()) return 0;
+		if (running.isEmpty()) return 0;
 		String id = SkyblockItems.skyblockId(stack);
 		if (id.isEmpty()) return 0;
-		Long ready = readyAt.get(id);
-		if (ready == null) return 0;
-		long left = ready - System.currentTimeMillis();
-		if (left <= 0) {
-			readyAt.remove(id);
-			return 0;
-		}
-		return left / 1000.0;
+		Entry e = running.get(id);
+		return e == null ? 0 : e.secondsLeft();
+	}
+
+	/** Every tracked cooldown, soonest ready first. Includes ones that became ready in the last few seconds. */
+	public static List<Entry> all() {
+		long now = System.currentTimeMillis();
+		running.values().removeIf(e -> e.readyAt() < now - 3000);
+		List<Entry> list = new ArrayList<>(running.values());
+		list.sort(Comparator.comparingLong(Entry::readyAt));
+		return list;
+	}
+
+	/** Used by the self-test. */
+	public static void putForTest(String key, String name, double seconds) {
+		put(key, name, seconds);
+	}
+
+	public static void clear() {
+		running.clear();
 	}
 }

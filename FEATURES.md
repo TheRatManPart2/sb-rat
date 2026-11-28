@@ -13,7 +13,11 @@ Status: ✅ done · 🔜 planned (needs more work or testing on Hypixel) · ⛔ 
 | Feature | From | Status |
 |---|---|---|
 | Hypixel / SkyBlock / area detection (scoreboard + tab list) | all | ✅ |
-| Settings screen with categories (YACL), Mod Menu button | Skyblocker, SkyOcean | ✅ |
+| Compact custom settings screen (categories, search, toggle pills, sliders, list editors, reset), Mod Menu button; classic YACL screen kept | Skyblocker, SkyOcean | ✅ |
+| Custom scoreboard (movable, K/M/B/T money, hides vanilla) | SkyHanni, Skyblocker | ✅ |
+| Chat channel buttons (All/Party/Guild/Co-op/Officer) + colored channel tags | SkyHanni | ✅ |
+| Ability cooldown HUD (items + pickaxe) with ready alert | SkyHanni, Skyblocker | ✅ |
+| Auction details (median, volume, 2nd-lowest BIN, resale after tax) and bazaar details (spread, flip, volume) | Coflnet, SkyHanni | ✅ |
 | HUD editor: drag every overlay, scroll to resize each one (`/sbrat hud`) | SkyHanni, Skyblocker | ✅ |
 | Item data from Hypixel's public items API (names, NPC prices, rarity) | all | ✅ |
 | Prices: bazaar (Hypixel API) + lowest BIN (Coflnet public API) | Coflnet, Skyblocker | ✅ |
@@ -135,7 +139,7 @@ Needs your own Hypixel API key (see the README). A public release would need a b
 |---|---|---|
 | Dungeons | puzzle solvers, map, secret waypoints, score, Croesus profit, spirit leap overlay, terminal highlights, starred mob glow | 🔜 |
 | Slayers | boss HUD, spawn alerts, kill timer, RNG meter, blaze attunement, Voidgloom beacons | 🔜 |
-| Mining | commission waypoints, HOTM helpers, fossil solver, metal detector, mineshaft corpses, powder tracker | 🔜 |
+| Mining | ✅ commission tracker + done alert, commission-area / Emissary / Glacite gemstone waypoints, pickaxe ability cooldown · 🔜 HOTM helpers, fossil solver, metal detector, mineshaft corpses, powder tracker | ✅ / 🔜 |
 | Garden / farming | visitor helper, pests, crop milestones, farming HUD (crops/min, coins/h), contests, composter | 🔜 |
 | Fishing | trophy fish tracker, sea creature tracker/alerts, hotspots, lava replacement | 🔜 |
 | Rift, Kuudra, Crimson Isle, Foraging/Galatea, Hunting | waypoints, highlighters, timers, trackers | 🔜 |

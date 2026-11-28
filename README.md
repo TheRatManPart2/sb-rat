@@ -25,20 +25,31 @@ Features are inspired by SkyHanni, Skyblocker, SkyOcean, Coflnet and Autotip, bu
 1. Install [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1+ for Minecraft **26.2**.
 2. Put [Fabric API](https://modrinth.com/mod/fabric-api) (26.2) in your `mods` folder.
 3. [**Download the latest SB-Rat jar**](https://github.com/itsme235again/sb-rat/releases/latest) and drop it in `mods`.
-4. Launch SkyBlock and run `/sbrat` for settings, or `/sbrat hud` to arrange the HUD.
+4. Launch SkyBlock and run `/sbr` (or `/sbrat`) for settings, or `/sbr hud` to arrange the HUD.
 
 ## What's in it
 
-- **Prices**: bazaar, lowest BIN (Coflnet) and NPC price in tooltips; auction listings compared to lowest BIN;
-  value of open chests, backpacks, vaults, minions and sacks; `/sbrat price` and `/sbrat bzflips`.
-- **Chat**: filter with 15 toggleable categories, your own filter regexes, custom chat rules
-  (hide / title / sound / replace), hide SkyBlock level, rare drop titles, server restart warning,
-  marked players, coordinates → waypoint, `/rboop`, command aliases (`/f7`, `/m7`, `/t5`, `/pt`, ...).
-- **Items**: slot text (pet level, minion tier, book level, dungeon stars, skill/collection levels),
-  rarity border, ability cooldowns, Ctrl+F inventory search, F4 wiki lookup.
-- **HUD** (move everything with `/sbrat hud`): status, health/mana bars (optionally hidden from the action bar),
-  skill XP tracker, pet, mayor, clock, yaw/pitch, custom text, tab-list widgets, fishing timer with bite alert.
-- **Misc**: auto tip (off by default), fire sale notifications, waypoints per island.
+- **Settings**: a compact dark settings window — categories on the left, type to search, toggle pills and
+  sliders, a footer explaining whatever you hover, right-click any row to reset it.
+- **Prices**: bazaar, lowest BIN (Coflnet) and NPC price in tooltips; value of open chests, backpacks, vaults,
+  minions and sacks; `/sbr price` and `/sbr bzflips`.
+- **Auction house**: listings compared to lowest BIN, plus median price, sales per day, 2nd-lowest BIN and
+  resale profit after AH tax (in the AH, or anywhere while holding Shift).
+- **Bazaar**: spread, order-flip profit after tax, weekly volume and order counts (in bazaar menus — even on
+  menu items — or anywhere while holding Shift).
+- **Chat**: All / Party / Guild / Co-op / Officer buttons when chat is open, colored channel tags, filter with
+  15 toggleable categories, your own filter regexes, custom chat rules (hide / title / sound / replace), hide
+  SkyBlock level, rare drop titles, server restart warning, marked players, coordinates → waypoint, Ctrl+click
+  to copy, `/rboop`, command aliases (`/f7`, `/m7`, `/t5`, `/pt`, ...).
+- **Items**: slot text (pet level, minion tier, book level, dungeon stars, skill/collection levels), rarity
+  border, scrollable tooltips (name pinned on top, Shift scrolls faster), Ctrl+F inventory search, F4 wiki lookup.
+- **HUD** (move and resize everything with `/sbr hud`): custom scoreboard (K / M / B / T money), status,
+  cooldowns (item and pickaxe abilities, with a "ready" alert), commissions, health/mana bars, skill XP
+  tracker, pet, calendar & events, mayor, clock, yaw/pitch, custom text, tab-list widgets, fishing timer.
+- **Mining**: commission tracker with a "done" alert; Dwarven Mines waypoints for the areas your commissions
+  need, the Emissaries, and Glacite Tunnels gemstone spots.
+- **Misc**: auto tip (off by default; every 15 minutes, lined up with Hypixel's booster waves), fire sale
+  notifications, waypoints per island, SkyBlock calendar with event reminders.
 - **Profile viewer** (`/pv [player]`): overview and net worth, skills, dungeons, slayers, inventory, ender chest,
   backpacks, wardrobe, accessories, pets, vault. Needs your own Hypixel API key (below).
 
@@ -69,8 +80,10 @@ Hypixel's limit however many people use the mod.
 
 | Command | What it does |
 |---|---|
-| `/sbrat` | Settings |
+| `/sbr` or `/sbrat` | Settings (every `/sbrat` command also works as `/sbr`) |
 | `/sbrat hud` | Drag HUD boxes around |
+| `/sbrat debug` | Show what SB-Rat reads from the scoreboard and tab list |
+| `/sbrat classic` | The older long-form settings screen |
 | `/sbrat price <item>` | Bazaar, lowest BIN and NPC price |
 | `/sbrat bzflips [count]` | Best bazaar order flips right now |
 | `/sbrat calc <expr>` | Calculator, understands `k`/`m`/`b` (`1.5m*64`) |
@@ -97,6 +110,7 @@ you're on SkyBlock. It never sends your Minecraft session, account or any player
 |---|---|---|
 | `api.hypixel.net/v2/skyblock/bazaar` | Bazaar prices | every 5 min (configurable) |
 | `sky.coflnet.com/api/prices/neu` | Lowest BIN prices | every 10 min |
+| `sky.coflnet.com/api/item/price/<item>` (+ `/bin`) | Median, volume, 2nd-lowest BIN for one item | when you hover it (cached 10 min, throttled) |
 | `api.hypixel.net/v2/resources/skyblock/items` | Item names, rarity, NPC prices | once a day |
 | `api.hypixel.net/v2/resources/skyblock/election` | Mayor / minister | hourly |
 | `api.hypixel.net/v2/skyblock/firesales` | Fire sales | every 10 min (if enabled) |

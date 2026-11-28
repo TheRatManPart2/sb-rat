@@ -29,6 +29,7 @@ public final class SkyToolsConfig {
 	public Items items = new Items();
 	public Hud hud = new Hud();
 	public Misc misc = new Misc();
+	public Mining mining = new Mining();
 	public ProfileViewer profileViewer = new ProfileViewer();
 	public Map<String, HudPos> hudPositions = new HashMap<>();
 	/** Per-widget HUD scale (widget id -> 0.5..2.0). */
@@ -68,6 +69,10 @@ public final class SkyToolsConfig {
 		public int coordsWaypointSeconds = 60;
 		/** Hold Ctrl and click a chat message to copy it. */
 		public boolean copyOnClick = true;
+		/** All / Party / Guild / Co-op / Officer buttons above the chat box. */
+		public boolean channelButtons = true;
+		/** Colored tag in front of party, guild, co-op and officer messages. */
+		public boolean channelTags = true;
 	}
 
 	public static final class Items {
@@ -88,6 +93,10 @@ public final class SkyToolsConfig {
 		public boolean abilityCooldowns = true;
 		public boolean inventorySearch = true;
 		public boolean scrollableTooltips = true;
+		/** Auction house: median, volume and 2nd-lowest BIN (Coflnet) plus flip profit after tax. */
+		public boolean auctionInfo = true;
+		/** Bazaar menus: spread, margin, profit after tax, weekly volume. */
+		public boolean bazaarInfo = true;
 		public boolean wikiOfficial = true;
 		public int priceRefreshMinutes = 5;
 	}
@@ -111,11 +120,35 @@ public final class SkyToolsConfig {
 		public boolean fishingTimer = true;
 		public boolean biteAlert = true;
 		public boolean events = true;
+		/** SB-Rat's own scoreboard (movable, compact money). */
+		public boolean scoreboard = true;
+		public boolean scoreboardHideVanilla = true;
+		public boolean scoreboardCompactNumbers = true;
+		public boolean scoreboardHideFooter = true;
+		public boolean scoreboardCollapseBlank = true;
+		public boolean commissions = true;
+		public boolean cooldowns = true;
+		/** Title + sound when a tracked ability is ready again. */
+		public boolean cooldownReadyAlert = true;
+	}
+
+	public static final class Mining {
+		/** Waypoints at the commission areas in the Dwarven Mines. */
+		public boolean commissionWaypoints = true;
+		/** Only show the areas your current commissions need. */
+		public boolean onlyActiveCommissions = true;
+		public boolean emissaryWaypoints = true;
+		/** Gemstone spots in the Glacite Tunnels. */
+		public boolean gemstoneWaypoints = false;
+		public boolean commissionDoneAlert = true;
 	}
 
 	public static final class Misc {
 		public boolean autoTip = false;
+		/** Minutes between /tip all. 15 is the sweet spot: boosters refresh in 15-minute waves. */
 		public int autoTipIntervalMinutes = 15;
+		/** Tip on the quarter hour (:00 :15 :30 :45) so you catch each booster wave. */
+		public boolean autoTipAligned = true;
 		public boolean hideTipMessages = true;
 		/** "alias = command" pairs, without the leading slash. */
 		public List<String> commandAliases = new ArrayList<>(List.of(
@@ -211,6 +244,7 @@ public final class SkyToolsConfig {
 		if (items == null) items = d.items;
 		if (hud == null) hud = d.hud;
 		if (misc == null) misc = d.misc;
+		if (mining == null) mining = d.mining;
 		if (profileViewer == null) profileViewer = d.profileViewer;
 		if (hudPositions == null) hudPositions = new HashMap<>();
 		if (hudScales == null) hudScales = new HashMap<>();
@@ -221,7 +255,7 @@ public final class SkyToolsConfig {
 		if (hud.customTextLines == null) hud.customTextLines = new ArrayList<>();
 		if (hud.tabWidgetNames == null) hud.tabWidgetNames = new ArrayList<>();
 		if (misc.commandAliases == null) misc.commandAliases = new ArrayList<>();
-		misc.autoTipIntervalMinutes = Math.max(1, Math.min(60, misc.autoTipIntervalMinutes));
+		misc.autoTipIntervalMinutes = Math.max(15, Math.min(60, misc.autoTipIntervalMinutes));
 		items.priceRefreshMinutes = Math.max(1, items.priceRefreshMinutes);
 	}
 
