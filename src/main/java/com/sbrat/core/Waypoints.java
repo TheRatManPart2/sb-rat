@@ -62,6 +62,10 @@ public final class Waypoints {
 		partialTick = pt;
 	}
 
+	public static float partialTick() {
+		return partialTick;
+	}
+
 	/** An entity's hitbox at its on-screen (interpolated) position this frame, not its last-tick position. */
 	public static AABB lerpedBox(net.minecraft.world.entity.Entity e) {
 		Vec3 drawn = e.getPosition(partialTick);

@@ -119,6 +119,8 @@ public final class SkyToolsConfig {
 		public boolean estimatedValue = true;
 		/** Hold Shift over an item to list the enchants it could still have. */
 		public boolean missingEnchants = true;
+		/** While sneaking with an etherwarp item: purple box on a valid target, red if you can't land. */
+		public boolean etherwarpHighlight = true;
 		public boolean wikiOfficial = true;
 		public int priceRefreshMinutes = 5;
 	}

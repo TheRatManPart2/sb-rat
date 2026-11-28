@@ -685,6 +685,17 @@ public final class SelfTest {
 			com.sbrat.feature.dungeon.DungeonDoors.resetForTest();
 			return D != null && blocks && ignoresChat && wither && used && blood && bloodUsed;
 		});
+		check("etherwarp items and range", () -> {
+			net.minecraft.nbt.CompoundTag aotv = new net.minecraft.nbt.CompoundTag();
+			aotv.putByte("ethermerge", (byte) 1);
+			aotv.putInt("tuned_transmission", 3);
+			net.minecraft.nbt.CompoundTag plain = new net.minecraft.nbt.CompoundTag();
+			return com.sbrat.feature.item.EtherwarpHighlight.isEtherwarpItem("ASPECT_OF_THE_VOID", aotv)
+					&& !com.sbrat.feature.item.EtherwarpHighlight.isEtherwarpItem("ASPECT_OF_THE_VOID", plain)
+					&& com.sbrat.feature.item.EtherwarpHighlight.isEtherwarpItem("ETHERWARP_CONDUIT", plain)
+					&& com.sbrat.feature.item.EtherwarpHighlight.range(aotv) == 60
+					&& com.sbrat.feature.item.EtherwarpHighlight.range(plain) == 57;
+		});
 		check("settings toggle round trip", () -> {
 			for (var c : com.sbrat.config.ui.SettingsRegistry.categories())
 				for (var s : c.sections())

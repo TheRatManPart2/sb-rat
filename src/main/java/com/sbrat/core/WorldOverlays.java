@@ -23,6 +23,7 @@ public final class WorldOverlays {
 			run("starred mobs", () -> com.sbrat.feature.dungeon.StarredMobs.render(mc));
 			run("dungeon doors", () -> com.sbrat.feature.dungeon.DungeonDoors.render(mc));
 			run("marked players", () -> com.sbrat.feature.misc.MarkedPlayers.render(mc));
+			run("etherwarp", () -> com.sbrat.feature.item.EtherwarpHighlight.render(mc));
 		});
 	}
 

@@ -93,6 +93,8 @@ public final class SettingsRegistry {
 						t("Rarity border", "Thin colored border showing item rarity.", c -> c.items.rarityBorder, (c, v) -> c.items.rarityBorder = v),
 						t("Ability cooldowns", "Track item and pickaxe ability cooldowns (hotbar overlay and Cooldowns HUD).", c -> c.items.abilityCooldowns, (c, v) -> c.items.abilityCooldowns = v)),
 				sec("Tools", "",
+						t("Etherwarp target", "While sneaking with an Etherwarp item: the block you'd land on, purple if you can, red if you can't.",
+								c -> c.items.etherwarpHighlight, (c, v) -> c.items.etherwarpHighlight = v),
 						t("Scrollable tooltips", "Scroll over a tall tooltip to read the rest. The name stays on top; Shift scrolls faster.", c -> c.items.scrollableTooltips, (c, v) -> c.items.scrollableTooltips = v),
 						t("Search & calculator bar", "A bar above every chest and inventory: type to dim items that don't match, or type maths (1.5m*64) to calculate; Enter copies the answer. Ctrl+F jumps to it.",
 								c -> c.items.inventorySearch, (c, v) -> c.items.inventorySearch = v),

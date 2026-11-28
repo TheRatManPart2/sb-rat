@@ -44,7 +44,8 @@ Features are inspired by SkyHanni, Skyblocker, SkyOcean, Coflnet and Autotip, bu
   transferred to them or `!w` to warp it (toggleable).
 - **Items**: slot text (pet level, minion tier, book level, dungeon stars, skill/collection levels), ability
   cooldown countdowns on the item (red → orange → yellow → green R), rarity border, scrollable tooltips (name
-  pinned on top, Shift scrolls faster), a search & calculator bar above every chest and inventory, F4 wiki lookup.
+  pinned on top, Shift scrolls faster), a search & calculator bar above every chest and inventory, etherwarp
+  target highlight (purple = you can land, red = you can't), F4 wiki lookup.
 - **HUD** (move and resize everything with `/sbr hud`): custom scoreboard (K / M / B / T money), status,
   cooldowns (item and pickaxe abilities, with a "ready" alert), commissions, health/mana bars, skill XP
   tracker, pet, calendar & events, mayor, clock, yaw/pitch, custom text, tab-list widgets, fishing timer.

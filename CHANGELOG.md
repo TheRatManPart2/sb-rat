@@ -22,6 +22,10 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Missing enchants:** hold **Shift** over a weapon, tool or armor piece to see which enchants it
   could still get. It skips ones blocked by an enchant it already has (Sharpness/Smite/Bane...) and
   folds every ultimate into one entry. The enchant data comes from the NotEnoughUpdates repo.
+- **Etherwarp target:** while sneaking with an Etherwarp item (Aspect of the Void with the Etherwarp
+  Merger, or an Etherwarp Conduit), the block you'd land on is outlined. It's **purple** if you can
+  land there and **red** if you can't (no room to stand on top). The range counts Tuned
+  Transmissions.
 - **Dungeon door highlights:** wither doors in black, the blood door in red, and either one in
   green once your team has its key. A door's highlight disappears as soon as it's opened.
 - **HUD editor:** hold **Delete** (or Backspace) and click a box to turn it off; **Ctrl+Z** brings
