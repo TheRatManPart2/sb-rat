@@ -58,9 +58,13 @@ public final class ScoreboardHud extends HudWidget {
 
 	@Override public boolean enabled() { return SkyToolsConfig.get().hud.scoreboard; }
 
+	/**
+	 * Right edge, with a fixed top a little above the middle. (Vanilla centres the sidebar vertically, so it
+	 * jumps up and down whenever a line appears or disappears; a fixed top keeps it still.)
+	 */
 	@Override
 	public int[] defaultPosition(int screenW, int screenH, int width, int height) {
-		return new int[]{screenW - width - 2, Math.max(0, (screenH - height) / 2)};
+		return new int[]{screenW - width - 2, Math.max(2, screenH / 2 - 75)};
 	}
 
 	@Override

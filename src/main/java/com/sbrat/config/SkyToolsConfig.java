@@ -226,8 +226,14 @@ public final class SkyToolsConfig {
 	}
 
 	public static final class HudPos {
+		/** Distance from the left edge, or from the right edge when {@link #right}. */
 		public int x;
+		/** Distance from the top edge, or from the bottom edge when {@link #bottom}. */
 		public int y;
+		public boolean right;
+		public boolean bottom;
+		/** False for positions saved by older versions (plain top-left corner); converted on first use. */
+		public boolean anchored;
 
 		public HudPos(int x, int y) {
 			this.x = x;

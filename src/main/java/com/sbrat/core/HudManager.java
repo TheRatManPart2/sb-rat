@@ -57,28 +57,65 @@ public final class HudManager {
 		}
 	}
 
-	/** Saved position, clamped so the (scaled) widget stays on screen. */
+	/**
+	 * Where to draw a widget. A saved position is kept relative to the screen edge the box was placed against:
+	 * a box on the right keeps its right edge where you put it, a box near the bottom keeps its bottom edge.
+	 * So when a box changes size (the scoreboard gaining a line or a wider value) it grows away from that
+	 * edge and snaps back to the same spot when it shrinks, instead of drifting. Clamped to stay on screen.
+	 */
 	public static int[] position(HudWidget w, Font font, List<Component> lines, int screenW, int screenH) {
 		SkyToolsConfig.HudPos p = SkyToolsConfig.get().hudPositions.get(w.id);
 		float scale = scaleOf(w.id);
 		int width = Math.round(w.width(font, lines) * scale);
 		int height = Math.round(w.height(font, lines) * scale);
-		int x, y;
 		if (p != null) {
-			x = p.x;
-			y = p.y;
-		} else {
-			int[] d = w.defaultPosition(screenW, screenH, width, height);
-			x = d[0];
-			y = d[1];
+			if (!p.anchored) {
+				// Saved by an older version as a plain top-left corner: convert once, keeping it where it is now.
+				SkyToolsConfig.HudPos converted = anchor(p.x, p.y, width, height, screenW, screenH);
+				p.x = converted.x;
+				p.y = converted.y;
+				p.right = converted.right;
+				p.bottom = converted.bottom;
+				p.anchored = true;
+				SkyToolsConfig.save();
+			}
+			return resolve(p, width, height, screenW, screenH);
 		}
+		int[] d = w.defaultPosition(screenW, screenH, width, height);
+		return clamp(d[0], d[1], width, height, screenW, screenH);
+	}
+
+	/** Turns a saved, edge-anchored position into a top-left corner for this size. Public for the self-test. */
+	public static int[] resolve(SkyToolsConfig.HudPos p, int width, int height, int screenW, int screenH) {
+		int x = p.right ? screenW - p.x - width : p.x;
+		int y = p.bottom ? screenH - p.y - height : p.y;
+		return clamp(x, y, width, height, screenW, screenH);
+	}
+
+	/**
+	 * A top-left corner -> a position anchored to the nearest edges: right if the box's middle is in the right
+	 * half of the screen, bottom if it's in the bottom third. Public for the self-test.
+	 */
+	public static SkyToolsConfig.HudPos anchor(int x, int y, int width, int height, int screenW, int screenH) {
+		boolean right = x + width / 2.0 > screenW / 2.0;
+		boolean bottom = y + height / 2.0 > screenH * 2 / 3.0;
+		SkyToolsConfig.HudPos p = new SkyToolsConfig.HudPos(right ? screenW - x - width : x, bottom ? screenH - y - height : y);
+		p.right = right;
+		p.bottom = bottom;
+		p.anchored = true;
+		return p;
+	}
+
+	private static int[] clamp(int x, int y, int width, int height, int screenW, int screenH) {
 		x = Math.max(0, Math.min(x, Math.max(0, screenW - width)));
 		y = Math.max(0, Math.min(y, Math.max(0, screenH - height)));
 		return new int[]{x, y};
 	}
 
-	public static void setPosition(HudWidget w, int x, int y) {
-		SkyToolsConfig.get().hudPositions.put(w.id, new SkyToolsConfig.HudPos(x, y));
+	/** Saves where a box was dropped (its scaled size and the screen size decide which edges it sticks to). */
+	public static void setPosition(HudWidget w, int x, int y, int width, int height, int screenW, int screenH) {
+		int[] c = clamp(x, y, width, height, screenW, screenH);
+		SkyToolsConfig.get().hudPositions.put(w.id, anchor(c[0], c[1], width, height, screenW, screenH));
 	}
 
 	public static float scaleOf(String id) {

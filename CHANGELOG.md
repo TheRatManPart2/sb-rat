@@ -37,6 +37,12 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   commission's amount the first time you open the Commissions menu (it remembers them).
 
 ### Changed
+- **HUD boxes stay where you put them:**
+  - A box remembers which screen edge it's placed against (right side, or near the bottom).
+  - When it changes size it grows away from that edge, and goes back to the same spot when it
+    shrinks. This stops the scoreboard drifting as lines and values change.
+  - Positions saved by older versions are converted automatically.
+  - The scoreboard's default spot has a fixed top instead of re-centring on every new line.
 - **Waypoint labels** are one steady, readable size at every distance (like a name tag a few blocks
   away). They no longer shrink up close. The size slider still works.
 - **Dwarven Mines waypoints:** every commission area is always shown in **yellow**. The areas your

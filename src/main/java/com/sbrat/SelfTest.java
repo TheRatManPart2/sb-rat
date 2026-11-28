@@ -685,6 +685,21 @@ public final class SelfTest {
 			com.sbrat.feature.dungeon.DungeonDoors.resetForTest();
 			return D != null && blocks && ignoresChat && wither && used && blood && bloodUsed;
 		});
+		check("HUD boxes stay put when they resize", () -> {
+			// right side: the right edge stays at 390 whatever the width
+			var r = com.sbrat.core.HudManager.anchor(290, 50, 100, 120, 400, 240);
+			int[] wider = com.sbrat.core.HudManager.resolve(r, 150, 120, 400, 240);
+			int[] narrower = com.sbrat.core.HudManager.resolve(r, 80, 140, 400, 240);
+			boolean rightOk = r.right && wider[0] + 150 == 390 && narrower[0] + 80 == 390 && wider[1] == 50 && narrower[1] == 50;
+			// left side: the left edge stays at 4
+			var l = com.sbrat.core.HudManager.anchor(4, 4, 100, 40, 400, 240);
+			boolean leftOk = !l.right && com.sbrat.core.HudManager.resolve(l, 160, 40, 400, 240)[0] == 4;
+			// near the bottom: the bottom edge stays at 230
+			var b = com.sbrat.core.HudManager.anchor(10, 200, 100, 30, 400, 240);
+			int[] taller = com.sbrat.core.HudManager.resolve(b, 100, 50, 400, 240);
+			boolean bottomOk = b.bottom && taller[1] + 50 == 230;
+			return rightOk && leftOk && bottomOk;
+		});
 		check("etherwarp items and range", () -> {
 			net.minecraft.nbt.CompoundTag aotv = new net.minecraft.nbt.CompoundTag();
 			aotv.putByte("ethermerge", (byte) 1);

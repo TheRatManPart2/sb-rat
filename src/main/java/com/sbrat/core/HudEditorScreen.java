@@ -154,7 +154,11 @@ public class HudEditorScreen extends Screen {
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
 		if (dragging != null) {
-			HudManager.setPosition(dragging, (int) event.x() - dragOffsetX, (int) event.y() - dragOffsetY);
+			List<Component> lines = linesFor(dragging);
+			float scale = HudManager.scaleOf(dragging.id);
+			int ww = Math.round(dragging.width(font, lines) * scale);
+			int hh = Math.round(dragging.height(font, lines) * scale);
+			HudManager.setPosition(dragging, (int) event.x() - dragOffsetX, (int) event.y() - dragOffsetY, ww, hh, width, height);
 			return true;
 		}
 		return super.mouseDragged(event, dx, dy);
