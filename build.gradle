@@ -36,7 +36,7 @@ processResources {
 // ./gradlew runClient -Pselftest  runs the built-in self-test and closes the game.
 def selftest = project.hasProperty('selftest')
 tasks.matching { it.name == 'runClient' }.configureEach {
-	if (selftest) jvmArgs '-Dskytools.selftest=true'
+	if (selftest) jvmArgs '-Dsbrat.selftest=true'
 }
 
 tasks.withType(JavaCompile).configureEach {

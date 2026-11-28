@@ -1,0 +1,146 @@
+package com.sbrat.data;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.sbrat.SkyTools;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/** Every SkyBlock item's name, rarity and NPC sell price, from Hypixel's public items resource. */
+public final class ItemRepo {
+	private static final String CACHE = "items.json";
+	private static final long MAX_AGE_MS = 24 * 60 * 60 * 1000L;
+
+	/**
+	 * @param material   legacy (1.8) material name, e.g. "SKULL_ITEM"
+	 * @param durability legacy damage value (picks the colour for wool, dye, glass...)
+	 * @param skin       base64 head texture for player-head items, or empty
+	 * @param color      leather colour as "r,g,b", or empty
+	 * @param itemModel  Hypixel resource-pack model ID, or empty
+	 */
+	public record Info(String id, String name, String tier, double npcSellPrice, String category,
+					   String material, int durability, String skin, String color, String itemModel, boolean glowing) {}
+
+	private static volatile Map<String, Info> items = Map.of();
+	private static volatile Map<String, String> idsByName = Map.of();
+	private static final AtomicBoolean loading = new AtomicBoolean();
+
+	private ItemRepo() {}
+
+	public static Info get(String id) {
+		return items.get(id);
+	}
+
+	/** SkyBlock ID for an exact item name (case-insensitive), or empty. */
+	public static String idByName(String name) {
+		return idsByName.getOrDefault(name.toLowerCase(Locale.ROOT), "");
+	}
+
+	private static void setItems(Map<String, Info> map) {
+		Map<String, String> names = new HashMap<>();
+		for (Info info : map.values()) names.putIfAbsent(info.name().toLowerCase(Locale.ROOT), info.id());
+		items = map;
+		idsByName = Map.copyOf(names);
+	}
+
+	public static int count() {
+		return items.size();
+	}
+
+	public static String displayName(String id) {
+		Info info = items.get(id);
+		return info != null ? info.name() : id;
+	}
+
+	/** Loads from disk cache right away, then refreshes from the API if the cache is older than a day. */
+	public static void load() {
+		Http.readCache(CACHE).ifPresent(body -> {
+			try {
+				setItems(parse(body));
+			} catch (RuntimeException e) {
+				SkyTools.LOGGER.warn("Item cache unreadable, will re-download");
+			}
+		});
+		if (items.isEmpty() || Http.cacheAgeMillis(CACHE) > MAX_AGE_MS) refresh();
+	}
+
+	public static void refresh() {
+		if (!loading.compareAndSet(false, true)) return;
+		Http.get(Http.Endpoints.ITEMS)
+				.thenAccept(body -> {
+					setItems(parse(body));
+					Http.writeCache(CACHE, body);
+					SkyTools.LOGGER.info("Loaded {} SkyBlock items", items.size());
+				})
+				.exceptionally(e -> {
+					SkyTools.LOGGER.warn("Item list download failed: {}", e.toString());
+					return null;
+				})
+				.whenComplete((a, b) -> loading.set(false));
+	}
+
+	private static Map<String, Info> parse(String body) {
+		JsonObject root = JsonParser.parseString(body).getAsJsonObject();
+		Map<String, Info> out = new HashMap<>();
+		for (JsonElement el : root.getAsJsonArray("items")) {
+			JsonObject o = el.getAsJsonObject();
+			String id = o.get("id").getAsString();
+			String skin = "";
+			if (o.has("skin")) {
+				JsonElement s = o.get("skin");
+				if (s.isJsonObject() && s.getAsJsonObject().has("value")) skin = s.getAsJsonObject().get("value").getAsString();
+				else if (s.isJsonPrimitive()) skin = s.getAsString();
+			}
+			out.put(id, new Info(
+					id,
+					o.has("name") ? stripCodes(o.get("name").getAsString()) : id,
+					o.has("tier") ? o.get("tier").getAsString() : "",
+					o.has("npc_sell_price") ? o.get("npc_sell_price").getAsDouble() : 0,
+					o.has("category") ? o.get("category").getAsString() : "",
+					o.has("material") ? o.get("material").getAsString() : "",
+					o.has("durability") ? o.get("durability").getAsInt() : 0,
+					skin,
+					o.has("color") ? o.get("color").getAsString() : "",
+					o.has("item_model") ? o.get("item_model").getAsString() : "",
+					o.has("glowing") && o.get("glowing").getAsBoolean()));
+		}
+		return Map.copyOf(out);
+	}
+
+	private static String stripCodes(String s) {
+		return s.replaceAll("§.", "");
+	}
+
+	/** Finds items whose name or ID contains the query, best matches first. */
+	public static List<Info> search(String query, int limit) {
+		String q = query.toLowerCase(Locale.ROOT).trim();
+		String qId = q.replace(' ', '_').toUpperCase(Locale.ROOT);
+		List<Info> exact = new ArrayList<>();
+		List<Info> partial = new ArrayList<>();
+		for (Info info : items.values()) {
+			String name = info.name().toLowerCase(Locale.ROOT);
+			if (name.equals(q) || info.id().equals(qId)) exact.add(info);
+			else if (name.contains(q) || info.id().contains(qId)) partial.add(info);
+		}
+		partial.sort(Comparator.comparingInt((Info i) -> i.name().length()).thenComparing(Info::name));
+		List<Info> out = new ArrayList<>(exact);
+		for (Info info : partial) {
+			if (out.size() >= limit) break;
+			out.add(info);
+		}
+		return out.size() > limit ? out.subList(0, limit) : out;
+	}
+
+	public static List<String> allNames() {
+		List<String> names = new ArrayList<>(items.size());
+		for (Info info : items.values()) names.add(info.name());
+		return names;
+	}
+}

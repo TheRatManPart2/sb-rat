@@ -1,6 +1,6 @@
 {
 	"schemaVersion": 1,
-	"id": "skytools",
+	"id": "sbrat",
 	"version": "${version}",
 	"name": "SB-Rat",
 	"description": "Hypixel SkyBlock quality-of-life: price tooltips, chest value, chat filters, HUD widgets, waypoints, a profile viewer, scam warnings and more. Not affiliated with Hypixel.",
@@ -9,10 +9,10 @@
 	"environment": "client",
 	"entrypoints": {
 		"client": [
-			"com.skytools.SkyTools"
+			"com.sbrat.SkyTools"
 		],
 		"modmenu": [
-			"com.skytools.config.ModMenuIntegration"
+			"com.sbrat.config.ModMenuIntegration"
 		]
 	},
 	"depends": {

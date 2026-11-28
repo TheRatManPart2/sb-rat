@@ -1,0 +1,113 @@
+package com.sbrat;
+
+import com.sbrat.config.ConfigScreens;
+import com.sbrat.config.SkyToolsConfig;
+import com.sbrat.core.ChatBus;
+import com.sbrat.core.HudEditorScreen;
+import com.sbrat.core.HudManager;
+import com.sbrat.core.Keybinds;
+import com.sbrat.core.Waypoints;
+import com.sbrat.data.Election;
+import com.sbrat.data.FireSales;
+import com.sbrat.data.ItemRepo;
+import com.sbrat.data.Prices;
+import com.sbrat.feature.chat.Alerts;
+import com.sbrat.feature.chat.ChatFilter;
+import com.sbrat.feature.chat.ChatRules;
+import com.sbrat.feature.chat.CopyChat;
+import com.sbrat.feature.chat.PlayerChat;
+import com.sbrat.feature.hud.FishingHelper;
+import com.sbrat.feature.hud.SkillTracker;
+import com.sbrat.feature.hud.StatBars;
+import com.sbrat.feature.hud.Widgets;
+import com.sbrat.feature.item.AbilityCooldowns;
+import com.sbrat.feature.item.ChestValue;
+import com.sbrat.feature.item.InventorySearch;
+import com.sbrat.feature.item.ItemHotkeys;
+import com.sbrat.feature.item.PriceTooltip;
+import com.sbrat.feature.item.SlotText;
+import com.sbrat.feature.misc.AutoTip;
+import com.sbrat.feature.misc.CommandAliases;
+import com.sbrat.feature.misc.MarkedPlayers;
+import com.sbrat.feature.safety.ScamGuard;
+import com.sbrat.util.SkyblockState;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.minecraft.client.Minecraft;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class SkyTools implements ClientModInitializer {
+	public static final String MOD_ID = "sbrat";
+	public static final Logger LOGGER = LoggerFactory.getLogger("SB-Rat");
+
+	private static boolean dataLoaded;
+
+	@Override
+	public void onInitializeClient() {
+		SkyToolsConfig.load();
+		Keybinds.register();
+		ChatBus.register();
+		HudManager.register();
+
+		// Chat
+		ChatFilter.init();
+		ChatRules.init();
+		PlayerChat.init();
+		CopyChat.init();
+		Alerts.init();
+		CommandAliases.init();
+		AutoTip.init();
+		ScamGuard.init();
+
+		// Items & inventories
+		PriceTooltip.init();
+		ChestValue.init();
+		SlotText.init();
+		AbilityCooldowns.init();
+		InventorySearch.init();
+		ItemHotkeys.init();
+
+		// HUD (registration order = drawing order)
+		Widgets.init();
+		StatBars.init();
+		SkillTracker.init();
+		FishingHelper.init();
+
+		ClientTickEvents.END_CLIENT_TICK.register(SkyTools::onTick);
+		ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> AutoTip.onJoin());
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> SkyblockState.reset());
+		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> Commands.register(dispatcher));
+
+		SelfTest.maybeRegister();
+		LOGGER.info("SB-Rat loaded");
+	}
+
+	private static void onTick(Minecraft mc) {
+		Commands.tick(mc);
+		SkyblockState.tick(mc);
+
+		if (SkyblockState.inSkyblock() && !dataLoaded) {
+			// Only start downloading once you're actually on SkyBlock.
+			dataLoaded = true;
+			Prices.loadCache();
+			ItemRepo.load();
+			Election.refresh();
+		}
+		if (mc.player != null && mc.gui.screen() == null) {
+			while (Keybinds.openConfig.consumeClick()) Commands.openLater(ConfigScreens::create);
+			while (Keybinds.openHudEditor.consumeClick()) Commands.openLater(HudEditorScreen::new);
+		}
+
+		Prices.tick();
+		Election.tick();
+		FireSales.tick();
+		Alerts.tick();
+		AutoTip.tick(mc);
+		FishingHelper.tick(mc);
+		Waypoints.tick(mc);
+		MarkedPlayers.tick(mc);
+	}
+}

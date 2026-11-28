@@ -1,4 +1,4 @@
-# SkyTools feature roadmap
+# SB-Rat feature roadmap
 
 Sources: the published feature lists of **SkyHanni** (~900 features), **Skyblocker** (~300),
 **SkyOcean** (~100), **SkyCofl / Coflnet** (an in-game front-end for sky.coflnet.com) and **Autotip**.
@@ -14,7 +14,7 @@ Status: ✅ done · 🔜 planned (needs more work or testing on Hypixel) · ⛔ 
 |---|---|---|
 | Hypixel / SkyBlock / area detection (scoreboard + tab list) | all | ✅ |
 | Settings screen with categories (YACL), Mod Menu button | Skyblocker, SkyOcean | ✅ |
-| HUD editor: drag every overlay where you want it (`/skytools hud`) | SkyHanni, Skyblocker | ✅ |
+| HUD editor: drag every overlay, scroll to resize each one (`/sbrat hud`) | SkyHanni, Skyblocker | ✅ |
 | Item data from Hypixel's public items API (names, NPC prices, rarity) | all | ✅ |
 | Prices: bazaar (Hypixel API) + lowest BIN (Coflnet public API) | Coflnet, Skyblocker | ✅ |
 | Waypoints (per island, drawn through walls) | Skyblocker, SkyHanni | ✅ |
@@ -63,6 +63,7 @@ Needs your own Hypixel API key (see the README). A public release would need a b
 | Coordinates in chat → temporary waypoint | Skyblocker, SkyHanni | ✅ |
 | `/rboop` boops the last person who messaged you | SkyOcean | ✅ |
 | Command shortcuts / aliases (`/f7`, `/m7`, `/pt`, ...) | Skyblocker, SkyHanni | ✅ |
+| Ctrl+click a chat message to copy it (+ `/sbrat copy`) | SkyHanni | ✅ |
 | Profile icons (Ironman/Bingo/Stranded) in chat | SkyHanni, SkyOcean | 🔜 |
 | Chat peek, copy chat line, clean player chat format | SkyHanni | 🔜 |
 | Sack change value, compact potion messages | SkyHanni, Skyblocker | 🔜 |
@@ -112,13 +113,13 @@ Needs your own Hypixel API key (see the README). A public release would need a b
 
 | Feature | From | Status |
 |---|---|---|
-| `/skytools calc <expr>` (supports k/m/b) | SkyHanni, SkyOcean | ✅ |
-| `/skytools sendcoords [party]` | SkyHanni, SkyOcean | ✅ |
-| `/skytools price <item>`: bazaar, lowest BIN, NPC | Coflnet | ✅ |
-| `/skytools bzflips`: best bazaar order-flip margins right now | Coflnet | ✅ |
-| `/skytools mayor` | SkyHanni | ✅ |
-| `/skytools waypoint add/remove/clear/list` | Skyblocker | ✅ |
-| `/skytools mark <player>` | SkyHanni | ✅ |
+| `/sbrat calc <expr>` (supports k/m/b) | SkyHanni, SkyOcean | ✅ |
+| `/sbrat sendcoords [party]` | SkyHanni, SkyOcean | ✅ |
+| `/sbrat price <item>`: bazaar, lowest BIN, NPC | Coflnet | ✅ |
+| `/sbrat bzflips`: best bazaar order-flip margins right now | Coflnet | ✅ |
+| `/sbrat mayor` | SkyHanni | ✅ |
+| `/sbrat waypoint add/remove/clear/list` | Skyblocker | ✅ |
+| `/sbrat mark <player>` | SkyHanni | ✅ |
 
 ## Autotip
 
@@ -143,7 +144,7 @@ Needs your own Hypixel API key (see the README). A public release would need a b
 
 ## ⛔ Won't do
 
-- **Coflnet's flip feed and auto-buying.** The live flip feed runs on Coflnet's servers through an account link, and auto-buying or macro flipping breaks Hypixel's rules. SkyTools uses only Coflnet's public price data.
+- **Coflnet's flip feed and auto-buying.** The live flip feed runs on Coflnet's servers through an account link, and auto-buying or macro flipping breaks Hypixel's rules. SB-Rat uses only Coflnet's public price data.
 - **Anything that plays the game for you**: auto-clicking, macros, solvers that click for you, auto-terminals. Solvers here only highlight the answer.
 - **Anything that reads or sends your session/access token, Microsoft account, or Discord token**, including logging in to third-party servers with your Minecraft session.
 - **Sending your chat or data to third parties** (translator, crystal waypoint sharing server).

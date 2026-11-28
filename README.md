@@ -11,13 +11,13 @@ See **[FEATURES.md](FEATURES.md)** for the full roadmap: what's done, what's pla
 ## What's in it
 
 - **Prices**: bazaar, lowest BIN (Coflnet) and NPC price in tooltips; auction listings compared to lowest BIN;
-  value of open chests, backpacks, vaults, minions and sacks; `/skytools price` and `/skytools bzflips`.
+  value of open chests, backpacks, vaults, minions and sacks; `/sbrat price` and `/sbrat bzflips`.
 - **Chat**: filter with 15 toggleable categories, your own filter regexes, custom chat rules
   (hide / title / sound / replace), hide SkyBlock level, rare drop titles, server restart warning,
   marked players, coordinates → waypoint, `/rboop`, command aliases (`/f7`, `/m7`, `/t5`, `/pt`, ...).
 - **Items**: slot text (pet level, minion tier, book level, dungeon stars, skill/collection levels),
   rarity border, ability cooldowns, Ctrl+F inventory search, F4 wiki lookup.
-- **HUD** (move everything with `/skytools hud`): status, health/mana bars (optionally hidden from the action bar),
+- **HUD** (move everything with `/sbrat hud`): status, health/mana bars (optionally hidden from the action bar),
   skill XP tracker, pet, mayor, clock, yaw/pitch, custom text, tab-list widgets, fishing timer with bite alert.
 - **Misc**: auto tip (off by default), fire sale notifications, waypoints per island.
 - **Profile viewer** (`/pv [player]`): overview and net worth, skills, dungeons, slayers, inventory, ender chest,
@@ -31,9 +31,9 @@ forbids shipping a key in a public mod or asking players to type one in. So `/pv
 
 - **Publishing it:** deploy the backend once and bake its URL into the build — full steps in **[RELEASE.md](RELEASE.md)**.
   Players then just run `/pv` with nothing to set up.
-- **Testing before deploy:** run `/skytools pvbackend <worker-url>` in game to point at your Worker.
-- **Dev without a backend:** a developer with their own key can run `/skytools apikey <key>` to query Hypixel
-  directly. That key is saved only in `config/skytools/hypixel-api-key.txt`, never in the repo, and is only ever
+- **Testing before deploy:** run `/sbrat pvbackend <worker-url>` in game to point at your Worker.
+- **Dev without a backend:** a developer with their own key can run `/sbrat apikey <key>` to query Hypixel
+  directly. That key is saved only in `config/sbrat/hypixel-api-key.txt`, never in the repo, and is only ever
   sent to `api.hypixel.net`. Don't use this path for a public build.
 
 The backend rate-limits per player and caches every profile for 5 minutes, so the single key stays well under
@@ -50,26 +50,27 @@ Hypixel's limit however many people use the mod.
 
 | Command | What it does |
 |---|---|
-| `/skytools` | Settings |
-| `/skytools hud` | Drag HUD boxes around |
-| `/skytools price <item>` | Bazaar, lowest BIN and NPC price |
-| `/skytools bzflips [count]` | Best bazaar order flips right now |
-| `/skytools calc <expr>` | Calculator, understands `k`/`m`/`b` (`1.5m*64`) |
-| `/skytools sendcoords [party]` | Post your coordinates |
-| `/skytools waypoint add/remove/clear/list` | Waypoints on the current island |
-| `/skytools mark <player>` / `marks` | Mark players (star in chat, outline in world) |
-| `/skytools mayor` | Current mayor and minister |
-| `/skytools refresh` / `reload` | Re-download data / reload the config file |
+| `/sbrat` | Settings |
+| `/sbrat hud` | Drag HUD boxes around |
+| `/sbrat price <item>` | Bazaar, lowest BIN and NPC price |
+| `/sbrat bzflips [count]` | Best bazaar order flips right now |
+| `/sbrat calc <expr>` | Calculator, understands `k`/`m`/`b` (`1.5m*64`) |
+| `/sbrat sendcoords [party]` | Post your coordinates |
+| `/sbrat waypoint add/remove/clear/list` | Waypoints on the current island |
+| `/sbrat mark <player>` / `marks` | Mark players (star in chat, outline in world) |
+| `/sbrat mayor` | Current mayor and minister |
+| `/sbrat refresh` / `reload` | Re-download data / reload the config file |
 | `/pv [player]` | Profile viewer |
-| `/skytools pvbackend <url>` | Point `/pv` at your profile backend (owner) |
+| `/sbrat copy [n]` | Copy a recent chat message (or Ctrl+click one) |
+| `/sbrat pvbackend <url>` | Point `/pv` at your profile backend (owner) |
 | `/wiki <term>` | Search the wiki |
 | `/rboop` | Boop whoever messaged you last |
 
-Key binds (Options → Controls → SkyTools): wiki lookup on hovered item (F4), price lookup, open settings, open HUD editor.
+Key binds (Options → Controls → SB-Rat): wiki lookup on hovered item (F4), price lookup, open settings, open HUD editor.
 
 ## Network use
 
-SkyTools only downloads public data, plus profile data for `/pv` using your own API key. Downloads start once
+SB-Rat only downloads public data, plus profile data for `/pv` using your own API key. Downloads start once
 you're on SkyBlock. It never sends your Minecraft session, account or any player data anywhere:
 
 | URL | What | How often |
@@ -84,7 +85,7 @@ you're on SkyBlock. It never sends your Minecraft session, account or any player
 | `api.mojang.com/users/profiles/minecraft/<name>` | Player name → UUID for `/pv` | when you open `/pv` |
 | your SB-Rat backend (Cloudflare Worker) | SkyBlock profiles for `/pv` | when you open `/pv` (cached) |
 
-Responses are cached in `config/skytools/cache/`. All requests live in `data/Http.java`.
+Responses are cached in `config/sbrat/cache/`. All requests live in `data/Http.java`.
 
 ## Installing
 
@@ -95,21 +96,21 @@ Mod Menu is optional.
 ./gradlew build
 ```
 
-Copy `build/libs/skytools-<version>.jar` into `.minecraft/mods`.
+Copy `build/libs/sbrat-<version>.jar` into `.minecraft/mods`.
 
 ## Testing
 
 `./gradlew runClient -Pselftest` starts a test client that feeds sample Hypixel chat, action bar text and
 item data through the real handlers, opens the settings and HUD screens, downloads live prices,
-writes the results to `run/skytools-selftest.txt` and closes. The test client uses an offline account,
+writes the results to `run/sbrat-selftest.txt` and closes. The test client uses an offline account,
 so it can't join Hypixel; anything that depends on real Hypixel screens still needs checking in game.
 
 ## Layout
 
 ```
-src/main/java/com/skytools/
-  SkyTools.java      entrypoint: registers everything
-  Commands.java      all /skytools commands, /wiki, /rboop
+src/main/java/com/sbrat/
+  SB-Rat.java      entrypoint: registers everything
+  Commands.java      all /sbrat commands, /wiki, /rboop
   SelfTest.java      dev-only self-test (-Pselftest)
   config/            settings model (JSON), YACL screen, Mod Menu hook
   core/              ChatBus (read/hide/edit chat), HUD manager + editor, keybinds, waypoints, notifications

@@ -1,0 +1,122 @@
+package com.sbrat.feature.item;
+
+import com.sbrat.config.SkyToolsConfig;
+import com.sbrat.data.ItemRepo;
+import com.sbrat.data.Prices;
+import com.sbrat.util.Numbers;
+import com.sbrat.util.SkyblockItems;
+import com.sbrat.util.SkyblockState;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** Shows the total value of an open chest, backpack, ender chest, vault, minion or sack. */
+public final class ChestValue {
+	private static final Pattern STORAGE_TITLE = Pattern.compile("(?i)(chest|backpack|vault|minion|sack|storage)");
+	private static final Pattern SACK_STORED = Pattern.compile("^Stored: ([\\d,.]+[kKmM]?)");
+
+	private record Entry(String name, double value) {}
+
+	private static List<Entry> cached = List.of();
+	private static double cachedTotal;
+	private static long cachedAt;
+
+	private ChestValue() {}
+
+	public static void init() {
+		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+			if (!(screen instanceof AbstractContainerScreen<?> container) || screen instanceof InventoryScreen) return;
+			if (!STORAGE_TITLE.matcher(screen.getTitle().getString()).find()) return;
+			ScreenEvents.afterExtract(screen).register((s, g, mouseX, mouseY, delta) -> draw(container, g));
+		});
+	}
+
+	private static void draw(AbstractContainerScreen<?> screen, GuiGraphicsExtractor g) {
+		SkyToolsConfig.Items c = SkyToolsConfig.get().items;
+		if (!c.chestValue || !SkyblockState.inSkyblock()) return;
+
+		long now = System.currentTimeMillis();
+		if (now - cachedAt > 500) {
+			compute(screen);
+			cachedAt = now;
+		}
+		if (cachedTotal <= 0) return;
+
+		Font font = Minecraft.getInstance().font;
+		List<String> lines = new ArrayList<>();
+		lines.add("§6Value: §e" + Numbers.coins(cachedTotal));
+		for (int i = 0; i < Math.min(c.chestValueTopItems, cached.size()); i++) {
+			Entry e = cached.get(i);
+			lines.add("§7" + e.name() + " §6" + Numbers.coins(e.value()));
+		}
+		int width = 0;
+		for (String l : lines) width = Math.max(width, font.width(l));
+		int x = (screen.width + 176) / 2 + 6;
+		if (x + width + 6 > screen.width) x = Math.max(2, (screen.width - 176) / 2 - width - 12);
+		int y = Math.max(4, screen.height / 2 - 100);
+		g.fill(x - 3, y - 3, x + width + 3, y + lines.size() * 10 + 1, 0xC0000000);
+		for (String l : lines) {
+			g.text(font, l, x, y, 0xFFFFFFFF, true);
+			y += 10;
+		}
+	}
+
+	private static void compute(AbstractContainerScreen<?> screen) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) return;
+		boolean sack = screen.getTitle().getString().toLowerCase(Locale.ROOT).contains("sack");
+		Map<String, Double> byName = new HashMap<>();
+		double total = 0;
+		for (Slot slot : screen.getMenu().slots) {
+			if (slot.container == mc.player.getInventory()) continue;
+			ItemStack stack = slot.getItem();
+			if (stack.isEmpty()) continue;
+
+			String priceId = SkyblockItems.priceId(stack);
+			double amount = stack.getCount();
+			if (sack) {
+				// Sack menus show display items; the real count is in the lore.
+				double stored = storedAmount(stack);
+				if (stored <= 0) continue;
+				amount = stored;
+				if (priceId.isEmpty()) priceId = idForName(SkyblockItems.name(stack));
+			}
+			if (priceId.isEmpty()) continue;
+			double each = Prices.value(priceId);
+			if (Double.isNaN(each) || each <= 0) continue;
+			double value = each * amount;
+			total += value;
+			byName.merge(SkyblockItems.name(stack), value, Double::sum);
+		}
+		List<Entry> entries = new ArrayList<>();
+		byName.forEach((n, v) -> entries.add(new Entry(n, v)));
+		entries.sort((a, b) -> Double.compare(b.value(), a.value()));
+		cached = entries;
+		cachedTotal = total;
+	}
+
+	private static double storedAmount(ItemStack stack) {
+		for (String line : SkyblockItems.lore(stack)) {
+			Matcher m = SACK_STORED.matcher(line.trim());
+			if (m.find()) return Numbers.parse(m.group(1));
+		}
+		return 0;
+	}
+
+	private static String idForName(String name) {
+		return ItemRepo.idByName(name);
+	}
+}
