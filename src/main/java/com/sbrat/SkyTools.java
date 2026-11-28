@@ -48,6 +48,7 @@ public class SkyTools implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		SkyToolsConfig.load();
+		com.sbrat.feature.misc.AutoUpdater.init();
 		Keybinds.register();
 		ChatBus.register();
 		HudManager.register();

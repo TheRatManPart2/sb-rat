@@ -166,6 +166,8 @@ public final class SkyToolsConfig {
 		public boolean fireSaleNotify = true;
 		public boolean waypoints = true;
 		public boolean waypointsThroughWalls = true;
+		/** Waypoint label size in percent (50-200). Labels also shrink as you get close. */
+		public int waypointTextScale = 100;
 		public boolean markedPlayersHighlight = true;
 		public boolean wikiCommand = true;
 		public double bazaarTaxPercent = 1.25;
@@ -173,6 +175,10 @@ public final class SkyToolsConfig {
 		public boolean scamWarnings = true;
 		/** Tell you in chat when a newer SB-Rat release is on GitHub. */
 		public boolean checkUpdates = true;
+		/** Download, verify and install new releases automatically (applied when the game closes). */
+		public boolean autoUpdate = true;
+		/** The version that ran last time, to say "Updated to X" once after an update. */
+		public String lastVersion = "";
 		/** Remind you a few minutes before a SkyBlock event starts. */
 		public boolean eventReminders = true;
 	}
@@ -255,6 +261,7 @@ public final class SkyToolsConfig {
 		if (hud.customTextLines == null) hud.customTextLines = new ArrayList<>();
 		if (hud.tabWidgetNames == null) hud.tabWidgetNames = new ArrayList<>();
 		if (misc.commandAliases == null) misc.commandAliases = new ArrayList<>();
+		if (misc.lastVersion == null) misc.lastVersion = "";
 		misc.autoTipIntervalMinutes = Math.max(15, Math.min(60, misc.autoTipIntervalMinutes));
 		items.priceRefreshMinutes = Math.max(1, items.priceRefreshMinutes);
 	}

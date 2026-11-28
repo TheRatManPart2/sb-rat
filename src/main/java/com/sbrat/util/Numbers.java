@@ -9,15 +9,28 @@ public final class Numbers {
 
 	private Numbers() {}
 
-	/** Compact coins: 950 -> "950", 12_345 -> "12.3K", 1_234_567 -> "1.23M", then B and T. */
+	private static final String[] UNITS = {"", "K", "M", "B", "T"};
+
+	/**
+	 * Compact coins: 950 -> "950", 12_345 -> "12.3K", 1_234_567 -> "1.23M", then B and T.
+	 * Rounding never shows "1000K" — 999_999 becomes "1M".
+	 */
 	public static String coins(double value) {
+		if (Double.isNaN(value) || Double.isInfinite(value)) return "?";
 		double abs = Math.abs(value);
 		String sign = value < 0 ? "-" : "";
-		if (abs >= 1e12) return sign + trim(abs / 1e12, 2) + "T";
-		if (abs >= 1e9) return sign + trim(abs / 1e9, 2) + "B";
-		if (abs >= 1e6) return sign + trim(abs / 1e6, 2) + "M";
-		if (abs >= 1e3) return sign + trim(abs / 1e3, 1) + "K";
-		return sign + trim(abs, 1);
+		int unit = 0;
+		double v = abs;
+		while (v >= 1000 && unit < UNITS.length - 1) {
+			v /= 1000;
+			unit++;
+		}
+		String s = trim(v, unit <= 1 ? 1 : 2);
+		if (Double.parseDouble(s) >= 1000 && unit < UNITS.length - 1) {
+			unit++;
+			s = trim(v / 1000, unit <= 1 ? 1 : 2);
+		}
+		return sign + s + UNITS[unit];
 	}
 
 	/** 1234567 -> "1,234,567". */

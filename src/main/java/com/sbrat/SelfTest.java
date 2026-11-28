@@ -73,14 +73,24 @@ public final class SelfTest {
 		}
 	}
 
+	/** Feeds a message through Fabric's events in the same order the game does: ALLOW_GAME, then MODIFY_GAME. */
 	private static Component chat(String raw) {
-		Component modified = ClientReceiveMessageEvents.MODIFY_GAME.invoker().modifyReceivedGameMessage(Component.literal(raw), false);
-		boolean shown = ClientReceiveMessageEvents.ALLOW_GAME.invoker().allowReceiveGameMessage(modified, false);
-		return shown ? modified : null;
+		Component message = Component.literal(raw);
+		if (!ClientReceiveMessageEvents.ALLOW_GAME.invoker().allowReceiveGameMessage(message, false)) return null;
+		return ClientReceiveMessageEvents.MODIFY_GAME.invoker().modifyReceivedGameMessage(message, false);
+	}
+
+	/** The opposite order, to prove filtering still works if a Fabric version ever swaps them. */
+	private static Component chatModifyFirst(String raw) {
+		Component message = Component.literal(raw);
+		Component modified = ClientReceiveMessageEvents.MODIFY_GAME.invoker().modifyReceivedGameMessage(message, false);
+		return ClientReceiveMessageEvents.ALLOW_GAME.invoker().allowReceiveGameMessage(modified, false) ? modified : null;
 	}
 
 	private static Component actionBar(String raw) {
-		return ClientReceiveMessageEvents.MODIFY_GAME.invoker().modifyReceivedGameMessage(Component.literal(raw), true);
+		Component message = Component.literal(raw);
+		ClientReceiveMessageEvents.ALLOW_GAME.invoker().allowReceiveGameMessage(message, true);
+		return ClientReceiveMessageEvents.MODIFY_GAME.invoker().modifyReceivedGameMessage(message, true);
 	}
 
 	private static void tick(Minecraft mc) {
@@ -248,6 +258,81 @@ public final class SelfTest {
 		net.minecraft.client.Screenshot.grab(mc, true);
 	}
 
+	/** Runs the real out-of-game helper as its own Java process (the Windows path) on temp files. */
+	private static boolean helperProcessTest() throws Exception {
+		java.nio.file.Path helper = com.sbrat.feature.misc.AutoUpdater.extractHelper();
+		java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("sbrat-helper-test");
+		java.nio.file.Path old = dir.resolve("sbrat-0.2.0.jar");
+		java.nio.file.Path fin = dir.resolve("sbrat-9.9.9.jar");
+		java.nio.file.Path pending = dir.resolve("sbrat-9.9.9.jar" + com.sbrat.update.FinishUpdate.PENDING_SUFFIX);
+		java.nio.file.Files.writeString(old, "old");
+		java.nio.file.Files.writeString(pending, "new");
+		String javaExe = ProcessHandle.current().info().command().orElseThrow();
+		// pid of a process that has already exited, so the helper doesn't wait
+		Process done = new ProcessBuilder(javaExe, "-version").redirectErrorStream(true).start();
+		done.getInputStream().readAllBytes();
+		done.waitFor();
+		Process p = new ProcessBuilder(javaExe, "-cp", helper.toString(), "com.sbrat.update.FinishUpdate",
+				Long.toString(done.pid()), old.toString(), pending.toString(), fin.toString()).redirectErrorStream(true).start();
+		String out = new String(p.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+		boolean exited = p.waitFor(30, java.util.concurrent.TimeUnit.SECONDS);
+		boolean ok = exited && out.contains("installed") && !java.nio.file.Files.exists(old) && java.nio.file.Files.exists(fin);
+		java.nio.file.Files.deleteIfExists(fin);
+		java.nio.file.Files.deleteIfExists(old);
+		java.nio.file.Files.deleteIfExists(pending);
+		java.nio.file.Files.deleteIfExists(dir);
+		if (!ok) SkyTools.LOGGER.warn("Helper test output: {}", out);
+		return ok;
+	}
+
+	private static boolean swapTest() throws java.io.IOException {
+		java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("sbrat-update-test");
+		java.nio.file.Path old = dir.resolve("sbrat-0.2.0.jar");
+		java.nio.file.Path fin = dir.resolve("sbrat-9.9.9.jar");
+		java.nio.file.Path pending = dir.resolve("sbrat-9.9.9.jar" + com.sbrat.update.FinishUpdate.PENDING_SUFFIX);
+		java.nio.file.Files.writeString(old, "old");
+		java.nio.file.Files.writeString(pending, "new");
+		boolean refusesOutside = !com.sbrat.update.FinishUpdate.safe(old, pending, dir.getParent().resolve("sbrat-9.9.9.jar"));
+		boolean ok = com.sbrat.update.FinishUpdate.apply(old, pending, fin, 1);
+		boolean result = ok && refusesOutside && !java.nio.file.Files.exists(old) && !java.nio.file.Files.exists(pending)
+				&& java.nio.file.Files.readString(fin).equals("new");
+		java.nio.file.Files.deleteIfExists(fin);
+		java.nio.file.Files.deleteIfExists(dir);
+		return result;
+	}
+
+	private static com.google.gson.JsonObject fakeRelease(String tag, String published, String jarUrl) {
+		String v = tag.startsWith("v") ? tag.substring(1) : tag;
+		String json = "{\"tag_name\":\"" + tag + "\",\"draft\":false,\"prerelease\":false,\"published_at\":\"" + published + "\","
+				+ "\"assets\":[{\"name\":\"sbrat-" + v + ".jar\",\"size\":1000,\"browser_download_url\":\"" + jarUrl + "\"},"
+				+ "{\"name\":\"SHA256SUMS.txt\",\"size\":80,\"browser_download_url\":\"https://github.com/itsme235again/sb-rat/releases/download/"
+				+ tag + "/SHA256SUMS.txt\"}]}";
+		return com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+	}
+
+	private static boolean refused(Runnable r, boolean expectTooNew) {
+		try {
+			r.run();
+			return false;
+		} catch (com.sbrat.feature.misc.AutoUpdater.Refused e) {
+			return e.tooNew == expectTooNew;
+		}
+	}
+
+	private static byte[] zipWith(String fabricModJson) {
+		try {
+			java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+			try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(bytes)) {
+				zip.putNextEntry(new java.util.zip.ZipEntry("fabric.mod.json"));
+				zip.write(fabricModJson.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+				zip.closeEntry();
+			}
+			return bytes.toByteArray();
+		} catch (java.io.IOException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
 	/** 0.2.0 features: commissions, scoreboard money, auction tax, autotip waves, chat channels, cooldowns, settings. */
 	private static void newFeatureTests() {
 		check("commissions parse", () -> {
@@ -300,6 +385,89 @@ public final class SelfTest {
 			com.sbrat.feature.item.AbilityCooldowns.clear();
 			return ok;
 		});
+		// --- 0.3.0: balance display, footer, waypoint labels, auto-updater ---
+		check("coins never 1000K", () -> Numbers.coins(999_999).equals("1M") && Numbers.coins(999_960).equals("1M")
+				&& Numbers.coins(999_999_999).equals("1B") && Numbers.coins(1_000).equals("1K") && Numbers.coins(-2_500_000).equals("-2.5M"));
+		check("scoreboard money split by hidden team name", () -> {
+			Component line = Component.literal("Purse: ").append(Component.literal("§612,34"))
+					.append(Component.literal("§7§r")).append(Component.literal("§65,678 §e(+5)"));
+			Component out = com.sbrat.feature.hud.ScoreboardHud.compactNumbers(line);
+			boolean[] gold = {false};
+			out.visit((style, text) -> {
+				if (text.contains("12.35M") && style.getColor() != null && style.getColor().getValue() == 0xFFAA00) gold[0] = true;
+				return java.util.Optional.empty();
+			}, net.minecraft.network.chat.Style.EMPTY);
+			return Text.strip(out).equals("Purse: 12.35M (+5)") && gold[0];
+		});
+		check("bank formatting", () -> com.sbrat.feature.hud.Widgets.formatBank("1,234,567,890").equals("1.23B")
+				&& com.sbrat.feature.hud.Widgets.formatBank("1.2B / 300M").equals("1.2B / 300M")
+				&& com.sbrat.feature.hud.Widgets.formatBank("").isEmpty());
+		check("footer detected in every spelling", () -> com.sbrat.feature.hud.ScoreboardHud.isFooter("www.hypixel.net")
+				&& com.sbrat.feature.hud.ScoreboardHud.isFooter("§ewww.hy§6p§eixel.net")
+				&& com.sbrat.feature.hud.ScoreboardHud.isFooter("ᴡᴡᴡ.ʜʏᴘɪxᴇʟ.ɴᴇᴛ")
+				&& com.sbrat.feature.hud.ScoreboardHud.isFooter("ｗｗｗ．ｈｙｐｉｘｅｌ．ｎｅｔ")
+				&& !com.sbrat.feature.hud.ScoreboardHud.isFooter("Purse: 12,345")
+				&& !com.sbrat.feature.hud.ScoreboardHud.isFooter("⏣ Hub"));
+		check("waypoint label shrinks up close", () -> {
+			float far = com.sbrat.core.Waypoints.labelScale(64, 100) / 64f;
+			float mid = com.sbrat.core.Waypoints.labelScale(16, 100) / 16f;
+			float near = com.sbrat.core.Waypoints.labelScale(3, 100) / 3f;
+			float old = net.minecraft.gizmos.TextGizmo.Style.DEFAULT_SCALE / 12f;
+			return Math.abs(far - mid) < 1e-6 && near < far * 0.5f && far > old * 1.4f
+					&& com.sbrat.core.Waypoints.labelScale(64, 200) > com.sbrat.core.Waypoints.labelScale(64, 100);
+		});
+		check("release host allow-list", () -> com.sbrat.data.Http.isReleaseHost(java.net.URI.create("https://release-assets.githubusercontent.com/x"))
+				&& com.sbrat.data.Http.isReleaseHost(java.net.URI.create("https://github.com/a/b"))
+				&& !com.sbrat.data.Http.isReleaseHost(java.net.URI.create("http://github.com/a/b"))
+				&& !com.sbrat.data.Http.isReleaseHost(java.net.URI.create("https://github.com.evil.example/x"))
+				&& !com.sbrat.data.Http.isReleaseHost(java.net.URI.create("https://evil@github.com/x")));
+		check("update plan accepts a proper release", () -> {
+			var p = com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v9.9.9", "2020-01-01T00:00:00Z",
+					"https://github.com/itsme235again/sb-rat/releases/download/v9.9.9/sbrat-9.9.9.jar"), "0.2.0", System.currentTimeMillis(), false);
+			return p.version().equals("9.9.9") && p.jarName().equals("sbrat-9.9.9.jar");
+		});
+		check("update plan refuses bad releases", () -> {
+			long now = System.currentTimeMillis();
+			String good = "https://github.com/itsme235again/sb-rat/releases/download/v9.9.9/sbrat-9.9.9.jar";
+			return refused(() -> com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v9.9.9", "2020-01-01T00:00:00Z",
+							"https://evil.example/sbrat-9.9.9.jar"), "0.2.0", now, false), false)
+					&& refused(() -> com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v9.9.9/../x", "2020-01-01T00:00:00Z", good), "0.2.0", now, false), false)
+					&& refused(() -> com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v0.1.0", "2020-01-01T00:00:00Z",
+							"https://github.com/itsme235again/sb-rat/releases/download/v0.1.0/sbrat-0.1.0.jar"), "0.2.0", now, false), false)
+					&& refused(() -> com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v9.9.9",
+							java.time.Instant.ofEpochMilli(now - 3_600_000).toString(), good), "0.2.0", now, false), true);
+		});
+		check("checksum file parsing", () -> {
+			String hex = "981b5912f5e10b2ec989dcf0621b8e2a96840802b794f40a8f6ee06437eb74eb";
+			return hex.equals(com.sbrat.feature.misc.AutoUpdater.expectedHash(hex + "  sbrat-0.2.0.jar\n", "sbrat-0.2.0.jar"))
+					&& com.sbrat.feature.misc.AutoUpdater.expectedHash(hex + "  other.jar\n", "sbrat-0.2.0.jar") == null
+					&& com.sbrat.feature.misc.AutoUpdater.expectedHash("nothex  sbrat-0.2.0.jar", "sbrat-0.2.0.jar") == null;
+		});
+		check("jar identity check", () -> {
+			byte[] ok = zipWith("{\"id\":\"sbrat\",\"version\":\"9.9.9\"}");
+			byte[] wrongId = zipWith("{\"id\":\"evil\",\"version\":\"9.9.9\"}");
+			com.sbrat.feature.misc.AutoUpdater.checkJar(ok, "9.9.9");
+			boolean rejectsId = false, rejectsVersion = false, rejectsJunk = false;
+			try { com.sbrat.feature.misc.AutoUpdater.checkJar(wrongId, "9.9.9"); } catch (IllegalStateException e) { rejectsId = true; }
+			try { com.sbrat.feature.misc.AutoUpdater.checkJar(ok, "9.9.8"); } catch (IllegalStateException e) { rejectsVersion = true; }
+			try { com.sbrat.feature.misc.AutoUpdater.checkJar(new byte[]{1, 2, 3}, "9.9.9"); } catch (IllegalStateException e) { rejectsJunk = true; }
+			return rejectsId && rejectsVersion && rejectsJunk;
+		});
+		check("update swap on disk", () -> {
+			try {
+				return swapTest();
+			} catch (java.io.IOException e) {
+				return false;
+			}
+		});
+		check("update helper runs as its own process", () -> {
+			try {
+				return helperProcessTest();
+			} catch (Exception e) {
+				SkyTools.LOGGER.warn("Helper test failed", e);
+				return false;
+			}
+		});
 		check("settings registry", () -> {
 			var cats = com.sbrat.config.ui.SettingsRegistry.categories();
 			int settings = 0;
@@ -330,6 +498,13 @@ public final class SelfTest {
 		check("filter: blocks in the way hidden", () -> chat("§cThere are blocks in the way!") == null);
 		check("filter: ability damage hidden", () -> chat("§7Your Implosion hit §c3 §7enemies for §c1,234,567 §7damage.") == null);
 		check("filter: player chat kept", () -> chat("[287] [MVP+] Steve: hello") != null);
+		check("filter: implosion 1 enemy decimal", () -> chat("§7Your Implosion hit §c1 §7enemy for §c188,887.4 §7damage.") == null);
+		check("filter works if Fabric swaps event order", () -> chatModifyFirst("§7Your Implosion hit §c1 §7enemy for §c188,887.4 §7damage.") == null
+				&& chatModifyFirst("[287] [MVP+] Steve: hello") != null && chatModifyFirst("Watchdog has banned 5 players in the last 7 days.") == null);
+		check("shown messages still get edited", () -> {
+			Component tagged = chat("Party > [MVP+] Bob: hi");
+			return tagged != null && tagged.getString().startsWith("▍");
+		});
 
 		boolean oldLevel = c.chat.hideSkyblockLevel;
 		c.chat.hideSkyblockLevel = true;
@@ -388,7 +563,32 @@ public final class SelfTest {
 		c.hud.hideActionBarStats = oldHide;
 	}
 
+	/** Live check against the real published v0.2.0 release: every updater check must pass, and a tampered digest must fail. */
+	private static void updaterNetworkTests() {
+		try {
+			String body = Http.get(java.net.URI.create("https://api.github.com/repos/itsme235again/sb-rat/releases/tags/v0.2.0"))
+					.get(30, java.util.concurrent.TimeUnit.SECONDS);
+			var release = com.google.gson.JsonParser.parseString(body).getAsJsonObject();
+			var plan = com.sbrat.feature.misc.AutoUpdater.plan(release, "0.0.0", System.currentTimeMillis(), true);
+			byte[] jar = com.sbrat.feature.misc.AutoUpdater.verify(plan).get(90, java.util.concurrent.TimeUnit.SECONDS);
+			check("real release passes every updater check", jar.length > 100_000, jar.length + " bytes");
+			var tampered = new com.sbrat.feature.misc.AutoUpdater.Plan(plan.version(), plan.jarName(), plan.jarUrl(), plan.sumsUrl(),
+					"0000000000000000000000000000000000000000000000000000000000000000", plan.publishedAt());
+			boolean rejected;
+			try {
+				com.sbrat.feature.misc.AutoUpdater.verify(tampered).get(90, java.util.concurrent.TimeUnit.SECONDS);
+				rejected = false;
+			} catch (java.util.concurrent.ExecutionException e) {
+				rejected = true;
+			}
+			check("tampered release is rejected", rejected, "");
+		} catch (Exception e) {
+			check("real release passes every updater check", false, e.toString());
+		}
+	}
+
 	private static void priceTests(Minecraft mc) {
+		updaterNetworkTests();
 		check("bazaar loaded", Prices.bazaarCount() > 1000, Prices.bazaarCount() + " products");
 		check("lowest BIN loaded", Prices.binCount() > 1000, Prices.binCount() + " items");
 		check("item list loaded", ItemRepo.count() > 3000, ItemRepo.count() + " items");

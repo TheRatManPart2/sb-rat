@@ -79,11 +79,31 @@ public final class Waypoints {
 		if (onTop) box.setAlwaysOnTop();
 
 		double dist = mc.player.position().distanceTo(Vec3.atCenterOf(pos));
-		float scale = (float) Math.max(TextGizmo.Style.DEFAULT_SCALE, TextGizmo.Style.DEFAULT_SCALE * dist / 12.0);
+		float scale = labelScale(dist, SkyToolsConfig.get().misc.waypointTextScale);
 		Vec3 textPos = Vec3.atCenterOf(pos).add(0, 1.2 + Math.min(dist / 40.0, 2.0), 0);
 		var text = Gizmos.billboardText(label + " (" + (int) dist + "m)", textPos,
 				TextGizmo.Style.forColorAndCentered(stroke).withScale(scale));
 		if (onTop) text.setAlwaysOnTop();
+	}
+
+	/** Full on-screen label size (far away), relative to the old fixed size. */
+	private static final double LABEL_SIZE = 1.5;
+	/** Closer than this many blocks, the label starts to shrink... */
+	private static final double SHRINK_FROM = 16.0;
+	/** ...down to this fraction of its full size right next to the waypoint. */
+	private static final double SHRINK_MIN = 0.45;
+
+	/**
+	 * World scale for a waypoint label. Far away the label keeps the same on-screen size (scale grows with
+	 * distance); within {@value #SHRINK_FROM} blocks it shrinks as you walk up to it, so it never covers the
+	 * screen. {@code sizePercent} is the player's "Waypoint text size" setting. Public for the self-test.
+	 */
+	public static float labelScale(double dist, int sizePercent) {
+		double d = Math.max(1.5, dist);
+		double size = Math.max(50, Math.min(200, sizePercent)) / 100.0;
+		double perBlock = TextGizmo.Style.DEFAULT_SCALE / 12.0 * LABEL_SIZE * size;
+		double shrink = Math.max(SHRINK_MIN, Math.min(1.0, d / SHRINK_FROM));
+		return (float) (perBlock * d * shrink);
 	}
 
 	/** Outline box around an entity-sized area (used for marked players). */

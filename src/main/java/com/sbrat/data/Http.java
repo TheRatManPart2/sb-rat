@@ -98,6 +98,69 @@ public final class Http {
 				});
 	}
 
+	// ---- release downloads (auto-updater) ----
+
+	/** The only hosts a release file may come from: GitHub, and the storage GitHub redirects downloads to. */
+	private static final java.util.Set<String> RELEASE_HOSTS = java.util.Set.of(
+			"github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com");
+	private static final HttpClient NO_REDIRECTS = HttpClient.newBuilder()
+			.connectTimeout(Duration.ofSeconds(10))
+			.followRedirects(HttpClient.Redirect.NEVER)
+			.build();
+
+	/** True if a release file may be downloaded from this URL. Public for the self-test. */
+	public static boolean isReleaseHost(URI uri) {
+		return uri != null && "https".equals(uri.getScheme()) && uri.getHost() != null
+				&& RELEASE_HOSTS.contains(uri.getHost().toLowerCase(java.util.Locale.ROOT)) && uri.getUserInfo() == null
+				&& (uri.getPort() == -1 || uri.getPort() == 443);
+	}
+
+	/**
+	 * Downloads a GitHub release file. Redirects are followed by hand so every hop can be checked: each one
+	 * must be HTTPS to a GitHub release host, and the body may not exceed {@code maxBytes}.
+	 */
+	public static CompletableFuture<byte[]> downloadRelease(URI uri, int maxBytes) {
+		return CompletableFuture.supplyAsync(() -> {
+			URI current = uri;
+			try {
+				for (int hop = 0; hop < 5; hop++) {
+					if (!isReleaseHost(current)) throw new IllegalStateException("Refusing to download from " + current.getHost());
+					HttpRequest request = HttpRequest.newBuilder(current)
+							.timeout(Duration.ofSeconds(60))
+							.header("User-Agent", "SB-Rat")
+							.GET()
+							.build();
+					HttpResponse<java.io.InputStream> response = NO_REDIRECTS.send(request, HttpResponse.BodyHandlers.ofInputStream());
+					int code = response.statusCode();
+					if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+						String location = response.headers().firstValue("location").orElseThrow(
+								() -> new IllegalStateException("Redirect without a location"));
+						response.body().close();
+						current = current.resolve(location);
+						continue;
+					}
+					if (code != 200) {
+						response.body().close();
+						throw new HttpError(code, current.getHost(), "");
+					}
+					long declared = response.headers().firstValueAsLong("content-length").orElse(-1);
+					try (java.io.InputStream in = response.body()) {
+						if (declared > maxBytes) throw new IllegalStateException("Download too large");
+						byte[] data = in.readNBytes(maxBytes + 1);
+						if (data.length > maxBytes) throw new IllegalStateException("Download too large");
+						return data;
+					}
+				}
+				throw new IllegalStateException("Too many redirects");
+			} catch (IOException e) {
+				throw new java.util.concurrent.CompletionException(e);
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+				throw new java.util.concurrent.CompletionException(e);
+			}
+		});
+	}
+
 	/** Saves a response so the next game start has data before the first refresh finishes. */
 	public static void writeCache(String name, String body) {
 		try {

@@ -4,7 +4,8 @@
 	"package": "com.sbrat.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"GuiGraphicsExtractorMixin"
+		"GuiGraphicsExtractorMixin",
+		"HudSidebarMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

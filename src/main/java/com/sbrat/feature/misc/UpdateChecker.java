@@ -17,8 +17,8 @@ import java.util.Locale;
 
 /**
  * Checks GitHub for a newer release once per session and, if there is one, says so in chat with a
- * clickable download link. It never downloads or replaces anything itself — updating is the player's
- * choice. Only talks to the public GitHub API.
+ * clickable download link, then hands it to {@link AutoUpdater} (which verifies it before installing, and
+ * can be turned off in settings). Only talks to the public GitHub API.
  */
 public final class UpdateChecker {
 	private static final URI LATEST = URI.create("https://api.github.com/repos/itsme235again/sb-rat/releases/latest");
@@ -32,8 +32,24 @@ public final class UpdateChecker {
 	public static void checkOnce() {
 		if (checkedThisSession) return;
 		checkedThisSession = true;
+		announceIfJustUpdated();
 		if (!SkyToolsConfig.get().misc.checkUpdates) return;
 		run(false);
+	}
+
+	/** Says "Updated to X" once, the first time a new version runs. */
+	private static void announceIfJustUpdated() {
+		SkyToolsConfig.Misc misc = SkyToolsConfig.get().misc;
+		String current = currentVersion();
+		if (!misc.lastVersion.isEmpty() && isNewer(current, misc.lastVersion)) {
+			Notify.chat(Component.literal("Updated to " + current + "! ").withStyle(ChatFormatting.GREEN)
+					.append(Component.literal("[What's new]").withStyle(s -> s.withColor(ChatFormatting.AQUA)
+							.withClickEvent(new ClickEvent.OpenUrl(URI.create(RELEASES_PAGE + "/tag/v" + current))))));
+		}
+		if (!current.equals(misc.lastVersion)) {
+			misc.lastVersion = current;
+			SkyToolsConfig.save();
+		}
 	}
 
 	/** /sbrat update — always reports, even when up to date. */
@@ -68,6 +84,8 @@ public final class UpdateChecker {
 							.withColor(ChatFormatting.GREEN).withBold(true)
 							.withClickEvent(new ClickEvent.OpenUrl(URI.create(url)))
 							.withHoverEvent(new HoverEvent.ShowText(Component.literal("Open the releases page"))))));
+			// Install it automatically (after checking it), unless the player turned that off.
+			net.minecraft.client.Minecraft.getInstance().execute(() -> AutoUpdater.consider(o, current));
 		} else if (announceUpToDate) {
 			Notify.chatLater(Component.literal("You're on the latest version (" + current + ").").withStyle(ChatFormatting.GREEN));
 		}

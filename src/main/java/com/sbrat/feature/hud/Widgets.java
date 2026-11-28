@@ -53,6 +53,8 @@ public final class Widgets {
 			out.add(Component.literal("SB-Rat").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
 			out.add(kv("Area", SkyblockState.area().isEmpty() ? "?" : SkyblockState.area(), ChatFormatting.WHITE));
 			if (!Double.isNaN(SkyblockState.purse())) out.add(kv("Purse", Numbers.coins(SkyblockState.purse()), ChatFormatting.GOLD));
+			String bank = formatBank(TabList.value("Bank"));
+			if (!bank.isEmpty()) out.add(kv("Bank", bank, ChatFormatting.GOLD));
 			if (!Double.isNaN(SkyblockState.bits())) out.add(kv("Bits", Numbers.full(SkyblockState.bits()), ChatFormatting.AQUA));
 			if (!SkyblockState.serverId().isEmpty()) out.add(kv("Server", SkyblockState.serverId(), ChatFormatting.DARK_GRAY));
 			if (Prices.bazaarCount() == 0) out.add(Component.literal("Loading prices...").withStyle(ChatFormatting.DARK_GRAY));
@@ -63,8 +65,24 @@ public final class Widgets {
 		public List<Component> exampleLines() {
 			return List.of(Component.literal("SB-Rat").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
 					kv("Area", "Hub", ChatFormatting.WHITE), kv("Purse", "12.5M", ChatFormatting.GOLD),
-					kv("Bits", "4,500", ChatFormatting.AQUA));
+					kv("Bank", "1.2B", ChatFormatting.GOLD), kv("Bits", "4,500", ChatFormatting.AQUA));
 		}
+	}
+
+	/**
+	 * The tab list's bank value ("1,234,567,890" or co-op "1.2B / 300M") in K / M / B / T.
+	 * Empty if there's no bank line; unknown formats are shown as they are. Public for the self-test.
+	 */
+	public static String formatBank(String raw) {
+		if (raw == null || raw.isBlank()) return "";
+		StringBuilder out = new StringBuilder();
+		for (String part : raw.split("/")) {
+			double v = Numbers.parse(part.trim());
+			if (Double.isNaN(v)) return raw.trim();
+			if (!out.isEmpty()) out.append(" / ");
+			out.append(Numbers.coins(v));
+		}
+		return out.toString();
 	}
 
 	/** Current pet, from the tab list "Pet:" widget or autopet / summon chat messages. */

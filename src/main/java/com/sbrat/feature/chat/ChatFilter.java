@@ -42,7 +42,7 @@ public final class ChatFilter {
 			cat(c -> c.hideBlocksInWay,
 					"^There are blocks in the way!$"),
 			cat(c -> c.hideAbilityDamage,
-					"^Your [\\w' -]+ hit [\\d,]+ enem(?:y|ies) for [\\d,.]+ damage\\.$"),
+					"^Your .{1,40}? hit [\\d,.]+ (?:enem(?:y|ies)|entit(?:y|ies)|mobs?|targets?) for [\\d,.]+[kKmMbB]? damage\\.?$"),
 			cat(c -> c.hideKillCombo,
 					"^\\+\\d+ Kill Combo.*$",
 					"^Your Kill Combo has expired!.*$"),

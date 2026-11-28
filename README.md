@@ -75,6 +75,10 @@ Hypixel's limit however many people use the mod.
   coins / claim your reward" bait, so account-stealing links passed around in chat are easy to spot. It only warns —
   it never hides the message or acts for you. Toggle it in Misc → Safety.
 - SB-Rat never reads or sends your Microsoft/Minecraft session, access token, or Discord — and it never will.
+- **Safe auto-updates:** a new version is only installed if it's 12+ hours old, downloaded over HTTPS from this
+  repo's GitHub releases, matches its SHA-256 checksum, carries GitHub's build-provenance record (built by this
+  repo's release workflow, not uploaded by hand), and is really SB-Rat with the right version. It's swapped in
+  after you close the game. Off switch: Misc › Commands & updates › Install updates automatically.
 
 ## Commands
 
@@ -118,6 +122,9 @@ you're on SkyBlock. It never sends your Minecraft session, account or any player
 | `raw.githubusercontent.com/NotEnoughUpdates/...` | Catacombs, slayer and pet level tables | once a day |
 | `api.mojang.com/users/profiles/minecraft/<name>` | Player name → UUID for `/pv` | when you open `/pv` |
 | your SB-Rat backend (Cloudflare Worker) | SkyBlock profiles for `/pv` | when you open `/pv` (cached) |
+| `api.github.com/repos/itsme235again/sb-rat/releases/latest` | Is there a newer SB-Rat? | once per session |
+| `github.com/itsme235again/sb-rat/releases/download/...` (redirects to `release-assets.githubusercontent.com`) | The new jar and its `SHA256SUMS.txt` (auto-update) | only when a newer release is 12+ hours old |
+| `api.github.com/repos/itsme235again/sb-rat/attestations/sha256:<hash>` | Proof GitHub built that jar | with each auto-update |
 
 Responses are cached in `config/sbrat/cache/`. All requests live in `data/Http.java`.
 

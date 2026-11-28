@@ -2,6 +2,29 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.3.0
+
+### Fixed
+- **Chat filters now actually hide messages in game.** Fabric decides whether to show a message
+  before mods get to edit it, and SB-Rat was deciding too late — so spam filters, custom filters,
+  chat rules that hide, and tip-reply hiding did nothing on a real server. They work now, whichever
+  order Fabric uses.
+- **Ability damage** messages like "Your Implosion hit 1 enemy for 188,887.4 damage." are hidden
+  (any ability, any numbers, singular or plural). Chat › Spam filter › Ability damage.
+- **Balance display:** money that Hypixel splits across the scoreboard's two halves is joined back
+  together, so the purse shows as `12.35M` instead of raw digits; rounding never shows `1000K`
+  (it's `1M`); the Status box also shows your **bank** from the tab list.
+- **www.hypixel.net** footer: recognised in any spelling, and Hypixel's own sidebar can no longer
+  show through behind SB-Rat's.
+
+### New
+- **Automatic updates.** New releases are downloaded, verified and installed when you close the
+  game. A release is only installed if it's at least 12 hours old, comes from this repository's
+  GitHub releases over HTTPS, matches its published SHA-256, has GitHub's build-provenance record
+  (built by this repo's release workflow, not uploaded by hand), and really is SB-Rat with the
+  version it claims. Turn it off in Misc › Commands & updates. You'll see "Updated to X" once after.
+- **Waypoint labels** are bigger and shrink as you walk up to them; size slider in Misc › Waypoints.
+
 ## 0.2.0
 
 ### New

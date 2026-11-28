@@ -13,8 +13,12 @@ import java.util.List;
  * Hypixel sends all chat (including player chat) as "game" messages; the action bar is
  * a game message with overlay=true.
  *
- * Order for each chat line: listeners see the original text, then filters decide whether
- * to hide it, then modifiers edit it.
+ * Order for each line: listeners see the original text, then filters decide whether to hide it,
+ * then modifiers edit it.
+ *
+ * Fabric fires ALLOW_GAME (show or hide?) before MODIFY_GAME (edit) — so listeners and filters run in
+ * ALLOW_GAME on the untouched message, and modifiers run in MODIFY_GAME. If a Fabric version ever calls
+ * them the other way round, the same steps still happen once each, in the same order.
  */
 public final class ChatBus {
 	@FunctionalInterface public interface Listener { void onMessage(Component message, String plain); }
@@ -27,8 +31,16 @@ public final class ChatBus {
 	private static final List<Listener> actionBarListeners = new ArrayList<>();
 	private static final List<Modifier> actionBarModifiers = new ArrayList<>();
 
-	/** The component instance we decided to hide; ALLOW_GAME receives the same instance. */
-	private static Component pendingHide;
+	/**
+	 * ALLOW-first order: ALLOW_GAME just inspected and let a message through, so the MODIFY_GAME that follows
+	 * on the same thread only edits it. (A flag, not the message itself, so other mods editing it in between
+	 * can't make us inspect it twice.)
+	 */
+	private static boolean allowedJustNow;
+	/** MODIFY-first order: what MODIFY_GAME decided, for the ALLOW_GAME that follows (matched by text). */
+	private static Boolean decidedJustNow;
+	private static String decidedOriginal = "";
+	private static String decidedEdited = "";
 
 	private ChatBus() {}
 
@@ -39,38 +51,62 @@ public final class ChatBus {
 	public static void modifyActionBar(Modifier m) { actionBarModifiers.add(m); }
 
 	public static void register() {
-		ClientReceiveMessageEvents.MODIFY_GAME.register(ChatBus::process);
-		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
-			if (message == pendingHide) {
-				pendingHide = null;
-				return false;
-			}
-			return true;
-		});
+		ClientReceiveMessageEvents.ALLOW_GAME.register(ChatBus::allow);
+		ClientReceiveMessageEvents.MODIFY_GAME.register(ChatBus::modify);
 	}
 
-	private static Component process(Component message, boolean overlay) {
+	private static boolean allow(Component message, boolean overlay) {
+		if (decidedJustNow != null) {
+			Boolean decided = decidedJustNow;
+			decidedJustNow = null;
+			String plain = Text.strip(message);
+			if (plain.equals(decidedOriginal) || plain.equals(decidedEdited)) return decided;
+		}
+		boolean show = inspect(message, overlay);
+		allowedJustNow = show;
+		return show;
+	}
+
+	private static Component modify(Component message, boolean overlay) {
+		if (allowedJustNow) {
+			allowedJustNow = false;
+			return edit(message, overlay);
+		}
+		// MODIFY_GAME came first: inspect here and tell ALLOW_GAME what we decided.
+		boolean show = inspect(message, overlay);
+		Component result = show ? edit(message, overlay) : message;
+		decidedJustNow = show;
+		decidedOriginal = Text.strip(message);
+		decidedEdited = Text.strip(result);
+		return result;
+	}
+
+	/** Runs listeners, then filters. False = hide the message. Never throws. */
+	private static boolean inspect(Component message, boolean overlay) {
 		String plain = Text.strip(message);
 		try {
 			if (overlay) {
 				for (Listener l : actionBarListeners) l.onMessage(message, plain);
-				Component result = message;
-				for (Modifier m : actionBarModifiers) result = m.modify(result, Text.strip(result));
-				return result;
+				return true;
 			}
-
 			for (Listener l : chatListeners) l.onMessage(message, plain);
 			for (Filter f : chatFilters) {
-				if (f.hide(message, plain)) {
-					pendingHide = message;
-					return message;
-				}
+				if (f.hide(message, plain)) return false;
 			}
-			Component result = message;
-			for (Modifier m : chatModifiers) result = m.modify(result, Text.strip(result));
-			return result;
 		} catch (RuntimeException e) {
 			SkyTools.LOGGER.error("Error while handling a chat message", e);
+		}
+		return true;
+	}
+
+	/** Runs the modifiers. Never throws; on error the message is shown unchanged. */
+	private static Component edit(Component message, boolean overlay) {
+		try {
+			Component result = message;
+			for (Modifier m : overlay ? actionBarModifiers : chatModifiers) result = m.modify(result, Text.strip(result));
+			return result;
+		} catch (RuntimeException e) {
+			SkyTools.LOGGER.error("Error while editing a chat message", e);
 			return message;
 		}
 	}

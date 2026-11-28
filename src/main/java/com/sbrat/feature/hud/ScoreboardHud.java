@@ -18,7 +18,6 @@ import net.minecraft.network.chat.Style;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -80,7 +79,7 @@ public final class ScoreboardHud extends HudWidget {
 		blank.add(false);
 		for (int i = 0; i < styled.size(); i++) {
 			String p = i < plain.size() ? plain.get(i) : "";
-			if (c.scoreboardHideFooter && p.toLowerCase(Locale.ROOT).contains("hypixel.net")) continue;
+			if (c.scoreboardHideFooter && (isFooter(p) || isFooter(styled.get(i).getString()))) continue;
 			boolean isBlank = p.isBlank();
 			if (isBlank && c.scoreboardCollapseBlank && blank.get(blank.size() - 1)) continue;
 			Component line = styled.get(i);
@@ -96,6 +95,34 @@ public final class ScoreboardHud extends HudWidget {
 		cachedSettings = settings;
 		cached = List.copyOf(out);
 		return cached;
+	}
+
+	/**
+	 * True for Hypixel's "www.hypixel.net" footer however it's written: colour codes, an animated highlight
+	 * split over several pieces, small-caps or full-width letters, odd dots or spacing. Public for the self-test.
+	 */
+	public static boolean isFooter(String line) {
+		if (line == null || line.isEmpty()) return false;
+		String s = java.text.Normalizer.normalize(com.sbrat.util.Text.strip(line), java.text.Normalizer.Form.NFKC)
+				.toLowerCase(Locale.ROOT);
+		StringBuilder letters = new StringBuilder(s.length());
+		s.codePoints().forEach(cp -> {
+			int mapped = smallCap(cp);
+			if ((mapped >= 'a' && mapped <= 'z') || (mapped >= '0' && mapped <= '9')) letters.append((char) mapped);
+		});
+		String t = letters.toString();
+		return t.contains("hypixelnet") || t.equals("hypixel") || t.endsWith("hypixelnet");
+	}
+
+	/** Small-capital letters (ᴡ ʜ ʏ ᴘ ɪ ᴇ ʟ ɴ ᴛ ...) to their plain lowercase letter. */
+	private static int smallCap(int cp) {
+		return switch (cp) {
+			case 'ᴀ' -> 'a'; case 'ʙ' -> 'b'; case 'ᴄ' -> 'c'; case 'ᴅ' -> 'd'; case 'ᴇ' -> 'e'; case 'ꜰ' -> 'f';
+			case 'ɢ' -> 'g'; case 'ʜ' -> 'h'; case 'ɪ' -> 'i'; case 'ᴊ' -> 'j'; case 'ᴋ' -> 'k'; case 'ʟ' -> 'l';
+			case 'ᴍ' -> 'm'; case 'ɴ' -> 'n'; case 'ᴏ' -> 'o'; case 'ᴘ' -> 'p'; case 'ʀ' -> 'r'; case 'ꜱ' -> 's';
+			case 'ᴛ' -> 't'; case 'ᴜ' -> 'u'; case 'ᴠ' -> 'v'; case 'ᴡ' -> 'w'; case 'ʏ' -> 'y'; case 'ᴢ' -> 'z';
+			default -> cp;
+		};
 	}
 
 	@Override
@@ -136,25 +163,20 @@ public final class ScoreboardHud extends HudWidget {
 
 	/**
 	 * Rewrites big numbers in a line ("Purse: 12,345,678 (+5)") as "12.35M" while keeping each piece's
-	 * color. Hypixel splits lines into a team prefix and suffix, so the number can span pieces.
+	 * color. Hypixel splits lines into a team prefix and suffix with an invisible "§7§r" name in between,
+	 * so the number can span pieces and contain legacy § codes. Reading the line character by character
+	 * through Minecraft's own formatter resolves those codes into real styles first, so the number is
+	 * whole again and keeps its color.
 	 */
 	public static Component compactNumbers(Component line) {
-		List<Style> pieceStyles = new ArrayList<>();
-		List<String> pieceText = new ArrayList<>();
-		line.visit((style, text) -> {
-			if (!text.isEmpty()) {
-				pieceStyles.add(style);
-				pieceText.add(text);
-			}
-			return Optional.empty();
-		}, Style.EMPTY);
-
 		StringBuilder full = new StringBuilder();
 		List<Style> charStyle = new ArrayList<>();
-		for (int i = 0; i < pieceText.size(); i++) {
-			full.append(pieceText.get(i));
-			for (int k = 0; k < pieceText.get(i).length(); k++) charStyle.add(pieceStyles.get(i));
-		}
+		line.getVisualOrderText().accept((index, style, codepoint) -> {
+			int before = full.length();
+			full.appendCodePoint(codepoint);
+			for (int k = before; k < full.length(); k++) charStyle.add(style);
+			return true;
+		});
 		String s = full.toString();
 		Matcher m = NUMBER.matcher(s);
 		MutableComponent out = Component.empty();
@@ -178,7 +200,7 @@ public final class ScoreboardHud extends HudWidget {
 		while (i < to) {
 			Style st = styles.get(i);
 			int j = i + 1;
-			while (j < to && styles.get(j) == st) j++;
+			while (j < to && styles.get(j).equals(st)) j++;
 			out.append(Component.literal(s.substring(i, j)).setStyle(st));
 			i = j;
 		}
