@@ -75,6 +75,8 @@ public class SkyTools implements ClientModInitializer {
 		StatBars.init();
 		SkillTracker.init();
 		FishingHelper.init();
+		com.sbrat.feature.calendar.CalendarEvents.init();
+		com.sbrat.feature.calendar.EventsHud.init();
 
 		ClientTickEvents.END_CLIENT_TICK.register(SkyTools::onTick);
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> AutoTip.onJoin());
@@ -106,6 +108,7 @@ public class SkyTools implements ClientModInitializer {
 		Election.tick();
 		FireSales.tick();
 		Alerts.tick();
+		com.sbrat.feature.calendar.CalendarEvents.tick();
 		AutoTip.tick(mc);
 		FishingHelper.tick(mc);
 		Waypoints.tick(mc);

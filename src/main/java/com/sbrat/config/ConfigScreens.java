@@ -172,7 +172,8 @@ public final class ConfigScreens {
 						bool("Fishing timer", "How long your bobber has been out.", d.hud.fishingTimer, () -> c.hud.fishingTimer, v -> c.hud.fishingTimer = v),
 						bool("Bite alert", "Title and sound when a fish bites (!!!).", d.hud.biteAlert, () -> c.hud.biteAlert, v -> c.hud.biteAlert = v),
 						bool("Custom text box", "Your own lines of text.", d.hud.customText, () -> c.hud.customText, v -> c.hud.customText = v),
-						bool("Tab list widgets", "Shows chosen tab list sections on screen.", d.hud.tabWidgets, () -> c.hud.tabWidgets, v -> c.hud.tabWidgets = v)))
+						bool("Tab list widgets", "Shows chosen tab list sections on screen.", d.hud.tabWidgets, () -> c.hud.tabWidgets, v -> c.hud.tabWidgets = v),
+						bool("Calendar & events", "Current SkyBlock date/time and the next few events.", d.hud.events, () -> c.hud.events, v -> c.hud.events = v)))
 				.group(stringList("Custom text lines", "Lines for the custom text box. Use & for colours (&a green, &l bold).",
 						d.hud.customTextLines, () -> c.hud.customTextLines, v -> c.hud.customTextLines = v, ""))
 				.group(stringList("Tab widgets to show", "Tab list section names, e.g. Commissions, Powders, Pet, Skills, Garden, Pests.",
@@ -197,7 +198,8 @@ public final class ConfigScreens {
 						bool("Fire sale notifications", "Chat message when a fire sale starts.", d.misc.fireSaleNotify, () -> c.misc.fireSaleNotify, v -> c.misc.fireSaleNotify = v)))
 				.group(groupD("Commands & updates", "Extra commands and update checks.",
 						bool("/wiki command", "Registers /wiki <term> (takes effect after restart).", d.misc.wikiCommand, () -> c.misc.wikiCommand, v -> c.misc.wikiCommand = v),
-						bool("Check for updates", "Tell me in chat when a newer SB-Rat release is on GitHub (never auto-downloads).", d.misc.checkUpdates, () -> c.misc.checkUpdates, v -> c.misc.checkUpdates = v)))
+						bool("Check for updates", "Tell me in chat when a newer SB-Rat release is on GitHub (never auto-downloads).", d.misc.checkUpdates, () -> c.misc.checkUpdates, v -> c.misc.checkUpdates = v),
+						bool("Event reminders", "Chat + sound a few minutes before a SkyBlock event starts (/sbrat calendar).", d.misc.eventReminders, () -> c.misc.eventReminders, v -> c.misc.eventReminders = v)))
 				.group(stringList("Command aliases", "One per line: alias = command (no slashes). Example: pt = party transfer",
 						d.misc.commandAliases, () -> c.misc.commandAliases, v -> c.misc.commandAliases = v, "alias = command"))
 				.build();

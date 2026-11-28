@@ -164,6 +164,22 @@ public final class SelfTest {
 				&& !com.sbrat.feature.misc.UpdateChecker.isNewer("0.1.0", "0.1.0")
 				&& !com.sbrat.feature.misc.UpdateChecker.isNewer("0.1.0", "0.2.0")
 				&& !com.sbrat.feature.misc.UpdateChecker.isNewer("1.0.0-beta", "1.0.0"));
+
+		check("skyblock epoch = Early Spring 1st Y1", () -> {
+			var d = com.sbrat.feature.calendar.SkyblockTime.at(com.sbrat.feature.calendar.SkyblockTime.EPOCH_MS);
+			return d.year() == 1 && d.month() == 0 && d.day() == 1 && d.hour() == 0 && d.dateString().equals("Early Spring 1st, Year 1");
+		});
+		check("skyblock day/month/year rollover", () -> {
+			var day2 = com.sbrat.feature.calendar.SkyblockTime.at(com.sbrat.feature.calendar.SkyblockTime.EPOCH_MS + com.sbrat.feature.calendar.SkyblockTime.DAY_MS);
+			var month2 = com.sbrat.feature.calendar.SkyblockTime.at(com.sbrat.feature.calendar.SkyblockTime.EPOCH_MS + com.sbrat.feature.calendar.SkyblockTime.MONTH_MS);
+			var year2 = com.sbrat.feature.calendar.SkyblockTime.at(com.sbrat.feature.calendar.SkyblockTime.EPOCH_MS + com.sbrat.feature.calendar.SkyblockTime.YEAR_MS);
+			return day2.day() == 2 && month2.month() == 1 && month2.day() == 1 && year2.year() == 2 && year2.month() == 0;
+		});
+		check("skyblock ordinals", () -> com.sbrat.feature.calendar.SkyblockTime.ordinal(1).equals("1st")
+				&& com.sbrat.feature.calendar.SkyblockTime.ordinal(22).equals("22nd")
+				&& com.sbrat.feature.calendar.SkyblockTime.ordinal(11).equals("11th")
+				&& com.sbrat.feature.calendar.SkyblockTime.ordinal(3).equals("3rd"));
+		check("skyblock next occurrence is future", () -> com.sbrat.feature.calendar.SkyblockTime.realMillisUntilNext(0, 1) > 0);
 		check("remove matches keeps styles", () -> {
 			Component c = Component.literal("§8[§9287§8] ").append(Component.literal("§b[MVP+] Steve§f: hi"));
 			Component cut = Text.removeMatches(c, Pattern.compile("^(?:§.)*\\[(?:§.)*\\d+(?:§.)*](?:§.)* "));

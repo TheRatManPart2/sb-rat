@@ -109,6 +109,7 @@ public final class SkyToolsConfig {
 		public List<String> tabWidgetNames = new ArrayList<>(List.of("Commissions", "Powders"));
 		public boolean fishingTimer = true;
 		public boolean biteAlert = true;
+		public boolean events = true;
 	}
 
 	public static final class Misc {
@@ -138,6 +139,8 @@ public final class SkyToolsConfig {
 		public boolean scamWarnings = true;
 		/** Tell you in chat when a newer SB-Rat release is on GitHub. */
 		public boolean checkUpdates = true;
+		/** Remind you a few minutes before a SkyBlock event starts. */
+		public boolean eventReminders = true;
 	}
 
 	public static final class ProfileViewer {

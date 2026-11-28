@@ -102,6 +102,8 @@ public final class Commands {
 					Notify.chat("Config reloaded.");
 				})))
 				.then(literal("update").executes(c -> ok(com.sbrat.feature.misc.UpdateChecker::manualCheck)))
+				.then(literal("calendar").executes(c -> ok(Commands::printCalendar)))
+				.then(literal("events").executes(c -> ok(Commands::printCalendar)))
 				.then(literal("price")
 						.then(argument("item", StringArgumentType.greedyString()).suggests(ITEM_NAMES)
 								.executes(c -> ok(() -> PriceCommands.price(StringArgumentType.getString(c, "item"))))))
@@ -263,6 +265,25 @@ public final class Commands {
 		String name = player != null ? player : mc.player != null ? mc.player.getGameProfile().name() : "";
 		if (name.isEmpty()) return;
 		openLater(parent -> new ProfileViewerScreen(name));
+	}
+
+	private static void printCalendar() {
+		com.sbrat.feature.calendar.SkyblockTime.Date date = com.sbrat.feature.calendar.SkyblockTime.now();
+		Notify.chat(Component.literal(date.dateString() + "  " + date.timeString()).withStyle(ChatFormatting.AQUA));
+		long now = System.currentTimeMillis();
+		java.util.List<com.sbrat.feature.calendar.CalendarEvents.Upcoming> up = com.sbrat.feature.calendar.CalendarEvents.upcoming(8);
+		if (up.isEmpty()) {
+			Notify.chat("No events known yet — open /calendar in game once to load them.");
+			return;
+		}
+		for (com.sbrat.feature.calendar.CalendarEvents.Upcoming u : up) {
+			Notify.chat(Component.literal("  " + u.name()).withStyle(ChatFormatting.WHITE)
+					.append(Component.literal(" in " + com.sbrat.feature.calendar.SkyblockTime.durationShort(u.atRealMs() - now))
+							.withStyle(ChatFormatting.YELLOW)));
+		}
+		if (!com.sbrat.feature.calendar.CalendarEvents.hasMenuData()) {
+			Notify.chat(Component.literal("  (open the in-game /calendar for Hypixel's full list)").withStyle(ChatFormatting.DARK_GRAY));
+		}
 	}
 
 	private static void pvBackendStatus() {
