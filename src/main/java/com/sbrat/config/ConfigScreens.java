@@ -195,8 +195,9 @@ public final class ConfigScreens {
 				.group(groupD("Safety", "Warnings that protect you from scams.",
 						bool("Scam warnings", "Flag chat links and classic \"free coins / claim reward\" scam phrases from other players.", d.misc.scamWarnings, () -> c.misc.scamWarnings, v -> c.misc.scamWarnings = v),
 						bool("Fire sale notifications", "Chat message when a fire sale starts.", d.misc.fireSaleNotify, () -> c.misc.fireSaleNotify, v -> c.misc.fireSaleNotify = v)))
-				.group(groupD("Commands", "Extra commands and shortcuts.",
-						bool("/wiki command", "Registers /wiki <term> (takes effect after restart).", d.misc.wikiCommand, () -> c.misc.wikiCommand, v -> c.misc.wikiCommand = v)))
+				.group(groupD("Commands & updates", "Extra commands and update checks.",
+						bool("/wiki command", "Registers /wiki <term> (takes effect after restart).", d.misc.wikiCommand, () -> c.misc.wikiCommand, v -> c.misc.wikiCommand = v),
+						bool("Check for updates", "Tell me in chat when a newer SB-Rat release is on GitHub (never auto-downloads).", d.misc.checkUpdates, () -> c.misc.checkUpdates, v -> c.misc.checkUpdates = v)))
 				.group(stringList("Command aliases", "One per line: alias = command (no slashes). Example: pt = party transfer",
 						d.misc.commandAliases, () -> c.misc.commandAliases, v -> c.misc.commandAliases = v, "alias = command"))
 				.build();

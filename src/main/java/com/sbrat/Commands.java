@@ -101,6 +101,7 @@ public final class Commands {
 					SkyToolsConfig.load();
 					Notify.chat("Config reloaded.");
 				})))
+				.then(literal("update").executes(c -> ok(com.sbrat.feature.misc.UpdateChecker::manualCheck)))
 				.then(literal("price")
 						.then(argument("item", StringArgumentType.greedyString()).suggests(ITEM_NAMES)
 								.executes(c -> ok(() -> PriceCommands.price(StringArgumentType.getString(c, "item"))))))

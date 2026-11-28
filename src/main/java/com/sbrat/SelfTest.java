@@ -158,6 +158,12 @@ public final class SelfTest {
 		check("roman", () -> Numbers.roman("XIV") == 14 && Numbers.roman("L") == 50);
 		check("parse", () -> Numbers.parse("1.2k") == 1200 && Numbers.parse("3,456") == 3456);
 		check("coins", () -> Numbers.coins(1_234_567).equals("1.23M"));
+		check("update isNewer", () -> com.sbrat.feature.misc.UpdateChecker.isNewer("0.2.0", "0.1.0")
+				&& com.sbrat.feature.misc.UpdateChecker.isNewer("v1.0.0", "0.9.9")
+				&& com.sbrat.feature.misc.UpdateChecker.isNewer("1.2.3", "1.2.0")
+				&& !com.sbrat.feature.misc.UpdateChecker.isNewer("0.1.0", "0.1.0")
+				&& !com.sbrat.feature.misc.UpdateChecker.isNewer("0.1.0", "0.2.0")
+				&& !com.sbrat.feature.misc.UpdateChecker.isNewer("1.0.0-beta", "1.0.0"));
 		check("remove matches keeps styles", () -> {
 			Component c = Component.literal("§8[§9287§8] ").append(Component.literal("§b[MVP+] Steve§f: hi"));
 			Component cut = Text.removeMatches(c, Pattern.compile("^(?:§.)*\\[(?:§.)*\\d+(?:§.)*](?:§.)* "));

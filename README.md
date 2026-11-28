@@ -62,6 +62,7 @@ Hypixel's limit however many people use the mod.
 | `/sbrat refresh` / `reload` | Re-download data / reload the config file |
 | `/pv [player]` | Profile viewer |
 | `/sbrat copy [n]` | Copy a recent chat message (or Ctrl+click one) |
+| `/sbrat update` | Check GitHub for a newer release |
 | `/sbrat pvbackend <url>` | Point `/pv` at your profile backend (owner) |
 | `/wiki <term>` | Search the wiki |
 | `/rboop` | Boop whoever messaged you last |

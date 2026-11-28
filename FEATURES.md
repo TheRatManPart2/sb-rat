@@ -46,6 +46,7 @@ Needs your own Hypixel API key (see the README). A public release would need a b
 | Scam warnings: flag chat links + "free coins / claim reward" bait | new | ✅ |
 | Backend keeps the one Hypixel key server-side; mod ships no key | — | ✅ |
 | Networking limited to public endpoints + your backend (`data/Http.java`) | — | ✅ |
+| Update checker: chat notice + link when a newer release is on GitHub (never auto-downloads) | new | ✅ |
 | Item protection: confirm before dropping/selling valuable items | Skyblocker | 🔜 |
 | Low-ball auction warning when listing below lowest BIN | SkyHanni | 🔜 |
 

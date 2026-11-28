@@ -95,6 +95,7 @@ public class SkyTools implements ClientModInitializer {
 			Prices.loadCache();
 			ItemRepo.load();
 			Election.refresh();
+			com.sbrat.feature.misc.UpdateChecker.checkOnce();
 		}
 		if (mc.player != null && mc.gui.screen() == null) {
 			while (Keybinds.openConfig.consumeClick()) Commands.openLater(ConfigScreens::create);
