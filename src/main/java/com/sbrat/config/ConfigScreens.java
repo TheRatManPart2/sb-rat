@@ -75,6 +75,7 @@ public final class ConfigScreens {
 								bool("Chest / sack value", "Shows what the items in an open chest, backpack, ender chest or sack are worth.", d.items.chestValue, () -> c.items.chestValue, v -> c.items.chestValue = v),
 								slider("Chest value: top items", "How many of the most valuable items to list.", 0, 15, 1, d.items.chestValueTopItems, () -> c.items.chestValueTopItems, v -> c.items.chestValueTopItems = v),
 								bool("Ctrl+F search", "Press Ctrl+F in an inventory to search; other items are dimmed.", d.items.inventorySearch, () -> c.items.inventorySearch, v -> c.items.inventorySearch = v),
+								bool("Scrollable tooltips", "Scroll the mouse wheel over a tooltip taller than the screen to see the rest.", d.items.scrollableTooltips, () -> c.items.scrollableTooltips, v -> c.items.scrollableTooltips = v),
 								bool("Official wiki", "Wiki lookup uses wiki.hypixel.net (off: the fandom wiki).", d.items.wikiOfficial, () -> c.items.wikiOfficial, v -> c.items.wikiOfficial = v)))
 						.group(group("Slot text",
 								bool("Pet level", "Shows pet level on pet items.", d.items.slotPetLevel, () -> c.items.slotPetLevel, v -> c.items.slotPetLevel = v),

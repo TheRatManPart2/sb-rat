@@ -69,6 +69,7 @@ public class SkyTools implements ClientModInitializer {
 		AbilityCooldowns.init();
 		InventorySearch.init();
 		ItemHotkeys.init();
+		com.sbrat.feature.tooltip.TooltipScroll.init();
 
 		// HUD (registration order = drawing order)
 		Widgets.init();
