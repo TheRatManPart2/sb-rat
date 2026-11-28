@@ -188,6 +188,26 @@ public final class SettingsRegistry {
 						t("Crystal Hollows mini-map", "Zones, you, the places you've found in this lobby and your waypoints. Found places also get a marker in the world.",
 								c -> c.mining.crystalHollowsMap, (c, v) -> c.mining.crystalHollowsMap = v))));
 
+		Toggle souls = t("Fairy soul finder", "Waypoints to every fairy soul you haven't found on the island you're on. Found ones tick off automatically.",
+				c -> c.fairySouls.enabled, (c, v) -> c.fairySouls.enabled = v);
+		out.add(cat("Islands", "❄", "Jerry's Workshop and fairy souls.",
+				sec("Jerry's Workshop", "",
+						t("Rare sea creature popup", "Big title and sound when a Reindrake, Yeti or Nutcracker appears.",
+								c -> c.winter.seaCreatureAlert, (c, v) -> c.winter.seaCreatureAlert = v),
+						t("Frozen treasure helper", "Outlines the items frozen in the Glacial Cave's ice, with their name, so you know which ice to break.",
+								c -> c.winter.frozenTreasure, (c, v) -> c.winter.frozenTreasure = v),
+						t("Gift finder", "Outlines gifts lying around Jerry's Workshop.",
+								c -> c.winter.giftFinder, (c, v) -> c.winter.giftFinder = v)),
+				master("Fairy souls", "Needs Misc › Waypoints on.", souls,
+						s("Labelled souls", "How many of the nearest souls get a name label; the rest are dots.", 0, 10, 1, Integer::toString,
+								c -> c.fairySouls.labelled, (c, v) -> c.fairySouls.labelled = v),
+						new Action("Found count", "How many you've found on this island (/sbr souls).", "Show",
+								s -> com.sbrat.feature.misc.FairySouls.summary()),
+						new Action("Mark all found here", "Hide every soul on this island (if you'd already found them before SB-Rat).", "Mark",
+								s -> com.sbrat.feature.misc.FairySouls.markAll()),
+						new Action("Reset this island", "Show every soul on this island again.", "Reset",
+								s -> com.sbrat.feature.misc.FairySouls.reset()))));
+
 		Toggle starred = t("Highlight starred mobs", "Outline starred (✯) mobs in dungeons.", c -> c.dungeons.starredMobs, (c, v) -> c.dungeons.starredMobs = v);
 		out.add(cat("Dungeons", "☠", "Dungeon mini-map and starred mob highlighting.",
 				sec("Map & doors", "",

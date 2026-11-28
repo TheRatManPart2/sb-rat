@@ -24,6 +24,8 @@ public final class WorldOverlays {
 			run("dungeon doors", () -> com.sbrat.feature.dungeon.DungeonDoors.render(mc));
 			run("marked players", () -> com.sbrat.feature.misc.MarkedPlayers.render(mc));
 			run("etherwarp", () -> com.sbrat.feature.item.EtherwarpHighlight.render(mc));
+			run("jerry's workshop", () -> com.sbrat.feature.winter.JerryWorkshop.render(mc));
+			run("fairy souls", () -> com.sbrat.feature.misc.FairySouls.render(mc));
 		});
 	}
 

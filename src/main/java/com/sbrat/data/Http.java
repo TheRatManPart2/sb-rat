@@ -200,6 +200,8 @@ public final class Http {
 		/** Level tables maintained by the NotEnoughUpdates project (catacombs, slayers, pets). */
 		public static final URI NEU_LEVELING = URI.create("https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/leveling.json");
 		public static final URI NEU_PETS = URI.create("https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/pets.json");
+		/** Every fairy soul's position, per island. */
+		public static final URI NEU_FAIRY_SOULS = URI.create("https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/fairy_souls.json");
 		/** Which enchants each item type can have, and which ones exclude each other. */
 		public static final URI NEU_ENCHANTS = URI.create("https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/enchants.json");
 

@@ -31,6 +31,8 @@ public final class SkyToolsConfig {
 	public Misc misc = new Misc();
 	public Mining mining = new Mining();
 	public Dungeons dungeons = new Dungeons();
+	public Winter winter = new Winter();
+	public FairySouls fairySouls = new FairySouls();
 	public ProfileViewer profileViewer = new ProfileViewer();
 	public Map<String, HudPos> hudPositions = new HashMap<>();
 	/** Per-widget HUD scale (widget id -> 0.5..2.0). */
@@ -171,6 +173,23 @@ public final class SkyToolsConfig {
 		public boolean crystalHollowsMap = true;
 	}
 
+	public static final class Winter {
+		/** Big title + sound for a Reindrake, Yeti or Nutcracker. */
+		public boolean seaCreatureAlert = true;
+		/** Outline the items frozen in the Glacial Cave's ice. */
+		public boolean frozenTreasure = true;
+		/** Outline gifts lying around Jerry's Workshop. */
+		public boolean giftFinder = true;
+	}
+
+	public static final class FairySouls {
+		public boolean enabled = true;
+		/** How many of the nearest unfound souls get a name label (the rest just a dot). */
+		public int labelled = 3;
+		/** Island (Hypixel mode, e.g. "hub") -> found souls as "x,y,z". */
+		public Map<String, List<String>> found = new HashMap<>();
+	}
+
 	public static final class Dungeons {
 		/** Outline starred (✯) mobs in dungeons. */
 		public boolean starredMobs = true;
@@ -295,6 +314,9 @@ public final class SkyToolsConfig {
 		if (misc == null) misc = d.misc;
 		if (mining == null) mining = d.mining;
 		if (dungeons == null) dungeons = d.dungeons;
+		if (winter == null) winter = d.winter;
+		if (fairySouls == null) fairySouls = d.fairySouls;
+		if (fairySouls.found == null) fairySouls.found = new HashMap<>();
 		if (mining.commissionRequirements == null) mining.commissionRequirements = new HashMap<>();
 		if (profileViewer == null) profileViewer = d.profileViewer;
 		if (hudPositions == null) hudPositions = new HashMap<>();

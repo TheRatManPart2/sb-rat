@@ -124,7 +124,7 @@ public final class SelfTest {
 						return;
 					}
 					check("new settings renders every category", mc.gui.screen() instanceof com.sbrat.config.ui.SettingsScreen
-							&& settingsCat == 8, "categories shown " + settingsCat + ", screen " + mc.gui.screen());
+							&& settingsCat == 9, "categories shown " + settingsCat + ", screen " + mc.gui.screen());
 					if (mc.gui.screen() instanceof com.sbrat.config.ui.SettingsScreen s) s.searchFor("tip");
 					waitTicks = 3;
 				}
@@ -566,7 +566,7 @@ public final class SelfTest {
 			var cats = com.sbrat.config.ui.SettingsRegistry.categories();
 			int settings = 0;
 			for (var c : cats) for (var s : c.sections()) settings += s.settings().size();
-			return cats.size() == 8 && settings > 90;
+			return cats.size() == 9 && settings > 90;
 		});
 		// --- 0.5.0: waypoint labels, starred mobs, Crystal Hollows map, bundled Catharsis ---
 		check("waypoint label sits just above its box", () -> {
@@ -694,6 +694,35 @@ public final class SelfTest {
 			boolean bloodUsed = !com.sbrat.feature.dungeon.DungeonDoors.bloodKeyReady();
 			com.sbrat.feature.dungeon.DungeonDoors.resetForTest();
 			return D != null && blocks && ignoresChat && wither && used && blood && bloodUsed;
+		});
+		check("winter sea creature popups", () -> "REINDRAKE".equals(com.sbrat.feature.winter.JerryWorkshop.creatureFor("A Reindrake forms from the depths."))
+				&& "YETI".equals(com.sbrat.feature.winter.JerryWorkshop.creatureFor("What is this creature!?"))
+				&& "NUTCRACKER".equals(com.sbrat.feature.winter.JerryWorkshop.creatureFor("You found a forgotten Nutcracker laying beneath the ice."))
+				&& "REINDRAKE".equals(com.sbrat.feature.winter.JerryWorkshop.creatureFor("WOAH! A Reindrake was summoned from the depths!"))
+				&& com.sbrat.feature.winter.JerryWorkshop.creatureFor("[287] Bob: a reindrake spawned lol") == null
+				&& com.sbrat.feature.winter.JerryWorkshop.creatureFor("It's a snowman! He looks harmless.") == null);
+		check("gift names", () -> com.sbrat.feature.winter.JerryWorkshop.isGiftName("White Gift")
+				&& com.sbrat.feature.winter.JerryWorkshop.isGiftName("Red Gift") && com.sbrat.feature.winter.JerryWorkshop.isGiftName("Jerry's Present")
+				&& !com.sbrat.feature.winter.JerryWorkshop.isGiftName("Gifted Ticket") && !com.sbrat.feature.winter.JerryWorkshop.isGiftName("Enchanted Ice"));
+		check("locraw reply read", () -> {
+			com.sbrat.util.Locraw.read("{\"server\":\"mini123A\",\"gametype\":\"SKYBLOCK\",\"mode\":\"winter\",\"map\":\"Jerry's Workshop\"}");
+			boolean ok = com.sbrat.util.Locraw.mode().equals("winter") && com.sbrat.util.Locraw.map().equals("Jerry's Workshop");
+			com.sbrat.util.Locraw.read("{\"server\":\"lobby1\",\"gametype\":\"BEDWARS\",\"mode\":\"x\"}");
+			return ok && com.sbrat.util.Locraw.mode().equals("winter"); // other games ignored
+		});
+		check("fairy souls: tick off the nearest", () -> {
+			com.sbrat.feature.misc.FairySouls.parse("{\"//\":\"note\",\"winter\":[\"10,70,10\",\"200,80,200\",\"-50,90,30\"],\"Max Souls\":289}");
+			var f = com.sbrat.feature.misc.FairySouls.foundOn("winter");
+			f.clear();
+			var near = new net.minecraft.world.phys.Vec3(11, 70, 9);
+			boolean ticked = com.sbrat.feature.misc.FairySouls.markFoundNear("winter", near);
+			boolean farIgnored = !com.sbrat.feature.misc.FairySouls.markFoundNear("winter", new net.minecraft.world.phys.Vec3(1000, 70, 1000));
+			var left = com.sbrat.feature.misc.FairySouls.missing("winter", near);
+			boolean ok = ticked && farIgnored && left.size() == 2 && f.contains("10,70,10")
+					&& com.sbrat.feature.misc.FairySouls.isSoulMessage("SOUL! You found a Fairy Soul!")
+					&& com.sbrat.feature.misc.FairySouls.isSoulMessage("You have already found that Fairy Soul!");
+			f.clear();
+			return ok;
 		});
 		check("HUD boxes stay put when they resize", () -> {
 			// right side: the right edge stays at 390 whatever the width

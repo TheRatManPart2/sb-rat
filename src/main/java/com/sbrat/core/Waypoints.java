@@ -108,6 +108,12 @@ public final class Waypoints {
 		label(mc, label, box.getCenter(), box.maxY, labelRgb);
 	}
 
+	/** Just a dot (no label), for far-away or less important spots. */
+	public static void drawDot(Vec3 at, int rgb) {
+		var dot = Gizmos.point(at, 0xFF000000 | rgb, 6.0f);
+		if (SkyToolsConfig.get().misc.waypointsThroughWalls) dot.setAlwaysOnTop();
+	}
+
 	/** Outlines an entity (an NPC, a mob) with a label just above its head. */
 	public static void drawEntity(Minecraft mc, String label, net.minecraft.world.entity.Entity e, int rgb) {
 		AABB box = lerpedBox(e);

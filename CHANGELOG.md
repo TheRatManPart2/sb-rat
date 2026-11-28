@@ -2,6 +2,26 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.7.0
+
+### New
+- **Jerry's Workshop:**
+  - **Rare sea creature popup:** a big title and sound when a Reindrake, Yeti or Nutcracker
+    appears, including the lobby-wide Reindrake announcement.
+  - **Frozen treasure helper:** items frozen in the Glacial Cave's ice are outlined with their name,
+    so you know which ice to break. They disappear once taken.
+  - **Gift finder:** gifts lying around the island are outlined.
+- **Fairy soul finder:**
+  - Waypoints to every fairy soul you haven't found on the island you're on. The nearest few are
+    labelled; the rest are dots.
+  - When Hypixel says you found a soul, or that you already had it, the nearest one is ticked off
+    and remembered.
+  - `/sbr souls` shows your count; `/sbr souls markall` and `/sbr souls reset` fix up an island.
+  - Soul positions come from the NotEnoughUpdates repo.
+- New **Islands** settings category for these.
+- SB-Rat now asks Hypixel which island you're on (`/locraw`, once per server, reply hidden), like
+  other SkyBlock mods, so per-island features know exactly where you are.
+
 ## 0.6.0
 
 ### New
