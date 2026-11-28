@@ -42,7 +42,10 @@ public final class AbilityCooldowns {
 		}
 	}
 
+	/** Every ability used this session, by item ID (or "pickaxe"). Kept after it's ready so items can show "R". */
 	private static final Map<String, Entry> running = new LinkedHashMap<>();
+	/** Items (pickaxes, drills, gauntlets) a pickaxe ability was used with: they share the "pickaxe" cooldown. */
+	private static final java.util.Set<String> pickaxeItems = new java.util.HashSet<>();
 	private static String lastAbility = "";
 	private static long lastAbilityAt;
 
@@ -73,6 +76,11 @@ public final class AbilityCooldowns {
 				String name = m.group(1).trim();
 				double seconds = heldPickaxeCooldown(name);
 				put("pickaxe", name, seconds > 0 ? seconds : 120);
+				Minecraft mc = Minecraft.getInstance();
+				if (mc.player != null) {
+					String held = SkyblockItems.skyblockId(mc.player.getMainHandItem());
+					if (!held.isEmpty()) pickaxeItems.add(held);
+				}
 			} else if ((m = PICKAXE_COOLDOWN.matcher(plain)).find()) {
 				Entry e = running.get("pickaxe");
 				put("pickaxe", e != null ? e.name() : "Pickaxe Ability", Double.parseDouble(m.group(1)));
@@ -133,22 +141,49 @@ public final class AbilityCooldowns {
 		return -1;
 	}
 
+	/**
+	 * The cooldown for an item: its own ability, or the shared pickaxe ability for pickaxes/drills you've used
+	 * one with. Null if this item's ability hasn't been used this session.
+	 */
+	public static Entry entryFor(ItemStack stack) {
+		if (running.isEmpty() || stack.isEmpty()) return null;
+		String id = SkyblockItems.skyblockId(stack);
+		if (id.isEmpty()) return null;
+		Entry e = running.get(id);
+		if (e == null && pickaxeItems.contains(id)) e = running.get("pickaxe");
+		return e;
+	}
+
 	/** Seconds left on this item's ability, or 0. */
 	public static double remaining(ItemStack stack) {
-		if (running.isEmpty()) return 0;
-		String id = SkyblockItems.skyblockId(stack);
-		if (id.isEmpty()) return 0;
-		Entry e = running.get(id);
+		Entry e = entryFor(stack);
 		return e == null ? 0 : e.secondsLeft();
 	}
 
-	/** Every tracked cooldown, soonest ready first. Includes ones that became ready in the last few seconds. */
+	/** Color for a countdown: red, then orange, then yellow as it runs down. Public for the self-test. */
+	public static int countdownColor(double fractionLeft) {
+		if (fractionLeft > 2 / 3.0) return 0xFFFF5555;
+		if (fractionLeft > 1 / 3.0) return 0xFFFFAA00;
+		return 0xFFFFFF55;
+	}
+
+	/** Running cooldowns for the HUD, soonest ready first, including ones that became ready in the last few seconds. */
 	public static List<Entry> all() {
 		long now = System.currentTimeMillis();
-		running.values().removeIf(e -> e.readyAt() < now - 3000);
-		List<Entry> list = new ArrayList<>(running.values());
+		List<Entry> list = new ArrayList<>();
+		for (Entry e : running.values()) if (e.readyAt() >= now - 3000) list.add(e);
 		list.sort(Comparator.comparingLong(Entry::readyAt));
 		return list;
+	}
+
+	/** The tracked cooldown under this key (item ID or "pickaxe"), even after it's ready. */
+	public static Entry entryById(String key) {
+		return running.get(key);
+	}
+
+	/** Self-test: pretend this item ID shares the pickaxe cooldown. */
+	public static void pickaxeItemForTest(String id) {
+		pickaxeItems.add(id);
 	}
 
 	/** Used by the self-test. */
@@ -158,5 +193,6 @@ public final class AbilityCooldowns {
 
 	public static void clear() {
 		running.clear();
+		pickaxeItems.clear();
 	}
 }

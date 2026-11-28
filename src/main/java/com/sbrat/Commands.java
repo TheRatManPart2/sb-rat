@@ -183,6 +183,12 @@ public final class Commands {
 		// /sbr is a short alias for /sbrat (same subcommands).
 		d.register(literal("sbr").executes(c -> ok(Commands::openSettings)).redirect(root));
 
+		// /pd = /party disband
+		d.register(literal("pd").executes(c -> ok(() -> {
+			var connection = Minecraft.getInstance().getConnection();
+			if (connection != null) connection.sendCommand("party disband");
+		})));
+
 		d.register(literal("pv")
 				.executes(c -> ok(() -> profileViewer(null)))
 				.then(argument("player", StringArgumentType.word()).suggests(PLAYER_NAMES)

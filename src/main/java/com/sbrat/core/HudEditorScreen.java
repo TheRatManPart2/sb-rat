@@ -58,23 +58,69 @@ public class HudEditorScreen extends Screen {
 			w.draw(g, font, 0, 0, lines);
 			g.pose().popMatrix();
 
-			int border = hovered || w == dragging ? 0xFFFFFF55 : 0x80FFFFFF;
+			boolean deleting = hovered && deleteHeld();
+			int border = deleting ? 0xFFFF5555 : hovered || w == dragging ? 0xFFFFFF55 : 0x80FFFFFF;
+			if (deleting) g.fill(pos[0], pos[1], pos[0] + ww, pos[1] + hh, 0x40FF5555);
 			g.fill(pos[0], pos[1], pos[0] + ww, pos[1] + 1, border);
 			g.fill(pos[0], pos[1] + hh - 1, pos[0] + ww, pos[1] + hh, border);
 			g.fill(pos[0], pos[1], pos[0] + 1, pos[1] + hh, border);
 			g.fill(pos[0] + ww - 1, pos[1], pos[0] + ww, pos[1] + hh, border);
 			if (hovered || w == dragging) {
-				g.text(font, w.title + " §7" + Math.round(scale * 100) + "%", pos[0], pos[1] - 10, 0xFFFFFF55, true);
+				String tag = deleting ? w.title + " §c· click to turn off" : w.title + " §7" + Math.round(scale * 100) + "%";
+				g.text(font, tag, pos[0], pos[1] - 10, deleting ? 0xFFFF5555 : 0xFFFFFF55, true);
 			}
 		}
-		String help = "Drag to move · scroll to resize · right-click to reset";
+		String help = System.currentTimeMillis() < messageUntil ? message
+				: "Drag to move · scroll to resize · right-click to reset · Del+click to hide";
 		int tw = font.width(help) + 12;
 		Theme.panel(g, width / 2 - tw / 2, height / 2 - 4, tw, 14, 0xB0101018);
 		g.centeredText(font, Component.literal(help), width / 2, height / 2 - 1, 0xFFC8C8D8);
 	}
 
+	/** Boxes turned off with Delete + click, newest last (Ctrl+Z brings the last one back). */
+	private final java.util.ArrayDeque<HudWidget> hidden = new java.util.ArrayDeque<>();
+	private String message = "";
+	private long messageUntil;
+
+	private boolean deleteHeld() {
+		var window = minecraft.getWindow();
+		return com.mojang.blaze3d.platform.InputConstants.isKeyDown(window, org.lwjgl.glfw.GLFW.GLFW_KEY_DELETE)
+				|| com.mojang.blaze3d.platform.InputConstants.isKeyDown(window, org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE);
+	}
+
+	private void say(String text) {
+		message = text;
+		messageUntil = System.currentTimeMillis() + 4000;
+	}
+
+	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+		if (event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_Z && event.hasControlDown() && !hidden.isEmpty()) {
+			HudWidget w = hidden.pollLast();
+			w.setEnabled(true);
+			SkyToolsConfig.save();
+			say("Turned " + w.title + " back on");
+			return true;
+		}
+		return super.keyPressed(event);
+	}
+
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (event.button() == 0 && deleteHeld()) {
+			// Delete (or Backspace) + click: turn that box off.
+			List<HudWidget> list = HudManager.widgets();
+			for (int i = list.size() - 1; i >= 0; i--) {
+				HudWidget w = list.get(i);
+				if (w.enabled() && hit(w, event.x(), event.y())) {
+					w.setEnabled(false);
+					SkyToolsConfig.save();
+					hidden.addLast(w);
+					say("Turned off " + w.title + " · Ctrl+Z to undo");
+					return true;
+				}
+			}
+		}
 		if (event.button() == 1) {
 			// Right-click a box: back to its default place and size.
 			List<HudWidget> list = HudManager.widgets();

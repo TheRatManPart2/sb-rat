@@ -17,7 +17,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
+import com.sbrat.util.Numbers;
+import com.sbrat.util.SkyblockItems;
 import com.sbrat.util.Text;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.phys.AABB;
@@ -92,14 +98,113 @@ public final class Commissions {
 	private static final Map<String, Boolean> lastDone = new HashMap<>();
 	private static int completedThisSession;
 	private static int tick;
+	/** A "COMMISSION COMPLETE!" chat line we haven't matched to a tab change yet (0 = none). */
+	private static long chatCompleteAt;
+	private static long lastTabCompleteAt;
+
+	/** Exact "current/required" read from the Commissions menu, by commission name. */
+	private record Exact(int current, int required, long at) {}
+	private static final Map<String, Exact> exact = new HashMap<>();
+
+	private static final Pattern COUNT = Pattern.compile("([\\d,]+)\\s*/\\s*([\\d,]+)");
+	private static final Pattern REQUIREMENT = Pattern.compile(
+			"(?i)\\b(?:mine|kill|slay|collect|punch|loot|find|defeat|obtain|gain|earn|break|catch|complete|open|give)\\s+(?:a total of\\s+)?([\\d,]+)\\b");
 
 	private Commissions() {}
 
 	public static void init() {
 		HudManager.add(new Hud());
 		ChatBus.onChat((message, plain) -> {
-			if (COMPLETE.matcher(plain).find()) completedThisSession++;
+			long now = System.currentTimeMillis();
+			// Ignore the chat line if the tab list already reported this completion.
+			if (COMPLETE.matcher(plain).find() && now - lastTabCompleteAt > 15_000) chatCompleteAt = now;
 		});
+		// Learn exact amounts whenever the Commissions menu is open (Emissary or /hotm → Commissions).
+		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+			if (!(screen instanceof AbstractContainerScreen<?> container)) return;
+			if (!screen.getTitle().getString().toLowerCase(Locale.ROOT).contains("commission")) return;
+			ScreenEvents.afterTick(screen).register(s -> learnFromMenu(container));
+		});
+	}
+
+	/** Reads every item in the Commissions menu for "Mine 350 ..." and "157/350" style numbers. */
+	private static void learnFromMenu(AbstractContainerScreen<?> screen) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) return;
+		boolean changed = false;
+		for (Slot slot : screen.getMenu().slots) {
+			if (slot.container == mc.player.getInventory()) continue;
+			ItemStack stack = slot.getItem();
+			if (stack.isEmpty()) continue;
+			List<String> lines = new ArrayList<>();
+			lines.add(SkyblockItems.name(stack));
+			lines.addAll(SkyblockItems.lore(stack));
+			changed |= learn(lines, current.stream().map(Commission::name).toList());
+		}
+		if (changed) SkyToolsConfig.save();
+	}
+
+	/**
+	 * Finds which known commission an item's text is about, and the amount it needs (and has, if shown).
+	 * Returns true if a new requirement was learned. Public for the self-test.
+	 */
+	public static boolean learn(List<String> itemText, List<String> knownNames) {
+		String joined = String.join("\n", itemText);
+		String name = null;
+		for (String n : knownNames) {
+			if (joined.toLowerCase(Locale.ROOT).contains(n.toLowerCase(Locale.ROOT))) {
+				if (name == null || n.length() > name.length()) name = n; // most specific match
+			}
+		}
+		if (name == null) return false;
+		Integer required = null;
+		Matcher m = COUNT.matcher(joined);
+		if (m.find()) {
+			int cur = parseInt(m.group(1));
+			int req = parseInt(m.group(2));
+			if (req > 0 && cur <= req) {
+				required = req;
+				exact.put(name, new Exact(cur, req, System.currentTimeMillis()));
+			}
+		}
+		if (required == null && (m = REQUIREMENT.matcher(joined)).find()) required = parseInt(m.group(1));
+		if (required == null || required <= 0) return false;
+		Integer before = SkyToolsConfig.get().mining.commissionRequirements.put(name, required);
+		return !required.equals(before);
+	}
+
+	private static int parseInt(String s) {
+		try {
+			return Integer.parseInt(s.replace(",", ""));
+		} catch (NumberFormatException e) {
+			return -1;
+		}
+	}
+
+	/** How many a commission needs, if SB-Rat has seen it in the Commissions menu. */
+	public static Integer requirementFor(String name) {
+		return SkyToolsConfig.get().mining.commissionRequirements.get(name);
+	}
+
+	/**
+	 * How a commission's progress is shown: "DONE", "45%", or — with the count setting on and the amount
+	 * known — "157/350". Public for the self-test.
+	 */
+	public static String display(Commission c) {
+		if (c.done()) return "DONE";
+		if (SkyToolsConfig.get().mining.commissionAsCount) {
+			if (c.progress().contains("/")) return c.progress();
+			Integer req = requirementFor(c.name());
+			if (req != null && req > 0) {
+				int cur = (int) Math.floor(c.fraction() * req + 1e-6);
+				Exact ex = exact.get(c.name());
+				// The menu's exact count is better than the tab's rounded percent, while they still agree.
+				if (ex != null && ex.required() == req && Math.abs(ex.current() / (double) req - c.fraction()) < 0.015) cur = ex.current();
+				return Numbers.full(cur) + "/" + Numbers.full(req);
+			}
+		}
+		if (c.progress().endsWith("%")) return c.progress();
+		return Math.round(c.fraction() * 100) + "%";
 	}
 
 	public static List<Commission> current() { return current; }
@@ -118,9 +223,10 @@ public final class Commissions {
 			if (done) frac = 1;
 			else if (prog.endsWith("%")) frac = Double.parseDouble(prog.substring(0, prog.length() - 1)) / 100.0;
 			else {
-				String[] p = prog.split("/");
+				String[] p = prog.replace(",", "").split("/");
 				frac = Double.parseDouble(p[0]) / Math.max(1, Double.parseDouble(p[1]));
 			}
+			if (frac >= 1) done = true; // "100%" is done even before Hypixel switches it to DONE
 			out.add(new Commission(name, prog, Math.max(0, Math.min(1, frac)), done));
 		}
 		return List.copyOf(out);
@@ -129,6 +235,11 @@ public final class Commissions {
 	public static void tick(Minecraft mc) {
 		if (mc.player == null || !SkyblockState.inSkyblock()) return;
 		if (++tick % 10 == 0) update();
+		// A completion seen only in chat (tab list hidden or not updated): count it after 10 s.
+		if (chatCompleteAt != 0 && System.currentTimeMillis() - chatCompleteAt > 10_000) {
+			chatCompleteAt = 0;
+			completedThisSession++;
+		}
 	}
 
 	/** Called every frame from {@link com.sbrat.core.WorldOverlays}. */
@@ -143,36 +254,49 @@ public final class Commissions {
 		boolean firstRead = lastDone.isEmpty();
 		for (Commission c : parsed) {
 			Boolean was = lastDone.put(c.name(), c.done());
-			if (!firstRead && c.done() && Boolean.FALSE.equals(was) && SkyToolsConfig.get().mining.commissionDoneAlert) {
-				Notify.title(Component.literal("Commission done!").withStyle(ChatFormatting.GREEN),
-						Component.literal(c.name() + " · claim it at an Emissary").withStyle(ChatFormatting.GRAY), 50);
-				Notify.sound(SoundEvents.PLAYER_LEVELUP, 1.6f);
+			if (!firstRead && c.done() && Boolean.FALSE.equals(was)) {
+				// Counted from the tab list (reliable); a matching chat line within the last 10 s is the same one.
+				completedThisSession++;
+				chatCompleteAt = 0;
+				lastTabCompleteAt = System.currentTimeMillis();
+				if (SkyToolsConfig.get().mining.commissionDoneAlert) {
+					Notify.title(Component.literal("Commission done!").withStyle(ChatFormatting.GREEN),
+							Component.literal(c.name() + " · claim it at an Emissary").withStyle(ChatFormatting.GRAY), 50);
+					Notify.sound(SoundEvents.PLAYER_LEVELUP, 1.6f);
+				}
 			}
 		}
 		lastDone.keySet().retainAll(parsed.stream().map(Commission::name).toList());
 		current = parsed;
 	}
 
+	/** Every Dwarven Mines waypoint is yellow; the ones you need right now (an active commission's area,
+	 *  or an Emissary when you have one to claim) are green. */
+	public static final int IDLE_COLOR = 0xFFFF55;
+	public static final int ACTIVE_COLOR = 0x55FF55;
+
 	private static void drawWaypoints(Minecraft mc) {
 		SkyToolsConfig.Mining cfg = SkyToolsConfig.get().mining;
 		boolean anyDone = false;
+		Map<Spot, Commission> active = new HashMap<>();
+		for (Commission c : current) {
+			if (c.done()) {
+				anyDone = true;
+				continue;
+			}
+			Spot s = areaFor(c.name());
+			if (s != null) active.putIfAbsent(s, c);
+		}
 		// Areas and gemstone patches are only roughly known, so they get a marker, not a block box.
 		if (cfg.commissionWaypoints) {
-			if (cfg.onlyActiveCommissions && !current.isEmpty()) {
-				for (Commission c : current) {
-					if (c.done()) {
-						anyDone = true;
-						continue;
-					}
-					Spot s = areaFor(c.name());
-					if (s != null) Waypoints.drawMarker(mc, s.name() + " · " + c.progress(), Vec3.atCenterOf(s.pos()), s.color());
-				}
-			} else {
-				for (Spot s : AREAS.values()) Waypoints.drawMarker(mc, s.name(), Vec3.atCenterOf(s.pos()), s.color());
+			for (Spot s : AREAS.values()) {
+				Commission c = active.get(s);
+				if (c != null) Waypoints.drawMarker(mc, s.name() + " · " + display(c), Vec3.atCenterOf(s.pos()), ACTIVE_COLOR);
+				else Waypoints.drawMarker(mc, s.name(), Vec3.atCenterOf(s.pos()), IDLE_COLOR);
 			}
 		}
-		if (cfg.emissaryWaypoints && (anyDone || !cfg.onlyActiveCommissions)) {
-			for (Spot s : EMISSARIES) drawEmissary(mc, s);
+		if (cfg.emissaryWaypoints) {
+			for (Spot s : EMISSARIES) drawEmissary(mc, s, anyDone ? ACTIVE_COLOR : IDLE_COLOR);
 		}
 		if (cfg.gemstoneWaypoints) {
 			for (Spot s : GEMSTONES) Waypoints.drawMarker(mc, s.name(), Vec3.atCenterOf(s.pos()), s.color());
@@ -183,7 +307,7 @@ public final class Commissions {
 	 * Emissaries: when the NPC is loaded nearby, outline the NPC itself (found by its "Emissary ..." name
 	 * tag) and use its real name; otherwise show a marker at the known spot.
 	 */
-	private static void drawEmissary(Minecraft mc, Spot s) {
+	private static void drawEmissary(Minecraft mc, Spot s, int color) {
 		if (mc.level != null) {
 			AABB search = new AABB(s.pos()).inflate(12);
 			List<ArmorStand> tags = mc.level.getEntitiesOfClass(ArmorStand.class, search,
@@ -197,14 +321,14 @@ public final class Commissions {
 						tag.getBoundingBox().inflate(0.8, 3.0, 0.8), b -> !(b instanceof ArmorStand) && b != mc.player);
 				if (!bodies.isEmpty()) {
 					bodies.sort(Comparator.comparingDouble(b -> b.position().distanceToSqr(tag.position())));
-					Waypoints.drawEntity(mc, name, bodies.get(0), s.color());
+					Waypoints.drawEntity(mc, name, bodies.get(0), color);
 				} else {
-					Waypoints.drawMarker(mc, name, tag.position(), s.color());
+					Waypoints.drawMarker(mc, name, tag.position(), color);
 				}
 				return;
 			}
 		}
-		Waypoints.drawMarker(mc, s.name(), Vec3.atCenterOf(s.pos()), s.color());
+		Waypoints.drawMarker(mc, s.name(), Vec3.atCenterOf(s.pos()), color);
 	}
 
 	/** The area a commission is about, from its name ("Lava Springs Mithril" -> Lava Springs). */
@@ -250,7 +374,7 @@ public final class Commissions {
 			for (Commission c : list) {
 				ChatFormatting color = c.done() ? ChatFormatting.GREEN : c.fraction() >= 0.5 ? ChatFormatting.YELLOW : ChatFormatting.RED;
 				out.add(Component.literal(c.name() + " ").withStyle(ChatFormatting.WHITE)
-						.append(Component.literal(c.done() ? "DONE" : c.progress()).withStyle(color)));
+						.append(Component.literal(display(c)).withStyle(color)));
 			}
 			return out;
 		}

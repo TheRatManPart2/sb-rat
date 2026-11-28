@@ -26,6 +26,30 @@ public abstract class HudWidget {
 
 	public abstract boolean enabled();
 
+	/** Turns this box on or off in the settings (used by the HUD editor's Delete + click). */
+	public void setEnabled(boolean on) {
+		var c = com.sbrat.config.SkyToolsConfig.get();
+		switch (id) {
+			case "status" -> c.hud.status = on;
+			case "pet" -> c.hud.pet = on;
+			case "mayor" -> c.hud.mayor = on;
+			case "clock" -> c.hud.clock = on;
+			case "yaw_pitch" -> c.hud.yawPitch = on;
+			case "custom_text" -> c.hud.customText = on;
+			case "tab_widgets" -> c.hud.tabWidgets = on;
+			case "scoreboard" -> c.hud.scoreboard = on;
+			case "commissions" -> c.hud.commissions = on;
+			case "cooldowns" -> c.hud.cooldowns = on;
+			case "stat_bars" -> c.hud.statBars = on;
+			case "skill_tracker" -> c.hud.skillTracker = on;
+			case "fishing" -> c.hud.fishingTimer = on;
+			case "calendar" -> c.hud.events = on;
+			case "dungeon_map" -> c.dungeons.dungeonMap = on;
+			case "crystal_hollows_map" -> c.mining.crystalHollowsMap = on;
+			default -> { }
+		}
+	}
+
 	/** Only drawn on SkyBlock unless overridden. */
 	public boolean visible() {
 		return com.sbrat.util.SkyblockState.inSkyblock();

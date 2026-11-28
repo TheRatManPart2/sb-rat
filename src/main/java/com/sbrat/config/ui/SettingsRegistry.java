@@ -90,7 +90,8 @@ public final class SettingsRegistry {
 						t("Ability cooldowns", "Track item and pickaxe ability cooldowns (hotbar overlay and Cooldowns HUD).", c -> c.items.abilityCooldowns, (c, v) -> c.items.abilityCooldowns = v)),
 				sec("Tools", "",
 						t("Scrollable tooltips", "Scroll over a tall tooltip to read the rest. The name stays on top; Shift scrolls faster.", c -> c.items.scrollableTooltips, (c, v) -> c.items.scrollableTooltips = v),
-						t("Ctrl+F search", "Press Ctrl+F in an inventory to search; other items are dimmed.", c -> c.items.inventorySearch, (c, v) -> c.items.inventorySearch = v),
+						t("Search & calculator bar", "A bar above every chest and inventory: type to dim items that don't match, or type maths (1.5m*64) to calculate; Enter copies the answer. Ctrl+F jumps to it.",
+								c -> c.items.inventorySearch, (c, v) -> c.items.inventorySearch = v),
 						t("Official wiki", "Wiki lookup (F4 / /wiki) uses wiki.hypixel.net. Off: the fandom wiki.", c -> c.items.wikiOfficial, (c, v) -> c.items.wikiOfficial = v))));
 
 		Toggle filter = t("Spam filter", "Master switch for the filters below. Only active on Hypixel.", c -> c.chat.filterEnabled, (c, v) -> c.chat.filterEnabled = v);
@@ -166,15 +167,16 @@ public final class SettingsRegistry {
 						l("Custom text lines", "Lines for the custom text box. Use & for colors (&a green, &l bold).",
 								c -> c.hud.customTextLines, (c, v) -> c.hud.customTextLines = v, "&bHello"))));
 
-		Toggle commWaypoints = t("Commission waypoints", "Waypoints at the Dwarven Mines areas your commissions need.", c -> c.mining.commissionWaypoints, (c, v) -> c.mining.commissionWaypoints = v);
+		Toggle commWaypoints = t("Commission area waypoints", "Every Dwarven Mines commission area in yellow; the ones your current commissions need in green.", c -> c.mining.commissionWaypoints, (c, v) -> c.mining.commissionWaypoints = v);
 		out.add(cat("Mining", "⛏", "Commission tracker and Dwarven Mines waypoints.",
 				sec("Commissions", "",
 						t("Commissions HUD", "Your commissions with progress bars and how many you finished this session.", c -> c.hud.commissions, (c, v) -> c.hud.commissions = v),
-						t("Done alert", "Title and sound when a commission is done (go claim it).", c -> c.mining.commissionDoneAlert, (c, v) -> c.mining.commissionDoneAlert = v)),
-				master("Waypoints", "Needs Misc › Waypoints on.", commWaypoints,
-						t("Only active commissions", "Only the areas your current commissions need. Off: every area.", c -> c.mining.onlyActiveCommissions, (c, v) -> c.mining.onlyActiveCommissions = v)),
-				sec("More waypoints", "",
-						t("Emissaries", "Where to claim. Shown once a commission is done; outlines the Emissary itself when it's nearby.", c -> c.mining.emissaryWaypoints, (c, v) -> c.mining.emissaryWaypoints = v),
+						t("Done alert", "Title and sound when a commission is done (go claim it).", c -> c.mining.commissionDoneAlert, (c, v) -> c.mining.commissionDoneAlert = v),
+						t("Show as #/# instead of %", "\"157/350\" instead of \"45%\". SB-Rat learns each commission's amount the first time you open the Commissions menu; until then it shows %.",
+								c -> c.mining.commissionAsCount, (c, v) -> c.mining.commissionAsCount = v)),
+				sec("Waypoints", "Yellow everywhere; green where you need to go.",
+						commWaypoints,
+						t("Emissaries", "Where to claim. Green when you have a commission to claim; outlines the Emissary itself when it's nearby.", c -> c.mining.emissaryWaypoints, (c, v) -> c.mining.emissaryWaypoints = v),
 						t("Glacite gemstones", "Aquamarine, Onyx, Peridot and Citrine spots in the Glacite Tunnels.", c -> c.mining.gemstoneWaypoints, (c, v) -> c.mining.gemstoneWaypoints = v)),
 				sec("Crystal Hollows", "",
 						t("Crystal Hollows mini-map", "Zones, you, the places you've found in this lobby and your waypoints. Found places also get a marker in the world.",
@@ -199,7 +201,7 @@ public final class SettingsRegistry {
 						new Action("Manage waypoints", "Your chat and saved waypoints: hide, keep, delete or add your own (/sbr waypoints).", "Open",
 								s -> Minecraft.getInstance().setScreenAndShow(new WaypointsScreen(s))),
 						t("Through walls", "Draw waypoints on top of everything.", c -> c.misc.waypointsThroughWalls, (c, v) -> c.misc.waypointsThroughWalls = v),
-						s("Waypoint text size", "How big waypoint labels are. They also shrink as you walk up to them.", 50, 200, 10, v -> v + "%",
+						s("Waypoint text size", "Labels stay the same readable size at any distance; 100% looks like a name tag a few blocks away.", 50, 200, 10, v -> v + "%",
 								c -> c.misc.waypointTextScale, (c, v) -> c.misc.waypointTextScale = v),
 						t("Highlight marked players", "Outline players you marked with /sbr mark.", c -> c.misc.markedPlayersHighlight, (c, v) -> c.misc.markedPlayersHighlight = v)),
 				master("Chat waypoints", "Coordinates people post in chat.", chatWp,

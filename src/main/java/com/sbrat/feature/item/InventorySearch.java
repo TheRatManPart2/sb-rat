@@ -1,73 +1,146 @@
 package com.sbrat.feature.item;
 
 import com.sbrat.config.SkyToolsConfig;
+import com.sbrat.core.Theme;
+import com.sbrat.mixin.ContainerScreenAccessor;
+import com.sbrat.util.Calc;
+import com.sbrat.util.Numbers;
 import com.sbrat.util.SkyblockItems;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.Locale;
+import java.util.regex.Pattern;
 
-/** Ctrl+F in any inventory opens a search box; items that don't match are dimmed. */
+/**
+ * A search + calculator bar right above every chest and inventory. Type to search: items that don't match
+ * (by name or lore) are dimmed, and the search carries over as you open the next chest. Type maths instead
+ * ("1.5m*64 - 20k") and it shows the answer; Enter copies it. Ctrl+F jumps to the bar.
+ */
 public final class InventorySearch {
+	/** Digits, k/m/b/t, operators and brackets only — and at least one operator — means "calculate". */
+	private static final Pattern MATH = Pattern.compile("^[\\d.,\\s()kmbtKMBT]*[\\d)kmbtKMBT]\\s*[-+*/^%x][\\d.,\\s()+\\-*/^%xkmbtKMBT]+$");
+	private static final long KEEP_QUERY_MS = 15_000;
+
 	private static String query = "";
-	private static EditBox activeBox;
+	private static long lastClosedAt;
 
 	private InventorySearch() {}
 
 	public static void init() {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
-			if (!(screen instanceof AbstractContainerScreen<?>)) return;
-			query = "";
-			activeBox = null;
+			if (!(screen instanceof AbstractContainerScreen<?> container) || screen instanceof CreativeModeInventoryScreen) return;
+			if (!SkyToolsConfig.get().items.inventorySearch) return;
+			if (System.currentTimeMillis() - lastClosedAt > KEEP_QUERY_MS) query = "";
+
+			ContainerScreenAccessor acc = (ContainerScreenAccessor) container;
+			int barW = Math.min(acc.sbrat$imageWidth(), 176);
+			int x = acc.sbrat$left() + (acc.sbrat$imageWidth() - barW) / 2;
+			int top = acc.sbrat$top();
+			// Right above the GUI if there's room, otherwise right below it.
+			int y = top >= 20 ? top - 16 : Math.min(h - 16, top + acc.sbrat$imageHeight() + 4);
+			SearchBar bar = new SearchBar(mc.font, x + 6, y + 4, barW - 12);
+			bar.setValue(query);
+			bar.setResponder(text -> query = text);
+			Screens.getWidgets(screen).add(bar);
 
 			ScreenKeyboardEvents.allowKeyPress(screen).register((s, event) -> {
-				if (!SkyToolsConfig.get().items.inventorySearch) return true;
-				if (activeBox == null && event.key() == GLFW.GLFW_KEY_F && event.hasControlDown()) {
-					EditBox box = new EditBox(mc.font, s.width / 2 - 80, 4, 160, 16, Component.literal("Search"));
-					box.setHint(Component.literal("Search items..."));
-					box.setMaxLength(64);
-					box.setResponder(text -> query = text.toLowerCase(Locale.ROOT).trim());
-					Screens.getWidgets(s).add(box);
-					s.setFocused(box);
-					box.setFocused(true);
-					activeBox = box;
+				if (event.key() == GLFW.GLFW_KEY_F && event.hasControlDown()) {
+					s.setFocused(bar);
+					bar.setFocused(true);
 					return false;
 				}
-				if (activeBox != null && activeBox.isFocused()) {
-					if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
-						activeBox.setFocused(false);
-						s.setFocused(null);
-						return false;
-					}
-					// Let the box have every key so typing "e" doesn't close the inventory.
-					activeBox.keyPressed(event);
+				if (!bar.isFocused()) return true;
+				if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+					bar.setFocused(false);
+					s.setFocused(null);
 					return false;
 				}
-				return true;
+				if (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER) {
+					Double v = calculate(bar.getValue());
+					if (v != null) mc.keyboardHandler.setClipboard(plainNumber(v));
+					return false;
+				}
+				// Every other key goes to the bar, so typing "e" doesn't close the inventory.
+				bar.keyPressed(event);
+				return false;
 			});
-			ScreenEvents.remove(screen).register(s -> {
-				query = "";
-				activeBox = null;
-			});
+			ScreenEvents.remove(screen).register(s -> lastClosedAt = System.currentTimeMillis());
 		});
 	}
 
+	/** True while a search (not a calculation) is typed: items get dimmed. */
 	public static boolean active() {
-		return !query.isEmpty();
+		return !query.isBlank() && calculate(query) == null;
 	}
 
 	public static boolean matches(ItemStack stack) {
-		if (query.isEmpty()) return true;
-		if (SkyblockItems.name(stack).toLowerCase(Locale.ROOT).contains(query)) return true;
+		String q = query.toLowerCase(Locale.ROOT).trim();
+		if (q.isEmpty()) return true;
+		if (SkyblockItems.name(stack).toLowerCase(Locale.ROOT).contains(q)) return true;
 		for (String line : SkyblockItems.lore(stack)) {
-			if (line.toLowerCase(Locale.ROOT).contains(query)) return true;
+			if (line.toLowerCase(Locale.ROOT).contains(q)) return true;
 		}
 		return false;
+	}
+
+	/** The answer if {@code text} is maths ("1.5m*64"), otherwise null. Public for the self-test. */
+	public static Double calculate(String text) {
+		String t = text == null ? "" : text.trim();
+		if (t.startsWith("=")) t = t.substring(1).trim();
+		else if (!MATH.matcher(t).matches()) return null;
+		if (t.isEmpty()) return null;
+		try {
+			double v = Calc.eval(t.replace('x', '*').replace('X', '*'));
+			return Double.isFinite(v) ? v : null;
+		} catch (RuntimeException e) {
+			return null;
+		}
+	}
+
+	private static String plainNumber(double v) {
+		return v == Math.rint(v) && Math.abs(v) < 1e15 ? String.format(Locale.ROOT, "%.0f", v)
+				: String.format(Locale.ROOT, "%.4f", v).replaceAll("0+$", "").replaceAll("\\.$", "");
+	}
+
+	/** The bar itself: a dark rounded field with a ⌕ icon, and the answer on the right when it's maths. */
+	private static final class SearchBar extends EditBox {
+		private final Font font;
+
+		SearchBar(Font font, int x, int y, int width) {
+			super(font, x, y, width - 4, 10, Component.literal("Search"));
+			this.font = font;
+			setBordered(false);
+			setMaxLength(80);
+			setTextColor(Theme.TEXT);
+			setHint(Component.literal("Search items or calculate (1.5m*64)").withStyle(ChatFormatting.DARK_GRAY));
+		}
+
+		@Override
+		public void extractWidgetRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+			int bx = getX() - 14, by = getY() - 4, bw = getWidth() + 18, bh = 16;
+			Theme.panel(g, bx, by, bw, bh, isFocused() ? 0xF01E1E2C : 0xE0141420);
+			Theme.outline(g, bx, by, bw, bh, isFocused() ? Theme.withAlpha(Theme.ACCENT, 0xCC) : 0x30FFFFFF);
+			g.text(font, "⌕", bx + 4, getY(), isFocused() ? Theme.ACCENT : Theme.FAINT, false);
+			Double answer = calculate(getValue());
+			if (answer != null) {
+				String a = "= " + Numbers.coins(answer);
+				int aw = font.width(a);
+				Theme.panel(g, bx + bw + 3, by, aw + 10, bh, 0xF0151F18);
+				Theme.outline(g, bx + bw + 3, by, aw + 10, bh, Theme.withAlpha(Theme.GOOD, 0x99));
+				g.text(font, a, bx + bw + 8, getY(), Theme.GOOD, false);
+			}
+			super.extractWidgetRenderState(g, mx, my, delta);
+		}
 	}
 }

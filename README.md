@@ -42,8 +42,9 @@ Features are inspired by SkyHanni, Skyblocker, SkyOcean, Coflnet and Autotip, bu
   SkyBlock level, rare drop titles, server restart warning, marked players, Ctrl+click to copy, `/rboop`,
   command aliases (`/f7`, `/m7`, `/t5`, ...), and party commands: party members type `!pt` to get the party
   transferred to them or `!w` to warp it (toggleable).
-- **Items**: slot text (pet level, minion tier, book level, dungeon stars, skill/collection levels), rarity
-  border, scrollable tooltips (name pinned on top, Shift scrolls faster), Ctrl+F inventory search, F4 wiki lookup.
+- **Items**: slot text (pet level, minion tier, book level, dungeon stars, skill/collection levels), ability
+  cooldown countdowns on the item (red → orange → yellow → green R), rarity border, scrollable tooltips (name
+  pinned on top, Shift scrolls faster), a search & calculator bar above every chest and inventory, F4 wiki lookup.
 - **HUD** (move and resize everything with `/sbr hud`): custom scoreboard (K / M / B / T money), status,
   cooldowns (item and pickaxe abilities, with a "ready" alert), commissions, health/mana bars, skill XP
   tracker, pet, calendar & events, mayor, clock, yaw/pitch, custom text, tab-list widgets, fishing timer.
@@ -95,6 +96,7 @@ Hypixel's limit however many people use the mod.
 | `/sbr` or `/sbrat` | Settings (every `/sbrat` command also works as `/sbr`) |
 | `/sbrat hud` | Drag HUD boxes around |
 | `/sbrat debug` | Show what SB-Rat reads from the scoreboard and tab list |
+| `/pd` | `/party disband` |
 | `/sbrat classic` | The older long-form settings screen |
 | `/sbrat price <item>` | Bazaar, lowest BIN and NPC price |
 | `/sbrat bzflips [count]` | Best bazaar order flips right now |

@@ -153,12 +153,14 @@ public final class SkyToolsConfig {
 	public static final class Mining {
 		/** Waypoints at the commission areas in the Dwarven Mines. */
 		public boolean commissionWaypoints = true;
-		/** Only show the areas your current commissions need. */
-		public boolean onlyActiveCommissions = true;
 		public boolean emissaryWaypoints = true;
 		/** Gemstone spots in the Glacite Tunnels. */
 		public boolean gemstoneWaypoints = false;
 		public boolean commissionDoneAlert = true;
+		/** Show commission progress as counts ("157/350") instead of percent ("45%"). */
+		public boolean commissionAsCount = false;
+		/** Commission name -> how many it needs, learned from Hypixel's Commissions menu. */
+		public Map<String, Integer> commissionRequirements = new HashMap<>();
 		/** Crystal Hollows mini-map HUD (zones, you, structures you've found, waypoints). */
 		public boolean crystalHollowsMap = true;
 	}
@@ -277,6 +279,7 @@ public final class SkyToolsConfig {
 		if (misc == null) misc = d.misc;
 		if (mining == null) mining = d.mining;
 		if (dungeons == null) dungeons = d.dungeons;
+		if (mining.commissionRequirements == null) mining.commissionRequirements = new HashMap<>();
 		if (profileViewer == null) profileViewer = d.profileViewer;
 		if (hudPositions == null) hudPositions = new HashMap<>();
 		if (hudScales == null) hudScales = new HashMap<>();

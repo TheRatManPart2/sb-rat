@@ -125,24 +125,20 @@ public final class Waypoints {
 		return topY + 0.25 + 9.0 * scale / 16.0;
 	}
 
-	/** Full on-screen label size (far away), relative to the old fixed size. */
-	private static final double LABEL_SIZE = 1.5;
-	/** Closer than this many blocks, the label starts to shrink... */
-	private static final double SHRINK_FROM = 16.0;
-	/** ...down to this fraction of its full size right next to the waypoint. */
-	private static final double SHRINK_MIN = 0.45;
+	/**
+	 * Label scale per block of distance. Gizmo text is scale/16 blocks per pixel, so 0.06 per block makes a
+	 * label look exactly like a player name tag seen from ~6.7 blocks away — at every distance.
+	 */
+	private static final double PER_BLOCK = 0.06;
 
 	/**
-	 * World scale for a waypoint label. Far away the label keeps the same on-screen size (scale grows with
-	 * distance); within {@value #SHRINK_FROM} blocks it shrinks as you walk up to it, so it never covers the
-	 * screen. {@code sizePercent} is the player's "Waypoint text size" setting. Public for the self-test.
+	 * World scale for a waypoint label: grows with distance so the label is always the same, easy-to-read
+	 * size on screen, near or far. {@code sizePercent} is the "Waypoint text size" setting. Public for the self-test.
 	 */
 	public static float labelScale(double dist, int sizePercent) {
 		double d = Math.max(1.5, dist);
 		double size = Math.max(50, Math.min(200, sizePercent)) / 100.0;
-		double perBlock = TextGizmo.Style.DEFAULT_SCALE / 12.0 * LABEL_SIZE * size;
-		double shrink = Math.max(SHRINK_MIN, Math.min(1.0, d / SHRINK_FROM));
-		return (float) (perBlock * d * shrink);
+		return (float) (PER_BLOCK * size * d);
 	}
 
 	/** Outline box around an entity-sized area (used for marked players). */

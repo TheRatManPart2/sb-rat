@@ -2,6 +2,33 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.6.0
+
+### New
+- **Cooldowns on items:** a countdown number on the item itself, red → orange → yellow as it gets
+  close, then a green **R** when the ability is ready. Pickaxes and drills share the pickaxe ability.
+- **Search & calculator bar** above every chest and inventory.
+  - Type to dim everything that doesn't match (name or lore); the search carries over to the next
+    chest you open.
+  - Type maths (`1.5m*64 - 20k`) to see the answer; Enter copies it.
+  - Ctrl+F jumps to the bar.
+- **`/pd`** runs `/party disband`.
+- **HUD editor:** hold **Delete** (or Backspace) and click a box to turn it off; **Ctrl+Z** brings
+  it back.
+- **Commissions as `#/#`:** a setting to show `157/350` instead of `45%`. SB-Rat learns each
+  commission's amount the first time you open the Commissions menu (it remembers them).
+
+### Changed
+- **Waypoint labels** are one steady, readable size at every distance (like a name tag a few blocks
+  away). They no longer shrink up close. The size slider still works.
+- **Dwarven Mines waypoints:** every commission area is always shown in **yellow**. The areas your
+  current commissions need are **green**, and so are the Emissaries when you have one to claim.
+- **More accurate commission tracker:**
+  - Completions are counted from the tab list, so no double counts with chat.
+  - A chat-only completion still counts if the tab list misses it.
+  - `100%` counts as done straight away.
+  - Counts like `120/250` are read correctly.
+
 ## 0.5.0
 
 ### New

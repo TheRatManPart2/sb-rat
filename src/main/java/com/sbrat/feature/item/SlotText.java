@@ -55,11 +55,19 @@ public final class SlotText {
 		}
 
 		if (c.abilityCooldowns) {
-			double left = AbilityCooldowns.remaining(stack);
-			if (left > 0) {
-				g.fill(x, y, x + 16, y + 16, 0x60000000);
-				String t = left >= 10 ? String.valueOf((int) Math.ceil(left)) : String.format(Locale.ROOT, "%.1f", left);
-				small(g, font, t, x + 8 - font.width(t) * 0.75f / 2, y + 5, 0xFFFF5555);
+			AbilityCooldowns.Entry cd = AbilityCooldowns.entryFor(stack);
+			if (cd != null) {
+				double left = cd.secondsLeft();
+				if (left > 0) {
+					// Counting down: red -> orange -> yellow as it gets closer to ready.
+					double total = Math.max(0.001, (cd.readyAt() - cd.startedAt()) / 1000.0);
+					g.fill(x, y, x + 16, y + 16, 0x60000000);
+					String t = left >= 10 ? String.valueOf((int) Math.ceil(left)) : String.format(Locale.ROOT, "%.1f", left);
+					g.text(font, t, x + 8 - font.width(t) / 2, y + 4, AbilityCooldowns.countdownColor(left / total), true);
+					return;
+				}
+				// Ready: a green R in the corner.
+				corner(g, font, "R", x, y, 0xFF55FF55);
 				return;
 			}
 		}

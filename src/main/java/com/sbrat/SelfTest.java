@@ -492,12 +492,12 @@ public final class SelfTest {
 				&& com.sbrat.feature.hud.ScoreboardHud.isFooter("ｗｗｗ．ｈｙｐｉｘｅｌ．ｎｅｔ")
 				&& !com.sbrat.feature.hud.ScoreboardHud.isFooter("Purse: 12,345")
 				&& !com.sbrat.feature.hud.ScoreboardHud.isFooter("⏣ Hub"));
-		check("waypoint label shrinks up close", () -> {
+		check("waypoint labels same readable size at any distance", () -> {
 			float far = com.sbrat.core.Waypoints.labelScale(64, 100) / 64f;
 			float mid = com.sbrat.core.Waypoints.labelScale(16, 100) / 16f;
 			float near = com.sbrat.core.Waypoints.labelScale(3, 100) / 3f;
-			float old = net.minecraft.gizmos.TextGizmo.Style.DEFAULT_SCALE / 12f;
-			return Math.abs(far - mid) < 1e-6 && near < far * 0.5f && far > old * 1.4f
+			// on-screen size = scale / distance; equal everywhere, and like a name tag (0.4 world scale) at ~6.7 blocks
+			return Math.abs(far - mid) < 1e-6 && Math.abs(near - far) < 1e-6 && Math.abs(0.4f / far - 6.67f) < 0.1f
 					&& com.sbrat.core.Waypoints.labelScale(64, 200) > com.sbrat.core.Waypoints.labelScale(64, 100);
 		});
 		check("release host allow-list", () -> com.sbrat.data.Http.isReleaseHost(java.net.URI.create("https://release-assets.githubusercontent.com/x"))
@@ -581,6 +581,81 @@ public final class SelfTest {
 				&& Math.abs(com.sbrat.feature.mining.CrystalHollowsMap.toMap(512) - 50) <= 1);
 		check("catharsis and kotlin load alongside SB-Rat", () -> FabricLoader.getInstance().isModLoaded("catharsis")
 				&& FabricLoader.getInstance().isModLoaded("fabric-language-kotlin"));
+		// --- 0.6.0: item countdowns, commissions, search/calculator bar, HUD editor delete ---
+		check("cooldown colors red, orange, yellow", () -> com.sbrat.feature.item.AbilityCooldowns.countdownColor(0.9) == 0xFFFF5555
+				&& com.sbrat.feature.item.AbilityCooldowns.countdownColor(0.5) == 0xFFFFAA00
+				&& com.sbrat.feature.item.AbilityCooldowns.countdownColor(0.1) == 0xFFFFFF55);
+		check("ready cooldown stays known (shows R)", () -> {
+			com.sbrat.feature.item.AbilityCooldowns.putForTest("TEST_ITEM", "Test", 0.0005);
+			try { Thread.sleep(5); } catch (InterruptedException ignored) { }
+			var e = com.sbrat.feature.item.AbilityCooldowns.entryById("TEST_ITEM");
+			boolean ok = e != null && e.secondsLeft() == 0;
+			com.sbrat.feature.item.AbilityCooldowns.clear();
+			return ok;
+		});
+		check("commission % and #/#", () -> {
+			var m = SkyToolsConfig.get().mining;
+			boolean before = m.commissionAsCount;
+			m.commissionRequirements.put("Mithril Miner", 350);
+			var c = new com.sbrat.feature.mining.Commissions.Commission("Mithril Miner", "45%", 0.45, false);
+			var unknown = new com.sbrat.feature.mining.Commissions.Commission("Mystery Job", "20%", 0.2, false);
+			m.commissionAsCount = false;
+			boolean pct = com.sbrat.feature.mining.Commissions.display(c).equals("45%");
+			m.commissionAsCount = true;
+			boolean count = com.sbrat.feature.mining.Commissions.display(c).equals("157/350")
+					&& com.sbrat.feature.mining.Commissions.display(unknown).equals("20%")
+					&& com.sbrat.feature.mining.Commissions.display(new com.sbrat.feature.mining.Commissions.Commission("X", "DONE", 1, true)).equals("DONE");
+			m.commissionAsCount = before;
+			m.commissionRequirements.remove("Mithril Miner");
+			return pct && count;
+		});
+		check("commission amounts learned from the menu", () -> {
+			var m = SkyToolsConfig.get().mining;
+			boolean a = com.sbrat.feature.mining.Commissions.learn(List.of("Commission #1", "Goblin Slayer", "Kill 100 Goblins.", "Progress: 40%"),
+					List.of("Goblin Slayer", "Mithril Miner"));
+			boolean b = com.sbrat.feature.mining.Commissions.learn(List.of("Commission #2", "Lava Springs Mithril", "Progress: 120/250"),
+					List.of("Mithril Miner", "Lava Springs Mithril"));
+			boolean ok = a && b && Integer.valueOf(100).equals(m.commissionRequirements.get("Goblin Slayer"))
+					&& Integer.valueOf(250).equals(m.commissionRequirements.get("Lava Springs Mithril"))
+					&& !m.commissionRequirements.containsKey("Mithril Miner");
+			m.commissionRequirements.remove("Goblin Slayer");
+			m.commissionRequirements.remove("Lava Springs Mithril");
+			return ok;
+		});
+		check("commission at 100% counts as done", () -> com.sbrat.feature.mining.Commissions.parse(
+				List.of("Commissions:", "Mithril Miner: 100%")).get(0).done());
+		check("inventory calculator", () -> {
+			Double a = com.sbrat.feature.item.InventorySearch.calculate("1.5m*64");
+			Double b = com.sbrat.feature.item.InventorySearch.calculate("2x3");
+			Double c = com.sbrat.feature.item.InventorySearch.calculate("=64");
+			return a != null && a == 96_000_000 && b != null && b == 6 && c != null && c == 64
+					&& com.sbrat.feature.item.InventorySearch.calculate("hyperion") == null
+					&& com.sbrat.feature.item.InventorySearch.calculate("64") == null
+					&& com.sbrat.feature.item.InventorySearch.calculate("axe") == null;
+		});
+		check("container screen accessor applies", () -> {
+			try {
+				Class.forName("net.minecraft.client.gui.screens.inventory.AbstractContainerScreen");
+				return com.sbrat.mixin.ContainerScreenAccessor.class.isAssignableFrom(
+						Class.forName("net.minecraft.client.gui.screens.inventory.AbstractContainerScreen"));
+			} catch (ClassNotFoundException e) {
+				return false;
+			}
+		});
+		check("HUD box on/off from the editor", () -> {
+			var hud = SkyToolsConfig.get().hud;
+			boolean before = hud.status;
+			for (var w : com.sbrat.core.HudManager.widgets()) {
+				if (!w.id.equals("status")) continue;
+				w.setEnabled(false);
+				boolean off = !w.enabled();
+				w.setEnabled(true);
+				boolean on = w.enabled();
+				hud.status = before;
+				return off && on;
+			}
+			return false;
+		});
 		check("settings toggle round trip", () -> {
 			for (var c : com.sbrat.config.ui.SettingsRegistry.categories())
 				for (var s : c.sections())
