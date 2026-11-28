@@ -895,6 +895,15 @@ public final class SelfTest {
 
 	private static void priceTests(Minecraft mc) {
 		updaterNetworkTests();
+		check("/bz and /ahs name autofill order", () -> {
+			var names = List.of("Enchanted Diamond", "Diamond", "Diamond Block", "Refined Diamond", "Hyperion");
+			var m = com.sbrat.feature.misc.MarketCommands.matching("diam", names, 10);
+			// starts-with first (sorted as given), then word-start, then anywhere
+			return m.equals(List.of("Diamond", "Diamond Block", "Enchanted Diamond", "Refined Diamond"))
+					&& com.sbrat.feature.misc.MarketCommands.matching("", names, 2).size() == 2;
+		});
+		check("/ahs autofill finds real items", () -> com.sbrat.feature.misc.MarketCommands.matching("hyper", ItemRepo.allNames(), 10)
+				.stream().anyMatch(n -> n.equalsIgnoreCase("Hyperion")));
 		check("bazaar loaded", Prices.bazaarCount() > 1000, Prices.bazaarCount() + " products");
 		check("lowest BIN loaded", Prices.binCount() > 1000, Prices.binCount() + " items");
 		check("item list loaded", ItemRepo.count() > 3000, ItemRepo.count() + " items");

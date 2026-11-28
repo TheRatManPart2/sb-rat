@@ -101,6 +101,7 @@ Hypixel's limit however many people use the mod.
 | `/sbrat hud` | Drag HUD boxes around |
 | `/sbrat debug` | Show what SB-Rat reads from the scoreboard and tab list |
 | `/pd` | `/party disband` |
+| `/bz <item>` / `/ahs <item>` | Hypixel's bazaar / auction search, with Tab item-name autofill |
 | `/sbrat classic` | The older long-form settings screen |
 | `/sbrat price <item>` | Bazaar, lowest BIN and NPC price |
 | `/sbrat bzflips [count]` | Best bazaar order flips right now |

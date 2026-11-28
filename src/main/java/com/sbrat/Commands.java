@@ -183,6 +183,9 @@ public final class Commands {
 		// /sbr is a short alias for /sbrat (same subcommands).
 		d.register(literal("sbr").executes(c -> ok(Commands::openSettings)).redirect(root));
 
+		// /bz and /ahs with item-name autofill (the command still goes to Hypixel)
+		com.sbrat.feature.misc.MarketCommands.register(d);
+
 		// /pd = /party disband
 		d.register(literal("pd").executes(c -> ok(() -> {
 			var connection = Minecraft.getInstance().getConnection();

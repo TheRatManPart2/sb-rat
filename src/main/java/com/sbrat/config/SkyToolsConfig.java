@@ -208,6 +208,8 @@ public final class SkyToolsConfig {
 		public double bazaarTaxPercent = 1.25;
 		/** Warn in chat about links and common scam phrases from other players. */
 		public boolean scamWarnings = true;
+		/** Item-name suggestions (Tab) for /bz and /ahs. */
+		public boolean marketAutofill = true;
 		/** Tell you in chat when a newer SB-Rat release is on GitHub. */
 		public boolean checkUpdates = true;
 		/** Download, verify and install new releases automatically (applied when the game closes). */

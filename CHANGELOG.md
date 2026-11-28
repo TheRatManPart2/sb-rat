@@ -13,6 +13,9 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   - Type maths (`1.5m*64 - 20k`) to see the answer; Enter copies it.
   - Ctrl+F jumps to the bar.
 - **`/pd`** runs `/party disband`.
+- **`/bz` and `/ahs` autofill:** start typing an item and press **Tab** for matching names. `/bz`
+  only suggests things sold on the bazaar; `/ahs` suggests any item. The command still goes to
+  Hypixel as typed.
 - **More accurate item prices:** a new **Est. value** line adds what's on the item to its lowest
   BIN, each at current bazaar/AH prices:
   - enchantment books, Recombobulator, Hot/Fuming Potato Books, Art of War/Peace
