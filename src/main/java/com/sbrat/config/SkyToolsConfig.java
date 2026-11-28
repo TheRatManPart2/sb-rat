@@ -87,6 +87,7 @@ public final class SkyToolsConfig {
 		public boolean rarityBorder = false;
 		public boolean abilityCooldowns = true;
 		public boolean inventorySearch = true;
+		public boolean scrollableTooltips = true;
 		public boolean wikiOfficial = true;
 		public int priceRefreshMinutes = 5;
 	}

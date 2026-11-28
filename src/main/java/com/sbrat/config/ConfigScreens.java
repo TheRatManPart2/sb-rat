@@ -111,6 +111,7 @@ public final class ConfigScreens {
 						bool("Ability cooldowns", "Shows remaining ability cooldown on hotbar items.", d.items.abilityCooldowns, () -> c.items.abilityCooldowns, v -> c.items.abilityCooldowns = v)))
 				.group(groupD("Tools", "Helpers for searching and looking items up.",
 						bool("Ctrl+F search", "Press Ctrl+F in an inventory to search; other items are dimmed.", d.items.inventorySearch, () -> c.items.inventorySearch, v -> c.items.inventorySearch = v),
+						bool("Scrollable tooltips", "Scroll the mouse wheel over a tooltip taller than the screen to see the rest.", d.items.scrollableTooltips, () -> c.items.scrollableTooltips, v -> c.items.scrollableTooltips = v),
 						bool("Official wiki", "Wiki lookup (F4 / /wiki) uses wiki.hypixel.net. Off: the fandom wiki.", d.items.wikiOfficial, () -> c.items.wikiOfficial, v -> c.items.wikiOfficial = v)))
 				.build();
 	}
