@@ -3,18 +3,23 @@ package com.sbrat.feature.tooltip;
 import com.sbrat.config.SkyToolsConfig;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+
+import java.util.List;
 
 /**
- * State + input for {@link com.sbrat.mixin.GuiGraphicsExtractorMixin}. The mixin asks {@link #computeOffset}
- * how far to shift the current tooltip; scrolling the wheel over a too-tall tooltip changes that amount
- * instead of scrolling the inventory.
+ * Keeps a tall tooltip inside the screen by showing only the window of lines that fit, and slides that
+ * window as you scroll — so the box stays put and the text scrolls inside it. Used by
+ * {@link com.sbrat.mixin.GuiGraphicsExtractorMixin}.
  */
 public final class TooltipScroll {
-	private static final int STEP = 14;
-	private static final int PADDING = 10;
+	private static final int MARGIN = 10;   // keep a little space above and below the tooltip
+	private static final int GAP = 2;       // approximate spacing between tooltip lines
 
-	private static int scrollOffset;
-	private static int maxOffset;
+	/** Scroll position, in lines from the top. */
+	private static int scrollLines;
+	private static int maxScrollLines;
 	private static boolean needsScroll;
 	private static int lastKey = Integer.MIN_VALUE;
 
@@ -29,17 +34,17 @@ public final class TooltipScroll {
 			reset();
 			ScreenMouseEvents.allowMouseScroll(screen).register((s, mouseX, mouseY, horizontal, vertical) -> {
 				if (!enabled() || !needsScroll || vertical == 0) return true;
-				// wheel up (vertical > 0) -> toward the top; wheel down -> toward the bottom
-				scrollOffset = clamp(scrollOffset - (int) Math.signum(vertical) * STEP, 0, maxOffset);
-				return false; // consume so the inventory doesn't scroll as well
+				// wheel up (vertical > 0) -> up a line; wheel down -> down a line
+				scrollLines = clamp(scrollLines - (int) Math.signum(vertical), 0, maxScrollLines);
+				return false; // consume so the inventory doesn't scroll too
 			});
 			ScreenEvents.remove(screen).register(s -> reset());
 		});
 	}
 
 	private static void reset() {
-		scrollOffset = 0;
-		maxOffset = 0;
+		scrollLines = 0;
+		maxScrollLines = 0;
 		needsScroll = false;
 		lastKey = Integer.MIN_VALUE;
 	}
@@ -49,23 +54,53 @@ public final class TooltipScroll {
 	}
 
 	/**
-	 * @return the Y pixel offset to add to the tooltip position (0 or negative); 0 if it fits on screen.
+	 * The sub-list of lines to actually draw. If the whole tooltip fits, returns it unchanged; otherwise a
+	 * window starting at the current scroll position, as many lines as fit on screen.
 	 */
-	public static float computeOffset(int contentHeight, int screenHeight, int key) {
-		int overflow = contentHeight + PADDING - screenHeight;
-		if (overflow <= 0) {
+	public static List<ClientTooltipComponent> window(List<ClientTooltipComponent> all, Font font, int screenHeight) {
+		int n = all.size();
+		int[] h = new int[n];
+		int total = 0;
+		for (int i = 0; i < n; i++) {
+			h[i] = all.get(i).getHeight(font) + GAP;
+			total += h[i];
+		}
+		int budget = screenHeight - 2 * MARGIN;
+		if (total <= budget) {
 			needsScroll = false;
-			maxOffset = 0;
-			scrollOffset = 0;
-			return 0f;
+			maxScrollLines = 0;
+			scrollLines = 0;
+			return all;
 		}
 		needsScroll = true;
-		maxOffset = overflow;
+
+		// How many lines fit counting from the bottom -> the furthest we can scroll.
+		int fitFromBottom = 0;
+		int acc = 0;
+		for (int i = n - 1; i >= 0; i--) {
+			acc += h[i];
+			if (acc > budget && fitFromBottom > 0) break;
+			fitFromBottom++;
+		}
+		maxScrollLines = Math.max(0, n - fitFromBottom);
+
+		int key = n * 31 + total;
 		if (key != lastKey) {
-			scrollOffset = 0;
+			scrollLines = 0;
 			lastKey = key;
 		}
-		scrollOffset = clamp(scrollOffset, 0, maxOffset);
-		return -scrollOffset;
+		scrollLines = clamp(scrollLines, 0, maxScrollLines);
+
+		// Build the window downward from scrollLines until the budget is used.
+		int start = scrollLines;
+		int used = 0;
+		int end = start;
+		while (end < n) {
+			int next = used + h[end];
+			if (next > budget && end > start) break;
+			used = next;
+			end++;
+		}
+		return all.subList(start, end);
 	}
 }
