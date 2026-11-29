@@ -52,6 +52,8 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 - Ability **cooldown countdowns** on the item (red → orange → yellow → green R), slot numbers (pet level,
   minion tier, book level, stars), rarity borders, scrollable tooltips, F4 wiki lookup.
 - **Etherwarp target:** sneak with an etherwarp item to see where you'd land (purple) or can't (red).
+- **Teleport preview:** with the Aspect of the End or Void or a Wither Impact blade, a thin line to where you'd
+  teleport and that block shown see-through (purple, your color, or the item's rarity color).
 
 **HUD & look** (move, resize, or Delete+click to hide in `/sbr hud`)
 - Custom scoreboard with K / M / B / T money that stays where you put it, cooldowns,

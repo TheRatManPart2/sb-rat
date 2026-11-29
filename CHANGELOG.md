@@ -2,6 +2,14 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.13.1
+
+### New
+- **Teleport preview:** holding the Aspect of the End or Void, a Wither Impact blade or any item that teleports
+  you a set distance, a thin line runs out to where you'd land and that block is shown see-through. It counts
+  Transmission Tuners and stops short of walls like the teleport does. Purple by default; pick another color, or
+  turn on "matches the item" to use the item's rarity color (Settings › Items).
+
 ## 0.13.0
 
 ### New

@@ -94,6 +94,7 @@ Needs your own Hypixel API key (see the README). A public release would need a b
 | Estimated item value (stars, recombs, enchants...) | SkyHanni, Skyblocker, SkyOcean | ✅ |
 | Item customisation (name, look, dye, trims, glint) | Skyblocker, SkyOcean | ✅ |
 | Builder's Wand / Ruler placement preview | Skyblocker | ✅ |
+| Teleport preview (AOTE / AOTV / Wither Impact) | SkyHanni, Skyblocker | ✅ |
 | Themes and highlight colors | SkyHanni, Skyblocker | ✅ |
 | Recipe viewer / craft helper | Skyblocker, SkyOcean | ✅ |
 | Experiment solvers (Chronomatron, Ultrasequencer, Superpairs) | Skyblocker, SkyHanni | ✅ |

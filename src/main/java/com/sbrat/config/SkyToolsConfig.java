@@ -134,6 +134,8 @@ public final class SkyToolsConfig {
 		public boolean customise = true;
 		/** Builder's Wand / Ruler / Infinidirt Wand: show where blocks will go (island and Garden). */
 		public boolean placementPreview = true;
+		/** AOTE / AOTV / Wither Impact: a line to where you'd teleport and that block, see-through. */
+		public boolean teleportPreview = true;
 		public java.util.Map<String, ItemLook> looks = new java.util.HashMap<>();
 		/** On a bazaar product page: how much more a sell offer gets for what you carry. */
 		public boolean bazaarSellHint = true;
@@ -496,6 +498,9 @@ public final class SkyToolsConfig {
 		public int pests = 0xFF5555;
 		public int slayerBoss = 0xFF3355;
 		public int placement = 0x55FFFF;
+		public int teleport = 0xB04DFF;
+		/** Teleport preview in the held item's rarity color instead. */
+		public boolean teleportMatchItem = false;
 	}
 
 	/** How one of your items looks to you: "" / -1 = unchanged. */

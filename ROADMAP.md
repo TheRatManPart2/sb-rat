@@ -15,6 +15,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] 24 h price trend in auction details
 - [x] Quick-nav tabs (right-click to edit) · sign calculator
 - [x] Item customisation (name, look, dye, trim, glint) · Builder's Wand / Ruler placement preview
+- [x] Teleport preview (AOTE / AOTV / Wither Impact, with tuners)
 - [x] Storage preview (hover a page in /storage) · storage overlay (`/sbr storage`, every page on one screen, with search)
 - [x] Craft cost on Shift + `/sbr recipe <item>` + recipe browser (`/sbr recipes`; recipes from the NEU repo)
 - [x] Accessory helper (`/sbr accessories`: the cheapest accessories you're missing)

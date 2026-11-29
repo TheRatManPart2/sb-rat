@@ -2108,6 +2108,21 @@ public final class SelfTest {
 			return changed && back && ocean && com.sbrat.core.Theme.ACCENT == original && com.sbrat.core.Theme.names().size() == 6
 					&& com.sbrat.core.Theme.names().getFirst().equals("Original");
 		});
+		check("teleport preview", () -> {
+			var tuned = new net.minecraft.nbt.CompoundTag();
+			tuned.putInt("tuned_transmission", 3);
+			var none = new net.minecraft.nbt.CompoundTag();
+			boolean dist = com.sbrat.feature.item.TeleportPreview.distance("ASPECT_OF_THE_END", none, java.util.List.of()) == 8
+					&& com.sbrat.feature.item.TeleportPreview.distance("ASPECT_OF_THE_VOID", tuned, java.util.List.of()) == 15
+					&& com.sbrat.feature.item.TeleportPreview.distance("HYPERION", none, java.util.List.of("Ability: Wither Impact  RIGHT CLICK")) == 10
+					&& com.sbrat.feature.item.TeleportPreview.distance("SOMETHING", none, java.util.List.of("Teleport 6 blocks ahead of you.")) == 6
+					&& com.sbrat.feature.item.TeleportPreview.distance("DIAMOND_SWORD", none, java.util.List.of("Sharp.")) == 0;
+			var start = new net.minecraft.world.phys.Vec3(0, 64, 0);
+			var east = new net.minecraft.world.phys.Vec3(1, 0, 0);
+			var open = com.sbrat.feature.item.TeleportPreview.landing(start, east, 12, at -> true);
+			var wall = com.sbrat.feature.item.TeleportPreview.landing(start, east, 12, at -> at.x < 5.2);
+			return dist && Math.abs(open.x - 12) < 1e-9 && Math.abs(wall.x - 5.0) < 1e-9 && wall.y == 64;
+		});
 		check("builder's wand preview", () -> {
 			// a 3×3 stone floor at y 64 with one dirt block; looking at its top face
 			java.util.Map<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState> world = new java.util.HashMap<>();
