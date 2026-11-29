@@ -95,6 +95,8 @@ public final class QuickNav {
 		int total = count * TAB + (count - 1) * GAP;
 		int x = acc.sbrat$left() + (acc.sbrat$imageWidth() - total) / 2;
 		int y = acc.sbrat$top() + acc.sbrat$imageHeight() + 3;
+		// on small screens the search bar sits below the inventory too: go under it
+		if (SkyToolsConfig.get().items.inventorySearch && acc.sbrat$top() < 20) y += 18;
 		if (y + TAB > screen.height - 1) return null;
 		return new int[]{x, y};
 	}

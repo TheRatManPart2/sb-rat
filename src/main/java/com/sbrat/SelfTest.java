@@ -2164,6 +2164,13 @@ public final class SelfTest {
 					&& q.matches() && q.group(1).equals("TRACKABLE") && com.sbrat.feature.farming.Trapper.AREAS.containsKey(q.group(2))
 					&& a.find() && a.group(1).equals("Elusive") && com.sbrat.feature.farming.Trapper.rarityColor("ELUSIVE") == 0xFF55FF;
 		});
+		check("inventory search bar centred", () -> {
+			int[] p = com.sbrat.feature.item.InventorySearch.place(100, 50, 176, 166, 300);
+			int[] wide = com.sbrat.feature.item.InventorySearch.place(40, 10, 256, 200, 230); // no room above: below it
+			boolean centred = p[0] * 2 + p[2] == 100 * 2 + 176 && p[1] + 16 == 48;
+			boolean wideCentred = Math.abs((wide[0] * 2 + wide[2]) - (40 * 2 + 256)) <= 1 && wide[1] == 10 + 200 + 2;
+			return centred && wideCentred && p[2] == 164;
+		});
 		check("shift hint only when Shift shows more", () -> {
 			var withParts = new com.sbrat.data.ItemValue.Estimate(1_000_000, java.util.List.of(new com.sbrat.data.ItemValue.Part("Recombobulator", 6_000_000)));
 			var cheap = new com.sbrat.data.ItemValue.Estimate(1_000_000, java.util.List.of(new com.sbrat.data.ItemValue.Part("Hot potato book", 10_000)));

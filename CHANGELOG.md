@@ -2,6 +2,14 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.14.4
+
+### Fixed
+- **Inventory search bar is centred** on the inventory (it sat about 7 pixels to the left) with a small gap above
+  it, and it follows the inventory when the recipe book slides it over.
+- On small screens, where the search bar goes under the inventory, the inventory tabs move below it instead of
+  overlapping it.
+
 ## 0.14.3
 
 ### New

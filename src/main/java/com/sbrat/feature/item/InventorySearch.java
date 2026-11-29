@@ -44,12 +44,7 @@ public final class InventorySearch {
 			if (System.currentTimeMillis() - lastClosedAt > KEEP_QUERY_MS) query = "";
 
 			ContainerScreenAccessor acc = (ContainerScreenAccessor) container;
-			int barW = Math.min(acc.sbrat$imageWidth(), 176);
-			int x = acc.sbrat$left() + (acc.sbrat$imageWidth() - barW) / 2;
-			int top = acc.sbrat$top();
-			// Right above the GUI if there's room, otherwise right below it.
-			int y = top >= 20 ? top - 16 : Math.min(h - 16, top + acc.sbrat$imageHeight() + 4);
-			SearchBar bar = new SearchBar(mc.font, x + 6, y + 4, barW - 12);
+			SearchBar bar = new SearchBar(mc.font, () -> place(acc.sbrat$left(), acc.sbrat$top(), acc.sbrat$imageWidth(), acc.sbrat$imageHeight(), container.height));
 			bar.setValue(query);
 			bar.setResponder(text -> query = text);
 			Screens.getWidgets(screen).add(bar);
@@ -77,6 +72,17 @@ public final class InventorySearch {
 			});
 			ScreenEvents.remove(screen).register(s -> lastClosedAt = System.currentTimeMillis());
 		});
+	}
+
+	/**
+	 * Where the bar's box goes for an inventory at (left, top) of this size: {x, y, width}. Centred on the
+	 * inventory, right above it if there's room, otherwise right below. Public for the self-test.
+	 */
+	public static int[] place(int left, int top, int imageWidth, int imageHeight, int screenHeight) {
+		int w = Math.min(imageWidth, 176) - 12;
+		int x = left + (imageWidth - w) / 2;
+		int y = top >= 20 ? top - 18 : Math.min(screenHeight - 18, top + imageHeight + 2);
+		return new int[]{x, y, w};
 	}
 
 	/** True while a search (not a calculation) is typed: items get dimmed. */
@@ -124,15 +130,28 @@ public final class InventorySearch {
 	}
 
 	private static final class SearchBar extends EditBox {
+		/** Room for the ⌕ icon on the left and padding on the right. */
+		private static final int LEFT = 14, RIGHT = 4;
 		private final Font font;
+		private final java.util.function.Supplier<int[]> box;
 
-		SearchBar(Font font, int x, int y, int width) {
-			super(font, x, y, width - 4, 10, Component.literal("Search"));
+		SearchBar(Font font, java.util.function.Supplier<int[]> box) {
+			super(font, 0, 0, 10, 8, Component.literal("Search"));
 			this.font = font;
+			this.box = box;
 			setBordered(false);
 			setMaxLength(80);
 			setTextColor(Theme.TEXT);
-			setHint(Component.literal(hintFor(font, width - 4)).withStyle(ChatFormatting.DARK_GRAY));
+			follow();
+			setHint(Component.literal(hintFor(font, getWidth())).withStyle(ChatFormatting.DARK_GRAY));
+		}
+
+		/** Keeps the bar centred on the inventory, even when the recipe book slides it over. */
+		private void follow() {
+			int[] b = box.get();
+			setX(b[0] + LEFT);
+			setY(b[1] + 4);
+			setWidth(b[2] - LEFT - RIGHT);
 		}
 
 		/** The longest hint that fits the bar, so it's never cut off. */
@@ -145,10 +164,11 @@ public final class InventorySearch {
 
 		@Override
 		public void extractWidgetRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
-			int bx = getX() - 14, by = getY() - 4, bw = getWidth() + 18, bh = 16;
+			follow();
+			int bx = getX() - LEFT, by = getY() - 4, bw = getWidth() + LEFT + RIGHT, bh = 16;
 			Theme.panel(g, bx, by, bw, bh, isFocused() ? 0xF01E1E2C : 0xE0141420);
 			Theme.outline(g, bx, by, bw, bh, isFocused() ? Theme.withAlpha(Theme.ACCENT, 0xCC) : 0x30FFFFFF);
-			g.text(font, "⌕", bx + 4, getY(), isFocused() ? Theme.ACCENT : Theme.FAINT, false);
+			g.text(font, "⌕", bx + (LEFT - font.width("⌕")) / 2, getY(), isFocused() ? Theme.ACCENT : Theme.FAINT, false);
 			Double answer = calculate(getValue());
 			if (answer != null) {
 				String a = "= " + Numbers.coins(answer);
