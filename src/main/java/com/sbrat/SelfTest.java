@@ -901,6 +901,9 @@ public final class SelfTest {
 			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
+		check("mineshaft corpse colors", () -> com.sbrat.feature.combat.MobHighlights.corpseColor("VANGUARD_HELMET") == 0x55FFFF
+				&& com.sbrat.feature.combat.MobHighlights.corpseColor("MINERAL_HELMET") != -1
+				&& com.sbrat.feature.combat.MobHighlights.corpseColor("DIAMOND_HELMET") == -1);
 		check("damage splash names", () -> com.sbrat.feature.combat.MobHighlights.isDamageSplash("✧12,345✧")
 				&& com.sbrat.feature.combat.MobHighlights.isDamageSplash("1,234")
 				&& !com.sbrat.feature.combat.MobHighlights.isDamageSplash("[Lv5] Zombie 100❤")

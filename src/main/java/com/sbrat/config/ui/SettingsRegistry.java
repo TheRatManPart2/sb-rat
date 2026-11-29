@@ -201,6 +201,7 @@ public final class SettingsRegistry {
 						t("Emissaries", "Where to claim. Green when you have a commission to claim; outlines the Emissary itself when it's nearby.", c -> c.mining.emissaryWaypoints, (c, v) -> c.mining.emissaryWaypoints = v),
 						t("Glacite gemstones", "Aquamarine, Onyx, Peridot and Citrine spots in the Glacite Tunnels.", c -> c.mining.gemstoneWaypoints, (c, v) -> c.mining.gemstoneWaypoints = v)),
 				sec("Commission mobs", "",
+						t("Mineshaft corpses glow", "In Glacite Mineshafts, corpses glow by type: Lapis blue, Umber orange, Tungsten gray, Vanguard aqua.", c -> c.mining.corpseGlow, (c, v) -> c.mining.corpseGlow = v),
 						t("Commission mobs glow", "The mobs your unfinished commissions ask for glow aqua (Goblins, Ice Walkers, Treasure Hoarders, Star Sentries…).",
 								c -> c.mining.commissionMobGlow, (c, v) -> c.mining.commissionMobGlow = v)),
 				sec("Powder", "",

@@ -184,6 +184,8 @@ public final class SkyToolsConfig {
 	}
 
 	public static final class Mining {
+		/** Glacite Mineshaft corpses glow by type (Lapis blue, Umber orange, Tungsten gray, Vanguard aqua). */
+		public boolean corpseGlow = true;
 		/** Mobs your commissions ask for glow (Goblins, Ice Walkers, Treasure Hoarders…). */
 		public boolean commissionMobGlow = true;
 		/** HUD: Mithril / Gemstone / Glacite powder, gained and per hour. */

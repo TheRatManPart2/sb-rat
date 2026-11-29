@@ -104,7 +104,25 @@ public final class MobHighlights {
 			}
 			if (body != null) next.put(body.getId(), commission ? 0x55FFFF : colorFor(name));
 		}
+		if (SkyToolsConfig.get().mining.corpseGlow && com.sbrat.util.Locraw.mode().equalsIgnoreCase("mineshaft")) {
+			for (ArmorStand stand : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(64),
+					s -> !s.hasCustomName() && !s.isInvisible() && !s.showBasePlate())) {
+				int color = corpseColor(com.sbrat.util.SkyblockItems.skyblockId(stand.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD)));
+				if (color != -1) next.put(stand.getId(), color);
+			}
+		}
 		glow = next;
+	}
+
+	/** Glacite Mineshaft corpses by the helmet they wear (-1 = not a corpse). Public for the self-test. */
+	public static int corpseColor(String helmetId) {
+		return switch (helmetId) {
+			case "LAPIS_ARMOR_HELMET" -> 0x5555FF;
+			case "ARMOR_OF_YOG_HELMET" -> 0xFFAA00;   // Umber
+			case "MINERAL_HELMET" -> 0xAAAAAA;        // Tungsten
+			case "VANGUARD_HELMET" -> 0x55FFFF;
+			default -> -1;
+		};
 	}
 
 	// ---------------------------------------------------------------- quiver

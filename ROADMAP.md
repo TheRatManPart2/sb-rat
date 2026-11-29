@@ -43,7 +43,8 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 
 ## Mining
 - [x] Commissions, waypoints, Crystal Hollows map, powder tracker, Puzzler, Fetchur
-- [ ] Metal detector solver · wishing compass solver · fossil excavator solver · corpse finder
+- [x] Mineshaft corpse glow
+- [ ] Metal detector solver · wishing compass solver · fossil excavator solver
 - [x] Commission mob glow
 - [ ] Mining event display
 
