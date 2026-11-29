@@ -9,7 +9,8 @@
 		"GuiGraphicsExtractorMixin",
 		"HuntingGlowColorMixin",
 		"HuntingGlowMixin",
-		"HudSidebarMixin"
+		"HudSidebarMixin",
+		"SignEditScreenAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -12,6 +12,9 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   - **Lasso reel alert:** title and sound the moment you can reel.
   - A line to the nearest huntable creature.
   - `/sbr hunting`: the guide — every creature, where it lives, what it looks like and its shard price.
+- **Quick-nav tabs** under every inventory: one click for SkyBlock Menu, Bazaar, Auction House, Storage, Pets,
+  Wardrobe, Sacks, Skills, Collections (edit the list in Settings › Items).
+- **Sign calculator:** type maths on a sign (custom amounts, prices) and see the answer above it.
 - **Diana tracker:** burrows, every mythological mob, coins, mobs since your last Inquisitor, and a big
   Inquisitor alert (optionally post your coordinates in party chat).
 - **Blaze slayer fire pillar countdown** on the slayer HUD, with a title at 3 seconds.

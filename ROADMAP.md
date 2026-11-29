@@ -14,6 +14,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Auction highlighter (sold = green, expired = red)
 - [ ] Craft cost from recipes · recipe viewer
 - [ ] Price history / 24 h trend in tooltips
+- [x] Quick-nav tabs · sign calculator
 - [ ] Storage overlay (all backpacks / ender chest pages on one screen)
 - [ ] Museum donation helper · accessory bag missing-talisman helper
 - [ ] Anvil combine helper · item protection (lock slots)

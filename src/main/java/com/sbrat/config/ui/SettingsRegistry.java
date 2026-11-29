@@ -102,6 +102,9 @@ public final class SettingsRegistry {
 						t("Scrollable tooltips", "Scroll over a tall tooltip to read the rest. The name stays on top; Shift scrolls faster.", c -> c.items.scrollableTooltips, (c, v) -> c.items.scrollableTooltips = v),
 						t("Search & calculator bar", "A bar above every chest and inventory: type to dim items that don't match, or type maths (1.5m*64) to calculate; Enter copies the answer. Ctrl+F jumps to it.",
 								c -> c.items.inventorySearch, (c, v) -> c.items.inventorySearch = v),
+						t("Quick-nav tabs", "A row of tabs under every inventory: one click opens the SkyBlock Menu, Bazaar, Auction House, Storage, Pets…", c -> c.items.quickNav, (c, v) -> c.items.quickNav = v),
+						l("Quick-nav tabs list", "One per line: Label | command | item (e.g. Bazaar | bz | emerald).", c -> c.items.quickNavTabs, (c, v) -> c.items.quickNavTabs = v, "Label | command | item"),
+						t("Sign calculator", "Type maths on a sign (custom bazaar amount, auction price, bank…) and see the answer above it.", c -> c.items.signCalculator, (c, v) -> c.items.signCalculator = v),
 						t("Official wiki", "Wiki lookup (F4 / /wiki) uses wiki.hypixel.net. Off: the fandom wiki.", c -> c.items.wikiOfficial, (c, v) -> c.items.wikiOfficial = v))));
 
 		Toggle filter = t("Spam filter", "Master switch for the filters below. Only active on Hypixel.", c -> c.chat.filterEnabled, (c, v) -> c.chat.filterEnabled = v);

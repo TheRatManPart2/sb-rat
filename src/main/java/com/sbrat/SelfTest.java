@@ -901,6 +901,18 @@ public final class SelfTest {
 			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
+		check("quick-nav tabs and sign calculator", () -> {
+			var t = com.sbrat.feature.item.QuickNav.parse("Bazaar | /bz | emerald");
+			boolean nav = t != null && t.label().equals("Bazaar") && t.command().equals("bz") && t.item().equals("emerald")
+					&& com.sbrat.feature.item.QuickNav.parse("just text") == null
+					&& com.sbrat.feature.item.QuickNav.parse("Pets | pets").item().equals("paper");
+			for (String d : com.sbrat.feature.item.QuickNav.DEFAULTS) nav &= com.sbrat.feature.item.QuickNav.parse(d) != null;
+			String calc = com.sbrat.feature.item.SignCalculator.preview("1.5m*64");
+			boolean sign = calc != null && calc.startsWith(com.sbrat.util.Numbers.full(96_000_000))
+					&& com.sbrat.feature.item.SignCalculator.preview("64") == null
+					&& com.sbrat.feature.item.SignCalculator.preview("hello") == null;
+			return nav && sign;
+		});
 		check("diana tracker, fire pillar, commission mobs", () -> {
 			com.sbrat.feature.events.Diana.clear();
 			com.sbrat.feature.events.Diana.onChat("Uh oh! You dug out a Minos Hunter!");

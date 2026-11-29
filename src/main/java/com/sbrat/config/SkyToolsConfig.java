@@ -106,6 +106,11 @@ public final class SkyToolsConfig {
 	}
 
 	public static final class Items {
+		/** Tabs under every inventory that run menu commands. */
+		public boolean quickNav = true;
+		public List<String> quickNavTabs = new ArrayList<>(com.sbrat.feature.item.QuickNav.DEFAULTS);
+		/** Show the answer when you type maths on a sign. */
+		public boolean signCalculator = true;
 		public boolean tooltipBazaar = true;
 		public boolean tooltipLowestBin = true;
 		public boolean tooltipNpc = true;
@@ -452,6 +457,7 @@ public final class SkyToolsConfig {
 		if (hud.customTextLines == null) hud.customTextLines = new ArrayList<>();
 		if (hud.tabWidgetNames == null) hud.tabWidgetNames = new ArrayList<>();
 		if (misc.commandAliases == null) misc.commandAliases = new ArrayList<>();
+		if (items.quickNavTabs == null) items.quickNavTabs = new ArrayList<>(com.sbrat.feature.item.QuickNav.DEFAULTS);
 		if (misc.mobHighlightNames == null) misc.mobHighlightNames = new ArrayList<>(com.sbrat.feature.combat.MobHighlights.DEFAULTS);
 		if (misc.lastVersion == null) misc.lastVersion = "";
 		if (configVersion < 3) {
