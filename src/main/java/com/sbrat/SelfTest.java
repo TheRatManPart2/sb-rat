@@ -901,6 +901,47 @@ public final class SelfTest {
 			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
+		check("inventory bar hint fits, skill ETA, tooltips, powder", () -> {
+			var font = Minecraft.getInstance().font;
+			boolean hints = true;
+			for (int w : new int[]{60, 100, 150, 200, 300}) {
+				String h = com.sbrat.feature.item.InventorySearch.hint(font, w);
+				hints &= font.width(h) <= w - 2 || h.equals("Search");
+			}
+			hints &= com.sbrat.feature.item.InventorySearch.hint(font, 400).equals(com.sbrat.feature.item.InventorySearch.HINTS[0]);
+			boolean eta = com.sbrat.feature.hud.SkillTracker.levelUpIn("1,000/2,000", 2000).equals(com.sbrat.util.Numbers.duration(1_800_000L))
+					&& com.sbrat.feature.hud.SkillTracker.levelUpIn("45.2%", 2000).isEmpty()
+					&& com.sbrat.feature.hud.SkillTracker.levelUpIn("1,000/2,000", 0).isEmpty();
+			long now = 1_800_000_000_000L;
+			boolean when = com.sbrat.feature.item.PriceTooltip.obtained(now - 3L * 365 * 86_400_000L, now).equals("Obtained 3 years ago")
+					&& com.sbrat.feature.item.PriceTooltip.obtained(now - 2L * 86_400_000L, now).equals("Obtained 2 days ago")
+					&& com.sbrat.feature.item.PriceTooltip.obtained(0, now).isEmpty()
+					&& com.sbrat.feature.item.PriceTooltip.npcTip(100, "NOT_A_REAL_ITEM_ID") == null;
+			com.sbrat.feature.mining.PowderTracker.clear();
+			com.sbrat.feature.mining.PowderTracker.read(java.util.List.of("Powders:", " Mithril: 1,000", " Gemstone: 50"), 0);
+			com.sbrat.feature.mining.PowderTracker.read(java.util.List.of(" Mithril: 1,250", " Gemstone: 50"), 60_000);
+			boolean powder = com.sbrat.feature.mining.PowderTracker.gained("Mithril") == 250 && com.sbrat.feature.mining.PowderTracker.gained("Gemstone") == 0;
+			com.sbrat.feature.mining.PowderTracker.clear();
+			return hints && eta && when && powder;
+		});
+		check("/bz and /ahs only suggest items", () -> {
+			// Like Hypixel's tree after Fabric merges ours in: /bz has the server's argument and SB-Rat's.
+			var d = new com.mojang.brigadier.CommandDispatcher<Object>();
+			d.register(com.mojang.brigadier.builder.LiteralArgumentBuilder.<Object>literal("bz")
+					.then(com.mojang.brigadier.builder.RequiredArgumentBuilder.<Object, String>argument("args", com.mojang.brigadier.arguments.StringArgumentType.greedyString())));
+			d.register(com.mojang.brigadier.builder.LiteralArgumentBuilder.<Object>literal("bz")
+					.then(com.mojang.brigadier.builder.RequiredArgumentBuilder.<Object, String>argument("item name", com.mojang.brigadier.arguments.StringArgumentType.greedyString())));
+			var bz = d.getRoot().getChild("bz");
+			boolean before = bz.getChildren().size() == 2;
+			boolean changed = com.sbrat.feature.misc.MarketCommands.keepOnly(bz, "item name");
+			var parse = d.parse("bz ench", new Object());
+			boolean onlyOurs = bz.getChildren().size() == 1 && bz.getChild("item name") != null && bz.getChild("args") == null
+					&& parse.getContext().getNodes().getLast().getNode().getName().equals("item name");
+			var lone = com.mojang.brigadier.builder.LiteralArgumentBuilder.<Object>literal("ahs")
+					.then(com.mojang.brigadier.builder.RequiredArgumentBuilder.<Object, String>argument("args", com.mojang.brigadier.arguments.StringArgumentType.greedyString())).build();
+			boolean untouched = !com.sbrat.feature.misc.MarketCommands.keepOnly(lone, "item name") && lone.getChild("args") != null;
+			return before && changed && onlyOurs && untouched;
+		});
 		check("hunting: lasso timer, targets, command", () -> {
 			var H = com.sbrat.feature.hunting.Hunting.class;
 			String spaces = " ".repeat(20);

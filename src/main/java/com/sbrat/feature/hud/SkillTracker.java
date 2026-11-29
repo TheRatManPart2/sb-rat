@@ -65,11 +65,24 @@ public final class SkillTracker extends HudWidget {
 		for (Gain g : recent) sum += g.amount();
 		long span = recent.isEmpty() ? 1 : Math.max(30_000L, now - recent.peekFirst().at());
 		double perHour = sum * 3_600_000.0 / span;
-		return List.of(
+		List<Component> out = new java.util.ArrayList<>(List.of(
 				Component.literal(skill).withStyle(ChatFormatting.AQUA)
 						.append(Component.literal(" +" + Numbers.coins(lastAmount)).withStyle(ChatFormatting.GREEN)),
 				Component.literal(progress).withStyle(ChatFormatting.GRAY),
-				Component.literal(Numbers.coins(perHour) + " XP/h").withStyle(ChatFormatting.YELLOW));
+				Component.literal(Numbers.coins(perHour) + " XP/h").withStyle(ChatFormatting.YELLOW)));
+		String eta = levelUpIn(progress, perHour);
+		if (!eta.isEmpty()) out.add(Component.literal("Level up in " + eta).withStyle(ChatFormatting.LIGHT_PURPLE));
+		return out;
+	}
+
+	/** "12m 30s" until the next level from "1,234/5,000" progress at this XP/h, or "". Public for the self-test. */
+	public static String levelUpIn(String progress, double perHour) {
+		int slash = progress.indexOf('/');
+		if (slash < 0 || perHour <= 0) return "";
+		double cur = Numbers.parse(progress.substring(0, slash).trim());
+		double max = Numbers.parse(progress.substring(slash + 1).trim());
+		if (Double.isNaN(cur) || Double.isNaN(max) || max <= cur) return "";
+		return Numbers.duration((long) ((max - cur) / perHour * 3_600_000L));
 	}
 
 	@Override

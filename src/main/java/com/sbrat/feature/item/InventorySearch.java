@@ -114,6 +114,15 @@ public final class InventorySearch {
 	}
 
 	/** The bar itself: a dark rounded field with a ⌕ icon, and the answer on the right when it's maths. */
+	/** Bar hints, longest first; the bar shows the longest one that fits. Public for the self-test. */
+	public static final String[] HINTS = {"Search items or calculate (1.5m*64)", "Search or calculate (1.5m*64)",
+			"Search or calc 1.5m*64", "Search or 1.5m*64", "Search"};
+
+	/** Which hint shows on a bar this wide. Public for the self-test. */
+	public static String hint(Font font, int width) {
+		return SearchBar.hintFor(font, width);
+	}
+
 	private static final class SearchBar extends EditBox {
 		private final Font font;
 
@@ -123,7 +132,15 @@ public final class InventorySearch {
 			setBordered(false);
 			setMaxLength(80);
 			setTextColor(Theme.TEXT);
-			setHint(Component.literal("Search items or calculate (1.5m*64)").withStyle(ChatFormatting.DARK_GRAY));
+			setHint(Component.literal(hintFor(font, width - 4)).withStyle(ChatFormatting.DARK_GRAY));
+		}
+
+		/** The longest hint that fits the bar, so it's never cut off. */
+		static String hintFor(Font font, int width) {
+			for (String h : HINTS) {
+				if (font.width(h) <= width - 2) return h;
+			}
+			return HINTS[HINTS.length - 1];
 		}
 
 		@Override

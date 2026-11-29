@@ -3,6 +3,8 @@ package com.sbrat.feature.misc;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import com.mojang.brigadier.tree.CommandNode;
+import com.sbrat.SkyTools;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.data.ItemRepo;
 import com.sbrat.data.Prices;
@@ -10,11 +12,13 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -27,6 +31,8 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
  */
 public final class MarketCommands {
 	private static final int LIMIT = 40;
+	/** SB-Rat's argument name for /bz and /ahs (what the Tab list comes from). */
+	static final String ARG = "item name";
 
 	private static List<String> bazaarNames = List.of();
 	private static List<String> auctionNames = List.of();
@@ -37,13 +43,51 @@ public final class MarketCommands {
 	public static void register(CommandDispatcher<FabricClientCommandSource> d) {
 		d.register(literal("bz")
 				.executes(c -> forward("bz"))
-				.then(argument("item", StringArgumentType.greedyString()).suggests(suggest(true))
-						.executes(c -> forward("bz " + StringArgumentType.getString(c, "item")))));
+				.then(argument(ARG, StringArgumentType.greedyString()).suggests(suggest(true))
+						.executes(c -> forward("bz " + StringArgumentType.getString(c, ARG)))));
 		d.register(literal("ahs")
 				.executes(c -> forward("ahs"))
-				.then(argument("item", StringArgumentType.greedyString()).suggests(suggest(false))
-						.executes(c -> forward("ahs " + StringArgumentType.getString(c, "item")))));
+				.then(argument(ARG, StringArgumentType.greedyString()).suggests(suggest(false))
+						.executes(c -> forward("ahs " + StringArgumentType.getString(c, ARG)))));
 	}
+
+	/**
+	 * Hypixel's own /bz and /ahs come with their own Tab completion (player names). Fabric merges them with
+	 * SB-Rat's, so the list fills with names. Each tick (the server resends its commands on every server
+	 * switch), drop Hypixel's suggestion branch from those two so only SB-Rat's items are offered. Typing and
+	 * sending the command still go to Hypixel unchanged.
+	 */
+	public static void tick(Minecraft mc) {
+		if (!SkyToolsConfig.get().misc.marketAutofill || mc.getConnection() == null) return;
+		CommandNode<?> root = mc.getConnection().getCommands().getRoot();
+		for (String name : new String[]{"bz", "ahs"}) {
+			CommandNode<?> node = root.getChild(name);
+			if (node != null && node.getChildren().size() > 1) keepOnly(node, ARG);
+		}
+	}
+
+	/** Removes every child of {@code node} except the one called {@code keep} (if it's there). Public for the self-test. */
+	public static boolean keepOnly(CommandNode<?> node, String keep) {
+		if (node.getChild(keep) == null) return false;
+		boolean changed = false;
+		try {
+			for (String field : new String[]{"children", "literals", "arguments"}) {
+				Field f = CommandNode.class.getDeclaredField(field);
+				f.setAccessible(true);
+				@SuppressWarnings("unchecked")
+				Map<String, ?> map = (Map<String, ?>) f.get(node);
+				changed |= map.keySet().removeIf(k -> !k.equals(keep));
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			if (!warned) {
+				warned = true;
+				SkyTools.LOGGER.warn("Could not tidy /bz and /ahs suggestions: {}", e.toString());
+			}
+		}
+		return changed;
+	}
+
+	private static boolean warned;
 
 	/**
 	 * Sends the command straight to the server. (Going through sendCommand would hand it right back to this

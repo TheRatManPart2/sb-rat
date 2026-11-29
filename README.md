@@ -62,7 +62,7 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 - Spam filters that actually hide messages, your own filters and chat rules, Ctrl+click to copy a message.
 - **Party panel (P):** members with online status; transfer, promote, kick, warp, invite, leave, disband.
 - Party members can type `!pt` (transfer) or `!w` (warp). Shortcuts `/f1`–`/f7`, `/m1`–`/m7`, `/t1`–`/t5`, `/pd`.
-- Item-name autofill for `/bz` and `/ahs`.
+- Item autofill for `/bz` (bazaar items) and `/ahs` (any item) — just items, never player names.
 
 **Waypoints & maps**
 - Chat coordinates become a list you manage (`/sbr waypoints`): pick which chats count, keywords, hide / keep /
@@ -70,6 +70,7 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 - **Fairy soul finder** for the island you're on (off by default; `/sbr souls on`).
 
 **Mining**
+- **Powder tracker:** Mithril, Gemstone and Glacite powder per hour.
 - Commission tracker (counts completions, `45%` or `157/350`), every Dwarven Mines area in yellow and the
   ones you need in green, Emissaries outlined on the NPC, Glacite gemstone spots.
 - **Crystal Hollows mini-map** with zones, you, and the places you've found in your lobby.

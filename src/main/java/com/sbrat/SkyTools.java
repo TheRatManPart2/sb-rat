@@ -96,6 +96,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.farming.Garden.init();
 		com.sbrat.feature.foraging.Foraging.init();
 		com.sbrat.feature.hunting.Hunting.init();
+		com.sbrat.feature.mining.PowderTracker.init();
 
 		// Solvers (highlight only — you still click everything yourself)
 		com.sbrat.feature.solver.ContainerSolvers.init();
@@ -167,6 +168,8 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("fishing", () -> com.sbrat.feature.fishing.Fishing.tick(mc));
 		tickSafely("garden", () -> com.sbrat.feature.farming.Garden.tick(mc));
 		tickSafely("hunting", () -> com.sbrat.feature.hunting.Hunting.tick(mc));
+		tickSafely("market autofill", () -> com.sbrat.feature.misc.MarketCommands.tick(mc));
+		tickSafely("powder", () -> com.sbrat.feature.mining.PowderTracker.tick(mc));
 		com.sbrat.feature.mining.Commissions.tick(mc);
 		com.sbrat.feature.item.CooldownHud.tick(mc);
 		com.sbrat.feature.mining.CrystalHollowsMap.tick(mc);

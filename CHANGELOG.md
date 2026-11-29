@@ -12,6 +12,14 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   - **Lasso reel alert:** title and sound the moment you can reel.
   - A line to the nearest huntable creature.
   - `/sbr hunting`: the guide — every creature, where it lives, what it looks like and its shard price.
+- **Powder tracker** (mining): Mithril, Gemstone and Glacite powder, gained this session and per hour.
+- **Skill tracker:** now says how long until your next level, for every skill.
+- **Price tooltips:** an "NPC pays more" tip when selling to an NPC beats the bazaar and auction house, and
+  (with Shift) when you got the item.
+
+### Fixed
+- `/bz` and `/ahs` Tab completion showed player names from Hypixel; now it only offers items.
+- The inventory search bar's hint no longer runs past the bar; it shortens to fit.
 
 ## 0.8.0
 

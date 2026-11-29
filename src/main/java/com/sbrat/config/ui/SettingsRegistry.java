@@ -192,6 +192,9 @@ public final class SettingsRegistry {
 						commWaypoints,
 						t("Emissaries", "Where to claim. Green when you have a commission to claim; outlines the Emissary itself when it's nearby.", c -> c.mining.emissaryWaypoints, (c, v) -> c.mining.emissaryWaypoints = v),
 						t("Glacite gemstones", "Aquamarine, Onyx, Peridot and Citrine spots in the Glacite Tunnels.", c -> c.mining.gemstoneWaypoints, (c, v) -> c.mining.gemstoneWaypoints = v)),
+				sec("Powder", "",
+						t("Powder tracker", "Mithril, Gemstone and Glacite powder: how much you have, gained this session and per hour.",
+								c -> c.mining.powderTracker, (c, v) -> c.mining.powderTracker = v)),
 				sec("Crystal Hollows", "",
 						t("Crystal Hollows mini-map", "Zones, you, the places you've found in this lobby and your waypoints. Found places also get a marker in the world.",
 								c -> c.mining.crystalHollowsMap, (c, v) -> c.mining.crystalHollowsMap = v))));

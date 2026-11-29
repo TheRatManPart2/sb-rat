@@ -62,6 +62,12 @@ public final class PriceTooltip {
 		if (SkyToolsConfig.get().items.missingEnchants && Minecraft.getInstance().hasShiftDown()) {
 			MissingEnchants.appendTo(stack, lines);
 		}
+		if (Minecraft.getInstance().hasShiftDown()) {
+			var data = SkyblockItems.customData(stack);
+			long ts = data.getLongOr("timestamp", 0L);
+			String when = obtained(ts, System.currentTimeMillis());
+			if (!when.isEmpty()) lines.add(Component.literal(when).withStyle(ChatFormatting.DARK_GRAY));
+		}
 	}
 
 	/**
@@ -134,11 +140,31 @@ public final class PriceTooltip {
 				if (!addedHeader) lines.add(Component.empty());
 				addedHeader = true;
 				lines.add(price("NPC Sell: ", npc, count, c.tooltipStackTotal));
+				Component tip = npcTip(npc, priceId);
+				if (tip != null) lines.add(tip);
 			}
 		}
 		if (c.tooltipSkyblockId) {
 			lines.add(Component.literal("ID: " + priceId).withStyle(ChatFormatting.DARK_GRAY));
 		}
+	}
+
+	/** "NPC pays more" when selling to an NPC beats both the bazaar and the auction house. Public for the self-test. */
+	public static Component npcTip(double npc, String priceId) {
+		Prices.Bazaar bz = Prices.bazaar(priceId);
+		double market = Math.max(bz != null ? bz.instaSell() : 0, Double.isNaN(Prices.lowestBin(priceId)) ? 0 : Prices.lowestBin(priceId) * 0.98);
+		if (market <= 0 || npc <= market) return null;
+		return Component.literal("  ↳ NPC pays more (+" + Numbers.coins(npc - market) + " each)").withStyle(ChatFormatting.GREEN);
+	}
+
+	/** "Obtained 2 years ago" from the item's timestamp (shown with Shift). Public for the self-test. */
+	public static String obtained(long timestampMillis, long now) {
+		if (timestampMillis <= 0 || timestampMillis > now) return "";
+		long days = (now - timestampMillis) / 86_400_000L;
+		if (days >= 365) return "Obtained " + (days / 365) + (days / 365 == 1 ? " year" : " years") + " ago";
+		if (days >= 30) return "Obtained " + (days / 30) + (days / 30 == 1 ? " month" : " months") + " ago";
+		if (days >= 1) return "Obtained " + days + (days == 1 ? " day" : " days") + " ago";
+		return "Obtained today";
 	}
 
 	private static Component price(String label, double each, int count, boolean showTotal) {

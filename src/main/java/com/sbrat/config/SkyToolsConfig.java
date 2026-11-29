@@ -169,6 +169,8 @@ public final class SkyToolsConfig {
 	}
 
 	public static final class Mining {
+		/** HUD: Mithril / Gemstone / Glacite powder, gained and per hour. */
+		public boolean powderTracker = true;
 		/** Waypoints at the commission areas in the Dwarven Mines. */
 		public boolean commissionWaypoints = true;
 		public boolean emissaryWaypoints = true;
