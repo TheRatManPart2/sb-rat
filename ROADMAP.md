@@ -10,7 +10,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Inventory search + calculator, slot numbers, rarity borders, cooldown numbers on items
 - [x] Chest / backpack / sack value
 - [x] Coins per Bit / Copper / Mote / Gem in shop tooltips
-- [x] Bazaar order highlighter (filled = green, outbid / undercut = red)
+- [x] Bazaar order highlighter (filled = green, outbid / undercut = red) · best sell method hint
 - [x] Auction highlighter (sold = green, expired = red)
 - [ ] Craft cost from recipes · recipe viewer
 - [x] 24 h price trend in auction details

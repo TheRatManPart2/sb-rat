@@ -901,6 +901,13 @@ public final class SelfTest {
 			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
+		check("bazaar sell hint", () -> {
+			var bz = new com.sbrat.data.Prices.Bazaar(110, 100, 0, 0, 0, 0);
+			String h = com.sbrat.feature.item.BazaarSellHint.hint(100, bz);
+			var flat = new com.sbrat.data.Prices.Bazaar(100.05, 100, 0, 0, 0, 0);
+			return h != null && h.contains("sell offer gets +") && com.sbrat.feature.item.BazaarSellHint.hint(0, bz) == null
+					&& com.sbrat.feature.item.BazaarSellHint.hint(10, flat).contains("sell instantly");
+		});
 		check("kuudra supplies, danger, spots", () -> {
 			var s = com.sbrat.feature.crimson.Kuudra.supplySpot(0, 0, -115f);
 			int[] counts = com.sbrat.feature.crimson.Kuudra.spotCounts();

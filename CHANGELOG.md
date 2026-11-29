@@ -12,6 +12,7 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   - **Lasso reel alert:** title and sound the moment you can reel.
   - A line to the nearest huntable creature.
   - `/sbr hunting`: the guide — every creature, where it lives, what it looks like and its shard price.
+- **Bazaar sell hint:** on a product page, how many you carry and how much more a sell offer gets than selling now.
 - **Kuudra:** supply / fuel cell spots, ballista build spots, safe spots and pearl spots (positions from
   Skyblocker, LGPL-3.0), and a DANGER title when the floor under you turns colored.
 - **Fossil Excavator solver:** the chance of fossil under each covered tile, from what you've dug, and the best tile
