@@ -3,57 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SB-Rat — Hypixel SkyBlock mod</title>
-<meta name="description" content="SB-Rat: a Fabric quality-of-life mod for Hypixel SkyBlock. Prices, chat tools, HUD widgets, a profile viewer and scam warnings.">
+<title>SB-Rat — Hypixel SkyBlock mod for Fabric 26.2</title>
+<meta name="description" content="SB-Rat: a free Fabric quality-of-life mod for Hypixel SkyBlock. Prices and item values, a movable HUD, party panel, dungeon and Crystal Hollows maps, mining and Jerry's Workshop helpers, fairy souls, and safe auto-updates.">
+<link rel="icon" href="icon.png">
 <style>
   :root{
     --bg:#0f1016; --panel:#171925; --panel2:#1e2130; --line:#2a2e42;
-    --text:#e8eaf2; --dim:#a4a9c0; --accent:#8c6cff; --accent2:#55e0d0; --gold:#ffc24b;
+    --text:#e8eaf2; --dim:#a4a9c0; --accent:#8c6cff; --accent2:#4fd1c5; --gold:#ffc24b;
   }
   @media (prefers-color-scheme: light){
-    :root{ --bg:#f4f5fb; --panel:#ffffff; --panel2:#f0f1f8; --line:#e2e4ef; --text:#1a1c28; --dim:#5a6079; }
+    :root{ --bg:#f4f5fb; --panel:#ffffff; --panel2:#f0f1f8; --line:#e2e4ef; --text:#1a1c28; --dim:#5a6079; --accent2:#0f8f84; }
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
   a{color:var(--accent2);text-decoration:none}
   a:hover{text-decoration:underline}
-  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
-  header{padding:64px 0 40px;text-align:center;background:radial-gradient(1200px 400px at 50% -120px,rgba(140,108,255,.25),transparent)}
-  .rat{font-size:64px;line-height:1}
-  h1{font-size:44px;margin:12px 0 6px;letter-spacing:-.5px}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+  nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;gap:18px;height:54px}
+  nav .brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text)}
+  nav .brand img{width:26px;height:26px;border-radius:7px}
+  nav .links{margin-left:auto;display:flex;gap:16px;font-size:14px}
+  nav .links a{color:var(--dim)}
+  @media(max-width:640px){nav .links{display:none}}
+  header{padding:56px 0 40px;text-align:center;background:radial-gradient(1200px 420px at 50% -140px,rgba(140,108,255,.28),transparent)}
+  header img.logo{width:108px;height:108px;border-radius:26px;box-shadow:0 12px 40px rgba(140,108,255,.35)}
+  h1{font-size:46px;margin:14px 0 6px;letter-spacing:-.5px}
   h1 span{color:var(--accent)}
-  .tag{color:var(--dim);font-size:19px;margin:0 auto 10px;max-width:620px}
-  .badge{display:inline-block;font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 12px;margin:4px 4px 0}
-  .cta{margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .tag{color:var(--dim);font-size:19px;margin:0 auto 12px;max-width:660px}
+  .badge{display:inline-block;font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 12px;margin:4px 3px 0}
+  .cta{margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
   .btn{display:inline-block;padding:12px 22px;border-radius:12px;font-weight:600;border:1px solid var(--line)}
+  .btn:hover{text-decoration:none;filter:brightness(1.08)}
   .btn.primary{background:linear-gradient(180deg,var(--accent),#6a4bdd);color:#fff;border-color:transparent}
   .btn.ghost{background:var(--panel);color:var(--text)}
-  section{padding:36px 0;border-top:1px solid var(--line)}
-  h2{font-size:26px;margin:0 0 18px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  section{padding:40px 0;border-top:1px solid var(--line)}
+  h2{font-size:27px;margin:0 0 6px}
+  .sub{color:var(--dim);margin:0 0 20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
-  .card h3{margin:0 0 6px;font-size:17px}
+  .card h3{margin:0 0 8px;font-size:17px}
   .card h3 .e{margin-right:8px}
-  .card p{margin:0;color:var(--dim);font-size:14.5px}
+  .card ul{margin:0;padding-left:18px;color:var(--dim);font-size:14.5px}
+  .card li{margin:2px 0}
   ol.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
-  ol.steps li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 52px;position:relative}
-  ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:13px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
-  code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:13.5px}
+  ol.steps li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 54px;position:relative}
+  ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:15px;top:13px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+  code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:13.5px;white-space:nowrap}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14.5px}
+  th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--panel2);font-size:13px;color:var(--dim);font-weight:600}
+  tr:last-child td{border-bottom:0}
+  td:first-child{white-space:nowrap}
   .note{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:14px 16px;color:var(--dim);font-size:14.5px}
-  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  @media(max-width:640px){.cols{grid-template-columns:1fr}}
-  ul.plain{margin:0;padding-left:18px;color:var(--dim)}
+  .safe{border-left-color:var(--accent2)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:720px){.two{grid-template-columns:1fr}}
   footer{padding:36px 0 60px;color:var(--dim);font-size:13px;text-align:center;border-top:1px solid var(--line)}
-  .pill{color:var(--accent2)}
 </style>
 </head>
 <body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="icon.png" alt="">SB-Rat</a>
+    <div class="links">
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#commands">Commands</a>
+      <a href="#safety">Safety</a>
+      <a href="https://github.com/itsme235again/sb-rat">GitHub</a>
+    </div>
+  </div>
+</nav>
+
 <header>
   <div class="wrap">
-    <div class="rat">🐀</div>
+    <img class="logo" src="icon.png" alt="SB-Rat rat mascot">
     <h1>SB<span>-</span>Rat</h1>
-    <p class="tag">A quality-of-life mod for <strong>Hypixel SkyBlock</strong> on Minecraft 1.21/26.2 (Fabric). Prices, chat tools, movable HUD widgets, a profile viewer and scam warnings — in one mod.</p>
+    <p class="tag">A free quality-of-life mod for <strong>Hypixel SkyBlock</strong> on Minecraft 26.2 (Fabric). Prices and item values, a movable HUD, a party panel, dungeon and Crystal Hollows maps, mining and Jerry's Workshop helpers, fairy souls — and it keeps itself safely up to date.</p>
     <div>
       <span class="badge">Fabric · MC 26.2</span>
       <span class="badge">Client-side</span>
@@ -61,8 +90,8 @@
       <span class="badge">Not affiliated with Hypixel</span>
     </div>
     <div class="cta">
-      <a class="btn primary" id="dl" href="#install">Download &amp; test</a>
-      <a class="btn ghost" id="gh" href="#">View on GitHub</a>
+      <a class="btn primary" href="https://github.com/itsme235again/sb-rat/releases/latest">⬇ Download the latest version</a>
+      <a class="btn ghost" href="https://github.com/itsme235again/sb-rat">View on GitHub</a>
     </div>
   </div>
 </header>
@@ -70,67 +99,116 @@
 <section id="features">
   <div class="wrap">
     <h2>What it does</h2>
+    <p class="sub">Everything is optional — turn features on or off in <code>/sbr</code>.</p>
     <div class="grid">
-      <div class="card"><h3><span class="e">💰</span>Prices everywhere</h3><p>Bazaar, lowest BIN and NPC prices in tooltips, chest/sack value, auction comparisons, and bazaar flip finder.</p></div>
-      <div class="card"><h3><span class="e">💬</span>Chat tools</h3><p>Toggleable spam filters, custom rules, rare-drop alerts, command shortcuts, and Ctrl+click any message to copy it.</p></div>
-      <div class="card"><h3><span class="e">🖥️</span>Movable HUD</h3><p>Status, stats, skill tracker, mayor, fishing timer and more — drag each box anywhere and scroll to resize it.</p></div>
-      <div class="card"><h3><span class="e">🔎</span>Profile viewer</h3><p><code>/pv &lt;player&gt;</code> opens skills, dungeons, slayers, pets, net worth and every inventory, in game.</p></div>
-      <div class="card"><h3><span class="e">🧷</span>Item tools</h3><p>Slot text (pet/book/star levels), ability cooldowns, rarity borders, and Ctrl+F inventory search.</p></div>
-      <div class="card"><h3><span class="e">🛡️</span>Scam warnings</h3><p>Flags chat links and classic "free coins / claim reward" bait, so account-stealing scams are easy to spot.</p></div>
+      <div class="card"><h3><span class="e">💰</span>Prices &amp; items</h3><ul>
+        <li>Bazaar, lowest BIN and NPC prices in tooltips</li>
+        <li>Estimated item value (enchants, recomb, gems, stars…)</li>
+        <li>Auction &amp; bazaar details, flip profit after tax</li>
+        <li>Hold Shift for missing enchants</li>
+        <li>Search &amp; calculator bar on every chest</li>
+      </ul></div>
+      <div class="card"><h3><span class="e">🖥️</span>Movable HUD</h3><ul>
+        <li>Custom scoreboard with K / M / B / T money</li>
+        <li>Cooldowns, commissions, skills, pet, events…</li>
+        <li>Drag, resize, or Delete+click to hide</li>
+        <li>Boxes stay put when they change size</li>
+      </ul></div>
+      <div class="card"><h3><span class="e">🎉</span>Chat &amp; party</h3><ul>
+        <li>Party panel on <strong>P</strong>: transfer, kick, warp, invite</li>
+        <li>Channel buttons and colored channel tags</li>
+        <li>Spam filters and your own chat rules</li>
+        <li><code>!pt</code> / <code>!w</code> party commands, <code>/bz</code> autofill</li>
+      </ul></div>
+      <div class="card"><h3><span class="e">⛏️</span>Mining</h3><ul>
+        <li>Commission tracker (% or 157/350)</li>
+        <li>Dwarven Mines waypoints, Emissaries on the NPC</li>
+        <li>Crystal Hollows mini-map with your finds</li>
+        <li>Pickaxe ability cooldown</li>
+      </ul></div>
+      <div class="card"><h3><span class="e">💀</span>Dungeons</h3><ul>
+        <li>Dungeon map always on your HUD</li>
+        <li>Starred mob outlines</li>
+        <li>Wither / blood door highlights</li>
+        <li>Etherwarp target: purple = can land</li>
+      </ul></div>
+      <div class="card"><h3><span class="e">📍</span>Waypoints &amp; souls</h3><ul>
+        <li>Chat coordinates become a managed list</li>
+        <li>Your own saved waypoints per island</li>
+        <li>Fairy soul finder for the island you're on</li>
+        <li>Labels you can read at any distance</li>
+      </ul></div>
+      <div class="card"><h3><span class="e">❄️</span>Jerry's Workshop</h3><ul>
+        <li>Reindrake / Yeti / Nutcracker popup</li>
+        <li>Frozen treasure helper (Glacial Cave)</li>
+        <li>Gift finder</li>
+      </ul></div>
+      <div class="card"><h3><span class="e">🧩</span>And more</h3><ul>
+        <li>Profile viewer: <code>/pv &lt;player&gt;</code></li>
+        <li>Auto tip, timed to booster waves</li>
+        <li>SkyBlock calendar &amp; event reminders</li>
+        <li>Scam warnings · Catharsis built in</li>
+      </ul></div>
     </div>
-    <p class="note" style="margin-top:16px">SB-Rat is an independent, growing project. It takes inspiration from SkyHanni, Skyblocker, SkyOcean, Coflnet and Autotip, but is written from scratch and still adding features — see the <a href="#" id="roadmap">roadmap</a>.</p>
   </div>
 </section>
 
 <section id="install">
   <div class="wrap">
-    <h2>Install &amp; test</h2>
+    <h2>Install</h2>
+    <p class="sub">About two minutes.</p>
     <ol class="steps">
       <li>Install <a href="https://fabricmc.net/use/installer/">Fabric Loader</a> for Minecraft <strong>26.2</strong>.</li>
-      <li>Put <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> in your <code>mods</code> folder.</li>
-      <li>Download the latest <strong>SB-Rat</strong> jar from the <a href="#" id="releases">Releases page</a> and drop it in <code>mods</code>.</li>
-      <li>Launch SkyBlock and run <code>/sbrat</code> to open settings, or <code>/sbrat hud</code> to arrange the HUD.</li>
+      <li>Put <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> (26.2) in your <code>mods</code> folder.</li>
+      <li>Download <strong>sbrat-x.y.z.jar</strong> from the <a href="https://github.com/itsme235again/sb-rat/releases/latest">latest release</a> and drop it in <code>mods</code>. Only download it from that page.</li>
+      <li>Join SkyBlock and type <code>/sbr</code> for settings, <code>/sbr hud</code> to arrange the HUD, or press <strong>P</strong> for the party panel.</li>
     </ol>
-    <p class="note" style="margin-top:16px">Testing a pre-release? Grab the jar from the latest GitHub release (or build it yourself with <code>./gradlew build</code>) and report anything odd on the <a href="#" id="issues">issue tracker</a>.</p>
+    <p class="note" style="margin-top:16px">From then on SB-Rat updates itself: new versions are checked and installed when you close the game. Found a bug? <a href="https://github.com/itsme235again/sb-rat/issues">Report it here</a>.</p>
   </div>
 </section>
 
 <section id="commands">
   <div class="wrap">
-    <h2>Handy commands</h2>
-    <div class="cols">
-      <ul class="plain">
-        <li><code>/sbrat</code> — settings</li>
-        <li><code>/sbrat hud</code> — move &amp; resize HUD</li>
-        <li><code>/pv [player]</code> — profile viewer</li>
-        <li><code>/sbrat price &lt;item&gt;</code> — look up a price</li>
-      </ul>
-      <ul class="plain">
-        <li><code>/sbrat bzflips</code> — best bazaar flips</li>
-        <li><code>/sbrat calc &lt;expr&gt;</code> — calculator</li>
-        <li><code>/sbrat copy</code> — copy a chat message</li>
-        <li><code>/wiki &lt;term&gt;</code> — open the wiki</li>
-      </ul>
+    <h2>Commands</h2>
+    <p class="sub">Every <code>/sbr</code> command also works as <code>/sbrat</code>. Type <code>/sbr help</code> in game for this list.</p>
+    <table>
+      <tr><th>Command</th><th>What it does</th></tr>
+      <tr><td><code>/sbr</code></td><td>Settings</td></tr>
+      <tr><td><code>/sbr hud</code></td><td>Move, resize or hide HUD boxes</td></tr>
+      <tr><td><strong>P</strong> · <code>/sbr party</code></td><td>Party panel</td></tr>
+      <tr><td><code>/sbr waypoints</code></td><td>Chat and saved waypoints</td></tr>
+      <tr><td><code>/sbr souls</code></td><td>Fairy souls found on this island (<code>markall</code> / <code>reset</code>)</td></tr>
+      <tr><td><code>/sbr price &lt;item&gt;</code> · <code>/sbr bzflips</code></td><td>Price lookup · best bazaar flips</td></tr>
+      <tr><td><code>/sbr mayor</code> · <code>/sbr calendar</code></td><td>Mayor and perks · SkyBlock date and events</td></tr>
+      <tr><td><code>/sbr sendcoords [party]</code></td><td>Post your coordinates</td></tr>
+      <tr><td><code>/pv [player]</code></td><td>Profile viewer</td></tr>
+      <tr><td><code>/bz &lt;item&gt;</code> · <code>/ahs &lt;item&gt;</code></td><td>Bazaar / auction search with Tab autofill</td></tr>
+      <tr><td><code>/pd</code></td><td>Party disband</td></tr>
+      <tr><td><code>/f1</code>–<code>/f7</code>, <code>/m1</code>–<code>/m7</code>, <code>/t1</code>–<code>/t5</code></td><td>Join a dungeon floor or Kuudra tier</td></tr>
+      <tr><td><code>/wiki &lt;term&gt;</code></td><td>Search the wiki (F4 on a hovered item)</td></tr>
+      <tr><td><code>/sbr update</code> · <code>/sbr debug</code></td><td>Check for updates · see what SB-Rat reads</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="safety">
+  <div class="wrap">
+    <h2>Safe to download</h2>
+    <p class="sub">Fake "mod" downloads are a common way to steal accounts. SB-Rat is built so you can check it.</p>
+    <div class="two">
+      <div class="note safe"><strong>What SB-Rat never does</strong><br>It never reads or sends your Microsoft/Minecraft session, access token, Discord or any private data. It only downloads public price and game data. The full list of websites it talks to is in the <a href="https://github.com/itsme235again/sb-rat#network-use">README</a>.</div>
+      <div class="note safe"><strong>Only one real download</strong><br>The official jar comes only from <a href="https://github.com/itsme235again/sb-rat/releases">this repository's Releases page</a>, built by GitHub itself from the public code. A copy from anywhere else may not be the real thing.</div>
+      <div class="note safe"><strong>Check a jar yourself</strong><br>Compare its SHA-256 with <code>SHA256SUMS.txt</code> on the release, or run <code>gh attestation verify &lt;jar&gt; --repo itsme235again/sb-rat</code> to confirm GitHub built it.</div>
+      <div class="note safe"><strong>Careful auto-updates</strong><br>An update is only installed if it's at least 12 hours old, comes from this repo over HTTPS, matches its checksum, has GitHub's build record and really is SB-Rat. You can turn it off in settings.</div>
     </div>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    <p>SB-Rat is free and open source under the MIT licence. It is <strong>not affiliated with, endorsed by, or made by Hypixel</strong>. "Minecraft" is a trademark of Mojang. SB-Rat never reads or sends your account, session token or any private data.</p>
-    <p>Made by TheRatMan 🐀</p>
+    <p>SB-Rat is free and open source under the MIT licence. It is <strong>not affiliated with, endorsed by, or made by Hypixel</strong>. "Minecraft" is a trademark of Mojang. Bundled mods keep their own licences (<a href="https://github.com/itsme235again/sb-rat/blob/main/THIRD_PARTY_NOTICES.md">notices</a>).</p>
+    <p>Made by <strong>TheRatManPart2</strong> 🐀</p>
   </div>
 </footer>
-
-<script>
-  // Point the GitHub links at the repo once it exists. Set your repo here:
-  var USER = "itsme235again", REPO = "sb-rat";
-  var base = "https://github.com/" + USER + "/" + REPO;
-  document.getElementById("gh").href = base;
-  document.getElementById("roadmap").href = base + "/blob/main/FEATURES.md";
-  document.getElementById("releases").href = base + "/releases";
-  document.getElementById("dl").href = base + "/releases";
-  document.getElementById("issues").href = base + "/issues";
-</script>
 </body>
 </html>
