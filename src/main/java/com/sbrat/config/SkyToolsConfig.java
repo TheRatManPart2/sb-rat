@@ -123,6 +123,12 @@ public final class SkyToolsConfig {
 		public List<String> ownedAccessories = new ArrayList<>();
 		/** Shift: what a craftable item's ingredients cost, and whether crafting beats buying. */
 		public boolean craftCost = true;
+		/** Anvil: light up inventory items that combine with the one in the anvil. */
+		public boolean anvilHelper = true;
+		/** Museum: "Not in your museum yet" tooltips and page highlights. */
+		public boolean museumTooltip = true;
+		/** Museum items / set ids seen as not donated (grey dye). */
+		public List<String> museumMissing = new ArrayList<>();
 		/** On a bazaar product page: how much more a sell offer gets for what you carry. */
 		public boolean bazaarSellHint = true;
 		/** Hover a backpack / ender chest page in /storage to see what's in it. */
@@ -307,6 +313,12 @@ public final class SkyToolsConfig {
 		public boolean catchMessages = true;
 		/** HUD with sea creatures caught, rare-creature timers and trophy fish this session. */
 		public boolean trackerHud = true;
+		/** Title when your fishing bait changes or runs out. */
+		public boolean baitChangeWarning = true;
+		/** Title when you cast without bait. */
+		public boolean noBaitWarning = false;
+		/** Crimson Isle: box Thunder sparks so they're easy to find in the lava. */
+		public boolean thunderSparks = true;
 	}
 
 	public static final class Farming {
@@ -335,6 +347,10 @@ public final class SkyToolsConfig {
 		public boolean minibossTimers = true;
 		/** Dojo Discipline: glow the zombie that matches the sword you're holding. */
 		public boolean disciplineDojo = true;
+		/** Dojo: helpers for Force, Stamina, Mastery, Swiftness, Control and Tenacity. */
+		public boolean dojoHelpers = true;
+		/** HUD: your daily faction quests. */
+		public boolean factionQuests = true;
 	}
 
 	public static final class Rift {
@@ -408,6 +424,8 @@ public final class SkyToolsConfig {
 		public boolean burrowWaypoints = true;
 		/** Warn when your Booster Cookie isn't active or has under a day left. */
 		public boolean cookieWarning = true;
+		/** Chivalrous Carnival: Zombie Shootout and Catch a Fish helpers. */
+		public boolean carnivalHelpers = true;
 		/** Diana tracker HUD (burrows, mobs, since Inquisitor). */
 		public boolean dianaTracker = true;
 		/** Big title when you dig out a Minos Inquisitor. */
@@ -516,6 +534,7 @@ public final class SkyToolsConfig {
 		if (rift == null) rift = d.rift;
 		if (crimson == null) crimson = d.crimson;
 		if (rift.foundEnigma == null) rift.foundEnigma = new ArrayList<>();
+		if (items.museumMissing == null) items.museumMissing = new ArrayList<>();
 		if (fairySouls == null) fairySouls = d.fairySouls;
 		if (fairySouls.found == null) fairySouls.found = new HashMap<>();
 		if (mining.commissionRequirements == null) mining.commissionRequirements = new HashMap<>();

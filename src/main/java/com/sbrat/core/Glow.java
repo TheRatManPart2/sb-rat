@@ -9,6 +9,10 @@ public final class Glow {
 	public static int color(Entity e) {
 		int c = com.sbrat.feature.hunting.Hunting.glowColor(e);
 		if (c != -1) return c;
+		c = com.sbrat.feature.crimson.Dojo.glowColor(e);
+		if (c != -1) return c;
+		c = com.sbrat.feature.events.Carnival.glowColor(e);
+		if (c != -1) return c;
 		return com.sbrat.feature.combat.MobHighlights.glowColor(e);
 	}
 }

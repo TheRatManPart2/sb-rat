@@ -2,6 +2,25 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.11.0
+
+### New
+- **Recipe browser:** `/sbr recipes [search]` lets you search every item, see its recipe with what each ingredient
+  costs, and click an ingredient to see its recipe in turn.
+- **Museum helper:** look through your museum's pages once; items you haven't donated get a "Not in your museum
+  yet" line wherever you see them, finished categories turn green, and `/sbr museum` lists the cheapest donations.
+- **Anvil helper:** with one item in the anvil, the items in your inventory it combines with light up; two books
+  that won't combine mark the result red.
+- **Dojo:** helpers for every test — Force (timers, minus-point zombies glow red), Stamina (holes in the walls),
+  Mastery (countdown on each block, a line to the next), Swiftness (the newest block), Control (where to aim) and
+  Tenacity (where each fireball lands).
+- **Faction quests HUD** on the Crimson Isle, read from the tab list.
+- **Carnival:** Zombie Shootout zombies glow by how many points they're worth with a timer over each, and the lit
+  lamp is boxed with its countdown; in Catch a Fish the yellow fish glow.
+- **Fishing bait:** a warning when your bait changes or runs out (and, if you turn it on, when you cast without
+  bait); your bait and how many are left on the fishing HUD.
+- **Thunder sparks** on the Crimson Isle are boxed so you don't lose them in the lava.
+
 ## 0.10.0
 
 ### New

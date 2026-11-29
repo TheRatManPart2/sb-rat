@@ -63,6 +63,65 @@ public final class MoreMenus {
 		}
 	}
 
+	/**
+	 * Anvil: with one item in the anvil, the items in your inventory it can combine with light up (same item; for
+	 * enchanted books, the same enchants). Two books that won't combine mark the result red.
+	 */
+	public static final class Anvil extends ContainerSolver {
+		public Anvil() { super("Anvil", "^Anvil$"); }
+
+		@Override public boolean enabled() { return SkyToolsConfig.get().items.anvilHelper; }
+
+		@Override
+		public void draw(Board board, Overlay out) {
+			Cell left = board.get(29), right = board.get(33);
+			if (!left.isEmpty() && !right.isEmpty()) {
+				String a = combineKey(left.stack()), b = combineKey(right.stack());
+				if (a.startsWith("ENCHANTED_BOOK") && b.startsWith("ENCHANTED_BOOK") && !a.equals(b)) out.mark(13, RED);
+				return;
+			}
+			if (left.isEmpty() == right.isEmpty()) return;
+			String key = combineKey((left.isEmpty() ? right : left).stack());
+			if (key.isEmpty()) return;
+			for (int i = board.size(); i < board.total(); i++) {
+				Cell c = board.any(i);
+				if (!c.isEmpty() && key.equals(combineKey(c.stack()))) out.mark(i, GREEN);
+			}
+		}
+
+		/** What has to match to combine: the item id, plus the enchants for a book. */
+		static String combineKey(net.minecraft.world.item.ItemStack stack) {
+			String id = com.sbrat.util.SkyblockItems.skyblockId(stack);
+			if (!id.equals("ENCHANTED_BOOK")) return id;
+			java.util.Map<String, Integer> ench = new java.util.TreeMap<>();
+			net.minecraft.nbt.CompoundTag tag = com.sbrat.util.SkyblockItems.customData(stack).getCompoundOrEmpty("enchantments");
+			for (String k : tag.keySet()) ench.put(k, tag.getIntOr(k, 0));
+			return combineKey(id, ench);
+		}
+
+		/** "ENCHANTED_BOOK{sharpness=5}" style key. Public for the self-test. */
+		public static String combineKey(String id, java.util.Map<String, Integer> enchants) {
+			return id.isEmpty() ? "" : id.equals("ENCHANTED_BOOK") ? id + new java.util.TreeMap<>(enchants) : id;
+		}
+	}
+
+	/** Museum pages: categories with everything donated are marked green, items still to donate yellow. */
+	public static final class MuseumPages extends ContainerSolver {
+		public MuseumPages() { super("Museum", "^.*Museum.*$"); }
+
+		@Override public boolean enabled() { return SkyToolsConfig.get().items.museumTooltip; }
+
+		@Override
+		public void draw(Board board, Overlay out) {
+			for (int i = 0; i < Math.min(54, board.size()); i++) {
+				Cell c = board.get(i);
+				if (c.isEmpty()) continue;
+				if (c.path().equals("gray_dye") && com.sbrat.feature.item.Museum.validSlot(i)) out.tint(i, 0x60FFFF55);
+				else if (c.lore().stream().anyMatch(l -> l.trim().equals("Items Donated: 100%"))) out.mark(i, GREEN);
+			}
+		}
+	}
+
 	/** Crop Milestones: the milestone tier as a number on each crop (gold when maxed). */
 	public static final class CropMilestones extends ContainerSolver {
 		public CropMilestones() { super("Crop milestones", "^Crop Milestones.*$"); }

@@ -38,6 +38,9 @@ public final class WorldOverlays {
 			run("hotspots", () -> com.sbrat.feature.fishing.Hotspots.render(mc));
 			run("kuudra", () -> com.sbrat.feature.crimson.Kuudra.render(mc));
 			run("burrows", () -> com.sbrat.feature.events.Burrows.render(mc));
+			run("dojo", () -> com.sbrat.feature.crimson.Dojo.render(mc));
+			run("carnival", () -> com.sbrat.feature.events.Carnival.render(mc));
+			run("thunder sparks", () -> com.sbrat.feature.fishing.Bait.render(mc));
 			run("wishing compass", () -> com.sbrat.feature.mining.WishingCompass.render(mc));
 			run("rift", () -> com.sbrat.feature.rift.Rift.render(mc));
 		});

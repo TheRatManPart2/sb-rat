@@ -54,6 +54,7 @@ public abstract class HudWidget {
 			case "diana" -> c.misc.dianaTracker = on;
 			case "dungeon_score" -> c.dungeons.scoreHud = on;
 			case "crimson_minibosses" -> c.crimson.minibossTimers = on;
+			case "faction_quests" -> c.crimson.factionQuests = on;
 			default -> { }
 		}
 	}

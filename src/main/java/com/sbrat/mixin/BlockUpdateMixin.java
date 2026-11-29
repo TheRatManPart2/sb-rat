@@ -1,0 +1,19 @@
+package com.sbrat.mixin;
+
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Lets the Dojo and Carnival helpers see blocks the server changes (lime wool, lit lamps). Read-only. */
+@Mixin(ClientLevel.class)
+public abstract class BlockUpdateMixin {
+	@Inject(method = "setServerVerifiedBlockState", at = @At("HEAD"))
+	private void sbrat$blockUpdate(BlockPos pos, BlockState state, int flags, CallbackInfo ci) {
+		com.sbrat.feature.crimson.Dojo.onBlockUpdate(pos, state);
+		com.sbrat.feature.events.Carnival.onBlockUpdate(pos, state);
+	}
+}

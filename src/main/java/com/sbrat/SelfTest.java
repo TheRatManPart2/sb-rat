@@ -906,6 +906,59 @@ public final class SelfTest {
 		check("accessory helper", () -> com.sbrat.feature.item.Accessories.family("SPEED_RING").equals("SPEED")
 				&& com.sbrat.feature.item.Accessories.missing(java.util.List.of("SPEED_TALISMAN", "SPEED_ARTIFACT", "WOLF_PAW", "CAT_TALISMAN"),
 						java.util.List.of("SPEED_RING", "CAT_TALISMAN")).equals(java.util.List.of("SPEED_ARTIFACT", "WOLF_PAW")));
+		check("head textures, thunder sparks, bait", () -> {
+			String b64 = java.util.Base64.getEncoder().encodeToString(
+					"{\"textures\":{\"SKIN\":{\"url\":\"http://textures.minecraft.net/texture/ABC123def\"}}}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			boolean tex = com.sbrat.util.SkyblockItems.textureHash(b64).equals("abc123def")
+					&& com.sbrat.util.SkyblockItems.textureHash("%%%not base64").isEmpty();
+			Object[] bait = com.sbrat.feature.fishing.Bait.read(" Carrot Bait ", java.util.List.of("Fishing bait", "Bait Remaining: 1,049"));
+			Object[] none = com.sbrat.feature.fishing.Bait.read("SkyBlock Menu", java.util.List.of("View all of your SkyBlock progress"));
+			return tex && "Carrot Bait".equals(bait[0]) && (int) bait[1] == 1049 && "".equals(none[0]);
+		});
+		check("dojo tests", () -> {
+			var d = com.sbrat.feature.crimson.Dojo.class;
+			com.sbrat.feature.crimson.Dojo.reset();
+			com.sbrat.feature.crimson.Dojo.onChat("Test of Force OBJECTIVES"); // not in the arena yet
+			boolean ignored = com.sbrat.feature.crimson.Dojo.test().isEmpty();
+			com.sbrat.feature.crimson.Dojo.onChat(com.sbrat.feature.crimson.Dojo.START);
+			com.sbrat.feature.crimson.Dojo.onChat("Test of Mastery OBJECTIVES");
+			boolean started = com.sbrat.feature.crimson.Dojo.test().equals("Mastery");
+			com.sbrat.feature.crimson.Dojo.onChat("CHALLENGE COMPLETED");
+			boolean ended = com.sbrat.feature.crimson.Dojo.test().isEmpty();
+			return d != null && ignored && started && ended && com.sbrat.feature.crimson.Dojo.isNegative("-1,500")
+					&& !com.sbrat.feature.crimson.Dojo.isNegative("+500") && !com.sbrat.feature.crimson.Dojo.isNegative("500");
+		});
+		check("carnival and faction quests", () -> {
+			int[] gold = com.sbrat.feature.events.Carnival.zombieType(net.minecraft.world.item.Items.GOLDEN_HELMET);
+			var quests = com.sbrat.feature.crimson.FactionQuests.parse(java.util.List.of("Area: Crimson Isle", "Faction Quests:",
+					" ✔ Kill Ashfang", " ✖ Catch Lava Horse x2", "", " ✖ Not a quest"));
+			return gold != null && gold[0] == 80 && com.sbrat.feature.events.Carnival.zombieType(net.minecraft.world.item.Items.STONE) == null
+					&& quests.size() == 2 && quests.get(0).done() && quests.get(1).amount() == 2 && !quests.get(1).done()
+					&& quests.get(1).name().equals("Catch Lava Horse");
+		});
+		check("museum and anvil", () -> {
+			var data = com.sbrat.feature.item.Museum.parse("{\"sets_to_items\":{\"SUPERIOR_DRAGON_ARMOR\":[\"SUPERIOR_DRAGON_HELMET\",\"SUPERIOR_DRAGON_BOOTS\"],"
+					+ "\"FARM_SUIT\":[\"FARM_SUIT_HELMET\"]},\"set_exceptions\":{}}");
+			boolean museum = com.sbrat.feature.item.Museum.setId("Superior Dragon Armor", data).equals("SUPERIOR_DRAGON_ARMOR")
+					&& com.sbrat.feature.item.Museum.setId("Farm Suit", data).equals("FARM_SUIT")
+					&& com.sbrat.feature.item.Museum.setId("Nonsense", data).isEmpty()
+					&& data.pieceToSet().get("SUPERIOR_DRAGON_BOOTS").equals("SUPERIOR_DRAGON_ARMOR")
+					&& com.sbrat.feature.item.Museum.validSlot(10) && com.sbrat.feature.item.Museum.validSlot(43)
+					&& !com.sbrat.feature.item.Museum.validSlot(9) && !com.sbrat.feature.item.Museum.validSlot(44)
+					&& com.sbrat.feature.item.Museum.isMuseum("Museum ➜ Weapons") && !com.sbrat.feature.item.Museum.isMuseum("Bob's Museum");
+			String a = com.sbrat.feature.solver.MoreMenus.Anvil.combineKey("ENCHANTED_BOOK", java.util.Map.of("sharpness", 5));
+			boolean anvil = a.equals(com.sbrat.feature.solver.MoreMenus.Anvil.combineKey("ENCHANTED_BOOK", java.util.Map.of("sharpness", 5)))
+					&& !a.equals(com.sbrat.feature.solver.MoreMenus.Anvil.combineKey("ENCHANTED_BOOK", java.util.Map.of("sharpness", 4)))
+					&& com.sbrat.feature.solver.MoreMenus.Anvil.combineKey("HYPERION", java.util.Map.of()).equals("HYPERION");
+			return museum && anvil;
+		});
+		check("recipe browser search", () -> {
+			java.util.function.BiFunction<String, String, com.sbrat.data.ItemRepo.Info> info = (id, name) ->
+					new com.sbrat.data.ItemRepo.Info(id, name, "COMMON", 0, "", "STONE", 0, "", "", "", false);
+			var found = com.sbrat.feature.item.RecipeBrowserScreen.search(java.util.List.of(info.apply("ENCHANTED_DIAMOND", "Enchanted Diamond"),
+					info.apply("DIAMOND", "Diamond"), info.apply("STONE", "Stone")), "dia");
+			return found.equals(java.util.List.of("DIAMOND", "ENCHANTED_DIAMOND"));
+		});
 		check("diana next-burrow guess", () -> {
 			double[] hit = com.sbrat.feature.events.Burrows.intersect(0, 0, 1, 0, 5, -5, 0, 1);
 			return hit != null && Math.abs(hit[0] - 5) < 1e-9 && Math.abs(hit[1]) < 1e-9
@@ -1021,7 +1074,7 @@ public final class SelfTest {
 					"net.minecraft.client.player.LocalPlayer", "net.minecraft.client.renderer.entity.ArmorStandRenderer",
 					"net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen", "net.minecraft.client.gui.screens.inventory.AbstractContainerScreen",
 					"net.minecraft.client.gui.components.ChatComponent", "net.minecraft.world.entity.Entity", "net.minecraft.client.gui.Hud",
-					"net.minecraft.client.gui.components.PlayerTabOverlay"}) {
+					"net.minecraft.client.gui.components.PlayerTabOverlay", "net.minecraft.client.multiplayer.ClientLevel"}) {
 				try {
 					Class.forName(c, true, SelfTest.class.getClassLoader());
 				} catch (ClassNotFoundException e) {

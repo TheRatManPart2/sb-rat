@@ -68,6 +68,9 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 - **Storage overlay** (`/sbr storage`): every backpack and ender chest page you've opened, on one screen, with search.
 - **Craft cost** on Shift and `/sbr recipe <item>`: what the ingredients cost, and whether crafting beats buying.
 - **Accessory helper** (`/sbr accessories`): the cheapest accessories you're still missing.
+- **Recipe browser** (`/sbr recipes`): search any item, see its recipe and what it costs, click through ingredients.
+- **Museum helper:** "Not in your museum yet" on items you haven't donated, and `/sbr museum` for the cheapest.
+- **Anvil helper:** items in your inventory that combine with the one in the anvil light up.
 
 **Waypoints & maps**
 - Chat coordinates become a list you manage (`/sbr waypoints`): pick which chats count, keywords, hide / keep /
@@ -101,7 +104,7 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 - **Slayer HUD:** quest, progress, kill times, bosses/XP per hour, XP to next level. Boss spawn and
   miniboss alerts, your boss outlined, and boss mechanics (Voidgloom beacons, Inferno attunement, Bloodfiend).
 - **Fishing:** rare sea creature alerts, double hook, **"You caught 2× Raw Salmon"** after each catch, and a
-  tracker HUD (catches, rare-creature timers, trophy fish).
+  tracker HUD (catches, rare-creature timers, trophy fish, your bait), and a warning when your bait changes or runs out.
 - **Garden:** blocks per second, crops per minute, crop milestone ETA, pest outlines and alerts, and visitor cost per copper.
 - **Foraging HUD:** trees felled, trees per hour, last sweep.
 - **Hunting:** huntable creatures glow in their own color, a HUD with distance and shard prices, a lasso reel
@@ -109,7 +112,12 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 
 **Crimson Isle & Kuudra**
 - Supply / fuel spots, ballista build spots, safe and pearl spots, and a danger warning.
-- Miniboss timers (how long ago each went down) and the Dojo Discipline glow.
+- Miniboss timers (how long ago each went down) and your faction quests on the HUD.
+- **Dojo:** a helper for every test (Force, Stamina, Mastery, Discipline, Swiftness, Control, Tenacity).
+- Thunder sparks boxed so you don't lose them in the lava.
+
+**Carnival**
+- Zombie Shootout zombies glow by points with a timer over each, the lit lamp is boxed, and the yellow fish glow in Catch a Fish.
 
 **Diana**
 - Burrow waypoints, a **next-burrow guess** from your spade's echo and the dust trail, tracker and Inquisitor alert.
@@ -134,7 +142,9 @@ Every `/sbr` command also works as `/sbrat`. `/sbr help` lists them in game.
 | `/sbr waypoint add/remove/clear/list` | Waypoints on this island |
 | `/sbr hunting` | Hunting guide: creatures, where, shard prices |
 | `/sbr storage` | Every backpack and ender chest page on one screen |
+| `/sbr recipes [search]` | Browse every item's recipe and what it costs |
 | `/sbr recipe <item>` | Recipe with ingredient prices |
+| `/sbr museum [reset]` | Cheapest museum donations you're missing |
 | `/sbr accessories [reset]` | Cheapest accessories you're missing |
 | `/sbr souls [on/off/markall/reset]` | Fairy soul finder and souls found on this island |
 | `/sbr price <item>` | Bazaar, lowest BIN and NPC price |

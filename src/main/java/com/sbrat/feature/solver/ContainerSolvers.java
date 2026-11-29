@@ -31,7 +31,7 @@ public final class ContainerSolvers {
 			new Terminals.SameColor(), new Terminals.Melody(),
 			new DungeonChests.Croesus(), new DungeonChests.RewardChest(),
 			new MarketMenus.BazaarOrders(), new MarketMenus.Auctions(),
-			new MoreMenus.ChocolateFactory(), new MoreMenus.CropMilestones(),
+			new MoreMenus.ChocolateFactory(), new MoreMenus.CropMilestones(), new MoreMenus.Anvil(), new MoreMenus.MuseumPages(),
 			new FossilSolver());
 
 	private static ContainerSolver active;
@@ -108,7 +108,7 @@ public final class ContainerSolvers {
 
 	private static ContainerSolver.Board board(AbstractContainerScreen<?> screen) {
 		AbstractContainerMenu menu = screen.getMenu();
-		return new ContainerSolver.Board(containerSize(menu), i -> ContainerSolver.Cell.of(menu.slots.get(i).getItem()));
+		return new ContainerSolver.Board(containerSize(menu), menu.slots.size(), i -> ContainerSolver.Cell.of(menu.slots.get(i).getItem()));
 	}
 
 	/** How many of a menu's slots belong to the menu itself (they come before your inventory). */
@@ -149,7 +149,7 @@ public final class ContainerSolvers {
 			g.item(e.getValue(), x, y);
 		}
 		for (Map.Entry<Integer, ContainerSolver.Mark> e : out.marks.entrySet()) {
-			if (e.getKey() < 0 || e.getKey() >= size) continue;
+			if (e.getKey() < 0 || e.getKey() >= menu.slots.size()) continue; // marks may go on your inventory too
 			Slot slot = menu.slots.get(e.getKey());
 			int x = acc.sbrat$left() + slot.x, y = acc.sbrat$top() + slot.y;
 			int c = e.getValue().color();

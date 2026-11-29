@@ -127,11 +127,27 @@ public abstract class ContainerSolver {
 	/** The open menu's own slots (not your inventory), by slot number. */
 	public static final class Board {
 		private final IntFunction<Cell> get;
-		private final int size;
+		private final int size, total;
 
 		public Board(int size, IntFunction<Cell> get) {
+			this(size, size, get);
+		}
+
+		/** A board that can also read your inventory's slots (`size` .. `total`-1) after the menu's own. */
+		public Board(int size, int total, IntFunction<Cell> get) {
 			this.size = size;
+			this.total = Math.max(size, total);
 			this.get = get;
+		}
+
+		/** Every slot on screen, including your inventory below the menu. */
+		public int total() { return total; }
+
+		/** Any slot on screen, including your inventory (`size` and up); marks can go on these too. */
+		public Cell any(int slot) {
+			if (slot < 0 || slot >= total) return Cell.EMPTY;
+			Cell c = get.apply(slot);
+			return c == null ? Cell.EMPTY : c;
 		}
 
 		public static Board of(List<Cell> cells) {

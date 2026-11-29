@@ -123,6 +123,11 @@ public final class Commands {
 				.then(literal("storage").executes(c -> ok(() -> openLater(com.sbrat.feature.item.StorageOverlayScreen::new))))
 				.then(literal("accessories").executes(c -> ok(com.sbrat.feature.item.Accessories::show))
 						.then(literal("reset").executes(c -> ok(com.sbrat.feature.item.Accessories::reset))))
+				.then(literal("museum").executes(c -> ok(com.sbrat.feature.item.Museum::show))
+						.then(literal("reset").executes(c -> ok(com.sbrat.feature.item.Museum::reset))))
+				.then(literal("recipes").executes(c -> ok(() -> openLater(p -> new com.sbrat.feature.item.RecipeBrowserScreen(p, ""))))
+						.then(argument("search", StringArgumentType.greedyString())
+								.executes(c -> ok(() -> openLater(p -> new com.sbrat.feature.item.RecipeBrowserScreen(p, StringArgumentType.getString(c, "search")))))))
 				.then(literal("recipe").then(argument("item", StringArgumentType.greedyString())
 						.executes(c -> ok(() -> com.sbrat.feature.item.CraftCost.show(StringArgumentType.getString(c, "item"))))))
 				.then(literal("souls")
@@ -202,8 +207,10 @@ public final class Commands {
 				"/sbr souls [on|off|markall|reset] - fairy soul finder on this island",
 				"/sbr hunting - what you can hunt, where, and shard prices",
 				"/sbr storage - every backpack and ender chest page on one screen",
+				"/sbr recipes [search] - browse every item's recipe and what it costs",
 				"/sbr recipe <item> - an item's recipe with ingredient prices",
 				"/sbr accessories [reset] - the cheapest accessories you're missing",
+				"/sbr museum [reset] - the cheapest museum donations you're missing",
 				"/sbr price <item> · /sbr bzflips [count]",
 				"/sbr mayor · /sbr calendar · /sbr sendcoords [party]",
 				"/sbr update · /sbr refresh · /sbr reload · /sbr debug",

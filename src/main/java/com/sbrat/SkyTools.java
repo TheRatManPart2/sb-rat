@@ -112,6 +112,10 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.item.CraftCost.init();
 		com.sbrat.feature.item.Accessories.init();
 		com.sbrat.feature.crimson.Minibosses.init();
+		com.sbrat.feature.crimson.FactionQuests.init();
+		com.sbrat.feature.crimson.Dojo.init();
+		com.sbrat.feature.events.Carnival.init();
+		com.sbrat.feature.item.Museum.init();
 
 		// Solvers (highlight only — you still click everything yourself)
 		com.sbrat.feature.solver.ContainerSolvers.init();
@@ -186,6 +190,9 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("market autofill", () -> com.sbrat.feature.misc.MarketCommands.tick(mc));
 		tickSafely("powder", () -> com.sbrat.feature.mining.PowderTracker.tick(mc));
 		tickSafely("mob highlights", () -> com.sbrat.feature.combat.MobHighlights.tick(mc));
+		tickSafely("dojo", () -> com.sbrat.feature.crimson.Dojo.tick(mc));
+		tickSafely("carnival", () -> com.sbrat.feature.events.Carnival.tick(mc));
+		tickSafely("bait", () -> com.sbrat.feature.fishing.Bait.tick(mc));
 		tickSafely("wishing compass", () -> com.sbrat.feature.mining.WishingCompass.tick(mc));
 		tickSafely("titanium glow", () -> com.sbrat.feature.mining.TitaniumGlow.tick(mc));
 		tickSafely("previous servers", () -> com.sbrat.feature.misc.PreviousServers.tick(mc));

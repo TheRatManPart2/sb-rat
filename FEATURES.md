@@ -133,18 +133,19 @@ Needs your own Hypixel API key (see the README). A public release would need a b
 | `/tip all` every 15 minutes, hide replies | Autotip | ✅ |
 | Tipping other Autotip users via autotip.pro | Autotip | ⛔ needs your Minecraft session to log in to their server |
 
-## Area-specific (big; next waves)
+## Area-specific
 
-| Area | Examples | Status |
+| Area | What SB-Rat has | Status |
 |---|---|---|
-| Dungeons | puzzle solvers, map, secret waypoints, score, Croesus profit, spirit leap overlay, terminal highlights, starred mob glow | 🔜 |
-| Slayers | boss HUD, spawn alerts, kill timer, RNG meter, blaze attunement, Voidgloom beacons | 🔜 |
-| Mining | ✅ commission tracker + done alert, commission-area / Emissary / Glacite gemstone waypoints, pickaxe ability cooldown · 🔜 HOTM helpers, fossil solver, metal detector, mineshaft corpses, powder tracker | ✅ / 🔜 |
-| Garden / farming | visitor helper, pests, crop milestones, farming HUD (crops/min, coins/h), contests, composter | 🔜 |
-| Fishing | trophy fish tracker, sea creature tracker/alerts, hotspots, lava replacement | 🔜 |
-| Rift, Kuudra, Crimson Isle, Foraging/Galatea, Hunting | waypoints, highlighters, timers, trackers | 🔜 |
-| Events | Diana burrow guesser, Hoppity/Chocolate Factory, Jerry, Carnival, Spooky | 🔜 |
-| Trackers | slayer/Diana/pest/ghost/powder profit trackers | 🔜 |
+| Dungeons | map, door highlights, starred mob outlines, every puzzle, F7 terminals and devices, Livid finder, blood alerts, score estimate + S/S+ alerts, death counter, Croesus / chest profit | ✅ · 🔜 secret waypoints (needs a room database) |
+| Slayers | quest HUD, spawn / miniboss alerts, boss outline, kill times, XP/h, RNG meter, boss mechanics (Voidgloom beacons + laser, Inferno attunement, Bloodfiend) | ✅ |
+| Mining | commissions, waypoints, Crystal Hollows map, powder tracker, Puzzler, Fetchur, fossil solver, metal detector, wishing compass, corpse glow, titanium glow, mining alerts | ✅ |
+| Garden / farming | farming HUD (BPS, crops/min, milestone ETA), pests, visitor cost + alert, Jacob's contests, crop milestone numbers | ✅ |
+| Fishing | rare creature alerts, tracker, trophy fish, hotspots, "You caught …", bait warnings, Thunder sparks | ✅ |
+| Crimson Isle & Kuudra | Kuudra waypoints + danger warning, miniboss timers, faction quests HUD, every Dojo test | ✅ |
+| Rift, Foraging, Hunting | Enigma Souls, effigies, foraging HUD, hunted creature glow, hunting HUD + guide, lasso alert, shard tracker | ✅ · 🔜 shard fusion helper |
+| Events | Diana burrows + next-burrow guess + tracker, Chocolate Factory, Jerry's Workshop, Carnival (Zombie Shootout, Catch a Fish) | ✅ · 🔜 Fruit Digging solver |
+| Items | storage overlay, recipe browser + craft cost, accessory / museum / anvil helpers | ✅ |
 | Fun & cosmetics | animal players, gambling animations, transparent armor, mob icons | 🔜 |
 
 ## ⛔ Won't do

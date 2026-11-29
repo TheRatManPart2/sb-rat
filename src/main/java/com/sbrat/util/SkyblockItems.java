@@ -43,6 +43,31 @@ public final class SkyblockItems {
 		return customData(stack).getStringOr("uuid", "");
 	}
 
+	private static final java.util.regex.Pattern TEXTURE_URL = java.util.regex.Pattern.compile("texture/([0-9a-fA-F]+)");
+
+	/** The skin hash of a player head ("7b3328d3…" from its textures URL), or "" — used to recognise special heads. */
+	public static String headTexture(ItemStack stack) {
+		if (stack == null || stack.isEmpty()) return "";
+		net.minecraft.world.item.component.ResolvableProfile p = stack.get(DataComponents.PROFILE);
+		if (p == null) return "";
+		for (com.mojang.authlib.properties.Property prop : p.partialProfile().properties().get("textures")) {
+			String hash = textureHash(prop.value());
+			if (!hash.isEmpty()) return hash;
+		}
+		return "";
+	}
+
+	/** The skin hash inside a base64 "textures" value, or "". Public for the self-test. */
+	public static String textureHash(String base64) {
+		try {
+			String json = new String(java.util.Base64.getDecoder().decode(base64.trim()), java.nio.charset.StandardCharsets.UTF_8);
+			java.util.regex.Matcher m = TEXTURE_URL.matcher(json);
+			return m.find() ? m.group(1).toLowerCase(Locale.ROOT) : "";
+		} catch (IllegalArgumentException e) {
+			return "";
+		}
+	}
+
 	public static String name(ItemStack stack) {
 		return stack == null || stack.isEmpty() ? "" : Text.strip(stack.getHoverName());
 	}

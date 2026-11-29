@@ -167,6 +167,23 @@ public final class LegacyItems {
 		return stack;
 	}
 
+	/** A display stack for a SkyBlock item id (icon, name, head skin, model) from the item list. Main thread only. */
+	public static ItemStack icon(String id) {
+		CompoundTag extra = new CompoundTag();
+		extra.putString("id", id);
+		CompoundTag tag = new CompoundTag();
+		tag.put("ExtraAttributes", extra);
+		CompoundTag legacy = new CompoundTag();
+		legacy.putString("id", "minecraft:stone");
+		legacy.put("tag", tag);
+		try {
+			ItemStack s = toStack(legacy);
+			return s.isEmpty() ? new ItemStack(Items.PAPER) : s;
+		} catch (RuntimeException e) {
+			return new ItemStack(Items.PAPER); // e.g. before a world has loaded
+		}
+	}
+
 	public static Component legacyText(String text) {
 		return Component.literal(text).withStyle(s -> s.withItalic(false).withColor(ChatFormatting.WHITE));
 	}

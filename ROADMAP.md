@@ -15,8 +15,9 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] 24 h price trend in auction details
 - [x] Quick-nav tabs · sign calculator
 - [x] Storage preview (hover a page in /storage) · storage overlay (`/sbr storage`, every page on one screen, with search)
-- [x] Craft cost on Shift + `/sbr recipe <item>` (recipes from the NEU repo)
+- [x] Craft cost on Shift + `/sbr recipe <item>` + recipe browser (`/sbr recipes`; recipes from the NEU repo)
 - [x] Accessory helper (`/sbr accessories`: the cheapest accessories you're missing)
+- [x] Museum helper (not-donated tooltips, finished categories, `/sbr museum`) · anvil combine helper
 - [x] Drop protection (valuable items need Alt)
 
 ## HUD & general
@@ -47,7 +48,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 
 ## Fishing
 - [x] Rare sea creature alerts, double hook, "You caught …", tracker, trophy counts, bite alert, bobber timer
-- [x] Sea creatures alive nearby (cap) · hotspot rings
+- [x] Sea creatures alive nearby (cap) · hotspot rings · bait change / no bait warnings · Thunder sparks
 
 ## Foraging & hunting
 - [x] Foraging HUD, hunted creature glow, hunting HUD, lasso alert, /sbr hunting guide · shard tracker
@@ -56,15 +57,15 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Jerry's Workshop (sea creature popup, frozen treasure, gifts), fairy souls, experiments
 - [x] Diana tracker, Inquisitor alert, Griffin burrow waypoints + next-burrow guess
 - [x] Chocolate factory best upgrade + stray rabbits · Rift Enigma Souls + effigies
-- [x] Kuudra waypoints + danger warning · Crimson miniboss timers · Dojo Discipline glow
+- [x] Kuudra waypoints + danger warning · Crimson miniboss timers · faction quests HUD
+- [x] Dojo: every test (Force, Stamina, Mastery, Discipline, Swiftness, Control, Tenacity)
+- [x] Carnival: Zombie Shootout (zombies by points, lamp timer), Catch a Fish
 
 ## Not done yet
-Each of these needs data or a test plan SB-Rat doesn't have yet:
-- Museum donation helper (needs Hypixel's museum item list and a way to read what you've donated).
-- Dungeon secret waypoints (needs a database of every room's secrets to recognise each room).
-- A recipe browsing screen (craft cost and `/sbr recipe` are in; a full NEU-style browser isn't).
-- Attribute fusion helper, anvil helper, Carnival games, Crimson Isle reputation, the other Dojo tests,
-  Thunder spark and bait warnings.
+Each of these needs data SB-Rat doesn't have yet:
+- Dungeon secret waypoints (needs a database of every room's blocks and secrets to recognise each room).
+- Attribute shard fusion helper (needs the fusion recipe list).
+- Carnival Fruit Digging solver (needs the full set of dig rules).
 
 ## Won't do
 - Anything that clicks, moves or fights for you (macros, auto-solvers that click).

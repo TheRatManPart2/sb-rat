@@ -306,6 +306,8 @@ public final class Fishing extends HudWidget {
 		List<Component> out = build(seaCreatures, sessionStart == 0 ? 0 : System.currentTimeMillis() - sessionStart, doubleHooks, lastRareAt, sinceRare, trophies);
 		if (alive > 0) out.add(1, Component.literal("Alive nearby: ").withStyle(ChatFormatting.GRAY)
 				.append(Component.literal(String.valueOf(alive)).withStyle(alive >= 20 ? ChatFormatting.RED : ChatFormatting.WHITE)));
+		Component bait = Bait.hudLine();
+		if (bait != null) out.add(1, bait);
 		return out;
 	}
 
