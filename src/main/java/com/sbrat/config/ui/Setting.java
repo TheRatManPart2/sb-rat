@@ -56,6 +56,63 @@ public abstract class Setting {
 		@Override public void reset() { set(def); }
 	}
 
+	/** One of a few named options: click for the next one, right-click to reset. */
+	public static final class Choice extends Setting {
+		public final java.util.List<String> options;
+		private final Function<SkyToolsConfig, String> getter;
+		private final BiConsumer<SkyToolsConfig, String> setter;
+		private final String def;
+
+		Choice(String name, String description, java.util.List<String> options, Function<SkyToolsConfig, String> getter, BiConsumer<SkyToolsConfig, String> setter) {
+			super(name, description);
+			this.options = options;
+			this.getter = getter;
+			this.setter = setter;
+			this.def = getter.apply(DEFAULTS);
+		}
+
+		public String get() { return getter.apply(SkyToolsConfig.get()); }
+		public void set(String v) { setter.accept(SkyToolsConfig.get(), v); }
+
+		public void next() {
+			int i = options.indexOf(get());
+			set(options.get((i + 1) % options.size()));
+		}
+
+		@Override public boolean modified() { return !get().equals(def); }
+		@Override public void reset() { set(def); }
+	}
+
+	/** A color: click to step through the palette, right-click to reset. */
+	public static final class Color extends Setting {
+		public static final int[] PALETTE = {0xFF5555, 0xFF3355, 0xFFAA00, 0xFFFF55, 0x55FF55, 0x00AA00, 0x55FFFF, 0x00AAAA,
+				0x5555FF, 0xB04DFF, 0xFF55FF, 0xFF77E0, 0xFFFFFF, 0xAAAAAA, 0x555555, 0x111111};
+		private final java.util.function.ToIntFunction<SkyToolsConfig> getter;
+		private final java.util.function.ObjIntConsumer<SkyToolsConfig> setter;
+		private final int def;
+
+		Color(String name, String description, java.util.function.ToIntFunction<SkyToolsConfig> getter, java.util.function.ObjIntConsumer<SkyToolsConfig> setter) {
+			super(name, description);
+			this.getter = getter;
+			this.setter = setter;
+			this.def = getter.applyAsInt(DEFAULTS);
+		}
+
+		public int get() { return getter.applyAsInt(SkyToolsConfig.get()) & 0xFFFFFF; }
+		public void set(int v) { setter.accept(SkyToolsConfig.get(), v & 0xFFFFFF); }
+
+		/** The next palette color after the current one. */
+		public void next() {
+			int now = get();
+			int i = 0;
+			while (i < PALETTE.length && PALETTE[i] != now) i++;
+			set(PALETTE[(i + 1) % PALETTE.length]);
+		}
+
+		@Override public boolean modified() { return get() != (def & 0xFFFFFF); }
+		@Override public void reset() { set(def); }
+	}
+
 	public static final class Slider extends Setting {
 		public final int min, max, step;
 		private final ToIntFunction<SkyToolsConfig> getter;

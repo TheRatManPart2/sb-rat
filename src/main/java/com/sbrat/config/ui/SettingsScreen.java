@@ -164,8 +164,8 @@ public final class SettingsScreen extends Screen {
 			int found = 0;
 			List<Row> results = new ArrayList<>();
 			int ry = y + 32;
-			for (int ci = 1; ci < categories.size(); ci++) { // skip General: its quick switches repeat other rows
-				Category c = categories.get(ci);
+			for (Category c : categories) {
+				if (c.name().equals("General")) continue; // its quick switches repeat other rows
 				for (Section sec : c.sections()) {
 					boolean secMatch = sec.title().toLowerCase(Locale.ROOT).contains(q);
 					List<Setting> hits = new ArrayList<>();
@@ -398,6 +398,14 @@ public final class SettingsScreen extends Screen {
 			pill(g, right - controlW, ry + 2, controlW, rh - 4, label, hov && mx >= right - controlW);
 		} else if (s instanceof Action act) {
 			pill(g, right - controlW, ry + 2, controlW, rh - 4, act.button, hov && mx >= right - controlW);
+		} else if (s instanceof Setting.Choice ch) {
+			pill(g, right - controlW, ry + 2, controlW, rh - 4, ch.get(), hov && mx >= right - controlW);
+		} else if (s instanceof Setting.Color col) {
+			int sw = 22, sh = 11, sx = right - sw, sy = ry + (rh - sh) / 2;
+			g.fill(sx, sy, sx + sw, sy + sh, 0xFF000000 | col.get());
+			Theme.outline(g, sx, sy, sw, sh, hov ? 0xCCFFFFFF : 0x50FFFFFF);
+			String hex = String.format("#%06X", col.get());
+			g.text(font, hex, sx - 6 - font.width(hex), ty, hov ? Theme.TEXT : Theme.MUTED, false);
 		}
 		if (faded) g.fill(rx - 5, ry, rx + rw + 5, ry + rh - 1, 0x40111118);
 	}
@@ -411,6 +419,12 @@ public final class SettingsScreen extends Screen {
 		if (s instanceof Slider sl) return sliderTrackWidth() + 6 + font.width(sl.display());
 		if (s instanceof StringList l) return font.width("Edit · " + l.get().size()) + 14;
 		if (s instanceof Action a) return Math.max(40, font.width(a.button) + 16);
+		if (s instanceof Setting.Color) return 28 + font.width("#000000");
+		if (s instanceof Setting.Choice ch) {
+			int w = 40;
+			for (String o : ch.options) w = Math.max(w, font.width(o) + 16);
+			return w;
+		}
 		return 0;
 	}
 
@@ -522,6 +536,14 @@ public final class SettingsScreen extends Screen {
 					click();
 					SkyToolsConfig.save();
 					a.run(this);
+				} else if (s instanceof Setting.Choice ch) {
+					ch.next();
+					SkyToolsConfig.save();
+					click();
+				} else if (s instanceof Setting.Color col) {
+					col.next();
+					SkyToolsConfig.save();
+					click();
 				}
 				return true;
 			}

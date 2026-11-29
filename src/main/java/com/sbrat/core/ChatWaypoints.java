@@ -14,7 +14,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Coordinates posted in chat, kept as a list you can manage in /sbr waypoints.
+ * Coordinates posted in chat, kept as a list you can manage in Tools › Waypoints.
  *
  * Smart bits: only from the chats you pick (all chat / party / guild / co-op / private), optionally only
  * when the message mentions one of your keywords; the same spot posted twice updates one entry instead

@@ -17,7 +17,7 @@ import java.util.Map;
 
 /**
  * Craft cost: with Shift, a craftable item's tooltip shows what its ingredients cost and whether crafting beats
- * buying. /sbr recipe <item> lists the recipe in chat with each ingredient's price.
+ * buying. Tools › Recipes shows every recipe.
  */
 public final class CraftCost {
 	private CraftCost() {}
@@ -47,27 +47,5 @@ public final class CraftCost {
 					.withStyle(diff > 0 ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY));
 		}
 		return out;
-	}
-
-	/** /sbr recipe <item name>: the recipe in chat with prices. */
-	public static void show(String name) {
-		String id = ItemRepo.idByName(name.trim());
-		if (id.isEmpty()) id = name.trim().toUpperCase(java.util.Locale.ROOT).replace(' ', '_');
-		Map<String, Integer> recipe = Recipes.get(id);
-		if (recipe == null) {
-			Notify.chat(Component.literal("Looking up the recipe… run it again in a second.").withStyle(ChatFormatting.GRAY));
-			return;
-		}
-		if (recipe.isEmpty()) {
-			Notify.chat(Component.literal(ItemRepo.displayName(id) + " has no crafting recipe.").withStyle(ChatFormatting.YELLOW));
-			return;
-		}
-		Notify.chat(Component.literal("Recipe: ").withStyle(ChatFormatting.GRAY).append(Component.literal(ItemRepo.displayName(id)).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)));
-		for (Map.Entry<String, Integer> e : recipe.entrySet()) {
-			double each = Recipes.buyPrice(e.getKey());
-			Notify.chat(Component.literal("  " + e.getValue() + "× " + ItemRepo.displayName(e.getKey())).withStyle(ChatFormatting.WHITE)
-					.append(Component.literal(Double.isNaN(each) ? "  no price" : "  " + Numbers.coins(each * e.getValue())).withStyle(ChatFormatting.GOLD)));
-		}
-		Notify.chat(line(Recipes.cost(recipe), Prices.value(id)));
 	}
 }

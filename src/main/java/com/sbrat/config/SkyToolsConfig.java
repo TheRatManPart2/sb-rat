@@ -41,6 +41,7 @@ public final class SkyToolsConfig {
 	public Rift rift = new Rift();
 	public Crimson crimson = new Crimson();
 	public FairySouls fairySouls = new FairySouls();
+	public Look look = new Look();
 	public ProfileViewer profileViewer = new ProfileViewer();
 	public Map<String, HudPos> hudPositions = new HashMap<>();
 	/** Per-widget HUD scale (widget id -> 0.5..2.0). */
@@ -80,7 +81,7 @@ public final class SkyToolsConfig {
 		public boolean rareDropAlert = true;
 		public boolean rareDropSound = true;
 		public boolean serverRestartAlert = true;
-		/** Coordinates posted in chat become waypoints (listed in /sbr waypoints). */
+		/** Coordinates posted in chat become waypoints (listed in Tools › Waypoints). */
 		public boolean coordsToWaypoint = true;
 		public int coordsWaypointSeconds = 180;
 		/** Which chats chat waypoints may come from. */
@@ -119,7 +120,7 @@ public final class SkyToolsConfig {
 		/** Tabs under every inventory that run menu commands. */
 		public boolean quickNav = true;
 		public List<String> quickNavTabs = new ArrayList<>(com.sbrat.feature.item.QuickNav.DEFAULTS);
-		/** Accessories seen in your Accessory Bag (for /sbr accessories). */
+		/** Accessories seen in your Accessory Bag (for Tools › Missing accessories). */
 		public List<String> ownedAccessories = new ArrayList<>();
 		/** Shift: what a craftable item's ingredients cost, and whether crafting beats buying. */
 		public boolean craftCost = true;
@@ -129,6 +130,11 @@ public final class SkyToolsConfig {
 		public boolean museumTooltip = true;
 		/** Museum items / set ids seen as not donated (grey dye). */
 		public List<String> museumMissing = new ArrayList<>();
+		/** Item customisation (only you see it): on/off, and each customised item by its SkyBlock uuid. */
+		public boolean customise = true;
+		/** Builder's Wand / Ruler / Infinidirt Wand: show where blocks will go (island and Garden). */
+		public boolean placementPreview = true;
+		public java.util.Map<String, ItemLook> looks = new java.util.HashMap<>();
 		/** On a bazaar product page: how much more a sell offer gets for what you carry. */
 		public boolean bazaarSellHint = true;
 		/** Hover a backpack / ender chest page in /storage to see what's in it. */
@@ -478,6 +484,36 @@ public final class SkyToolsConfig {
 		}
 	}
 
+	/** SB-Rat's theme and the colors of its highlights (0xRRGGBB). */
+	public static final class Look {
+		public String theme = "Original";
+		public int starredMobs = 0xFFAA00;
+		public int witherDoor = 0x111111;
+		public int bloodDoor = 0xFF2222;
+		public int etherwarp = 0xB04DFF;
+		public int etherwarpBlocked = 0xFF3333;
+		public int fairySouls = 0xFF77E0;
+		public int pests = 0xFF5555;
+		public int slayerBoss = 0xFF3355;
+		public int placement = 0x55FFFF;
+	}
+
+	/** How one of your items looks to you: "" / -1 = unchanged. */
+	public static final class ItemLook {
+		public String name = "";
+		/** Any item id ("diamond_sword") to draw this item as. */
+		public String model = "";
+		public int dye = -1;
+		public String trimPattern = "";
+		public String trimMaterial = "";
+		/** "", "on" or "off". */
+		public String glint = "";
+
+		public boolean isEmpty() {
+			return name.isEmpty() && model.isEmpty() && dye < 0 && trimPattern.isEmpty() && glint.isEmpty();
+		}
+	}
+
 	public static final class Waypoint {
 		public String name;
 		public int x, y, z;
@@ -543,7 +579,10 @@ public final class SkyToolsConfig {
 		if (crimson == null) crimson = d.crimson;
 		if (rift.foundEnigma == null) rift.foundEnigma = new ArrayList<>();
 		if (items.museumMissing == null) items.museumMissing = new ArrayList<>();
+		if (items.looks == null) items.looks = new java.util.HashMap<>();
 		if (fairySouls == null) fairySouls = d.fairySouls;
+		if (look == null) look = d.look;
+		if (look.theme == null) look.theme = "Original";
 		if (fairySouls.found == null) fairySouls.found = new HashMap<>();
 		if (mining.commissionRequirements == null) mining.commissionRequirements = new HashMap<>();
 		if (profileViewer == null) profileViewer = d.profileViewer;
@@ -567,7 +606,7 @@ public final class SkyToolsConfig {
 			configVersion = 3;
 		}
 		if (configVersion < 4) {
-			// 0.8.0: the fairy soul finder is now off by default (turn it on in Settings › Islands or /sbr souls).
+			// 0.8.0: the fairy soul finder is now off by default (turn it on in Settings › Islands or Settings › Islands).
 			fairySouls.enabled = false;
 			configVersion = 4;
 		}

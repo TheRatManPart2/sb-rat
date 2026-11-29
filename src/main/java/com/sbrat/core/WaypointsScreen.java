@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * /sbr waypoints — manage waypoints.
+ * Tools › Waypoints — manage waypoints.
  * Chat tab: everything people posted in chat; pick which chats count and (optionally) keywords a message
  * must mention; click a row to hide/show it, ★ to keep it, ✕ to delete it.
  * Saved tab: your own waypoints on this island; add one at your position or at typed coordinates.

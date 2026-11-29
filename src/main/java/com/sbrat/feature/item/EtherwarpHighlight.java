@@ -23,8 +23,6 @@ import net.minecraft.world.phys.Vec3;
  * you can't (no room to stand on top, or nothing in range).
  */
 public final class EtherwarpHighlight {
-	public static final int VALID = 0xB04DFF;
-	public static final int INVALID = 0xFF3333;
 	private static final int BASE_RANGE = 57;
 
 	private EtherwarpHighlight() {}
@@ -54,7 +52,8 @@ public final class EtherwarpHighlight {
 		BlockHitResult hit = mc.level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, p));
 		if (hit.getType() != HitResult.Type.BLOCK) return; // nothing in range: nothing to show
 		BlockPos target = hit.getBlockPos();
-		int color = canLand(mc.level, target) ? VALID : INVALID;
+		var look = com.sbrat.config.SkyToolsConfig.get().look;
+		int color = canLand(mc.level, target) ? look.etherwarp : look.etherwarpBlocked;
 		var box = Gizmos.cuboid(target, GizmoStyle.strokeAndFill(0xFF000000 | color, 2.5f, 0x55000000 | color));
 		box.setAlwaysOnTop();
 	}

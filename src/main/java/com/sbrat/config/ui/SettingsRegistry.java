@@ -40,16 +40,49 @@ public final class SettingsRegistry {
 	private static List<Category> build() {
 		List<Category> out = new ArrayList<>();
 
-		out.add(cat("General", "⌂", "Welcome to SB-Rat. Quick switches for the most-used features.",
-				sec("Get started", "",
-						new Info("Turn features on and off here. Hover a row to see what it does; right-click to reset it."),
-						new Info("Type anywhere to search. Commands: /sbr help · Move HUD boxes: /sbr hud"),
-						new Action("HUD layout", "Drag boxes to move them, scroll over a box to resize it.", "Edit",
-								s -> Minecraft.getInstance().setScreenAndShow(new HudEditorScreen(s))),
+		out.add(cat("Tools", "☰", "SB-Rat's screens and lists. Lists show in chat.",
+				sec("Screens", "",
+						open("HUD layout", "Drag boxes to move them, scroll over a box to resize it (/sbr hud).", "Edit", HudEditorScreen::new),
+						open("Storage", "Every backpack and ender chest page you've opened this session, on one screen, with search.", "Open",
+								com.sbrat.feature.item.StorageOverlayScreen::new),
+						open("Recipes", "Search any item's recipe and what it costs; click an ingredient to see its recipe.", "Open",
+								p -> new com.sbrat.feature.item.RecipeBrowserScreen(p, "")),
+						open("Waypoints", "Your chat and saved waypoints: hide, keep, delete or add your own.", "Open", WaypointsScreen::new),
+						open("Party Panel", "Your party: transfer, promote, kick, warp, invite (also P or /sbr party).", "Open",
+								com.sbrat.feature.party.PartyPanelScreen::new),
+						open("Inventory tabs", "Edit the tab buttons under your inventory. You can also right-click a tab.", "Edit",
+								p -> new com.sbrat.feature.item.QuickNavEditScreen(p, 0)),
+						open("Customise items", "Give your items a name (& for colors), another item's look, an armor dye, a trim or a glint. Only you see it.", "Open",
+								com.sbrat.feature.item.ItemCustomiseScreen::new)),
+				sec("Lists", "",
+						chat("Museum donations", "The cheapest items you haven't donated. Look through your museum's pages once first.", "Show",
+								com.sbrat.feature.item.Museum::show),
+						chat("Missing accessories", "The cheapest accessories you don't have. Open your Accessory Bag once first.", "Show",
+								com.sbrat.feature.item.Accessories::show),
+						chat("Hunting guide", "What you can hunt, where, and what its shard is worth.", "Show", com.sbrat.feature.hunting.Hunting::guide),
+						chat("Bazaar flips", "The best bazaar order flips right now, after tax.", "Show",
+								() -> com.sbrat.feature.misc.PriceCommands.bazaarFlips(10)),
+						chat("Mayor", "The mayor, the minister and their perks.", "Show", com.sbrat.Commands::mayor),
+						chat("Calendar", "Today's SkyBlock date and the next events.", "Show", com.sbrat.Commands::printCalendar)),
+				sec("SB-Rat", "",
+						chat("Check for updates", "Look for a newer release on GitHub now.", "Check", com.sbrat.feature.misc.UpdateChecker::manualCheck),
+						chat("Refresh data", "Download prices, item data and the mayor again.", "Refresh", com.sbrat.Commands::refresh),
 						new Action("Website & help", "Guide, changelog and downloads on GitHub.", "Open",
 								s -> ConfirmLinkScreen.confirmLinkNow(s, REPO_URL)),
 						new Action("Discord", "Join our Discord for help, ideas and update news.", "Join",
-								s -> ConfirmLinkScreen.confirmLinkNow(s, DISCORD_URL))),
+								s -> ConfirmLinkScreen.confirmLinkNow(s, DISCORD_URL)),
+						chat("Forget museum", "Clear what SB-Rat remembers about your museum.", "Forget", com.sbrat.feature.item.Museum::reset),
+						chat("Forget accessories", "Clear what SB-Rat remembers about your Accessory Bag.", "Forget", com.sbrat.feature.item.Accessories::reset))));
+
+		out.add(cat("General", "⌂", "Welcome to SB-Rat. Quick switches for the most-used features.",
+				sec("Get started", "",
+						new Info("Turn features on and off here. Hover a row to see what it does; right-click to reset it."),
+						new Info("Type anywhere to search. Your screens and lists are under Tools."),
+						new Setting.Choice("Theme", "SB-Rat's colors for its screens and HUD boxes. Original is the classic look.", com.sbrat.core.Theme.names(),
+								c -> c.look.theme, (c, v) -> {
+									c.look.theme = v;
+									com.sbrat.core.Theme.apply(v);
+								})),
 				sec("Quick switches", "",
 						t("Custom scoreboard", "SB-Rat's movable scoreboard with K / M / B / T money.", c -> c.hud.scoreboard, (c, v) -> c.hud.scoreboard = v),
 						t("Chat channel buttons", "All / Party / Guild / Co-op / Officer buttons when chat is open.", c -> c.chat.channelButtons, (c, v) -> c.chat.channelButtons = v),
@@ -92,18 +125,25 @@ public final class SettingsRegistry {
 						t("Menu levels", "Skill, collection and slayer levels in SkyBlock menus.", c -> c.items.slotMenuLevels, (c, v) -> c.items.slotMenuLevels = v)),
 				sec("Visuals", "",
 						t("Rarity border", "Thin colored border showing item rarity.", c -> c.items.rarityBorder, (c, v) -> c.items.rarityBorder = v),
+						t("Item customisation", "Show the names, looks, dyes, trims and glints you set in Tools › Customise items.", c -> c.items.customise, (c, v) -> c.items.customise = v),
 						t("Ability cooldowns", "Track item and pickaxe ability cooldowns (hotbar overlay and Cooldowns HUD).", c -> c.items.abilityCooldowns, (c, v) -> c.items.abilityCooldowns = v)),
 				sec("Tools", "",
 						t("Etherwarp target", "While sneaking with an Etherwarp item: the block you'd land on, purple if you can, red if you can't.",
 								c -> c.items.etherwarpHighlight, (c, v) -> c.items.etherwarpHighlight = v),
+						col("Etherwarp color", "Where you'd land. Click for the next color, right-click to reset.", c -> c.look.etherwarp, (c, v) -> c.look.etherwarp = v),
+						col("Etherwarp blocked color", "Where you can't land.", c -> c.look.etherwarpBlocked, (c, v) -> c.look.etherwarpBlocked = v),
+						t("Placement preview", "On your island and in the Garden: where the Builder's Wand, Builder's Ruler or Infinidirt Wand will put blocks (red: what the ruler removes while sneaking).",
+								c -> c.items.placementPreview, (c, v) -> c.items.placementPreview = v),
+						col("Placement preview color", "Click for the next color, right-click to reset.", c -> c.look.placement, (c, v) -> c.look.placement = v),
 						t("Scrollable tooltips", "Scroll over a tall tooltip to read the rest. The name stays on top; Shift scrolls faster.", c -> c.items.scrollableTooltips, (c, v) -> c.items.scrollableTooltips = v),
 						t("Search & calculator bar", "A bar above every chest and inventory: type to dim items that don't match, or type maths (1.5m*64) to calculate; Enter copies the answer. Ctrl+F jumps to it.",
 								c -> c.items.inventorySearch, (c, v) -> c.items.inventorySearch = v),
 						t("Quick-nav tabs", "A row of tabs under every inventory: one click opens the SkyBlock Menu, Bazaar, Auction House, Storage, Pets…", c -> c.items.quickNav, (c, v) -> c.items.quickNav = v),
-						l("Quick-nav tabs list", "One per line: Label | command | item (e.g. Bazaar | bz | emerald).", c -> c.items.quickNavTabs, (c, v) -> c.items.quickNavTabs = v, "Label | command | item"),
-						t("Craft cost (Shift)", "What a craftable item's ingredients cost and whether crafting beats buying. /sbr recipe <item> lists the recipe.", c -> c.items.craftCost, (c, v) -> c.items.craftCost = v),
+						open("Edit tabs", "Change, add, remove or reorder the tabs. You can also right-click a tab in any inventory.", "Edit",
+								p -> new com.sbrat.feature.item.QuickNavEditScreen(p, 0)),
+						t("Craft cost (Shift)", "What a craftable item's ingredients cost and whether crafting beats buying. Tools › Recipes has every recipe.", c -> c.items.craftCost, (c, v) -> c.items.craftCost = v),
 						t("Anvil helper", "With one item in the anvil, the items in your inventory it combines with light up. Two books that won't combine mark the result red.", c -> c.items.anvilHelper, (c, v) -> c.items.anvilHelper = v),
-						t("Museum helper", "Look through your museum's pages once: items you haven't donated get a 'Not in your museum yet' line, and /sbr museum lists the cheapest.", c -> c.items.museumTooltip, (c, v) -> c.items.museumTooltip = v),
+						t("Museum helper", "Look through your museum's pages once: items you haven't donated get a 'Not in your museum yet' line, and Tools › Museum donations lists the cheapest.", c -> c.items.museumTooltip, (c, v) -> c.items.museumTooltip = v),
 						t("Bazaar sell hint", "On a bazaar product page: how many you carry and how much more a sell offer gets than selling now (after tax).", c -> c.items.bazaarSellHint, (c, v) -> c.items.bazaarSellHint = v),
 						t("Storage preview", "In /storage, hover a backpack or ender chest page to see what's in it (each page you've opened this session).", c -> c.items.storagePreview, (c, v) -> c.items.storagePreview = v),
 						t("Sign calculator", "Type maths on a sign (custom bazaar amount, auction price, bank…) and see the answer above it.", c -> c.items.signCalculator, (c, v) -> c.items.signCalculator = v),
@@ -120,7 +160,7 @@ public final class SettingsRegistry {
 						t("Chat peek (hold Z)", "Hold the peek key to see the whole chat without opening it. Rebind it in Controls.", c -> c.chat.chatPeek, (c, v) -> c.chat.chatPeek = v),
 						t("Ctrl+click to copy", "Hold Ctrl and click a chat message to copy it.", c -> c.chat.copyOnClick, (c, v) -> c.chat.copyOnClick = v)),
 				sec("Party panel", "",
-						t("P skips Minecraft's Social Interactions", "While both are on the same key, P only opens SB-Rat's party panel. Rebind either key in Controls to use both.",
+						t("Party Panel", "P opens SB-Rat's party panel instead of Minecraft's Social Interactions while both are on P. Rebind either key in Controls to use both.",
 								c -> c.chat.replaceSocialMenu, (c, v) -> c.chat.replaceSocialMenu = v)),
 				master("Party commands", "Only from party chat, never your own messages.", partyCmds,
 						t("!pt transfers the party", "!pt, !PT, !ptme, !transfer... from a party member: /party transfer to them.", c -> c.chat.partyCommandTransfer, (c, v) -> c.chat.partyCommandTransfer = v),
@@ -229,7 +269,8 @@ public final class SettingsRegistry {
 				master("Fairy souls", "Needs Misc › Waypoints on.", souls,
 						s("Labelled souls", "How many of the nearest souls get a name label; the rest are dots.", 0, 10, 1, Integer::toString,
 								c -> c.fairySouls.labelled, (c, v) -> c.fairySouls.labelled = v),
-						new Action("Found count", "How many you've found on this island (/sbr souls).", "Show",
+						col("Soul color", "Click for the next color, right-click to reset.", c -> c.look.fairySouls, (c, v) -> c.look.fairySouls = v),
+						new Action("Found count", "How many you've found on this island.", "Show",
 								s -> com.sbrat.feature.misc.FairySouls.summary()),
 						new Action("Mark all found here", "Hide every soul on this island (if you'd already found them before SB-Rat).", "Mark",
 								s -> com.sbrat.feature.misc.FairySouls.markAll()),
@@ -242,14 +283,17 @@ public final class SettingsRegistry {
 						t("Dungeon mini-map", "Hypixel's dungeon map on your HUD, always visible. Move or resize it in the HUD layout editor.",
 								c -> c.dungeons.dungeonMap, (c, v) -> c.dungeons.dungeonMap = v),
 						t("Door highlights", "Wither doors in black, the blood door in red, green once your team has the key. A door's highlight goes away when it's opened.",
-								c -> c.dungeons.doorHighlight, (c, v) -> c.dungeons.doorHighlight = v)),
-				sec("Starred mobs", "", starred),
+								c -> c.dungeons.doorHighlight, (c, v) -> c.dungeons.doorHighlight = v),
+						col("Wither door color", "Click for the next color, right-click to reset.", c -> c.look.witherDoor, (c, v) -> c.look.witherDoor = v),
+						col("Blood door color", "Click for the next color, right-click to reset.", c -> c.look.bloodDoor, (c, v) -> c.look.bloodDoor = v)),
+				sec("Starred mobs", "", starred,
+						col("Starred mob color", "Click for the next color, right-click to reset.", c -> c.look.starredMobs, (c, v) -> c.look.starredMobs = v)),
 				sec("Secret waypoints", "SB-Rat recognises the room you're in from its blocks, then boxes its secrets. The room data comes from Skyblocker and is downloaded once (about 16 MB).",
 						t("Secret waypoints", "Boxes each secret in the room you're in: chests, items, bats, wither essence and redstone keys. Each goes away once you've found it.",
 								c -> c.dungeons.secretWaypoints, (c, v) -> c.dungeons.secretWaypoints = v),
 						t("Route spots", "Also show where to superboom, stonk, etherwarp or walk in to reach a secret, until that secret is found.",
 								c -> c.dungeons.secretRouteSpots, (c, v) -> c.dungeons.secretRouteSpots = v),
-						new Action("This room", "Which room you're in and how many secrets are left (/sbr secrets).", "Show",
+						new Action("This room", "Which room you're in and how many secrets are left.", "Show",
 								s -> com.sbrat.feature.dungeon.SecretWaypoints.info())),
 				sec("Alerts", "",
 						t("Blood room alerts", "Title when the Watcher has spawned every blood mob, and when the blood room is done.",
@@ -296,6 +340,7 @@ public final class SettingsRegistry {
 						t("Boss spawn alert", "Title and sound when your boss spawns.", c -> c.slayer.spawnAlert, (c, v) -> c.slayer.spawnAlert = v),
 						t("Miniboss alert", "Title when a slayer miniboss spawns.", c -> c.slayer.minibossAlert, (c, v) -> c.slayer.minibossAlert = v),
 						t("Outline my boss", "Your own boss (the one \"Spawned by\" you), through walls.", c -> c.slayer.highlightBoss, (c, v) -> c.slayer.highlightBoss = v),
+						col("Boss outline color", "Click for the next color, right-click to reset.", c -> c.look.slayerBoss, (c, v) -> c.look.slayerBoss = v),
 						t("Kill time in chat", "\"Boss killed in 23.4s\" after each kill.", c -> c.slayer.killTime, (c, v) -> c.slayer.killTime = v),
 						t("Boss mechanics", "Voidgloom beacons outlined, Inferno attunement, Bloodfiend twinclaws / mania / stake warnings.",
 								c -> c.slayer.bossMechanics, (c, v) -> c.slayer.bossMechanics = v)),
@@ -315,13 +360,14 @@ public final class SettingsRegistry {
 				sec("Farming", "In the Garden.",
 						t("Farming HUD", "Blocks per second, crops per minute (from your tool's counter), pests and visitors.", c -> c.farming.hud, (c, v) -> c.farming.hud = v),
 						t("Pest outlines", "Outlines pests with a line pointing to each.", c -> c.farming.pestHighlight, (c, v) -> c.farming.pestHighlight = v),
+						col("Pest color", "Click for the next color, right-click to reset.", c -> c.look.pests, (c, v) -> c.look.pests = v),
 						t("Pest alert", "Title when pests spawn, with the plot.", c -> c.farming.pestAlert, (c, v) -> c.farming.pestAlert = v),
 						t("Crop milestone numbers", "The milestone tier on each crop in the Crop Milestones menu (gold when maxed).", c -> c.farming.cropMilestoneNumbers, (c, v) -> c.farming.cropMilestoneNumbers = v),
 						t("Visitor alert", "Title when a new visitor arrives.", c -> c.farming.visitorAlert, (c, v) -> c.farming.visitorAlert = v),
 						t("Jacob's contest reminder", "Chat 2 minutes before each contest (they run every hour, :15 to :35). The HUD shows the time left / until the next.", c -> c.farming.jacobReminder, (c, v) -> c.farming.jacobReminder = v),
 						t("Visitor cost", "What a visitor's request costs at the bazaar and the coins per copper, on the Accept Offer button.",
 								c -> c.farming.visitorProfit, (c, v) -> c.farming.visitorProfit = v)),
-				sec("Hunting", "Moonglade Marsh, Torrhus Canyon and the Safari. /sbr hunting shows the guide.",
+				sec("Hunting", "Moonglade Marsh, Torrhus Canyon and the Safari. Tools › Hunting guide shows what to hunt where.",
 						t("Hunted creature glow", "Hideonleaf, Shellwise, Coralot, Hideonsun, Blue Jay, Hideonfloor and Bloodbat glow in their own color, through walls.", c -> c.hunting.glow, (c, v) -> c.hunting.glow = v),
 						t("Sparkling critters", "Also glow Safari creatures tagged SPARKLING.", c -> c.hunting.sparkling, (c, v) -> c.hunting.sparkling = v),
 						t("Line to the nearest", "A line from you to the closest huntable creature.", c -> c.hunting.guideLine, (c, v) -> c.hunting.guideLine = v),
@@ -334,14 +380,12 @@ public final class SettingsRegistry {
 
 		Toggle tip = t("Auto tip", "Runs /tip all on a timer while on Hypixel.", c -> c.misc.autoTip, (c, v) -> c.misc.autoTip = v);
 		Toggle wp = t("Waypoints", "Show saved, chat and mining waypoints.", c -> c.misc.waypoints, (c, v) -> c.misc.waypoints = v);
-		Toggle chatWp = t("Chat waypoints", "Coordinates posted in chat become waypoints you can manage in /sbr waypoints.", c -> c.chat.coordsToWaypoint, (c, v) -> c.chat.coordsToWaypoint = v);
+		Toggle chatWp = t("Chat waypoints", "Coordinates posted in chat become waypoints you can manage under Tools › Waypoints.", c -> c.chat.coordsToWaypoint, (c, v) -> c.chat.coordsToWaypoint = v);
 		out.add(cat("Misc", "⚙", "Auto tip, waypoints, safety, commands and updates.",
 				master("Auto tip", "Every 15 minutes, the best rate (boosters come in 15-minute waves).", tip,
 						t("Line up with booster waves", "Tip at :00 / :15 / :30 / :45 (+30s) so every new booster is caught.", c -> c.misc.autoTipAligned, (c, v) -> c.misc.autoTipAligned = v),
 						t("Hide tip replies", "Hide Hypixel's reply to the automatic /tip all.", c -> c.misc.hideTipMessages, (c, v) -> c.misc.hideTipMessages = v)),
-				master("Waypoints", "", wp,
-						new Action("Manage waypoints", "Your chat and saved waypoints: hide, keep, delete or add your own (/sbr waypoints).", "Open",
-								s -> Minecraft.getInstance().setScreenAndShow(new WaypointsScreen(s))),
+				master("Waypoints", "Manage them under Tools › Waypoints.", wp,
 						t("Through walls", "Draw waypoints on top of everything.", c -> c.misc.waypointsThroughWalls, (c, v) -> c.misc.waypointsThroughWalls = v),
 						s("Waypoint text size", "Labels stay the same readable size at any distance; 100% looks like a name tag a few blocks away.", 50, 200, 10, v -> v + "%",
 								c -> c.misc.waypointTextScale, (c, v) -> c.misc.waypointTextScale = v)),
@@ -397,7 +441,7 @@ public final class SettingsRegistry {
 						t("Scam warnings", "Flag chat links and \"free coins / claim reward\" scam phrases from other players.", c -> c.misc.scamWarnings, (c, v) -> c.misc.scamWarnings = v),
 						t("Fire sale notifications", "Chat message when a fire sale starts.", c -> c.misc.fireSaleNotify, (c, v) -> c.misc.fireSaleNotify = v)),
 				sec("Commands & updates", "",
-						t("Event reminders", "Chat + sound a few minutes before a SkyBlock event (/sbr calendar).", c -> c.misc.eventReminders, (c, v) -> c.misc.eventReminders = v),
+						t("Event reminders", "Chat + sound a few minutes before a SkyBlock event (Tools › Calendar).", c -> c.misc.eventReminders, (c, v) -> c.misc.eventReminders = v),
 						t("Check for updates", "Tell me when a newer SB-Rat release is on GitHub.", c -> c.misc.checkUpdates, (c, v) -> c.misc.checkUpdates = v),
 						t("Install updates automatically", "Downloads new releases from GitHub, checks them (checksums + GitHub build proof, 12 h after release) and installs them when you close Minecraft.",
 								c -> c.misc.autoUpdate, (c, v) -> c.misc.autoUpdate = v),
@@ -423,6 +467,23 @@ public final class SettingsRegistry {
 	static StringList l(String name, String desc, Function<SkyToolsConfig, List<String>> get,
 						BiConsumer<SkyToolsConfig, List<String>> set, String placeholder) {
 		return new StringList(name, desc, get, set, placeholder);
+	}
+
+	/** A row whose button opens one of SB-Rat's screens (Back returns here). */
+	static Action open(String name, String desc, String button, Function<net.minecraft.client.gui.screens.Screen, net.minecraft.client.gui.screens.Screen> screen) {
+		return new Action(name, desc, button, s -> Minecraft.getInstance().setScreenAndShow(screen.apply(s)));
+	}
+
+	/** A row whose button closes settings and prints something in chat. */
+	static Action chat(String name, String desc, String button, Runnable run) {
+		return new Action(name, desc, button, s -> {
+			Minecraft.getInstance().setScreenAndShow(null);
+			run.run();
+		});
+	}
+
+	static Setting.Color col(String name, String desc, ToIntFunction<SkyToolsConfig> get, ObjIntConsumer<SkyToolsConfig> set) {
+		return new Setting.Color(name, desc, get, set);
 	}
 
 	static Section sec(String title, String desc, Setting... settings) {

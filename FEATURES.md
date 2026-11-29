@@ -92,7 +92,9 @@ Needs your own Hypixel API key (see the README). A public release would need a b
 | Backpack / ender chest preview, storage overlay | Skyblocker, SkyOcean | ✅ |
 | Hotbar slot lock | Skyblocker | 🔜 |
 | Estimated item value (stars, recombs, enchants...) | SkyHanni, Skyblocker, SkyOcean | ✅ |
-| Item customisation (rename, dye, trims, skins) | Skyblocker, SkyOcean | 🔜 |
+| Item customisation (name, look, dye, trims, glint) | Skyblocker, SkyOcean | ✅ |
+| Builder's Wand / Ruler placement preview | Skyblocker | ✅ |
+| Themes and highlight colors | SkyHanni, Skyblocker | ✅ |
 | Recipe viewer / craft helper | Skyblocker, SkyOcean | ✅ |
 | Experiment solvers (Chronomatron, Ultrasequencer, Superpairs) | Skyblocker, SkyHanni | ✅ |
 | Anvil helper | SkyHanni, Skyblocker | ✅ |
@@ -118,13 +120,9 @@ Needs your own Hypixel API key (see the README). A public release would need a b
 
 | Feature | From | Status |
 |---|---|---|
-| `/sbrat calc <expr>` (supports k/m/b) | SkyHanni, SkyOcean | ✅ |
-| `/sbrat sendcoords [party]` | SkyHanni, SkyOcean | ✅ |
-| `/sbrat price <item>`: bazaar, lowest BIN, NPC | Coflnet | ✅ |
-| `/sbrat bzflips`: best bazaar order-flip margins right now | Coflnet | ✅ |
-| `/sbrat mayor` | SkyHanni | ✅ |
-| `/sbrat waypoint add/remove/clear/list` | Skyblocker | ✅ |
-| `/sbrat mark <player>` | SkyHanni | ✅ |
+| Tools page in `/sbr` (screens and lists instead of one command each) | — | ✅ |
+| `/sbr price <item>`: bazaar, lowest BIN, NPC | Coflnet | ✅ |
+| `/sbr sendcoords [party]` | SkyHanni, SkyOcean | ✅ |
 
 ## Autotip
 

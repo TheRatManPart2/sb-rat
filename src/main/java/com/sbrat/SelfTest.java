@@ -131,7 +131,7 @@ public final class SelfTest {
 						return;
 					}
 					check("new settings renders every category", mc.gui.screen() instanceof com.sbrat.config.ui.SettingsScreen
-							&& settingsCat == 11, "categories shown " + settingsCat + ", screen " + mc.gui.screen());
+							&& settingsCat == 12, "categories shown " + settingsCat + ", screen " + mc.gui.screen());
 					if (mc.gui.screen() instanceof com.sbrat.config.ui.SettingsScreen s) s.searchFor("tip");
 					waitTicks = 3;
 				}
@@ -178,8 +178,26 @@ public final class SelfTest {
 					if (wpStep == 2) {
 						check("party panel renders", mc.gui.screen() instanceof com.sbrat.feature.party.PartyPanelScreen, String.valueOf(mc.gui.screen()));
 						if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "party-panel");
-						mc.setScreenAndShow(new HudEditorScreen(null));
+						mc.setScreenAndShow(new com.sbrat.feature.item.QuickNavEditScreen(null, 1));
 						wpStep = 3;
+						step--;
+						waitTicks = 5;
+						return;
+					}
+					if (wpStep == 3) {
+						check("inventory tab editor renders", mc.gui.screen() instanceof com.sbrat.feature.item.QuickNavEditScreen, String.valueOf(mc.gui.screen()));
+						if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "inventory-tabs");
+						mc.setScreenAndShow(new com.sbrat.feature.item.ItemCustomiseScreen(null));
+						wpStep = 4;
+						step--;
+						waitTicks = 5;
+						return;
+					}
+					if (wpStep == 4) {
+						check("item customise screen renders", mc.gui.screen() instanceof com.sbrat.feature.item.ItemCustomiseScreen, String.valueOf(mc.gui.screen()));
+						if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "customise-items");
+						mc.setScreenAndShow(new HudEditorScreen(null));
+						wpStep = 5;
 						step--;
 						waitTicks = 10;
 						return;
@@ -573,7 +591,7 @@ public final class SelfTest {
 			var cats = com.sbrat.config.ui.SettingsRegistry.categories();
 			int settings = 0;
 			for (var c : cats) for (var s : c.sections()) settings += s.settings().size();
-			return cats.size() == 11 && settings > 130;
+			return cats.size() == 12 && settings > 130;
 		});
 		// --- 0.5.0: waypoint labels, starred mobs, Crystal Hollows map, bundled Catharsis ---
 		check("waypoint label sits just above its box", () -> {
@@ -709,10 +727,12 @@ public final class SelfTest {
 			for (var n : d.getRoot().getChildren()) top.add(n.getName());
 			var sub = new java.util.HashSet<String>();
 			for (var n : d.getRoot().getChild("sbrat").getChildren()) sub.add(n.getName());
+			// 0.12.1: everything the /sbr Tools page opens lost its own command
 			boolean removed = !top.contains("rboop") && java.util.Collections.disjoint(sub,
-					java.util.Set.of("copy", "mark", "marks", "calc", "classic", "config"));
+					java.util.Set.of("copy", "mark", "marks", "calc", "classic", "config", "waypoints", "waypoint", "souls", "bzflips", "update",
+							"refresh", "mayor", "calendar", "events", "hunting", "storage", "accessories", "secrets", "museum", "recipes", "recipe"));
 			boolean kept = top.containsAll(java.util.Set.of("sbrat", "sbr", "pd", "pv", "bz", "ahs"))
-					&& sub.containsAll(java.util.Set.of("hud", "party", "waypoints", "souls", "price", "bzflips", "update", "debug"));
+					&& sub.containsAll(java.util.Set.of("hud", "help", "party", "price", "sendcoords", "pv", "debug", "reload"));
 			return removed && kept;
 		});
 		check("winter sea creature popups", () -> "REINDRAKE".equals(com.sbrat.feature.winter.JerryWorkshop.creatureFor("A Reindrake forms from the depths."))
@@ -938,6 +958,7 @@ public final class SelfTest {
 		});
 		secretWaypointTests();
 		fruitDiggingTests();
+		menuAndLookTests();
 		check("attribute shard helper", () -> {
 			var d = com.sbrat.feature.hunting.Shards.parse("{\"attribute_levelling\":{\"COMMON\":[1,3,5,6,7,8,10,14,18,24]},"
 					+ "\"attributes\":[{\"bazaarName\":\"SHARD_GROVE\",\"displayName\":\"Grove\",\"rarity\":\"COMMON\",\"abilityName\":\"Nature Elemental\"}]}");
@@ -1011,7 +1032,7 @@ public final class SelfTest {
 			String line = com.sbrat.feature.item.CraftCost.line(new double[]{1_000_000, 0}, 1_300_000).getString();
 			var d = new com.mojang.brigadier.CommandDispatcher<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>();
 			Commands.register(d);
-			boolean cmds = d.getRoot().getChild("sbrat").getChild("storage") != null && d.getRoot().getChild("sbrat").getChild("recipe") != null;
+			boolean cmds = d.getRoot().getChild("sbrat").getChild("storage") == null && d.getRoot().getChild("sbrat").getChild("recipe") == null; // in Tools now
 			return parsed && line.startsWith("Craft cost: ") && line.contains("crafting saves") && cmds
 					&& com.sbrat.feature.item.StorageOverlayScreen.matches(net.minecraft.world.item.ItemStack.EMPTY, "");
 		});
@@ -1268,7 +1289,7 @@ public final class SelfTest {
 			boolean untouched = !com.sbrat.feature.misc.MarketCommands.keepOnly(lone, "item name") && lone.getChild("args") != null;
 			return before && changed && onlyOurs && untouched;
 		});
-		check("hunting: lasso timer, targets, command", () -> {
+		check("hunting: lasso timer, targets", () -> {
 			var H = com.sbrat.feature.hunting.Hunting.class;
 			String spaces = " ".repeat(20);
 			boolean lasso = com.sbrat.feature.hunting.Hunting.lassoProgress(spaces, 2, " ".repeat(10), 0) == 50
@@ -1283,7 +1304,7 @@ public final class SelfTest {
 			}
 			var d = new com.mojang.brigadier.CommandDispatcher<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>();
 			Commands.register(d);
-			boolean cmd = d.getRoot().getChild("sbrat").getChild("hunting") != null;
+			boolean cmd = d.getRoot().getChild("sbrat").getChild("hunting") == null; // the guide is in Tools now
 			return H != null && lasso && targets && cmd && !com.sbrat.feature.hunting.Hunting.onHuntingIsland();
 		});
 		check("water board timings", () -> {
@@ -2030,5 +2051,79 @@ public final class SelfTest {
 			}
 		}
 		return points;
+	}
+
+	/** Tools page, tab editor, item customisation, colors, themes and the building preview. */
+	private static void menuAndLookTests() {
+		check("tools page first, with its screens and lists", () -> {
+			var cats = com.sbrat.config.ui.SettingsRegistry.categories();
+			java.util.Set<String> rows = new java.util.HashSet<>();
+			for (var sec : cats.getFirst().sections()) for (var st : sec.settings()) rows.add(st.name);
+			boolean partyPanel = false;
+			for (var cat : cats) for (var sec : cat.sections()) for (var st : sec.settings()) partyPanel |= st.name.equals("Party Panel") && st instanceof com.sbrat.config.ui.Setting.Toggle;
+			return cats.getFirst().name().equals("Tools") && cats.get(1).name().equals("General") && partyPanel
+					&& rows.containsAll(java.util.List.of("Storage", "Recipes", "Waypoints", "Inventory tabs", "Customise items", "Museum donations", "Missing accessories", "Hunting guide"));
+		});
+		check("inventory tab editor saves clean lines", () -> {
+			var out = com.sbrat.feature.item.QuickNavEditScreen.lines(java.util.List.of(new String[]{"Bazaar", "/bz", "emerald"},
+					new String[]{"Bad | name", "pets", ""}, new String[]{"", "ah", "gold_ingot"}, new String[]{"No command", " ", "paper"}));
+			var t = com.sbrat.feature.item.QuickNav.parse(out.getFirst());
+			return out.size() == 2 && t != null && t.command().equals("bz") && out.get(1).startsWith("Bad name | pets");
+		});
+		check("item customisation", () -> {
+			// items can't be built before a world loads, so check the pieces: the hook is in, and what it answers
+			boolean hooked = false;
+			for (var m : net.minecraft.core.component.DataComponentHolder.class.getDeclaredMethods()) hooked |= m.getName().contains("sbrat$look");
+			var look = new SkyToolsConfig.ItemLook();
+			look.name = "&6Golden Blade";
+			look.dye = 0x123456;
+			look.glint = "off";
+			Object name = com.sbrat.feature.item.ItemCustomiser.resolve(net.minecraft.core.component.DataComponents.CUSTOM_NAME, look, null);
+			Object dye = com.sbrat.feature.item.ItemCustomiser.resolve(net.minecraft.core.component.DataComponents.DYED_COLOR, look, null);
+			Object glint = com.sbrat.feature.item.ItemCustomiser.resolve(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, look, null);
+			Object trim = com.sbrat.feature.item.ItemCustomiser.resolve(net.minecraft.core.component.DataComponents.TRIM, look, "unchanged");
+			var empty = new SkyToolsConfig.ItemLook();
+			boolean raw = com.sbrat.feature.item.ItemCustomiser.raw(() -> "x").equals("x");
+			return hooked && raw && name instanceof Component c && c.getString().equals("Golden Blade") && !c.getStyle().isItalic()
+					&& c.getSiblings().size() == 1 && c.getSiblings().getFirst().getStyle().getColor() != null
+					&& dye instanceof net.minecraft.world.item.component.DyedItemColor d && d.rgb() == 0x123456
+					&& Boolean.FALSE.equals(glint) && "unchanged".equals(trim) && empty.isEmpty() && !look.isEmpty()
+					&& com.sbrat.feature.item.ItemCustomiser.resolve(net.minecraft.core.component.DataComponents.CUSTOM_NAME, empty, "orig").equals("orig")
+					&& com.sbrat.feature.item.ItemCustomiser.parseColor("#ff8800") == 0xFF8800 && com.sbrat.feature.item.ItemCustomiser.parseColor("nope") == -1;
+		});
+		check("highlight colors and themes", () -> {
+			com.sbrat.config.ui.Setting.Color color = null;
+			for (var cat : com.sbrat.config.ui.SettingsRegistry.categories()) for (var sec : cat.sections()) for (var st : sec.settings())
+				if (st instanceof com.sbrat.config.ui.Setting.Color c && st.name.equals("Starred mob color")) color = c;
+			if (color == null) return false;
+			int before = color.get();
+			color.next();
+			boolean changed = color.get() != before && SkyToolsConfig.get().look.starredMobs == color.get();
+			color.reset();
+			boolean back = color.get() == 0xFFAA00;
+			int original = com.sbrat.core.Theme.ACCENT;
+			com.sbrat.core.Theme.apply("Ocean");
+			boolean ocean = com.sbrat.core.Theme.ACCENT != original;
+			com.sbrat.core.Theme.apply(SkyToolsConfig.get().look.theme);
+			return changed && back && ocean && com.sbrat.core.Theme.ACCENT == original && com.sbrat.core.Theme.names().size() == 6
+					&& com.sbrat.core.Theme.names().getFirst().equals("Original");
+		});
+		check("builder's wand preview", () -> {
+			// a 3×3 stone floor at y 64 with one dirt block; looking at its top face
+			java.util.Map<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState> world = new java.util.HashMap<>();
+			for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) world.put(new net.minecraft.core.BlockPos(x, 64, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+			world.put(new net.minecraft.core.BlockPos(2, 64, 2), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState());
+			net.minecraft.world.level.BlockGetter level = new net.minecraft.world.level.BlockGetter() {
+				@Override public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(net.minecraft.core.BlockPos pos) { return null; }
+				@Override public net.minecraft.world.level.block.state.BlockState getBlockState(net.minecraft.core.BlockPos pos) {
+					return world.getOrDefault(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+				}
+				@Override public net.minecraft.world.level.material.FluidState getFluidState(net.minecraft.core.BlockPos pos) { return getBlockState(pos).getFluidState(); }
+				@Override public int getHeight() { return 384; }
+				@Override public int getMinY() { return -64; }
+			};
+			var placed = com.sbrat.feature.item.PlacementPreview.wand(level, new net.minecraft.core.BlockPos(0, 64, 0), net.minecraft.core.Direction.UP);
+			return placed.size() == 8 && placed.stream().allMatch(b -> b.getY() == 65) && !placed.contains(new net.minecraft.core.BlockPos(2, 65, 2));
+		});
 	}
 }

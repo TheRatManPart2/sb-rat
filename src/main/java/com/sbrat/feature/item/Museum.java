@@ -32,7 +32,7 @@ import java.util.Map;
 
 /**
  * Museum helper: SB-Rat reads your museum pages as you look through them (a grey dye = not donated yet), puts
- * "Not in your museum yet" on those items wherever you see them, and /sbr museum lists the cheapest ones to donate.
+ * "Not in your museum yet" on those items wherever you see them, and Tools › Museum donations lists the cheapest ones to donate.
  * Armor sets come from the NotEnoughUpdates repo's museum list.
  */
 public final class Museum {
@@ -177,7 +177,7 @@ public final class Museum {
 		return out.toString();
 	}
 
-	/** /sbr museum: the cheapest things you haven't donated. */
+	/** Tools › Museum donations: the cheapest things you haven't donated. */
 	public static void show() {
 		List<String> missing = SkyToolsConfig.get().items.museumMissing;
 		if (missing.isEmpty()) {

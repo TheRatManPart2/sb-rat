@@ -53,29 +53,35 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
   minion tier, book level, stars), rarity borders, scrollable tooltips, F4 wiki lookup.
 - **Etherwarp target:** sneak with an etherwarp item to see where you'd land (purple) or can't (red).
 
-**HUD** (move, resize, or Delete+click to hide in `/sbr hud`)
+**HUD & look** (move, resize, or Delete+click to hide in `/sbr hud`)
 - Custom scoreboard with K / M / B / T money that stays where you put it, cooldowns,
   commissions, skill tracker, health/mana bars, pet, calendar & events, mayor, clock, fishing timer and more.
+- **Themes** (Original, Ocean, Forest, Ember, Rose, Mono) and your own colors for highlights: starred mobs,
+  doors, etherwarp, fairy souls, pests, your slayer boss, the placement preview.
 
 **Chat & party**
 - Channel buttons (All / Party / Guild / Co-op / Officer) and colored channel tags.
 - Spam filters that actually hide messages, your own filters and chat rules, Ctrl+click to copy a message.
-- **Party panel (P):** members with online status; transfer, promote, kick, warp, invite, leave, disband.
+- **Party Panel (P):** members with online status; transfer, promote, kick, warp, invite, leave, disband.
 - Party members can type `!pt` (transfer) or `!w` (warp). Shortcuts `/f1`–`/f7`, `/m1`–`/m7`, `/t1`–`/t5`, `/pd`.
 - Item autofill for `/bz` (bazaar items) and `/ahs` (any item) — just items, never player names.
 
 **Items & storage**
-- **Storage overlay** (`/sbr storage`): every backpack and ender chest page you've opened, on one screen, with search.
-- **Craft cost** on Shift and `/sbr recipe <item>`: what the ingredients cost, and whether crafting beats buying.
-- **Accessory helper** (`/sbr accessories`): the cheapest accessories you're still missing.
-- **Recipe browser** (`/sbr recipes`): search any item, see its recipe and what it costs, click through ingredients.
-- **Museum helper:** "Not in your museum yet" on items you haven't donated, and `/sbr museum` for the cheapest.
+- **Storage overlay:** every backpack and ender chest page you've opened, on one screen, with search (Tools).
+- **Craft cost** on Shift: what the ingredients cost, and whether crafting beats buying.
+- **Accessory helper:** the cheapest accessories you're still missing (Tools).
+- **Recipe browser:** search any item, see its recipe and what it costs, click through ingredients (Tools).
+- **Museum helper:** "Not in your museum yet" on items you haven't donated, and the cheapest ones in Tools.
+- **Item customisation** (Tools): give your items a name, another item's look, an armor dye, a trim or a glint.
+  Only you see it.
+- **Inventory tabs:** a row of buttons under every inventory; right-click one to change, add or reorder them.
+- **Placement preview** for the Builder's Wand, Builder's Ruler and Infinidirt Wand on your island and Garden.
 - **Anvil helper:** items in your inventory that combine with the one in the anvil light up.
 
 **Waypoints & maps**
 - Chat coordinates become a list you manage (`/sbr waypoints`): pick which chats count, keywords, hide / keep /
   delete; plus your own saved waypoints. Labels stay readable at any distance.
-- **Fairy soul finder** for the island you're on (off by default; `/sbr souls on`).
+- **Fairy soul finder** for the island you're on (off by default; Settings › Islands).
 
 **Mining**
 - **Powder tracker:** Mithril, Gemstone and Glacite powder per hour.
@@ -98,7 +104,7 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 **Dungeons**
 - **Secret waypoints:** SB-Rat recognises the room you're in from its blocks and boxes every secret in it
   (chests, items, bats, wither essence, redstone keys), plus the superboom / stonk / entrance spots that lead to
-  them. Each one goes away once you've found it. `/sbr secrets` names the room and what's left.
+  them. Each one goes away once you've found it.
 - Hypixel's **dungeon map** always on your HUD, **starred mob** outlines, and **door highlights** (wither = black,
   blood = red, green when you have the key, gone once opened).
 - Blood room alerts, a **Livid finder** (F5/M5) and a live **score estimate** with S / S+ alerts.
@@ -111,7 +117,7 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 - **Garden:** blocks per second, crops per minute, crop milestone ETA, pest outlines and alerts, and visitor cost per copper.
 - **Foraging HUD:** trees felled, trees per hour, last sweep.
 - **Hunting:** huntable creatures glow in their own color, a HUD with distance and shard prices, a lasso reel
-  alert, a shard tracker, and `/sbr hunting` for the guide. In the Hunting Box and Attribute Menu: what your
+  alert, a shard tracker, and a guide in Tools. In the Hunting Box and Attribute Menu: what your
   shards are worth and what the next and max level cost.
 
 **Crimson Isle & Kuudra**
@@ -137,28 +143,17 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 
 ## Commands
 
-Every `/sbr` command also works as `/sbrat`. `/sbr help` lists them in game.
+Only a few: storage, recipes, waypoints, the museum and accessory lists, the hunting guide, the calendar and
+the rest open from the **Tools** page at the top of `/sbr`. Every `/sbr` command also works as `/sbrat`.
 
 | Command | What it does |
 |---|---|
-| `/sbr` | Settings |
+| `/sbr` | **Tools** (storage, recipes, waypoints, inventory tabs, item customisation, lists) and settings |
 | `/sbr hud` | Move, resize or hide HUD boxes |
-| **P** or `/sbr party` | Party panel |
-| `/sbr waypoints` | Chat and saved waypoints |
-| `/sbr waypoint add/remove/clear/list` | Waypoints on this island |
-| `/sbr hunting` | Hunting guide: creatures, where, shard prices |
-| `/sbr storage` | Every backpack and ender chest page on one screen |
-| `/sbr recipes [search]` | Browse every item's recipe and what it costs |
-| `/sbr recipe <item>` | Recipe with ingredient prices |
-| `/sbr museum [reset]` | Cheapest museum donations you're missing |
-| `/sbr secrets [reset]` | The dungeon room you're in and its secrets left |
-| `/sbr accessories [reset]` | Cheapest accessories you're missing |
-| `/sbr souls [on/off/markall/reset]` | Fairy soul finder and souls found on this island |
+| **P** or `/sbr party` | Party Panel |
 | `/sbr price <item>` | Bazaar, lowest BIN and NPC price |
-| `/sbr bzflips [count]` | Best bazaar order flips right now |
 | `/sbr sendcoords [party]` | Post your coordinates |
-| `/sbr mayor` · `/sbr calendar` | Mayor and perks · SkyBlock date and events |
-| `/sbr update` · `/sbr refresh` · `/sbr reload` · `/sbr debug` | Update check · re-download data · reload settings · what SB-Rat reads |
+| `/sbr reload` · `/sbr debug` | Reload settings · what SB-Rat reads |
 | `/pv [player]` | Profile viewer |
 | `/bz <item>` · `/ahs <item>` | Bazaar / auction search with Tab autofill |
 | `/pd` | Party disband |

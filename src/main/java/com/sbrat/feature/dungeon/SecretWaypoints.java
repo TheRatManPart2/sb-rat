@@ -371,7 +371,7 @@ public final class SecretWaypoints {
 		}
 	}
 
-	/** /sbr secrets: which room this is and what's left in it. */
+	/** Settings › Dungeons › This room: which room this is and what's left in it. */
 	public static void info() {
 		if (!SkyblockState.inDungeon()) {
 			Notify.chat("Secret waypoints work inside dungeon rooms.");
@@ -399,16 +399,5 @@ public final class SecretWaypoints {
 		long left = room.spots.stream().filter(s -> s.secret() && !s.found).count();
 		Notify.chat(Component.literal(r.name()).withStyle(ChatFormatting.GOLD)
 				.append(Component.literal("  (" + room.shape + ", " + secrets + " secret" + (secrets == 1 ? "" : "s") + ", " + left + " left)").withStyle(ChatFormatting.GRAY)));
-	}
-
-	/** /sbr secrets reset: show this room's secrets again. */
-	public static void resetRoom() {
-		RoomState room = current();
-		if (room == null || !room.matched()) {
-			Notify.chat("No recognised room here.");
-			return;
-		}
-		for (Spot s : room.spots) s.found = false;
-		Notify.chat("Showing this room's secrets again.");
 	}
 }

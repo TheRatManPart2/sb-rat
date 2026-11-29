@@ -13,7 +13,8 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Bazaar order highlighter (filled = green, outbid / undercut = red) · best sell method hint
 - [x] Auction highlighter (sold = green, expired = red)
 - [x] 24 h price trend in auction details
-- [x] Quick-nav tabs · sign calculator
+- [x] Quick-nav tabs (right-click to edit) · sign calculator
+- [x] Item customisation (name, look, dye, trim, glint) · Builder's Wand / Ruler placement preview
 - [x] Storage preview (hover a page in /storage) · storage overlay (`/sbr storage`, every page on one screen, with search)
 - [x] Craft cost on Shift + `/sbr recipe <item>` + recipe browser (`/sbr recipes`; recipes from the NEU repo)
 - [x] Accessory helper (`/sbr accessories`: the cheapest accessories you're missing)
@@ -22,6 +23,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 
 ## HUD & general
 - [x] Movable HUD, custom scoreboard, stat bars, skill tracker (+ level-up ETA), calendar, mayor
+- [x] Themes and highlight colors · Tools page in `/sbr` instead of one command per feature
 - [x] Party panel, chat channel buttons + tags, chat waypoints, spam filters
 - [x] Quiver low warning · Booster Cookie warning
 - [x] Mob highlights by name (Zealots, Special Zealots, Arachne's Keepers, Corleone… plus your own)

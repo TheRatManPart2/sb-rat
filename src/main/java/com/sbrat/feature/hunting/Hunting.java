@@ -36,7 +36,7 @@ import java.util.function.Predicate;
 /**
  * Hunting: huntable creatures glow in their own color (through walls), a HUD lists the ones near you with
  * their distance and shard price, a line points at the nearest, and the lasso tells you when to reel.
- * {@code /sbr hunting} prints the guide. You still catch everything yourself.
+ * Tools › Hunting guide prints the guide. You still catch everything yourself.
  */
 public final class Hunting extends HudWidget {
 	/** A creature you can hunt: where it lives, how to spot it, its glow color and its shard on the bazaar. */
@@ -247,7 +247,7 @@ public final class Hunting extends HudWidget {
 		return bz != null && bz.instaSell() > 0 ? bz.instaSell() : Double.NaN;
 	}
 
-	/** /sbr hunting: what you can hunt, where, what it looks like, and what its shard is worth. */
+	/** Tools › Hunting guide: what you can hunt, where, what it looks like, and what its shard is worth. */
 	public static void guide() {
 		Notify.chat(Component.literal("Hunting guide").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
 				.append(Component.literal("  (glowing in their own color on these islands)").withStyle(ChatFormatting.DARK_GRAY)));

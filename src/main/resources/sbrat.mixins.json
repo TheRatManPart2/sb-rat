@@ -15,6 +15,7 @@
 		"HuntingGlowColorMixin",
 		"HuntingGlowMixin",
 		"HudSidebarMixin",
+		"ItemLookMixin",
 		"ParticleMixin",
 		"SignEditScreenAccessor",
 		"TabOverlayAccessor"

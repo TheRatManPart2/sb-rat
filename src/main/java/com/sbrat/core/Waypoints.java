@@ -177,6 +177,11 @@ public final class Waypoints {
 				TextGizmo.Style.forColorAndCentered(0xFF000000 | rgb).withScale(scale)).setAlwaysOnTop();
 	}
 
+	/** A faint see-through block (a placement preview). */
+	public static void ghost(AABB box, int rgb) {
+		Gizmos.cuboid(box.deflate(0.002), GizmoStyle.strokeAndFill(0x90000000 | rgb, 1.0f, 0x30000000 | rgb));
+	}
+
 	/** Outline box around an entity-sized area (used for marked players). */
 	public static void outline(AABB box, int rgb) {
 		outline(box, rgb, true);

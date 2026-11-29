@@ -2,7 +2,29 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## 0.12.0
+## 0.13.0
+
+### New
+- **Tools page:** `/sbr` now opens on Tools — storage, recipes, waypoints, Party Panel, inventory tabs, item
+  customisation, and the lists (museum donations, missing accessories, hunting guide, bazaar flips, mayor,
+  calendar). Update check, data refresh, website and Discord are there too.
+- **Item customisation** (Tools): pick an item from your hotbar or armor and give it a name (& for colors), another
+  item's look, an armor dye, an armor trim or a glint. Only you see it; the item itself never changes.
+- **Inventory tabs are editable:** right-click any tab under an inventory (or Tools › Inventory tabs) to change its
+  name, command and icon, reorder, add or delete tabs.
+- **Themes:** Original (the current look), Ocean, Forest, Ember, Rose and Mono, in Settings › General.
+- **Highlight colors:** choose the color of starred mobs, wither and blood doors, the etherwarp target, fairy
+  souls, pests, your slayer boss and the placement preview (click the swatch to change, right-click to reset).
+- **Placement preview:** on your island and in the Garden, see where the Builder's Wand, Builder's Ruler (red:
+  what it removes while sneaking) and Infinidirt Wand will put blocks.
+
+### Changed
+- Fewer commands: everything the Tools page opens lost its own `/sbr` command (`storage`, `recipes`, `recipe`,
+  `waypoints`, `waypoint`, `museum`, `accessories`, `secrets`, `hunting`, `souls`, `mayor`, `calendar`, `bzflips`,
+  `update`, `refresh`). `/sbr hud`, `/sbr party`, `/sbr help`, `/sbr price`, `/sbr sendcoords`, `/pv`, `/bz`, `/ahs`
+  and the rest stay.
+- The "P skips Minecraft's Social Interactions" setting is now called **Party Panel**.
+
 
 ### New
 - **Dungeon secret waypoints:** SB-Rat recognises the room you're in from its blocks (every room, in every

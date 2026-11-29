@@ -186,9 +186,9 @@ public final class Garden extends HudWidget {
 			if (!n.contains("ൠ")) continue;
 			var box = Waypoints.lerpedBox(s);
 			Waypoints.solid(new net.minecraft.world.phys.AABB(box.getCenter().x - 0.4, box.minY - 1.2, box.getCenter().z - 0.4,
-					box.getCenter().x + 0.4, box.minY - 0.4, box.getCenter().z + 0.4), 0xFF5555, true);
+					box.getCenter().x + 0.4, box.minY - 0.4, box.getCenter().z + 0.4), SkyToolsConfig.get().look.pests, true);
 			Waypoints.line(mc.player.getEyePosition(Waypoints.partialTick()).add(mc.player.getLookAngle().scale(0.5)),
-					box.getCenter(), 0xFF5555, 1.5f);
+					box.getCenter(), SkyToolsConfig.get().look.pests, 1.5f);
 		}
 	}
 

@@ -69,7 +69,7 @@ public final class SkyblockItems {
 	}
 
 	public static String name(ItemStack stack) {
-		return stack == null || stack.isEmpty() ? "" : Text.strip(stack.getHoverName());
+		return stack == null || stack.isEmpty() ? "" : com.sbrat.feature.item.ItemCustomiser.raw(() -> Text.strip(stack.getHoverName()));
 	}
 
 	public static List<Component> loreComponents(ItemStack stack) {

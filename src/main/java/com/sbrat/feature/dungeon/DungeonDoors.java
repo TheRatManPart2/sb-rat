@@ -133,8 +133,10 @@ public final class DungeonDoors {
 		if (!SkyToolsConfig.get().dungeons.doorHighlight || !SkyblockState.inDungeon()) return;
 		for (Door d : doors) {
 			boolean ready = d.kind() == Kind.WITHER ? witherKey : bloodKey;
-			int box = ready ? KEY_READY : d.kind().boxColor;
-			int text = ready ? KEY_READY : d.kind().textColor;
+			var look = com.sbrat.config.SkyToolsConfig.get().look;
+			int custom = d.kind() == Kind.WITHER ? look.witherDoor : look.bloodDoor;
+			int box = ready ? KEY_READY : custom;
+			int text = ready ? KEY_READY : custom == d.kind().boxColor ? d.kind().textColor : custom;
 			Waypoints.drawBox(mc, d.kind().label + (ready ? " · key ready" : ""), d.box(), box, text);
 		}
 	}

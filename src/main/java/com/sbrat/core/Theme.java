@@ -2,13 +2,25 @@ package com.sbrat.core;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-/** SB-Rat's colors and a few drawing helpers shared by the HUD and the settings screen. */
+/**
+ * SB-Rat's colors and a few drawing helpers shared by the HUD and the settings screen. The colors come from
+ * the theme picked in Settings › General ("Original" is SB-Rat's own look).
+ */
 public final class Theme {
 	private Theme() {}
 
-	public static final int ACCENT = 0xFF8C6CFF;      // rat purple
-	public static final int ACCENT_DIM = 0xFF5B4799;
-	public static final int TEAL = 0xFF4FD1C5;
+	/** name, accent, second accent, window, sidebar, row, row hover, HUD background. */
+	private record Palette(String name, int accent, int second, int bg, int side, int row, int hover, int hud) {}
+
+	private static final java.util.List<Palette> THEMES = java.util.List.of(
+			new Palette("Original", 0xFF8C6CFF, 0xFF4FD1C5, 0xF0111118, 0xF00B0B10, 0xFF1A1A24, 0xFF242433, 0xB80C0C14),
+			new Palette("Ocean", 0xFF4C9AFF, 0xFF5EE6D0, 0xF00E141E, 0xF0090D15, 0xFF16202D, 0xFF1F2C3E, 0xB80A111B),
+			new Palette("Forest", 0xFF5CCB7A, 0xFFE6C35C, 0xF00F1510, 0xF00A0E0A, 0xFF18221A, 0xFF213024, 0xB80B110C),
+			new Palette("Ember", 0xFFFF8A4C, 0xFFFFD166, 0xF0161010, 0xF00F0A0A, 0xFF241A18, 0xFF302320, 0xB8130C0B),
+			new Palette("Rose", 0xFFFF6FAE, 0xFF9B8CFF, 0xF0161016, 0xF00F0A0F, 0xFF231A23, 0xFF30232F, 0xB8130B12),
+			new Palette("Mono", 0xFFB8B8C8, 0xFFFFFFFF, 0xF0101010, 0xF00A0A0A, 0xFF1C1C1C, 0xFF282828, 0xB80C0C0C));
+
+	public static int ACCENT, ACCENT_DIM, TEAL, BG, BG_SIDE, ROW, ROW_HOVER, HUD_BG, HUD_HEADER;
 	public static final int GOOD = 0xFF55D88A;
 	public static final int BAD = 0xFFFF6B6B;
 	public static final int WARN = 0xFFFFC857;
@@ -16,14 +28,29 @@ public final class Theme {
 	public static final int TEXT = 0xFFECECF4;
 	public static final int MUTED = 0xFF9A9AB2;
 	public static final int FAINT = 0xFF5E5E74;
-
-	public static final int BG = 0xF0111118;         // window
-	public static final int BG_SIDE = 0xF00B0B10;    // sidebar
-	public static final int ROW = 0xFF1A1A24;
-	public static final int ROW_HOVER = 0xFF242433;
 	public static final int LINE = 0x22FFFFFF;
-	public static final int HUD_BG = 0xB80C0C14;
-	public static final int HUD_HEADER = 0x40000000 | (ACCENT & 0x00FFFFFF);
+
+	static {
+		apply("Original");
+	}
+
+	public static java.util.List<String> names() {
+		return THEMES.stream().map(Palette::name).toList();
+	}
+
+	/** Switches to a theme by name (unknown names get the original look). */
+	public static void apply(String name) {
+		Palette p = THEMES.stream().filter(t -> t.name().equalsIgnoreCase(name)).findFirst().orElse(THEMES.getFirst());
+		ACCENT = p.accent();
+		ACCENT_DIM = mix(p.accent(), 0xFF000000, 0.45f);
+		TEAL = p.second();
+		BG = p.bg();
+		BG_SIDE = p.side();
+		ROW = p.row();
+		ROW_HOVER = p.hover();
+		HUD_BG = p.hud();
+		HUD_HEADER = 0x40000000 | (ACCENT & 0x00FFFFFF);
+	}
 
 	/** A filled box with 1px-rounded corners. */
 	public static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {

@@ -22,7 +22,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Accessory helper: SB-Rat remembers the accessories it sees in your Accessory Bag, and /sbr accessories lists the
+ * Accessory helper: SB-Rat remembers the accessories it sees in your Accessory Bag, and Tools › Missing accessories lists the
  * cheapest ones you don't have yet (skipping lower tiers of a family you already own, e.g. Talisman when you have
  * the Ring).
  */
@@ -80,7 +80,7 @@ public final class Accessories {
 		return out;
 	}
 
-	/** /sbr accessories: the cheapest accessories you're missing. */
+	/** Tools › Missing accessories: the cheapest accessories you're missing. */
 	public static void show() {
 		List<String> owned = SkyToolsConfig.get().items.ownedAccessories;
 		if (owned.isEmpty()) {

@@ -46,6 +46,8 @@ public class SkyTools implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		SkyToolsConfig.load();
+		com.sbrat.core.Theme.apply(SkyToolsConfig.get().look.theme);
+		SkyToolsConfig.onReload(() -> com.sbrat.core.Theme.apply(SkyToolsConfig.get().look.theme));
 		com.sbrat.feature.misc.AutoUpdater.init();
 		Keybinds.register();
 		ChatBus.register();
@@ -196,6 +198,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("dojo", () -> com.sbrat.feature.crimson.Dojo.tick(mc));
 		tickSafely("carnival", () -> com.sbrat.feature.events.Carnival.tick(mc));
 		tickSafely("fruit digging", () -> com.sbrat.feature.events.FruitDigging.tick(mc));
+		tickSafely("item customisation", () -> com.sbrat.feature.item.ItemCustomiser.tick(mc));
 		tickSafely("bait", () -> com.sbrat.feature.fishing.Bait.tick(mc));
 		tickSafely("wishing compass", () -> com.sbrat.feature.mining.WishingCompass.tick(mc));
 		tickSafely("titanium glow", () -> com.sbrat.feature.mining.TitaniumGlow.tick(mc));

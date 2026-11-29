@@ -306,7 +306,7 @@ public final class Slayers extends HudWidget {
 
 	public static void render(Minecraft mc) {
 		if (!bossAlive || bossEntity == null || !SkyToolsConfig.get().slayer.highlightBoss) return;
-		Waypoints.outline(Waypoints.lerpedBox(bossEntity).inflate(0.1), 0xFF3355, true);
+		Waypoints.outline(Waypoints.lerpedBox(bossEntity).inflate(0.1), SkyToolsConfig.get().look.slayerBoss, true);
 		for (BlockPos b : beacons) {
 			Waypoints.solid(new AABB(b), 0xFF5555, true);
 			Waypoints.text(mc, "BEACON", Vec3.atCenterOf(b).add(0, 0.8, 0), 0xFF5555);

@@ -93,65 +93,17 @@ public final class Commands {
 				.then(literal("hud").executes(c -> ok(() -> openLater(HudEditorScreen::new))))
 				.then(literal("help").executes(c -> ok(Commands::help)))
 				.then(literal("debug").executes(c -> ok(Commands::debug)))
-				.then(literal("refresh").executes(c -> ok(() -> {
-					Prices.refreshAll();
-					ItemRepo.refresh();
-					Election.refresh();
-					Notify.chat("Refreshing prices and item data...");
-				})))
 				.then(literal("reload").executes(c -> ok(() -> {
 					SkyToolsConfig.load();
 					Notify.chat("Config reloaded.");
 				})))
-				.then(literal("update").executes(c -> ok(com.sbrat.feature.misc.UpdateChecker::manualCheck)))
-				.then(literal("calendar").executes(c -> ok(Commands::printCalendar)))
-				.then(literal("events").executes(c -> ok(Commands::printCalendar)))
 				.then(literal("price")
 						.then(argument("item", StringArgumentType.greedyString()).suggests(ITEM_NAMES)
 								.executes(c -> ok(() -> PriceCommands.price(StringArgumentType.getString(c, "item"))))))
-				.then(literal("bzflips")
-						.executes(c -> ok(() -> PriceCommands.bazaarFlips(10)))
-						.then(argument("count", IntegerArgumentType.integer(1, 30))
-								.executes(c -> ok(() -> PriceCommands.bazaarFlips(IntegerArgumentType.getInteger(c, "count"))))))
 				.then(literal("sendcoords")
 						.executes(c -> ok(() -> sendCoords(false)))
 						.then(literal("party").executes(c -> ok(() -> sendCoords(true)))))
-				.then(literal("mayor").executes(c -> ok(Commands::mayor)))
-				.then(literal("waypoints").executes(c -> ok(() -> openLater(com.sbrat.core.WaypointsScreen::new))))
 				.then(literal("party").executes(c -> ok(() -> openLater(com.sbrat.feature.party.PartyPanelScreen::new))))
-				.then(literal("hunting").executes(c -> ok(com.sbrat.feature.hunting.Hunting::guide)))
-				.then(literal("storage").executes(c -> ok(() -> openLater(com.sbrat.feature.item.StorageOverlayScreen::new))))
-				.then(literal("accessories").executes(c -> ok(com.sbrat.feature.item.Accessories::show))
-						.then(literal("reset").executes(c -> ok(com.sbrat.feature.item.Accessories::reset))))
-				.then(literal("secrets").executes(c -> ok(com.sbrat.feature.dungeon.SecretWaypoints::info))
-						.then(literal("reset").executes(c -> ok(com.sbrat.feature.dungeon.SecretWaypoints::resetRoom))))
-				.then(literal("museum").executes(c -> ok(com.sbrat.feature.item.Museum::show))
-						.then(literal("reset").executes(c -> ok(com.sbrat.feature.item.Museum::reset))))
-				.then(literal("recipes").executes(c -> ok(() -> openLater(p -> new com.sbrat.feature.item.RecipeBrowserScreen(p, ""))))
-						.then(argument("search", StringArgumentType.greedyString())
-								.executes(c -> ok(() -> openLater(p -> new com.sbrat.feature.item.RecipeBrowserScreen(p, StringArgumentType.getString(c, "search")))))))
-				.then(literal("recipe").then(argument("item", StringArgumentType.greedyString())
-						.executes(c -> ok(() -> com.sbrat.feature.item.CraftCost.show(StringArgumentType.getString(c, "item"))))))
-				.then(literal("souls")
-						.executes(c -> ok(com.sbrat.feature.misc.FairySouls::summary))
-						.then(literal("on").executes(c -> ok(() -> com.sbrat.feature.misc.FairySouls.setEnabled(true))))
-						.then(literal("off").executes(c -> ok(() -> com.sbrat.feature.misc.FairySouls.setEnabled(false))))
-						.then(literal("markall").executes(c -> ok(com.sbrat.feature.misc.FairySouls::markAll)))
-						.then(literal("reset").executes(c -> ok(com.sbrat.feature.misc.FairySouls::reset))))
-				.then(literal("waypoint")
-						.executes(c -> ok(() -> openLater(com.sbrat.core.WaypointsScreen::new)))
-						.then(literal("add").then(argument("name", StringArgumentType.greedyString())
-								.executes(c -> ok(() -> addWaypoint(StringArgumentType.getString(c, "name"))))))
-						.then(literal("remove").then(argument("name", StringArgumentType.greedyString())
-								.executes(c -> ok(() -> {
-									String name = StringArgumentType.getString(c, "name");
-									Notify.chat(Waypoints.remove(name) ? "Removed " + name + "." : "No waypoint called " + name + " here.");
-								}))))
-						.then(literal("clear").executes(c -> ok(() -> {
-							Waypoints.clear();
-							Notify.chat("Cleared waypoints on " + Waypoints.islandKey() + ".");
-						})))
-						.then(literal("list").executes(c -> ok(Commands::listWaypoints))))
 				.then(literal("wiki")
 						.then(argument("term", StringArgumentType.greedyString())
 								.executes(c -> ok(() -> wiki(StringArgumentType.getString(c, "term"))))))
@@ -203,20 +155,9 @@ public final class Commands {
 
 	private static void help() {
 		String[] lines = {
-				"/sbr (or /sbrat) - settings",
-				"/sbr hud - move & resize HUD boxes", "/sbr party - party panel (or press P)",
-				"/sbr waypoints - chat & saved waypoints", "/sbr waypoint add|remove|clear|list",
-				"/sbr souls [on|off|markall|reset] - fairy soul finder on this island",
-				"/sbr hunting - what you can hunt, where, and shard prices",
-				"/sbr storage - every backpack and ender chest page on one screen",
-				"/sbr recipes [search] - browse every item's recipe and what it costs",
-				"/sbr recipe <item> - an item's recipe with ingredient prices",
-				"/sbr accessories [reset] - the cheapest accessories you're missing",
-				"/sbr museum [reset] - the cheapest museum donations you're missing",
-				"/sbr secrets [reset] - the dungeon room you're in and its secrets left",
-				"/sbr price <item> · /sbr bzflips [count]",
-				"/sbr mayor · /sbr calendar · /sbr sendcoords [party]",
-				"/sbr update · /sbr refresh · /sbr reload · /sbr debug",
+				"/sbr (or /sbrat) - Tools (storage, recipes, waypoints, lists...) and settings",
+				"/sbr hud - move & resize HUD boxes", "/sbr party - Party Panel (or press P)",
+				"/sbr price <item> · /sbr sendcoords [party]", "/sbr reload · /sbr debug",
 				"/pv [player] - profile viewer · /wiki <term>",
 				"/bz <item> · /ahs <item> - with Tab item autofill · /pd - party disband",
 				"Shortcuts: /f1-/f7, /m1-/m7 (dungeons), /t1-/t5 (Kuudra)"};
@@ -240,7 +181,15 @@ public final class Commands {
 		else mc.getConnection().sendChat(text);
 	}
 
-	private static void mayor() {
+	/** Re-downloads prices, item data and the mayor (Tools › Refresh data). */
+	public static void refresh() {
+		Prices.refreshAll();
+		ItemRepo.refresh();
+		Election.refresh();
+		Notify.chat("Refreshing prices and item data...");
+	}
+
+	public static void mayor() {
 		Election.Official m = Election.mayor();
 		if (m == null) {
 			Notify.chat("Election data hasn't loaded yet.");
@@ -255,28 +204,6 @@ public final class Commands {
 			Notify.chat(Component.literal("Minister: ").withStyle(ChatFormatting.GRAY)
 					.append(Component.literal(min.name()).withStyle(ChatFormatting.YELLOW))
 					.append(Component.literal(" - " + String.join(", ", min.perks())).withStyle(ChatFormatting.GRAY)));
-		}
-	}
-
-	private static void addWaypoint(String name) {
-		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null) return;
-		BlockPos pos = mc.player.blockPosition().below();
-		Waypoints.add(name, pos, 0x55FF55);
-		Notify.chat("Added waypoint " + name + " at " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ()
-				+ " on " + Waypoints.islandKey() + ".");
-	}
-
-	private static void listWaypoints() {
-		var list = Waypoints.forCurrentIsland();
-		if (list.isEmpty()) {
-			Notify.chat("No waypoints on " + Waypoints.islandKey() + ".");
-			return;
-		}
-		Notify.chat("Waypoints on " + Waypoints.islandKey() + ":");
-		for (SkyToolsConfig.Waypoint w : list) {
-			Notify.chat(Component.literal("  " + w.name + " ").withStyle(ChatFormatting.GREEN)
-					.append(Component.literal(w.x + ", " + w.y + ", " + w.z).withStyle(ChatFormatting.GRAY)));
 		}
 	}
 
@@ -305,7 +232,7 @@ public final class Commands {
 		if (!comm.isEmpty()) Notify.chat("Commissions: " + String.join(" / ", comm));
 	}
 
-	private static void printCalendar() {
+	public static void printCalendar() {
 		com.sbrat.feature.calendar.SkyblockTime.Date date = com.sbrat.feature.calendar.SkyblockTime.now();
 		Notify.chat(Component.literal(date.dateString() + "  " + date.timeString()).withStyle(ChatFormatting.AQUA));
 		long now = System.currentTimeMillis();

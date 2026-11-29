@@ -30,7 +30,6 @@ import java.util.Map;
  * found a soul — or that you already had it — the nearest one is ticked off and remembered.
  */
 public final class FairySouls {
-	public static final int COLOR = 0xFF77E0;
 	private static final long MAX_AGE_MS = 24 * 60 * 60 * 1000L;
 	private static final String CACHE = "neu-fairy-souls.json";
 
@@ -161,8 +160,9 @@ public final class FairySouls {
 		List<BlockPos> left = missing(island, mc.player.position());
 		for (int i = 0; i < left.size(); i++) {
 			Vec3 at = Vec3.atCenterOf(left.get(i));
-			if (i < cfg.labelled) Waypoints.drawMarker(mc, "Fairy Soul", at, COLOR);
-			else Waypoints.drawDot(at, COLOR);
+			int color = SkyToolsConfig.get().look.fairySouls;
+			if (i < cfg.labelled) Waypoints.drawMarker(mc, "Fairy Soul", at, color);
+			else Waypoints.drawDot(at, color);
 		}
 	}
 
@@ -178,15 +178,8 @@ public final class FairySouls {
 		int found = total - missing(island, null).size();
 		Notify.chat(Component.literal("Fairy souls here: ").withStyle(ChatFormatting.GRAY)
 				.append(Component.literal(found + "/" + total).withStyle(ChatFormatting.LIGHT_PURPLE))
-				.append(Component.literal(SkyToolsConfig.get().fairySouls.enabled ? "  finder on" : "  finder off (/sbr souls on)")
-						.withStyle(SkyToolsConfig.get().fairySouls.enabled ? ChatFormatting.GREEN : ChatFormatting.YELLOW))
-				.append(Component.literal("  (/sbr souls markall · /sbr souls reset)").withStyle(ChatFormatting.DARK_GRAY)));
-	}
-
-	public static void setEnabled(boolean on) {
-		SkyToolsConfig.get().fairySouls.enabled = on;
-		SkyToolsConfig.save();
-		Notify.chat("Fairy soul finder " + (on ? "on." : "off."));
+				.append(Component.literal(SkyToolsConfig.get().fairySouls.enabled ? "  finder on" : "  finder off (Settings › Islands)")
+						.withStyle(SkyToolsConfig.get().fairySouls.enabled ? ChatFormatting.GREEN : ChatFormatting.YELLOW)));
 	}
 
 	public static void markAll() {

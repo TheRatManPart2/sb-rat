@@ -16,7 +16,6 @@ import java.util.List;
  * (an armor stand), so we find those tags and outline the mob standing under each one.
  */
 public final class StarredMobs {
-	public static final int COLOR = 0xFFAA00;
 
 	private StarredMobs() {}
 
@@ -34,7 +33,7 @@ public final class StarredMobs {
 				a -> a.hasCustomName() && isStarredTag(Text.strip(a.getCustomName())));
 		for (ArmorStand tag : tags) {
 			LivingEntity body = mobUnder(mc, tag);
-			if (body != null) Waypoints.outline(Waypoints.lerpedBox(body), COLOR, false);
+			if (body != null) Waypoints.outline(Waypoints.lerpedBox(body), SkyToolsConfig.get().look.starredMobs, false);
 		}
 	}
 

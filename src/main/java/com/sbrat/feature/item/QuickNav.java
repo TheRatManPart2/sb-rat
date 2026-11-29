@@ -23,7 +23,7 @@ import java.util.Locale;
 
 /**
  * Quick-nav tabs under every inventory: one click runs a menu command (SkyBlock Menu, Bazaar, Auction House,
- * Storage, Pets…). Edit the list in Settings › Items. Each line is "Label | command | item".
+ * Storage, Pets…). Right-click a tab (or Settings › Items › Edit tabs) to change them.
  */
 public final class QuickNav {
 	public static final List<String> DEFAULTS = List.of(
@@ -31,6 +31,7 @@ public final class QuickNav {
 			"Storage | storage | chest", "Pets | pets | bone", "Wardrobe | wardrobe | leather_chestplate",
 			"Sacks | sacks | bundle", "Skills | skills | diamond_sword", "Collections | collection | painting");
 	private static final int TAB = 20, GAP = 2;
+	public static final int MAX = 12;
 
 	public record Tab(String label, String command, String item) {}
 
@@ -53,7 +54,7 @@ public final class QuickNav {
 		for (String l : SkyToolsConfig.get().items.quickNavTabs) {
 			Tab t = parse(l);
 			if (t != null) out.add(t);
-			if (out.size() >= 12) break;
+			if (out.size() >= MAX) break;
 		}
 		return out;
 	}
@@ -65,10 +66,16 @@ public final class QuickNav {
 				if (visible()) draw(container, g, mx, my);
 			});
 			ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {
-				if (!visible() || event.button() != 0) return true;
+				if (!visible() || event.button() > 1) return true;
 				Tab t = tabAt(container, event.x(), event.y());
 				if (t == null) return true;
 				var p = mc.player;
+				if (event.button() == 1) { // right-click: edit the tabs
+					int index = tabs().indexOf(t);
+					if (p != null) p.closeContainer();
+					com.sbrat.Commands.openLater(parent -> new QuickNavEditScreen(null, index));
+					return false;
+				}
 				if (p != null) {
 					p.connection.sendCommand(t.command());
 					mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.1f));
@@ -117,13 +124,20 @@ public final class QuickNav {
 			Theme.panel(g, x, y, TAB, TAB, here ? Theme.withAlpha(Theme.ACCENT, 0xC0) : hov ? 0xF0262636 : 0xE0141420);
 			Theme.outline(g, x, y, TAB, TAB, hov || here ? Theme.withAlpha(Theme.TEAL, 0xCC) : Theme.withAlpha(Theme.ACCENT, 0x55));
 			g.item(icon(t.item()), x + 2, y + 2);
-			if (hov) g.setTooltipForNextFrame(Minecraft.getInstance().font, Component.literal(t.label() + "  /" + t.command()), mx, my);
+			if (hov) g.setTooltipForNextFrame(Minecraft.getInstance().font, java.util.List.of(
+					Component.literal(t.label() + "  /" + t.command()).getVisualOrderText(),
+					Component.literal("Right-click to edit").withStyle(net.minecraft.ChatFormatting.DARK_GRAY).getVisualOrderText()), mx, my);
 		}
 	}
 
-	private static ItemStack icon(String id) {
-		Identifier key = Identifier.tryParse(id.contains(":") ? id : "minecraft:" + id);
-		ItemStack stack = key == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.getValue(key));
-		return stack.isEmpty() ? new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace("paper"))) : stack;
+	/** The icon for an item id (paper if unknown), or EMPTY before items can be made (no world loaded yet). */
+	static ItemStack icon(String id) {
+		try {
+			Identifier key = Identifier.tryParse(id.contains(":") ? id : "minecraft:" + id);
+			ItemStack stack = key == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.getValue(key));
+			return stack.isEmpty() ? new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace("paper"))) : stack;
+		} catch (RuntimeException e) {
+			return ItemStack.EMPTY;
+		}
 	}
 }
