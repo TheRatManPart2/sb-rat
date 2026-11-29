@@ -901,6 +901,11 @@ public final class SelfTest {
 			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
+		check("drop protection", () -> com.sbrat.feature.item.DropProtection.protects(2_500_000, "RARE", 1_000_000)
+				&& !com.sbrat.feature.item.DropProtection.protects(400_000, "MYTHIC", 1_000_000)
+				&& com.sbrat.feature.item.DropProtection.protects(Double.NaN, "LEGENDARY", 1_000_000)
+				&& !com.sbrat.feature.item.DropProtection.protects(Double.NaN, "EPIC", 1_000_000)
+				&& !com.sbrat.feature.item.DropProtection.blocks(net.minecraft.world.item.ItemStack.EMPTY));
 		check("quick-nav tabs and sign calculator", () -> {
 			var t = com.sbrat.feature.item.QuickNav.parse("Bazaar | /bz | emerald");
 			boolean nav = t != null && t.label().equals("Bazaar") && t.command().equals("bz") && t.item().equals("emerald")

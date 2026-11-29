@@ -17,7 +17,8 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Quick-nav tabs · sign calculator
 - [ ] Storage overlay (all backpacks / ender chest pages on one screen)
 - [ ] Museum donation helper · accessory bag missing-talisman helper
-- [ ] Anvil combine helper · item protection (lock slots)
+- [x] Drop protection (valuable items need Alt)
+- [ ] Anvil combine helper
 
 ## HUD & general
 - [x] Movable HUD, custom scoreboard, stat bars, skill tracker (+ level-up ETA), calendar, mayor

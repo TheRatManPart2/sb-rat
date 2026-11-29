@@ -4,8 +4,10 @@
 	"package": "com.sbrat.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"ContainerDropMixin",
 		"ContainerMenuMixin",
 		"ContainerScreenAccessor",
+		"DropProtectionMixin",
 		"GuiGraphicsExtractorMixin",
 		"HuntingGlowColorMixin",
 		"HuntingGlowMixin",

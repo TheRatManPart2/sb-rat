@@ -350,6 +350,9 @@ public final class SkyToolsConfig {
 		public boolean inquisitorAlert = true;
 		/** Post your coordinates in party chat when you dig out an Inquisitor (off unless you turn it on). */
 		public boolean inquisitorShare = false;
+		/** Q / throwing an item worth at least this many million coins (or a Legendary+ with no price) needs Alt. */
+		public boolean dropProtection = true;
+		public int dropProtectionMillions = 1;
 		/** Title when your quiver is low or empty. */
 		public boolean quiverWarning = true;
 		/** Coins per Bit / Copper / Mote… in shop tooltips. */
