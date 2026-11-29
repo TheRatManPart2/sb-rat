@@ -868,6 +868,39 @@ public final class SelfTest {
 			int[] w = com.sbrat.feature.dungeon.Puzzles.bestMove(win);
 			return beams.size() == 2 && b != null && b[0] == 0 && b[1] == 2 && w != null && w[0] == 1 && w[1] == 2;
 		});
+		check("room frame: grid, rotation, doors", () -> {
+			boolean grid = com.sbrat.feature.dungeon.RoomFrame.corner(-185) == -200 && com.sbrat.feature.dungeon.RoomFrame.corner(-201) == -232
+					&& com.sbrat.feature.dungeon.RoomFrame.corner(-169) == -200 && com.sbrat.feature.dungeon.RoomFrame.corner(-168) == -168;
+			boolean ok = grid;
+			for (var d : new net.minecraft.core.Direction[]{net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.SOUTH,
+					net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.EAST}) {
+				var f = new com.sbrat.feature.dungeon.RoomFrame(-200, -136, d);
+				var rel = new net.minecraft.core.BlockPos(3, 70, 7);
+				ok &= f.relative(f.actual(3, 70, 7)).equals(rel) && f.contains(f.actual(3, 70, 7)) && !f.contains(f.actual(15, 70, -1));
+			}
+			var east = new com.sbrat.feature.dungeon.RoomFrame(-200, -136, net.minecraft.core.Direction.EAST);
+			var north = new com.sbrat.feature.dungeon.RoomFrame(-200, -136, net.minecraft.core.Direction.NORTH);
+			return ok && east.actual(15, 70, -1).equals(new net.minecraft.core.BlockPos(-169, 70, -121))
+					&& north.actual(15, 70, -1).equals(new net.minecraft.core.BlockPos(-185, 70, -137));
+		});
+		check("ice fill, ice path, boulder, teleport maze", () -> {
+			boolean[][] ice = {{true, false, false}, {false, false, false}, {false, false, true}};
+			var fill = com.sbrat.feature.dungeon.RoomPuzzles.solveIceFill(ice);
+			boolean fillOk = fill.size() == 7 && java.util.Arrays.equals(fill.getFirst(), new int[]{2, 1}) && java.util.Arrays.equals(fill.getLast(), new int[]{0, 1});
+			var slide = com.sbrat.feature.dungeon.RoomPuzzles.solveIcePath(new boolean[17][17], 16, 8);
+			boolean slideOk = slide.size() == 2 && java.util.Arrays.equals(slide.getLast(), new int[]{0, 8});
+			char[][] boulders = new char[7][7];
+			for (char[] row : boulders) java.util.Arrays.fill(row, '.');
+			java.util.Arrays.fill(boulders[5], 'B');
+			var walk = com.sbrat.feature.dungeon.RoomPuzzles.solveBoulder(boulders); // must push one boulder up
+			boolean boulderOk = !walk.isEmpty() && walk.getFirst()[0] == 6 && walk.getLast()[0] == 0;
+			var pads = java.util.List.of(new net.minecraft.core.BlockPos(15, 69, 12), new net.minecraft.core.BlockPos(15, 69, 14),
+					new net.minecraft.core.BlockPos(4, 69, 6), new net.minecraft.core.BlockPos(26, 69, 6), new net.minecraft.core.BlockPos(4, 69, 28));
+			var center = new net.minecraft.world.phys.Vec3(15.5, 69, 15.5);
+			var none = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2)), center);
+			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
+			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
+		});
 		check("devices, livid, dwarven npcs", () -> {
 			var frames = new java.util.HashMap<Integer, Character>();
 			for (int row = 0; row < 5; row += 2) {

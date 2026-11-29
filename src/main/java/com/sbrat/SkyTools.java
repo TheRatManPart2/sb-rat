@@ -158,6 +158,7 @@ public class SkyTools implements ClientModInitializer {
 		FishingHelper.tick(mc);
 		tickSafely("solvers", () -> com.sbrat.feature.solver.ContainerSolvers.tick(mc));
 		tickSafely("puzzles", () -> com.sbrat.feature.dungeon.Puzzles.tick(mc));
+		tickSafely("room puzzles", () -> com.sbrat.feature.dungeon.RoomPuzzles.tick(mc));
 		tickSafely("devices", () -> com.sbrat.feature.dungeon.Devices.tick(mc));
 		tickSafely("slayer", () -> com.sbrat.feature.slayer.Slayers.tick(mc));
 		tickSafely("fishing", () -> com.sbrat.feature.fishing.Fishing.tick(mc));

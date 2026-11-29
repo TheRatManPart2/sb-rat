@@ -26,6 +26,7 @@ public final class WorldOverlays {
 			run("jerry's workshop", () -> com.sbrat.feature.winter.JerryWorkshop.render(mc));
 			run("fairy souls", () -> com.sbrat.feature.misc.FairySouls.render(mc));
 			run("dungeon puzzles", () -> com.sbrat.feature.dungeon.Puzzles.render(mc));
+			run("room puzzles", () -> com.sbrat.feature.dungeon.RoomPuzzles.render(mc));
 			run("dungeon devices", () -> com.sbrat.feature.dungeon.Devices.render(mc));
 			run("dwarven npcs", () -> com.sbrat.feature.mining.DwarvenNpcs.render(mc));
 			run("slayer", () -> com.sbrat.feature.slayer.Slayers.render(mc));

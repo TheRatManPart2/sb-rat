@@ -77,7 +77,8 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 **Solvers** (they highlight and show answers; you still click everything yourself)
 - **Experimentation table:** Chronomatron, Ultrasequencer (hidden numbers shown again) and Superpairs (every
   flipped card remembered, pairs highlighted).
-- **Dungeon puzzles:** Three Weirdos, Trivia, Blaze, Creeper Beams and Tic Tac Toe.
+- **Dungeon puzzles:** Three Weirdos, Trivia, Blaze, Creeper Beams, Tic Tac Toe, Ice Fill, Ice Path (silverfish),
+  Boulder and Teleport Maze.
 - **Floor 7:** every terminal (order, starts with, select color, correct panes, same color, melody), plus
   Simon Says, Lights On and Arrow Align.
 - **Dungeon chest profit** in Croesus and the end-of-run chests.

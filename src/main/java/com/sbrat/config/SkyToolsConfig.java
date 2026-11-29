@@ -225,6 +225,10 @@ public final class SkyToolsConfig {
 		public boolean blaze = true;
 		public boolean creeperBeams = true;
 		public boolean ticTacToe = true;
+		public boolean iceFill = true;
+		public boolean icePath = true;
+		public boolean boulder = true;
+		public boolean teleportMaze = true;
 		public boolean chestProfit = true;
 		public boolean puzzler = true;
 		public boolean fetchur = true;

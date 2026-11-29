@@ -18,6 +18,10 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
     - **Blaze:** the next blaze is shown, with a line to the one after.
     - **Creeper Beams:** lantern pairs, each pair in its own color.
     - **Tic Tac Toe:** your best move is highlighted.
+    - **Ice Fill:** the path over every ice square on all three floors.
+    - **Ice Path (silverfish):** the stops the silverfish must slide through to reach the exit.
+    - **Boulder:** the way through the boulders and the next button to press.
+    - **Teleport Maze:** used pads turn red; the last pad left is marked green with a line to it.
   - **Floor 7 terminals:** click in order, starts with, select color, correct panes, same color
     (clicks per pane: + is left, − is right) and melody.
   - **Floor 7 devices:** Simon Says (the next buttons), Lights On (levers to flip) and Arrow Align
