@@ -96,6 +96,8 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
   tracker HUD (catches, rare-creature timers, trophy fish).
 - **Garden:** blocks per second, crops per minute, pest outlines and alerts, and visitor cost per copper.
 - **Foraging HUD:** trees felled, trees per hour, last sweep.
+- **Hunting:** huntable creatures glow in their own color, a HUD with distance and shard prices, a lasso reel
+  alert, and `/sbr hunting` for the guide.
 
 **Jerry's Workshop**
 - Reindrake / Yeti / Nutcracker popup, frozen treasure helper for the Glacial Cave, gift finder.
@@ -115,6 +117,7 @@ Every `/sbr` command also works as `/sbrat`. `/sbr help` lists them in game.
 | **P** or `/sbr party` | Party panel |
 | `/sbr waypoints` | Chat and saved waypoints |
 | `/sbr waypoint add/remove/clear/list` | Waypoints on this island |
+| `/sbr hunting` | Hunting guide: creatures, where, shard prices |
 | `/sbr souls [on/off/markall/reset]` | Fairy soul finder and souls found on this island |
 | `/sbr price <item>` | Bazaar, lowest BIN and NPC price |
 | `/sbr bzflips [count]` | Best bazaar order flips right now |

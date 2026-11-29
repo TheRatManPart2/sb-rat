@@ -901,6 +901,24 @@ public final class SelfTest {
 			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
+		check("hunting: lasso timer, targets, command", () -> {
+			var H = com.sbrat.feature.hunting.Hunting.class;
+			String spaces = " ".repeat(20);
+			boolean lasso = com.sbrat.feature.hunting.Hunting.lassoProgress(spaces, 2, " ".repeat(10), 0) == 50
+					&& com.sbrat.feature.hunting.Hunting.lassoProgress(spaces, 2, " ".repeat(3), 3) == 0
+					&& com.sbrat.feature.hunting.Hunting.lassoProgress(spaces, 2, "", 0) == 0
+					&& com.sbrat.feature.hunting.Hunting.lassoProgress("Shellwise", 2, "", 0) == -1
+					&& com.sbrat.feature.hunting.Hunting.lassoProgress(spaces, 1, "", 0) == -1;
+			boolean targets = true;
+			for (var t : com.sbrat.feature.hunting.Hunting.Target.values()) {
+				targets &= java.util.Set.of("foraging_2", "foraging_3", "safari").contains(t.island)
+						&& (t.shard.isEmpty() ? t == com.sbrat.feature.hunting.Hunting.Target.SPARKLING : t.shard.startsWith("SHARD_"));
+			}
+			var d = new com.mojang.brigadier.CommandDispatcher<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>();
+			Commands.register(d);
+			boolean cmd = d.getRoot().getChild("sbrat").getChild("hunting") != null;
+			return H != null && lasso && targets && cmd && !com.sbrat.feature.hunting.Hunting.onHuntingIsland();
+		});
 		check("water board timings", () -> {
 			var t = com.sbrat.feature.dungeon.WaterBoard.timings(1, "012");
 			var L = com.sbrat.feature.dungeon.WaterBoard.Lever.class;

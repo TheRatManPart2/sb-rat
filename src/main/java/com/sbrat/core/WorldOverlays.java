@@ -32,6 +32,7 @@ public final class WorldOverlays {
 			run("dwarven npcs", () -> com.sbrat.feature.mining.DwarvenNpcs.render(mc));
 			run("slayer", () -> com.sbrat.feature.slayer.Slayers.render(mc));
 			run("garden", () -> com.sbrat.feature.farming.Garden.render(mc));
+			run("hunting", () -> com.sbrat.feature.hunting.Hunting.render(mc));
 		});
 	}
 

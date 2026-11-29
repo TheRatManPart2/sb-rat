@@ -37,6 +37,7 @@ public final class SkyToolsConfig {
 	public Fishing fishing = new Fishing();
 	public Farming farming = new Farming();
 	public Foraging foraging = new Foraging();
+	public Hunting hunting = new Hunting();
 	public FairySouls fairySouls = new FairySouls();
 	public ProfileViewer profileViewer = new ProfileViewer();
 	public Map<String, HudPos> hudPositions = new HashMap<>();
@@ -273,6 +274,19 @@ public final class SkyToolsConfig {
 		public boolean visitorProfit = true;
 	}
 
+	public static final class Hunting {
+		/** Huntable creatures glow in their own color (through walls). */
+		public boolean glow = true;
+		/** Glow sparkling critters in the Safari too. */
+		public boolean sparkling = true;
+		/** A line to the nearest huntable creature. */
+		public boolean guideLine = true;
+		/** HUD: creatures nearby, distance, shard price, lasso. */
+		public boolean hud = true;
+		/** Title and sound when it's time to reel the lasso. */
+		public boolean lassoAlert = true;
+	}
+
 	public static final class Foraging {
 		/** HUD: trees felled, trees per hour, last sweep. */
 		public boolean hud = true;
@@ -399,6 +413,7 @@ public final class SkyToolsConfig {
 		if (fishing == null) fishing = d.fishing;
 		if (farming == null) farming = d.farming;
 		if (foraging == null) foraging = d.foraging;
+		if (hunting == null) hunting = d.hunting;
 		if (fairySouls == null) fairySouls = d.fairySouls;
 		if (fairySouls.found == null) fairySouls.found = new HashMap<>();
 		if (mining.commissionRequirements == null) mining.commissionRequirements = new HashMap<>();

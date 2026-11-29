@@ -50,6 +50,7 @@ public abstract class HudWidget {
 			case "fishing_tracker" -> c.fishing.trackerHud = on;
 			case "farming" -> c.farming.hud = on;
 			case "foraging" -> c.foraging.hud = on;
+			case "hunting" -> c.hunting.hud = on;
 			default -> { }
 		}
 	}

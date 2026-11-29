@@ -2,6 +2,17 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.9.0
+
+### New
+- **Hunting** (Moonglade Marsh, Torrhus Canyon, Safari):
+  - **Hunted creature glow:** Hideonleaf, Shellwise, Coralot, Hideonsun, Blue Jay, Hideonfloor, Bloodbat and
+    Sparkling critters glow in their own color, through walls.
+  - **Hunting HUD:** the creatures near you with their distance and shard price, plus your lasso's reel timer.
+  - **Lasso reel alert:** title and sound the moment you can reel.
+  - A line to the nearest huntable creature.
+  - `/sbr hunting`: the guide — every creature, where it lives, what it looks like and its shard price.
+
 ## 0.8.0
 
 ### New

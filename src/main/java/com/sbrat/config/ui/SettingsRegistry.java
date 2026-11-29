@@ -259,7 +259,7 @@ public final class SettingsRegistry {
 						t("Fetchur", "Adds the item he wants to his riddle.", c -> c.solvers.fetchur, (c, v) -> c.solvers.fetchur = v))));
 
 		Toggle seaAlert = t("Rare sea creature alert", "Title and sound when you catch a rare sea creature.", c -> c.fishing.rareAlert, (c, v) -> c.fishing.rareAlert = v);
-		out.add(cat("Skills", "✪", "Slayer, fishing, farming and foraging helpers.",
+		out.add(cat("Skills", "✪", "Slayer, fishing, farming, foraging and hunting helpers.",
 				sec("Slayer", "",
 						t("Slayer HUD", "Your quest and progress, kills, average and best kill time, bosses and XP per hour, XP to the next level.",
 								c -> c.slayer.hud, (c, v) -> c.slayer.hud = v),
@@ -284,6 +284,12 @@ public final class SettingsRegistry {
 						t("Pest alert", "Title when pests spawn, with the plot.", c -> c.farming.pestAlert, (c, v) -> c.farming.pestAlert = v),
 						t("Visitor cost", "What a visitor's request costs at the bazaar and the coins per copper, on the Accept Offer button.",
 								c -> c.farming.visitorProfit, (c, v) -> c.farming.visitorProfit = v)),
+				sec("Hunting", "Moonglade Marsh, Torrhus Canyon and the Safari. /sbr hunting shows the guide.",
+						t("Hunted creature glow", "Hideonleaf, Shellwise, Coralot, Hideonsun, Blue Jay, Hideonfloor and Bloodbat glow in their own color, through walls.", c -> c.hunting.glow, (c, v) -> c.hunting.glow = v),
+						t("Sparkling critters", "Also glow Safari creatures tagged SPARKLING.", c -> c.hunting.sparkling, (c, v) -> c.hunting.sparkling = v),
+						t("Line to the nearest", "A line from you to the closest huntable creature.", c -> c.hunting.guideLine, (c, v) -> c.hunting.guideLine = v),
+						t("Hunting HUD", "Creatures near you with distance and shard price, and your lasso's reel timer.", c -> c.hunting.hud, (c, v) -> c.hunting.hud = v),
+						t("Lasso reel alert", "Title and sound the moment you can reel.", c -> c.hunting.lassoAlert, (c, v) -> c.hunting.lassoAlert = v)),
 				sec("Foraging", "",
 						t("Foraging HUD", "Trees felled, trees per hour, the last tree and your last sweep.", c -> c.foraging.hud, (c, v) -> c.foraging.hud = v))));
 
