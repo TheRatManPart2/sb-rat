@@ -42,7 +42,8 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 ## What's in it
 
 **Prices & items**
-- Bazaar, lowest BIN and NPC prices in tooltips; value of open chests, backpacks, vaults and sacks.
+- Bazaar, lowest BIN and NPC prices in tooltips; value of open chests, backpacks, vaults and sacks. A
+  "Press Shift for more info" line shows when Shift has more for that item.
 - **Estimated item value** that counts what's on the item (enchants, Recombobulator, potato books, gemstones,
   master stars, scrolls). Hold **Shift** for the breakdown.
 - **Auction details** (median, sales per day, 2nd-lowest BIN, resale after tax) and **bazaar details** (spread,

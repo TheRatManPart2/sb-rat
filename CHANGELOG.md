@@ -2,6 +2,13 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.14.3
+
+### New
+- **"Press Shift for more info"** at the bottom of item tooltips, only when holding Shift really shows more for that
+  item (price details, value breakdown, missing enchants, when you got it, craft cost). Turn it off in
+  Settings › Prices.
+
 ## 0.14.2
 
 ### New

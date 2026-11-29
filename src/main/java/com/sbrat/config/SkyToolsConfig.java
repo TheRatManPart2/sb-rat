@@ -134,6 +134,8 @@ public final class SkyToolsConfig {
 		public boolean customise = true;
 		/** Builder's Wand / Ruler / Infinidirt Wand: show where blocks will go (island and Garden). */
 		public boolean placementPreview = true;
+		/** "Press Shift for more info" at the bottom of tooltips that have more with Shift. */
+		public boolean shiftHint = true;
 		/** AOTE / AOTV / Wither Impact: a line to where you'd teleport and that block, see-through. */
 		public boolean teleportPreview = true;
 		public java.util.Map<String, ItemLook> looks = new java.util.HashMap<>();

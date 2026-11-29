@@ -55,29 +55,33 @@ public final class PriceTooltip {
 		} else {
 			priceId = SkyblockItems.priceId(stack);
 		}
-		appendPrices(id, priceId, stack.getCount(), () -> SkyblockItems.lore(stack), lines);
+		boolean shift = Minecraft.getInstance().hasShiftDown();
+		boolean more = appendPrices(id, priceId, stack.getCount(), () -> SkyblockItems.lore(stack), lines);
 		if (SkyToolsConfig.get().items.estimatedValue && stack.getCount() == 1) {
-			valueLines(com.sbrat.data.ItemValue.estimate(SkyblockItems.customData(stack), priceId), lines);
+			more |= valueLines(com.sbrat.data.ItemValue.estimate(SkyblockItems.customData(stack), priceId), lines);
 		}
-		if (SkyToolsConfig.get().items.missingEnchants && Minecraft.getInstance().hasShiftDown()) {
-			MissingEnchants.appendTo(stack, lines);
+		if (SkyToolsConfig.get().items.missingEnchants) {
+			if (shift) MissingEnchants.appendTo(stack, lines);
+			else {
+				List<Component> hidden = new java.util.ArrayList<>();
+				MissingEnchants.appendTo(stack, hidden);
+				more |= !hidden.isEmpty();
+			}
 		}
-		if (Minecraft.getInstance().hasShiftDown()) {
-			var data = SkyblockItems.customData(stack);
-			long ts = data.getLongOr("timestamp", 0L);
-			String when = obtained(ts, System.currentTimeMillis());
-			if (!when.isEmpty()) lines.add(Component.literal(when).withStyle(ChatFormatting.DARK_GRAY));
-		}
+		long ts = SkyblockItems.customData(stack).getLongOr("timestamp", 0L);
+		String when = obtained(ts, System.currentTimeMillis());
+		if (shift && !when.isEmpty()) lines.add(Component.literal(when).withStyle(ChatFormatting.DARK_GRAY));
+		if (!shift && (more || !when.isEmpty())) com.sbrat.feature.tooltip.ShiftHint.more(stack);
 	}
 
 	/**
 	 * "Est. value" for items whose upgrades are worth something (enchants, recomb, gems, stars...), with the
-	 * breakdown while holding Shift. Public for the self-test.
+	 * breakdown while holding Shift. Returns true if there's a breakdown Shift would show. Public for the self-test.
 	 */
-	public static void valueLines(com.sbrat.data.ItemValue.Estimate est, List<Component> lines) {
+	public static boolean valueLines(com.sbrat.data.ItemValue.Estimate est, List<Component> lines) {
 		double extras = est.extras();
 		double base = Double.isNaN(est.base()) ? 0 : est.base();
-		if (extras < 50_000 || extras < base * 0.02) return;
+		if (extras < 50_000 || extras < base * 0.02) return false;
 		lines.add(Component.literal("Est. value: ").withStyle(ChatFormatting.GRAY)
 				.append(Component.literal(Numbers.coins(est.total())).withStyle(ChatFormatting.GOLD))
 				.append(Component.literal(base > 0 ? " (item " + Numbers.coins(base) + " + upgrades " + Numbers.coins(extras) + ")"
@@ -87,7 +91,9 @@ public final class PriceTooltip {
 				lines.add(Component.literal("  + " + p.label() + " ").withStyle(ChatFormatting.DARK_GRAY)
 						.append(Component.literal(Numbers.coins(p.value())).withStyle(ChatFormatting.YELLOW)));
 			}
+			return false;
 		}
+		return !est.parts().isEmpty();
 	}
 
 	private static String screenTitle() {
@@ -104,12 +110,16 @@ public final class PriceTooltip {
 		return inMenu || Minecraft.getInstance().hasShiftDown();
 	}
 
-	/** Adds the price lines for an item; split out from the stack version so it can be self-tested. */
-	public static void appendPrices(String id, String priceId, int count, java.util.function.Supplier<List<String>> lore,
+	/**
+	 * Adds the price lines for an item; split out from the stack version so it can be self-tested. Returns true
+	 * if bazaar or auction details are hidden until Shift.
+	 */
+	public static boolean appendPrices(String id, String priceId, int count, java.util.function.Supplier<List<String>> lore,
 									List<Component> lines) {
 		SkyToolsConfig.Items c = SkyToolsConfig.get().items;
 
 		boolean addedHeader = false;
+		boolean hidden = false;
 		if (c.tooltipBazaar) {
 			Prices.Bazaar bz = Prices.bazaar(priceId);
 			if (bz != null) {
@@ -118,6 +128,7 @@ public final class PriceTooltip {
 				lines.add(price("Bazaar Buy: ", bz.instaBuy(), count, c.tooltipStackTotal));
 				lines.add(price("Bazaar Sell: ", bz.instaSell(), count, c.tooltipStackTotal));
 				if (c.bazaarInfo && showDetails(inBazaar())) bazaarDetails(bz, lines);
+				else if (c.bazaarInfo) hidden = true;
 			}
 		}
 		if (c.tooltipLowestBin) {
@@ -132,6 +143,7 @@ public final class PriceTooltip {
 					if (cmp != null) lines.add(cmp);
 				}
 				if (c.auctionInfo && showDetails(inAh)) auctionDetails(priceId, inAh ? listedPrice(lore.get(), count) : Double.NaN, inAh, lines);
+				else if (c.auctionInfo) hidden = true;
 			}
 		}
 		if (c.tooltipNpc) {
@@ -147,6 +159,7 @@ public final class PriceTooltip {
 		if (c.tooltipSkyblockId) {
 			lines.add(Component.literal("ID: " + priceId).withStyle(ChatFormatting.DARK_GRAY));
 		}
+		return hidden;
 	}
 
 	/** "24h: ▲ 3.2%" (green up, red down), or null if unknown / flat. Public for the self-test. */

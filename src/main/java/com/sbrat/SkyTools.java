@@ -129,6 +129,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.dungeon.WaterBoard.init();
 		com.sbrat.feature.dungeon.SecretWaypoints.init();
 		com.sbrat.feature.mining.DwarvenNpcs.init();
+		com.sbrat.feature.tooltip.ShiftHint.init(); // last, so the hint is the bottom line
 
 		ClientTickEvents.END_CLIENT_TICK.register(SkyTools::onTick);
 		ClientTickEvents.START_CLIENT_TICK.register(com.sbrat.core.Keybinds::suppressSocialMenu);

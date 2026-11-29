@@ -24,7 +24,12 @@ public final class CraftCost {
 
 	public static void init() {
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
-			if (!SkyToolsConfig.get().items.craftCost || !SkyblockState.inSkyblock() || !Minecraft.getInstance().hasShiftDown()) return;
+			if (!SkyToolsConfig.get().items.craftCost || !SkyblockState.inSkyblock()) return;
+			if (!Minecraft.getInstance().hasShiftDown()) {
+				Map<String, Integer> known = Recipes.cached(SkyblockItems.priceId(stack));
+				if (known != null && !known.isEmpty()) com.sbrat.feature.tooltip.ShiftHint.more(stack);
+				return;
+			}
 			String id = SkyblockItems.priceId(stack);
 			if (id.isEmpty()) return;
 			Map<String, Integer> recipe = Recipes.get(id);

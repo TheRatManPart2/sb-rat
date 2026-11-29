@@ -34,6 +34,11 @@ public final class Recipes {
 		return r;
 	}
 
+	/** Ingredients if already downloaded (never starts a download), else null. */
+	public static Map<String, Integer> cached(String id) {
+		return id == null ? null : cache.get(id);
+	}
+
 	private static void fetch(String id) {
 		long now = System.currentTimeMillis();
 		if (now - lastRequestAt < 400 || !inFlight.add(id)) return;

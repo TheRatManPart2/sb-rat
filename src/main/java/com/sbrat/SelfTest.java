@@ -2164,6 +2164,15 @@ public final class SelfTest {
 					&& q.matches() && q.group(1).equals("TRACKABLE") && com.sbrat.feature.farming.Trapper.AREAS.containsKey(q.group(2))
 					&& a.find() && a.group(1).equals("Elusive") && com.sbrat.feature.farming.Trapper.rarityColor("ELUSIVE") == 0xFF55FF;
 		});
+		check("shift hint only when Shift shows more", () -> {
+			var withParts = new com.sbrat.data.ItemValue.Estimate(1_000_000, java.util.List.of(new com.sbrat.data.ItemValue.Part("Recombobulator", 6_000_000)));
+			var cheap = new com.sbrat.data.ItemValue.Estimate(1_000_000, java.util.List.of(new com.sbrat.data.ItemValue.Part("Hot potato book", 10_000)));
+			var lines = new java.util.ArrayList<Component>();
+			boolean breakdown = com.sbrat.feature.item.PriceTooltip.valueLines(withParts, lines);
+			boolean none = !com.sbrat.feature.item.PriceTooltip.valueLines(cheap, new java.util.ArrayList<>());
+			boolean registered = com.sbrat.feature.tooltip.ShiftHint.TEXT.equals("Press Shift for more info") && SkyToolsConfig.get().items.shiftHint;
+			return breakdown && none && registered && lines.size() == 1;
+		});
 		check("zoom", () -> {
 			boolean hooked = false;
 			for (var m : net.minecraft.client.Camera.class.getDeclaredMethods()) hooked |= m.getName().contains("sbrat$zoom");

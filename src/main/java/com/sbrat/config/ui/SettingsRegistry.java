@@ -101,6 +101,8 @@ public final class SettingsRegistry {
 								c -> c.items.missingEnchants, (c, v) -> c.items.missingEnchants = v),
 						t("Stack total", "Also show the price for the whole stack.", c -> c.items.tooltipStackTotal, (c, v) -> c.items.tooltipStackTotal = v),
 						t("SkyBlock ID", "Show the internal item ID.", c -> c.items.tooltipSkyblockId, (c, v) -> c.items.tooltipSkyblockId = v),
+						t("\"Press Shift for more info\"", "A last line on tooltips that show more while you hold Shift (price details, value breakdown, missing enchants, when you got it, craft cost).",
+								c -> c.items.shiftHint, (c, v) -> c.items.shiftHint = v),
 						s("Price refresh", "How often bazaar and lowest BIN prices are downloaded.", 1, 30, 1, v -> v + " min",
 								c -> c.items.priceRefreshMinutes, (c, v) -> c.items.priceRefreshMinutes = v)),
 				sec("Auction house", "Shown in the auction house, or anywhere while holding Shift.",
