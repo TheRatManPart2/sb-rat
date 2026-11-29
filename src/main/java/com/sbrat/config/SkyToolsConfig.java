@@ -228,6 +228,7 @@ public final class SkyToolsConfig {
 		public boolean icePath = true;
 		public boolean boulder = true;
 		public boolean teleportMaze = true;
+		public boolean waterBoard = true;
 		public boolean chestProfit = true;
 		public boolean puzzler = true;
 		public boolean fetchur = true;

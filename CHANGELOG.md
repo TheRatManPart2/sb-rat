@@ -22,6 +22,8 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
     - **Ice Path (silverfish):** the stops the silverfish must slide through to reach the exit.
     - **Boulder:** the way through the boulders and the next button to press.
     - **Teleport Maze:** used pads turn red; the last pad left is marked green with a line to it.
+    - **Water Board:** each lever shows CLICK, WAIT or a countdown, with a line to the next one. The lever
+      timings were measured by the Skyblocker team (LGPL-3.0, see THIRD_PARTY_NOTICES.md).
   - **Floor 7 terminals:** click in order, starts with, select color, correct panes, same color
     (clicks per pane: + is left, − is right) and melody.
   - **Floor 7 devices:** Simon Says (the next buttons), Lights On (levers to flip) and Arrow Align

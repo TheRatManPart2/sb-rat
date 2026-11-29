@@ -100,6 +100,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.solver.ContainerSolvers.init();
 		com.sbrat.feature.dungeon.Puzzles.init();
 		com.sbrat.feature.dungeon.Devices.init();
+		com.sbrat.feature.dungeon.WaterBoard.init();
 		com.sbrat.feature.mining.DwarvenNpcs.init();
 
 		ClientTickEvents.END_CLIENT_TICK.register(SkyTools::onTick);
@@ -159,6 +160,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("solvers", () -> com.sbrat.feature.solver.ContainerSolvers.tick(mc));
 		tickSafely("puzzles", () -> com.sbrat.feature.dungeon.Puzzles.tick(mc));
 		tickSafely("room puzzles", () -> com.sbrat.feature.dungeon.RoomPuzzles.tick(mc));
+		tickSafely("water board", () -> com.sbrat.feature.dungeon.WaterBoard.tick(mc));
 		tickSafely("devices", () -> com.sbrat.feature.dungeon.Devices.tick(mc));
 		tickSafely("slayer", () -> com.sbrat.feature.slayer.Slayers.tick(mc));
 		tickSafely("fishing", () -> com.sbrat.feature.fishing.Fishing.tick(mc));

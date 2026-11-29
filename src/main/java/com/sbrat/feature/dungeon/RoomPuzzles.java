@@ -38,6 +38,11 @@ public final class RoomPuzzles {
 	private static RoomFrame frame;
 	private static long roomKey = Long.MIN_VALUE;
 
+	/** The puzzle room you're in (facing worked out from its door), or null. */
+	public static RoomFrame frame() {
+		return frame;
+	}
+
 	public static void tick(Minecraft mc) {
 		if (mc.player == null || mc.level == null || !SkyblockState.inDungeon()) {
 			clearAll();

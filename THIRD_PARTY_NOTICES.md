@@ -41,3 +41,16 @@ Distributed unmodified, as published by FabricMC.
 
 Licensed under the GNU Lesser General Public License v3.0 or later: https://www.gnu.org/licenses/lgpl-3.0.html
 Distributed unmodified, as published by isXander; its source is at the link above.
+
+# Third-party data
+
+| Data | From | License | Source |
+|---|---|---|---|
+| Water Board lever timings (`assets/sbrat/data/watertimes.json`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/blob/2d63e6088aa5/src/main/resources/assets/skyblocker/dungeons/watertimes.json |
+
+## Skyblocker Water Board timings — GNU LGPL 3.0
+
+The Water Board solver's lever timings were measured in-game by the Skyblocker team. The file is included
+unmodified (only renamed into SB-Rat's folder) and stays under the GNU Lesser General Public License
+v3.0: https://www.gnu.org/licenses/lgpl-3.0.html. You can replace it with your own copy in the jar.
+SB-Rat's solver code that reads it is SB-Rat's own (MIT).

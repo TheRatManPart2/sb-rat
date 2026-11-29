@@ -901,6 +901,20 @@ public final class SelfTest {
 			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
+		check("water board timings", () -> {
+			var t = com.sbrat.feature.dungeon.WaterBoard.timings(1, "012");
+			var L = com.sbrat.feature.dungeon.WaterBoard.Lever.class;
+			boolean all = true;
+			for (int layout = 1; layout <= 4; layout++)
+				for (String d : new String[]{"012", "013", "014", "023", "024", "034", "123", "124", "134", "234"})
+					all &= com.sbrat.feature.dungeon.WaterBoard.timings(layout, d) != null;
+			return L != null && t != null && all
+					&& t.get(com.sbrat.feature.dungeon.WaterBoard.Lever.QUARTZ).equals(java.util.List.of(0.0, 10.0))
+					&& t.get(com.sbrat.feature.dungeon.WaterBoard.Lever.EMERALD).equals(java.util.List.of(7.9))
+					&& com.sbrat.feature.dungeon.WaterBoard.layout(java.util.Set.of(com.sbrat.feature.dungeon.WaterBoard.Lever.GOLD, com.sbrat.feature.dungeon.WaterBoard.Lever.TERRACOTTA)) == 1
+					&& com.sbrat.feature.dungeon.WaterBoard.layout(java.util.Set.of(com.sbrat.feature.dungeon.WaterBoard.Lever.QUARTZ, com.sbrat.feature.dungeon.WaterBoard.Lever.DIAMOND)) == 3
+					&& com.sbrat.feature.dungeon.WaterBoard.timings(9, "012") == null;
+		});
 		check("devices, livid, dwarven npcs", () -> {
 			var frames = new java.util.HashMap<Integer, Character>();
 			for (int row = 0; row < 5; row += 2) {

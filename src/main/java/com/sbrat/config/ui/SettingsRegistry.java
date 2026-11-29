@@ -246,6 +246,7 @@ public final class SettingsRegistry {
 						t("Ice Path (silverfish)", "Where to hit the silverfish so it slides to the exit, as a line of stops.", c -> c.solvers.icePath, (c, v) -> c.solvers.icePath = v),
 						t("Boulder", "The way through the boulders and the button to press next.", c -> c.solvers.boulder, (c, v) -> c.solvers.boulder = v),
 						t("Teleport Maze", "Pads you've used turn red; once only one is left it's marked green with a line to it.", c -> c.solvers.teleportMaze, (c, v) -> c.solvers.teleportMaze = v),
+						t("Water Board", "Each lever shows CLICK, WAIT or a countdown, with a line to the next one. Timings measured by the Skyblocker team.", c -> c.solvers.waterBoard, (c, v) -> c.solvers.waterBoard = v),
 						t("Chest profit", "Croesus and end-of-run chests: what each is worth after its cost; the best one outlined green.",
 								c -> c.solvers.chestProfit, (c, v) -> c.solvers.chestProfit = v)),
 				sec("Floor 7", "",

@@ -78,7 +78,7 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 - **Experimentation table:** Chronomatron, Ultrasequencer (hidden numbers shown again) and Superpairs (every
   flipped card remembered, pairs highlighted).
 - **Dungeon puzzles:** Three Weirdos, Trivia, Blaze, Creeper Beams, Tic Tac Toe, Ice Fill, Ice Path (silverfish),
-  Boulder and Teleport Maze.
+  Boulder, Teleport Maze and Water Board — every dungeon puzzle.
 - **Floor 7:** every terminal (order, starts with, select color, correct panes, same color, melody), plus
   Simon Says, Lights On and Arrow Align.
 - **Dungeon chest profit** in Croesus and the end-of-run chests.
@@ -139,6 +139,7 @@ Interactions), **F4** wiki lookup on the hovered item; the HUD editor and price 
 - **Verify a download yourself:** compare the jar's SHA-256 with `SHA256SUMS.txt` on the release, or run
   `gh attestation verify <jar> --repo itsme235again/sb-rat`.
 - **Scam warnings** flag links and "free coins" bait from other players — it only warns.
+- The Water Board lever timings come from Skyblocker (LGPL-3.0).
 - Bundled mods (Catharsis, Fabric Language Kotlin, YACL) are the exact published files, checked by hash at build
   time — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
