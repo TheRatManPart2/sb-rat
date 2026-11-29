@@ -12,6 +12,8 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   - **Lasso reel alert:** title and sound the moment you can reel.
   - A line to the nearest huntable creature.
   - `/sbr hunting`: the guide — every creature, where it lives, what it looks like and its shard price.
+- **Fossil Excavator solver:** the chance of fossil under each covered tile, from what you've dug, and the best tile
+  to dig next (every fossil, every way it can face, every position).
 - **Mining alerts:** titles for a Glacite Mineshaft portal, a Suspicious Scrap, Golden and Diamond Goblins, and
   worm spawns (counted on the powder HUD in the Crystal Hollows).
 - **Fishing hotspots:** a ring on the water and the buff for each hotspot nearby.

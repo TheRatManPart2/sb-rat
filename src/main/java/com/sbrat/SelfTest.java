@@ -901,6 +901,26 @@ public final class SelfTest {
 			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
+		check("fossil excavator solver", () -> {
+			boolean counts = com.sbrat.feature.solver.FossilSolver.tileCounts().equals(java.util.List.of(13, 8, 16, 14, 10, 13, 11, 12));
+			char[] open = new char[54];
+			java.util.Arrays.fill(open, com.sbrat.feature.solver.FossilSolver.UNKNOWN);
+			double[] start = com.sbrat.feature.solver.FossilSolver.chances(open, Double.NaN);
+			boolean sane = java.util.Arrays.stream(start).allMatch(p -> p >= 0 && p <= 1) && java.util.Arrays.stream(start).anyMatch(p -> p > 0.3);
+			// A Spine dug out completely in the top-left corner: nothing left to find.
+			char[] done = open.clone();
+			String[] spine = {"..##..", ".####.", "######"};
+			for (int y = 0; y < 3; y++) for (int x = 0; x < 6; x++) done[y * 9 + x] = spine[y].charAt(x) == '#' ? com.sbrat.feature.solver.FossilSolver.FOSSIL : com.sbrat.feature.solver.FossilSolver.EMPTY;
+			double[] after = com.sbrat.feature.solver.FossilSolver.chances(done, 100.0);
+			boolean finished = java.util.Arrays.stream(after).allMatch(p -> p == 0);
+			// One fossil tile found in the middle: its neighbours are likelier than a far corner.
+			char[] one = open.clone();
+			one[2 * 9 + 4] = com.sbrat.feature.solver.FossilSolver.FOSSIL;
+			double[] near = com.sbrat.feature.solver.FossilSolver.chances(one, Double.NaN);
+			boolean ordered = near[2 * 9 + 3] > near[0] && near[2 * 9 + 4] == 0;
+			return counts && sane && finished && ordered
+					&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Fossil Excavator") instanceof com.sbrat.feature.solver.FossilSolver;
+		});
 		check("mining alerts, previous servers, hotspots", () -> {
 			boolean alerts = "Mineshaft".equals(com.sbrat.feature.mining.MiningAlerts.alertFor("WOW! You found a Glacite Mineshaft portal!")[0])
 					&& "Worm".equals(com.sbrat.feature.mining.MiningAlerts.alertFor("You hear the sound of something approaching...")[0])

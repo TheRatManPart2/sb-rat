@@ -185,6 +185,8 @@ public final class SkyToolsConfig {
 	}
 
 	public static final class Mining {
+		/** Fossil Excavator: chance on each covered tile and the best one to dig. */
+		public boolean fossilSolver = true;
 		/** Titles for Mineshaft portals, Suspicious Scrap, Golden / Diamond Goblins and worms. */
 		public boolean miningAlerts = true;
 		/** Titanium (polished diorite) glows green while you have a titanium commission for the area you're in. */
