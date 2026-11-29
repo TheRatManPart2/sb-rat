@@ -118,6 +118,19 @@ public final class StoragePreview {
 		}
 	}
 
+	/** Every remembered page, ender chest pages first then backpacks, in number order ("ec1", "bp3"…). */
+	public static java.util.SortedMap<String, List<ItemStack>> pages() {
+		java.util.TreeMap<String, List<ItemStack>> out = new java.util.TreeMap<>(java.util.Comparator
+				.comparing((String k) -> k.startsWith("ec") ? 0 : 1).thenComparingInt(k -> Integer.parseInt(k.substring(2))));
+		out.putAll(pages);
+		return out;
+	}
+
+	/** For the self-test. */
+	public static void rememberForTest(String key, List<ItemStack> items) {
+		pages.put(key, items);
+	}
+
 	/** For the self-test. */
 	public static int remembered() {
 		return pages.size();

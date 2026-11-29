@@ -119,6 +119,8 @@ public final class SkyToolsConfig {
 		/** Tabs under every inventory that run menu commands. */
 		public boolean quickNav = true;
 		public List<String> quickNavTabs = new ArrayList<>(com.sbrat.feature.item.QuickNav.DEFAULTS);
+		/** Shift: what a craftable item's ingredients cost, and whether crafting beats buying. */
+		public boolean craftCost = true;
 		/** On a bazaar product page: how much more a sell offer gets for what you carry. */
 		public boolean bazaarSellHint = true;
 		/** Hover a backpack / ender chest page in /storage to see what's in it. */

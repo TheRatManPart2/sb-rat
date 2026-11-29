@@ -4,6 +4,12 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
 ## 0.10.0
 
+### New
+- **Storage overlay:** `/sbr storage` shows every backpack and ender chest page you've opened this session on one
+  screen, with search.
+- **Craft cost:** with Shift, a craftable item shows what its ingredients cost and whether crafting beats buying.
+  `/sbr recipe <item>` lists the recipe with prices (recipes from the NotEnoughUpdates repo).
+
 ### Removed
 - The Status HUD box (area, purse, bank, bits, server); the scoreboard already shows all of it.
 - The old "classic" settings screen, and with it the bundled YACL library (smaller jar). Everything is in the

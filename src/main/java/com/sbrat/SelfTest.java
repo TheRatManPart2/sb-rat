@@ -903,6 +903,17 @@ public final class SelfTest {
 			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
+		check("recipes, craft cost, storage overlay", () -> {
+			var r = com.sbrat.data.Recipes.parse("{\"recipe\":{\"A1\":\"ENCHANTED_DIAMOND:32\",\"A2\":\"\",\"B1\":\"ENCHANTED_DIAMOND:32\",\"C3\":\"STICK:1\"}}");
+			boolean parsed = r.get("ENCHANTED_DIAMOND") == 64 && r.get("STICK") == 1 && r.size() == 2
+					&& com.sbrat.data.Recipes.parse("{\"displayname\":\"x\"}").isEmpty() && com.sbrat.data.Recipes.parse("oops").isEmpty();
+			String line = com.sbrat.feature.item.CraftCost.line(new double[]{1_000_000, 0}, 1_300_000).getString();
+			var d = new com.mojang.brigadier.CommandDispatcher<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>();
+			Commands.register(d);
+			boolean cmds = d.getRoot().getChild("sbrat").getChild("storage") != null && d.getRoot().getChild("sbrat").getChild("recipe") != null;
+			return parsed && line.startsWith("Craft cost: ") && line.contains("crafting saves") && cmds
+					&& com.sbrat.feature.item.StorageOverlayScreen.matches(net.minecraft.world.item.ItemStack.EMPTY, "");
+		});
 		check("dungeon score, slayer rng, mining event, cookie, burrows", () -> {
 			var full = new com.sbrat.feature.dungeon.DungeonScore.Input("F7", 100, 100, 30, 5, 0, 0, 500, true, false);
 			var mid = new com.sbrat.feature.dungeon.DungeonScore.Input("F7", 50, 80, 24, 0, 2, 1, 1000, false, false);

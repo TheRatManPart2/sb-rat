@@ -120,6 +120,9 @@ public final class Commands {
 				.then(literal("waypoints").executes(c -> ok(() -> openLater(com.sbrat.core.WaypointsScreen::new))))
 				.then(literal("party").executes(c -> ok(() -> openLater(com.sbrat.feature.party.PartyPanelScreen::new))))
 				.then(literal("hunting").executes(c -> ok(com.sbrat.feature.hunting.Hunting::guide)))
+				.then(literal("storage").executes(c -> ok(() -> openLater(com.sbrat.feature.item.StorageOverlayScreen::new))))
+				.then(literal("recipe").then(argument("item", StringArgumentType.greedyString())
+						.executes(c -> ok(() -> com.sbrat.feature.item.CraftCost.show(StringArgumentType.getString(c, "item"))))))
 				.then(literal("souls")
 						.executes(c -> ok(com.sbrat.feature.misc.FairySouls::summary))
 						.then(literal("on").executes(c -> ok(() -> com.sbrat.feature.misc.FairySouls.setEnabled(true))))
@@ -196,6 +199,8 @@ public final class Commands {
 				"/sbr waypoints - chat & saved waypoints", "/sbr waypoint add|remove|clear|list",
 				"/sbr souls [on|off|markall|reset] - fairy soul finder on this island",
 				"/sbr hunting - what you can hunt, where, and shard prices",
+				"/sbr storage - every backpack and ender chest page on one screen",
+				"/sbr recipe <item> - an item's recipe with ingredient prices",
 				"/sbr price <item> · /sbr bzflips [count]",
 				"/sbr mayor · /sbr calendar · /sbr sendcoords [party]",
 				"/sbr update · /sbr refresh · /sbr reload · /sbr debug",
