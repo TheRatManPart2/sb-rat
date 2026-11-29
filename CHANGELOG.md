@@ -2,6 +2,13 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.14.1
+
+### New
+- **Zoom:** hold **V** (rebind in Controls › SB-Rat) to zoom in; scroll while zoomed to zoom further or less
+  (1.5× to 50×). It eases in and out and the mouse slows down while zoomed. Settings › Misc › Zoom sets the
+  starting level (2× to 10×) and can make V a toggle instead.
+
 ## 0.14.0
 
 ### New

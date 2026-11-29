@@ -22,6 +22,7 @@ public final class Keybinds {
 	/** Hold to see the whole chat without opening it. */
 	public static KeyMapping chatPeek;
 	public static KeyMapping trapperAccept;
+	public static KeyMapping zoom;
 
 	private Keybinds() {}
 
@@ -40,6 +41,8 @@ public final class Keybinds {
 				"key.sbrat.chatpeek", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY));
 		trapperAccept = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.sbrat.trapper", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, CATEGORY));
+		zoom = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.sbrat.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY));
 	}
 
 	/**

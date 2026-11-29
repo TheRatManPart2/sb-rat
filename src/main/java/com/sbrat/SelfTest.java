@@ -2159,6 +2159,19 @@ public final class SelfTest {
 					&& q.matches() && q.group(1).equals("TRACKABLE") && com.sbrat.feature.farming.Trapper.AREAS.containsKey(q.group(2))
 					&& a.find() && a.group(1).equals("Elusive") && com.sbrat.feature.farming.Trapper.rarityColor("ELUSIVE") == 0xFF55FF;
 		});
+		check("zoom", () -> {
+			boolean hooked = false;
+			for (var m : net.minecraft.client.Camera.class.getDeclaredMethods()) hooked |= m.getName().contains("sbrat$zoom");
+			boolean mouse = false;
+			for (var m : net.minecraft.client.MouseHandler.class.getDeclaredMethods()) mouse |= m.getName().contains("sbrat$zoomScroll");
+			double in = com.sbrat.feature.misc.Zoom.step(4, 1), out = com.sbrat.feature.misc.Zoom.step(4, -1);
+			double s = com.sbrat.feature.misc.Zoom.slowed(0.5, 8);
+			double before = Math.pow(0.6 * 0.5 + 0.2, 3), after = Math.pow(0.6 * s + 0.2, 3);
+			return hooked && mouse && Math.abs(in - 4.8) < 1e-9 && Math.abs(out - 4 / 1.2) < 1e-9
+					&& com.sbrat.feature.misc.Zoom.step(50, 1) == 50 && com.sbrat.feature.misc.Zoom.step(1.5, -1) == 1.5
+					&& Math.abs(after / before - 1 / 8.0) < 1e-6 && com.sbrat.core.Keybinds.zoom != null
+					&& com.sbrat.core.Keybinds.zoom.saveString().endsWith("v");
+		});
 		check("teleport preview", () -> {
 			var tuned = new net.minecraft.nbt.CompoundTag();
 			tuned.putInt("tuned_transmission", 3);

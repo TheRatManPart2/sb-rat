@@ -134,6 +134,7 @@ public class SkyTools implements ClientModInitializer {
 		ClientTickEvents.START_CLIENT_TICK.register(com.sbrat.core.Keybinds::suppressSocialMenu);
 		com.sbrat.core.WorldOverlays.register();
 		com.sbrat.core.ScreenOverlays.init();
+		com.sbrat.feature.misc.Zoom.init();
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> AutoTip.onJoin());
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> SkyblockState.reset());
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> Commands.register(dispatcher));
@@ -194,6 +195,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("fishing", () -> com.sbrat.feature.fishing.Fishing.tick(mc));
 		tickSafely("garden", () -> com.sbrat.feature.farming.Garden.tick(mc));
 		tickSafely("trapper", () -> com.sbrat.feature.farming.Trapper.tick(mc));
+		tickSafely("zoom", () -> com.sbrat.feature.misc.Zoom.tick(mc));
 		tickSafely("hunting", () -> com.sbrat.feature.hunting.Hunting.tick(mc));
 		tickSafely("market autofill", () -> com.sbrat.feature.misc.MarketCommands.tick(mc));
 		tickSafely("powder", () -> com.sbrat.feature.mining.PowderTracker.tick(mc));

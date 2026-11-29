@@ -25,6 +25,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 ## HUD & general
 - [x] Movable HUD, custom scoreboard, stat bars, skill tracker (+ level-up ETA), calendar, mayor
 - [x] Themes and highlight colors · Tools page in `/sbr` instead of one command per feature
+- [x] Zoom (hold V, scroll to adjust, smooth, slower mouse)
 - [x] Party panel, chat channel buttons + tags, chat waypoints, spam filters
 - [x] Quiver low warning · Booster Cookie warning
 - [x] Mob highlights by name (Zealots, Special Zealots, Arachne's Keepers, Corleone… plus your own)

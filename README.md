@@ -142,7 +142,7 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 - Reindrake / Yeti / Nutcracker popup, frozen treasure helper for the Glacial Cave, gift finder.
 
 **Also**
-- Auto tip (every 15 minutes, lined up with booster waves), fire sale and event reminders, a SkyBlock calendar,
+- **Zoom** on V (scroll to adjust), auto tip (every 15 minutes, lined up with booster waves), fire sale and event reminders, a SkyBlock calendar,
   a profile viewer (`/pv`), scam warnings, and **Catharsis built in** so SkyBlock texture packs just work.
 
 ## Commands
@@ -163,7 +163,7 @@ the rest open from the **Tools** page at the top of `/sbr`. Every `/sbr` command
 | `/pd` | Party disband |
 | `/wiki <term>` | Search the wiki |
 
-Keys (Options → Controls → SB-Rat): **R** settings, **Z** peek at chat (hold), **J** accept the trapper's quest, **P** party panel (instead of Minecraft's Social
+Keys (Options → Controls → SB-Rat): **R** settings, **V** zoom (hold, scroll to adjust), **Z** peek at chat (hold), **J** accept the trapper's quest, **P** party panel (instead of Minecraft's Social
 Interactions), **F4** wiki lookup on the hovered item; the HUD editor and price lookup can be bound too.
 
 ## Safety

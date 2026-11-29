@@ -96,6 +96,7 @@ Needs your own Hypixel API key (see the README). A public release would need a b
 | Builder's Wand / Ruler placement preview | Skyblocker | ✅ |
 | Teleport preview (AOTE / AOTV / Wither Impact) | SkyHanni, Skyblocker | ✅ |
 | Themes and highlight colors | SkyHanni, Skyblocker | ✅ |
+| Zoom (hold key, scroll to adjust) | OptiFine-style | ✅ |
 | Recipe viewer / craft helper | Skyblocker, SkyOcean | ✅ |
 | Experiment solvers (Chronomatron, Ultrasequencer, Superpairs) | Skyblocker, SkyHanni | ✅ |
 | Anvil helper | SkyHanni, Skyblocker | ✅ |

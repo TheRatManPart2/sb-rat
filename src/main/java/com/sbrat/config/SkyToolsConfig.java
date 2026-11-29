@@ -431,6 +431,13 @@ public final class SkyToolsConfig {
 		public boolean autoUpdate = true;
 		/** The version that ran last time, to say "Updated to X" once after an update. */
 		public String lastVersion = "";
+		/** Zoom on V: level it starts at, scroll to adjust, smooth, slower mouse, or press to toggle. */
+		public boolean zoom = true;
+		public int zoomLevel = 4;
+		public boolean zoomScroll = true;
+		public boolean zoomSmooth = true;
+		public boolean zoomSensitivity = true;
+		public boolean zoomToggle = false;
 		/** Glow mobs by the name over their head (list below). */
 		public boolean mobHighlights = true;
 		public List<String> mobHighlightNames = new ArrayList<>(com.sbrat.feature.combat.MobHighlights.DEFAULTS);

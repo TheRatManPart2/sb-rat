@@ -6,5 +6,6 @@
   "key.sbrat.price": "Price lookup (hovered item)",
   "key.sbrat.party": "Party Panel",
   "key.sbrat.chatpeek": "Peek at chat (hold)",
-  "key.sbrat.trapper": "Accept trapper quest"
+  "key.sbrat.trapper": "Accept trapper quest",
+  "key.sbrat.zoom": "Zoom (hold, scroll to adjust)"
 }

@@ -389,7 +389,18 @@ public final class SettingsRegistry {
 		Toggle tip = t("Auto tip", "Runs /tip all on a timer while on Hypixel.", c -> c.misc.autoTip, (c, v) -> c.misc.autoTip = v);
 		Toggle wp = t("Waypoints", "Show saved, chat and mining waypoints.", c -> c.misc.waypoints, (c, v) -> c.misc.waypoints = v);
 		Toggle chatWp = t("Chat waypoints", "Coordinates posted in chat become waypoints you can manage under Tools › Waypoints.", c -> c.chat.coordsToWaypoint, (c, v) -> c.chat.coordsToWaypoint = v);
-		out.add(cat("Misc", "⚙", "Auto tip, waypoints, safety, commands and updates.",
+		Toggle zoom = t("Zoom", "Hold V (rebind in Controls › SB-Rat) to zoom in.", c -> c.misc.zoom, (c, v) -> c.misc.zoom = v);
+		out.add(cat("Misc", "⚙", "Zoom, auto tip, waypoints, safety, commands and updates.",
+				master("Zoom", "", zoom,
+						s("Zoom level", "How far each zoom starts. Scroll while zoomed to go further or back.", 2, 10, 1, v -> v + "×",
+								c -> c.misc.zoomLevel, (c, v) -> c.misc.zoomLevel = v),
+						t("Scroll to adjust", "Scroll while zoomed to zoom further (up) or less (down), instead of changing your hotbar slot.",
+								c -> c.misc.zoomScroll, (c, v) -> c.misc.zoomScroll = v),
+						t("Smooth zoom", "Ease in and out instead of jumping.", c -> c.misc.zoomSmooth, (c, v) -> c.misc.zoomSmooth = v),
+						t("Slower mouse while zoomed", "Turn slower the further you zoom, so aiming stays steady.",
+								c -> c.misc.zoomSensitivity, (c, v) -> c.misc.zoomSensitivity = v),
+						t("Press to toggle", "Press V once to zoom and again to stop, instead of holding it.",
+								c -> c.misc.zoomToggle, (c, v) -> c.misc.zoomToggle = v)),
 				master("Auto tip", "Every 15 minutes, the best rate (boosters come in 15-minute waves).", tip,
 						t("Line up with booster waves", "Tip at :00 / :15 / :30 / :45 (+30s) so every new booster is caught.", c -> c.misc.autoTipAligned, (c, v) -> c.misc.autoTipAligned = v),
 						t("Hide tip replies", "Hide Hypixel's reply to the automatic /tip all.", c -> c.misc.hideTipMessages, (c, v) -> c.misc.hideTipMessages = v)),

@@ -19,7 +19,9 @@
 		"ParticleMixin",
 		"ScreenOverlayMixin",
 		"SignEditScreenAccessor",
-		"TabOverlayAccessor"
+		"TabOverlayAccessor",
+		"ZoomMixin",
+		"ZoomMouseMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
