@@ -12,6 +12,8 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   - **Lasso reel alert:** title and sound the moment you can reel.
   - A line to the nearest huntable creature.
   - `/sbr hunting`: the guide — every creature, where it lives, what it looks like and its shard price.
+- **Titanium glow:** titanium glows green while you have a titanium commission for the area you're in
+  ("Royal Mines Titanium" in the Royal Mines, "Titanium Miner" anywhere in the Dwarven Mines).
 - **Metal detector helper** (Mines of Divan): stand still a few times while it reads a distance; SB-Rat narrows it
   to the treasure chest and marks it.
 - **Wishing compass solver:** use it twice from spots 8+ blocks apart; SB-Rat marks where the trails cross.

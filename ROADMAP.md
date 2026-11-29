@@ -46,7 +46,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Mineshaft corpse glow
 - [x] Metal detector helper · wishing compass solver
 - [ ] Fossil excavator solver
-- [x] Commission mob glow
+- [x] Commission mob glow · titanium glow for titanium commissions
 - [ ] Mining event display
 
 ## Farming

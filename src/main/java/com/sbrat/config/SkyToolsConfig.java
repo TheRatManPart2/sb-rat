@@ -185,6 +185,8 @@ public final class SkyToolsConfig {
 	}
 
 	public static final class Mining {
+		/** Titanium (polished diorite) glows green while you have a titanium commission for the area you're in. */
+		public boolean titaniumGlow = true;
 		/** Mines of Divan: narrow the metal detector down to the treasure chest. */
 		public boolean metalDetector = true;
 		/** Crystal Hollows: where two Wishing Compass trails cross. */

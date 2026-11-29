@@ -901,6 +901,15 @@ public final class SelfTest {
 			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
+		check("titanium glow follows titanium commissions", () -> {
+			java.util.function.BiFunction<String, Boolean, com.sbrat.feature.mining.Commissions.Commission> c = (n, done) -> new com.sbrat.feature.mining.Commissions.Commission(n, done ? "DONE" : "40%", done ? 1 : 0.4, done);
+			return com.sbrat.feature.mining.TitaniumGlow.active(java.util.List.of(c.apply("Royal Mines Titanium", false)), "Royal Mines")
+					&& !com.sbrat.feature.mining.TitaniumGlow.active(java.util.List.of(c.apply("Royal Mines Titanium", false)), "Lava Springs")
+					&& com.sbrat.feature.mining.TitaniumGlow.active(java.util.List.of(c.apply("Rampart's Quarry Titanium", false)), "Rampart's Quarry")
+					&& com.sbrat.feature.mining.TitaniumGlow.active(java.util.List.of(c.apply("Titanium Miner", false)), "Cliffside Veins")
+					&& !com.sbrat.feature.mining.TitaniumGlow.active(java.util.List.of(c.apply("Titanium Miner", true)), "Cliffside Veins")
+					&& !com.sbrat.feature.mining.TitaniumGlow.active(java.util.List.of(c.apply("Mithril Miner", false)), "Royal Mines");
+		});
 		check("every mixin target class loads (no crash on join)", () -> {
 			// Loading a class applies SB-Rat's mixins to it; a bad target would throw here instead of in game.
 			for (String c : new String[]{"net.minecraft.client.multiplayer.ClientPacketListener", "net.minecraft.world.inventory.AbstractContainerMenu",

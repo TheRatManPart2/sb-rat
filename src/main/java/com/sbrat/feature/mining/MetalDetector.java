@@ -50,7 +50,8 @@ public final class MetalDetector {
 	private MetalDetector() {}
 
 	static boolean inDivan() {
-		return SkyblockState.area().toLowerCase(Locale.ROOT).contains("mines of divan");
+		// location() is the exact spot from the sidebar ("Mines of Divan"); area() is the whole island.
+		return SkyblockState.location().toLowerCase(Locale.ROOT).contains("mines of divan");
 	}
 
 	public static void init() {

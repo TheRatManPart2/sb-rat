@@ -201,6 +201,7 @@ public final class SettingsRegistry {
 						t("Emissaries", "Where to claim. Green when you have a commission to claim; outlines the Emissary itself when it's nearby.", c -> c.mining.emissaryWaypoints, (c, v) -> c.mining.emissaryWaypoints = v),
 						t("Glacite gemstones", "Aquamarine, Onyx, Peridot and Citrine spots in the Glacite Tunnels.", c -> c.mining.gemstoneWaypoints, (c, v) -> c.mining.gemstoneWaypoints = v)),
 				sec("Commission mobs", "",
+						t("Titanium glow", "Titanium glows green while you have a titanium commission for the area you're in (\"Royal Mines Titanium\" in the Royal Mines, \"Titanium Miner\" anywhere in the Dwarven Mines).", c -> c.mining.titaniumGlow, (c, v) -> c.mining.titaniumGlow = v),
 						t("Metal detector helper", "Mines of Divan: stand still a few times while the detector reads a distance; SB-Rat narrows it to the chest and marks it.", c -> c.mining.metalDetector, (c, v) -> c.mining.metalDetector = v),
 						t("Wishing compass solver", "Use a Wishing Compass twice from spots 8+ blocks apart; SB-Rat marks where the trails cross.", c -> c.mining.wishingCompass, (c, v) -> c.mining.wishingCompass = v),
 						t("Mineshaft corpses glow", "In Glacite Mineshafts, corpses glow by type: Lapis blue, Umber orange, Tungsten gray, Vanguard aqua.", c -> c.mining.corpseGlow, (c, v) -> c.mining.corpseGlow = v),

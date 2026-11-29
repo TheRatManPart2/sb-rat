@@ -71,6 +71,7 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 
 **Mining**
 - **Powder tracker:** Mithril, Gemstone and Glacite powder per hour.
+- **Titanium glow** when you have a titanium commission for the area you're in.
 - **Metal detector** helper (Mines of Divan) and **wishing compass** solver.
 - Commission tracker (counts completions, `45%` or `157/350`), every Dwarven Mines area in yellow and the
   ones you need in green, Emissaries outlined on the NPC, Glacite gemstone spots.
