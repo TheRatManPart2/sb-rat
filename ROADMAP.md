@@ -70,7 +70,8 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Jerry's Workshop (sea creature popup, frozen treasure, gifts), fairy souls, experiments
 - [x] Diana tracker + Inquisitor alert
 - [x] Chocolate factory best upgrade + stray rabbits · Rift Enigma Souls + effigies
-- [ ] Diana burrow guesser · Kuudra · dojo
+- [x] Kuudra waypoints + danger warning
+- [ ] Diana burrow guesser · dojo
 - [ ] Carnival helpers · Crimson Isle reputation / miniboss timers
 
 ## Won't do

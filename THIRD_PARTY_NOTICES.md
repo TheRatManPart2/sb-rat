@@ -48,10 +48,11 @@ Distributed unmodified, as published by isXander; its source is at the link abov
 |---|---|---|---|
 | Water Board lever timings (`assets/sbrat/data/watertimes.json`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/blob/2d63e6088aa5/src/main/resources/assets/skyblocker/dungeons/watertimes.json |
 | Enigma Soul positions (`assets/sbrat/data/enigma_souls.json`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/blob/b24fce21c328/src/main/resources/assets/skyblocker/rift/enigma_soul_waypoints.json |
+| Kuudra safe spots and pearl spots (`assets/sbrat/data/kuudra_*.json`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/tree/2ba8ff9/src/main/resources/assets/skyblocker/crimson/kuudra |
 
-## Skyblocker data (Water Board timings, Enigma Soul positions) — GNU LGPL 3.0
+## Skyblocker data (Water Board timings, Enigma Soul and Kuudra positions) — GNU LGPL 3.0
 
-The Water Board lever timings and the Enigma Soul positions were collected in-game by the Skyblocker team.
-Both files are included unmodified (only renamed into SB-Rat's folder) and stay under the GNU Lesser
+The Water Board lever timings, the Enigma Soul positions and the Kuudra safe / pearl spots were collected
+in-game by the Skyblocker team. These files are included unmodified (only renamed into SB-Rat's folder) and stay under the GNU Lesser
 General Public License v3.0: https://www.gnu.org/licenses/lgpl-3.0.html. You can replace them with your own
 copies in the jar. SB-Rat's code that reads them is SB-Rat's own (MIT).

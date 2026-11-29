@@ -901,6 +901,13 @@ public final class SelfTest {
 			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
+		check("kuudra supplies, danger, spots", () -> {
+			var s = com.sbrat.feature.crimson.Kuudra.supplySpot(0, 0, -115f);
+			int[] counts = com.sbrat.feature.crimson.Kuudra.spotCounts();
+			return Math.abs(s.x - 4.5) < 1e-6 && Math.abs(s.z) < 1e-6 && s.y == 75
+					&& com.sbrat.feature.crimson.Kuudra.dangerColor("red_terracotta") != 0 && com.sbrat.feature.crimson.Kuudra.dangerColor("stone") == 0
+					&& counts[0] == 3 && counts[1] == 18;
+		});
 		check("fossil excavator solver", () -> {
 			boolean counts = com.sbrat.feature.solver.FossilSolver.tileCounts().equals(java.util.List.of(13, 8, 16, 14, 10, 13, 11, 12));
 			char[] open = new char[54];

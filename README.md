@@ -102,6 +102,9 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 - **Hunting:** huntable creatures glow in their own color, a HUD with distance and shard prices, a lasso reel
   alert, and `/sbr hunting` for the guide.
 
+**Kuudra**
+- Supply / fuel spots, ballista build spots, safe and pearl spots, and a danger warning.
+
 **Jerry's Workshop**
 - Reindrake / Yeti / Nutcracker popup, frozen treasure helper for the Glacial Cave, gift finder.
 

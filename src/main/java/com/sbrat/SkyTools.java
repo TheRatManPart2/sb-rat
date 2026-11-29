@@ -185,6 +185,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("titanium glow", () -> com.sbrat.feature.mining.TitaniumGlow.tick(mc));
 		tickSafely("previous servers", () -> com.sbrat.feature.misc.PreviousServers.tick(mc));
 		tickSafely("hotspots", () -> com.sbrat.feature.fishing.Hotspots.tick(mc));
+		tickSafely("kuudra", () -> com.sbrat.feature.crimson.Kuudra.tick(mc));
 		tickSafely("rift", () -> com.sbrat.feature.rift.Rift.tick(mc));
 		com.sbrat.feature.mining.Commissions.tick(mc);
 		com.sbrat.feature.item.CooldownHud.tick(mc);

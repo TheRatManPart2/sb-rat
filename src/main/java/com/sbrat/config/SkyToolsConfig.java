@@ -39,6 +39,7 @@ public final class SkyToolsConfig {
 	public Foraging foraging = new Foraging();
 	public Hunting hunting = new Hunting();
 	public Rift rift = new Rift();
+	public Crimson crimson = new Crimson();
 	public FairySouls fairySouls = new FairySouls();
 	public ProfileViewer profileViewer = new ProfileViewer();
 	public Map<String, HudPos> hudPositions = new HashMap<>();
@@ -316,6 +317,13 @@ public final class SkyToolsConfig {
 		public boolean jacobReminder = true;
 	}
 
+	public static final class Crimson {
+		/** Kuudra: supply / fuel spots, ballista build spots, safe spots and pearl spots. */
+		public boolean kuudraWaypoints = true;
+		/** Kuudra: DANGER title when the floor under you turns colored. */
+		public boolean kuudraDanger = true;
+	}
+
 	public static final class Rift {
 		/** Waypoints to Enigma Souls you haven't found (off by default, like fairy souls). */
 		public boolean enigmaSouls = false;
@@ -489,6 +497,7 @@ public final class SkyToolsConfig {
 		if (foraging == null) foraging = d.foraging;
 		if (hunting == null) hunting = d.hunting;
 		if (rift == null) rift = d.rift;
+		if (crimson == null) crimson = d.crimson;
 		if (rift.foundEnigma == null) rift.foundEnigma = new ArrayList<>();
 		if (fairySouls == null) fairySouls = d.fairySouls;
 		if (fairySouls.found == null) fairySouls.found = new HashMap<>();
