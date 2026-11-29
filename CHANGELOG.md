@@ -2,6 +2,11 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.14.6
+
+### Changed
+- The inventory search bar now says **"Search or do maths"**.
+
 ## 0.14.5
 
 ### Changed

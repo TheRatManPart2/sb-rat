@@ -121,8 +121,7 @@ public final class InventorySearch {
 
 	/** The bar itself: a dark rounded field with a ⌕ icon, and the answer on the right when it's maths. */
 	/** Bar hints, longest first; the bar shows the longest one that fits. Public for the self-test. */
-	public static final String[] HINTS = {"Search items or calculate (1.5m*64)", "Search or calculate (1.5m*64)",
-			"Search or calc 1.5m*64", "Search or 1.5m*64", "Search"};
+	public static final String[] HINTS = {"Search or do maths", "Search or maths", "Search"};
 
 	/** Which hint shows on a bar this wide. Public for the self-test. */
 	public static String hint(Font font, int width) {
