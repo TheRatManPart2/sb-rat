@@ -70,6 +70,11 @@ public final class Devices {
 
 	private static int deaths;
 
+	/** Team deaths this run. */
+	public static int deaths() {
+		return deaths;
+	}
+
 	/** A teammate's death line: " ☠ Bob was killed by Zombie and became a ghost." / " ☠ You died…". Public for the self-test. */
 	public static boolean isDeath(String plain) {
 		String p = plain.trim();

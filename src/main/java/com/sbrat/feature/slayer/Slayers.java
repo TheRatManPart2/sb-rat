@@ -53,6 +53,10 @@ public final class Slayers extends HudWidget {
 	/** Blaze slayer fire pillar tag: "5s 8 hits". */
 	public static final Pattern PILLAR = Pattern.compile("(\\d+)s \\d+ hits");
 	private static int lastPillarAlert = -1;
+	/** "   RNG Meter - 728,269 Stored XP" after a kill. */
+	public static final Pattern RNG = Pattern.compile("^RNG Meter - ([\\d,]+) Stored XP");
+	private static String rngXp = "";
+	private static long laserSince;
 	public static final Pattern HP = Pattern.compile("([\\d.,]+[kKmMbB]?)(?:/[\\d.,]+[kKmMbB]?)?❤");
 	private static int mechanicColor = 0xFFFFFF;
 	private static final List<BlockPos> beacons = new ArrayList<>();
@@ -123,6 +127,11 @@ public final class Slayers extends HudWidget {
 			Notify.title(Component.literal("Miniboss!").withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
 					Component.literal(m.group(1)).withStyle(ChatFormatting.GOLD), 25);
 			Notify.ping();
+			return;
+		}
+		Matcher rng = RNG.matcher(plain);
+		if (rng.find()) {
+			rngXp = rng.group(1);
 			return;
 		}
 		Matcher n = NEXT_LEVEL.matcher(plain);
@@ -265,6 +274,14 @@ public final class Slayers extends HudWidget {
 			mechanic = "STAKE IT NOW";
 			mechanicColor = 0xFF5555;
 		}
+		// Voidgloom laser phase: the boss rides an armor stand while it spins its lasers.
+		if (boss.equals("Voidgloom Seraph") && bossEntity.getVehicle() != null) {
+			if (laserSince == 0) laserSince = System.currentTimeMillis();
+			mechanic = String.format(Locale.ROOT, "Laser phase %.1fs", (System.currentTimeMillis() - laserSince) / 1000.0);
+			mechanicColor = 0xD070FF;
+		} else {
+			laserSince = 0;
+		}
 		if (boss.equals("Voidgloom Seraph") && mc.player.tickCount % 5 == 0) {
 			beacons.clear();
 			BlockPos c = bossEntity.blockPosition();
@@ -315,16 +332,16 @@ public final class Slayers extends HudWidget {
 	@Override
 	public List<Component> lines() {
 		return build(boss, tier, progress, bossAlive ? System.currentTimeMillis() - spawnAt : -1, kills,
-				sessionStart == 0 ? 0 : System.currentTimeMillis() - sessionStart, totalKillMs, bestKillMs, xpGained, xpToNext, mechanic, mechanicColor);
+				sessionStart == 0 ? 0 : System.currentTimeMillis() - sessionStart, totalKillMs, bestKillMs, xpGained, xpToNext, mechanic, mechanicColor, rngXp);
 	}
 
 	@Override
 	public List<Component> exampleLines() {
-		return build("Revenant Horror", 4, "1,240/2,400", -1, 6, 15 * 60_000L, 6 * 28_000L, 21_000, 3000, 12_500, "", 0);
+		return build("Revenant Horror", 4, "1,240/2,400", -1, 6, 15 * 60_000L, 6 * 28_000L, 21_000, 3000, 12_500, "", 0, "728,269");
 	}
 
 	static List<Component> build(String boss, int tier, String progress, long aliveMs, int kills, long sessionMs,
-								 long totalKillMs, long bestMs, double xp, int toNext, String mechanic, int mechanicColor) {
+								 long totalKillMs, long bestMs, double xp, int toNext, String mechanic, int mechanicColor, String rng) {
 		List<Component> out = new ArrayList<>();
 		out.add(title("Slayer", ChatFormatting.RED));
 		if (!boss.isEmpty()) {
@@ -351,6 +368,7 @@ public final class Slayers extends HudWidget {
 						.append(Component.literal("  " + Numbers.coins(xp / hours) + " XP").withStyle(ChatFormatting.GRAY)));
 			}
 		}
+		if (!rng.isEmpty()) out.add(kv("RNG Meter", rng + " XP", ChatFormatting.LIGHT_PURPLE));
 		int per = xpFor(boss, tier);
 		if (toNext > 0) {
 			String left = per > 0 ? "  (" + (int) Math.ceil(toNext / (double) per) + " bosses)" : "";

@@ -901,6 +901,21 @@ public final class SelfTest {
 			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
+		check("dungeon score, slayer rng, mining event, cookie, burrows", () -> {
+			var full = new com.sbrat.feature.dungeon.DungeonScore.Input("F7", 100, 100, 30, 5, 0, 0, 500, true, false);
+			var mid = new com.sbrat.feature.dungeon.DungeonScore.Input("F7", 50, 80, 24, 0, 2, 1, 1000, false, false);
+			int s1 = com.sbrat.feature.dungeon.DungeonScore.score(full), s2 = com.sbrat.feature.dungeon.DungeonScore.score(mid);
+			boolean score = s1 == 307 && com.sbrat.feature.dungeon.DungeonScore.rank(s1).equals("S+") && s2 == 233 && com.sbrat.feature.dungeon.DungeonScore.rank(s2).equals("A");
+			var rng = com.sbrat.feature.slayer.Slayers.RNG.matcher("RNG Meter - 728,269 Stored XP");
+			boolean slayer = rng.find() && rng.group(1).equals("728,269");
+			boolean event = com.sbrat.feature.mining.PowderTracker.miningEvent(java.util.List.of("Event: GOBLIN RAID", " Ends In: 27h")).equals("Goblin raid (ends in 27h)")
+					&& com.sbrat.feature.mining.PowderTracker.miningEvent(java.util.List.of("Mithril: 5")).isEmpty();
+			boolean cookie = "not active".equals(com.sbrat.feature.misc.CookieWarning.problem("x\nCookie Buff\nNot active! Obtain booster cookies from the community shop"))
+					&& "ends in 5h 2m".equals(com.sbrat.feature.misc.CookieWarning.problem("Cookie Buff\n5h 2m"))
+					&& com.sbrat.feature.misc.CookieWarning.problem("Cookie Buff\n3d 4h") == null;
+			boolean burrow = com.sbrat.feature.events.Burrows.isBurrow(5, 6) && !com.sbrat.feature.events.Burrows.isBurrow(9, 2);
+			return score && slayer && event && cookie && burrow;
+		});
 		check("bazaar sell hint", () -> {
 			var bz = new com.sbrat.data.Prices.Bazaar(110, 100, 0, 0, 0, 0);
 			String h = com.sbrat.feature.item.BazaarSellHint.hint(100, bz);
@@ -962,7 +977,8 @@ public final class SelfTest {
 			for (String c : new String[]{"net.minecraft.client.multiplayer.ClientPacketListener", "net.minecraft.world.inventory.AbstractContainerMenu",
 					"net.minecraft.client.player.LocalPlayer", "net.minecraft.client.renderer.entity.ArmorStandRenderer",
 					"net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen", "net.minecraft.client.gui.screens.inventory.AbstractContainerScreen",
-					"net.minecraft.client.gui.components.ChatComponent", "net.minecraft.world.entity.Entity", "net.minecraft.client.gui.Hud"}) {
+					"net.minecraft.client.gui.components.ChatComponent", "net.minecraft.world.entity.Entity", "net.minecraft.client.gui.Hud",
+					"net.minecraft.client.gui.components.PlayerTabOverlay"}) {
 				try {
 					Class.forName(c, true, SelfTest.class.getClassLoader());
 				} catch (ClassNotFoundException e) {

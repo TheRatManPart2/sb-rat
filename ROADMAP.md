@@ -12,67 +12,59 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Coins per Bit / Copper / Mote / Gem in shop tooltips
 - [x] Bazaar order highlighter (filled = green, outbid / undercut = red) · best sell method hint
 - [x] Auction highlighter (sold = green, expired = red)
-- [ ] Craft cost from recipes · recipe viewer
 - [x] 24 h price trend in auction details
 - [x] Quick-nav tabs · sign calculator
 - [x] Storage preview (hover a page in /storage)
-- [ ] Full storage overlay (all pages on one screen)
-- [ ] Museum donation helper · accessory bag missing-talisman helper
 - [x] Drop protection (valuable items need Alt)
-- [ ] Anvil combine helper
 
 ## HUD & general
 - [x] Movable HUD, custom scoreboard, stat bars, skill tracker (+ level-up ETA), calendar, mayor
 - [x] Party panel, chat channel buttons + tags, chat waypoints, spam filters
-- [x] Quiver low warning
+- [x] Quiver low warning · Booster Cookie warning
 - [x] Mob highlights by name (Zealots, Special Zealots, Arachne's Keepers, Corleone… plus your own)
 - [x] Chat filters for boss dialogue, fire sale reminders, other players' deaths
-- [x] Chat peek key · damage number hider
-- [ ] Potion effect expiry warning
+- [x] Chat peek key · damage number hider · recently visited server note
 
 ## Dungeons
 - [x] Map, doors, starred mobs, every puzzle, terminals, devices, Livid, blood alerts, chest profit
-- [x] Death counter
-- [ ] Score estimate · secret waypoints · milestone display
+- [x] Score estimate with 270 / 300 alerts · death counter
 
 ## Slayer
 - [x] Quest HUD, spawn / miniboss alerts, boss outline, kill times, XP/h, mechanics
-- [x] Boss health on the slayer HUD
-- [x] Fire pillar countdown
-- [ ] RNG meter progress · Voidgloom laser timer
+- [x] Boss health · fire pillar countdown · Voidgloom laser phase timer · RNG meter
 
 ## Mining
 - [x] Commissions, waypoints, Crystal Hollows map, powder tracker, Puzzler, Fetchur
-- [x] Mineshaft corpse glow
-- [x] Metal detector helper · wishing compass solver
-- [x] Fossil excavator solver
+- [x] Mineshaft corpse glow · metal detector helper · wishing compass solver · fossil excavator solver
 - [x] Commission mob glow · titanium glow for titanium commissions
-- [x] Mining alerts (Mineshaft portal, Suspicious Scrap, Golden / Diamond Goblin, worms)
-- [ ] Mining event display
+- [x] Mining alerts (Mineshaft portal, Suspicious Scrap, Golden / Diamond Goblin, worms) · mining event
 
 ## Farming
-- [x] Garden HUD (BPS, crops/min), pests (outline + alert), visitor cost
-- [x] Visitor alert · Jacob's contest timer + reminder · coins per Copper in Sky Mart
-- [x] Crop milestone numbers
-- [ ] Crop milestone ETA · visitor timer
+- [x] Garden HUD (BPS, crops/min), pests (outline + alert), visitor cost, alert and next-visitor timer
+- [x] Jacob's contest timer + reminder · coins per Copper in Sky Mart · crop milestone numbers
 
 ## Fishing
 - [x] Rare sea creature alerts, double hook, "You caught …", tracker, trophy counts, bite alert, bobber timer
-- [x] Sea creatures alive nearby (cap)
-- [x] Hotspot rings
-- [ ] Thunder spark highlight · fishing bait warning
+- [x] Sea creatures alive nearby (cap) · hotspot rings
 
 ## Foraging & hunting
 - [x] Foraging HUD, hunted creature glow, hunting HUD, lasso alert, /sbr hunting guide
-- [ ] Shard fusion helper · attribute shard tracker
 
 ## Events & islands
 - [x] Jerry's Workshop (sea creature popup, frozen treasure, gifts), fairy souls, experiments
-- [x] Diana tracker + Inquisitor alert
+- [x] Diana tracker, Inquisitor alert, Griffin burrow waypoints
 - [x] Chocolate factory best upgrade + stray rabbits · Rift Enigma Souls + effigies
 - [x] Kuudra waypoints + danger warning
-- [ ] Diana burrow guesser · dojo
-- [ ] Carnival helpers · Crimson Isle reputation / miniboss timers
+
+## Later — bigger projects
+These need large data sets or whole new screens, so each is its own release:
+- Recipe viewer and craft cost (needs the full NEU recipe set and a browsing screen).
+- Full storage overlay (every backpack and ender chest page on one screen).
+- Museum donation and accessory bag helpers (need Hypixel's museum / accessory lists).
+- Dungeon secret waypoints (need a room database to recognise each room).
+- Diana next-burrow guesser (needs the particle-trail direction maths on top of the burrow waypoints).
+- Dojo, Carnival and Crimson Isle reputation / miniboss helpers.
+- Crop milestone ETA, attribute shard tracker / fusion helper, anvil helper, Thunder spark and bait warnings.
 
 ## Won't do
 - Anything that clicks, moves or fights for you (macros, auto-solvers that click).

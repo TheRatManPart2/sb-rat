@@ -59,6 +59,19 @@ public final class PowderTracker extends HudWidget {
 		}
 	}
 
+	/** The current mining event from the tab list ("Goblin Raid (ends in 27h)"), or "". Public for the self-test. */
+	public static String miningEvent(List<String> tab) {
+		String name = "", ends = "";
+		for (String raw : tab) {
+			String l = raw.trim();
+			if (l.startsWith("Event: ")) name = l.substring(7).trim();
+			else if (l.startsWith("Ends In: ") && !name.isEmpty()) ends = l.substring(9).trim();
+		}
+		if (name.isEmpty()) return "";
+		String pretty = name.charAt(0) + name.substring(1).toLowerCase(java.util.Locale.ROOT);
+		return ends.isEmpty() ? pretty : pretty + " (ends in " + ends + ")";
+	}
+
 	/** Powder gained since first seen, for the self-test. */
 	public static double gained(String type) {
 		Track t = tracks.get(type);
@@ -97,6 +110,8 @@ public final class PowderTracker extends HudWidget {
 			}
 			out.add(line);
 		}
+		String event = miningEvent(SkyblockState.tabLines());
+		if (!event.isEmpty()) out.add(Component.literal("Event: ").withStyle(ChatFormatting.GRAY).append(Component.literal(event).withStyle(ChatFormatting.GOLD)));
 		if (MiningAlerts.worms() > 0 && Locraw.mode().equalsIgnoreCase("crystal_hollows")) {
 			long s = MiningAlerts.secondsSinceWorm();
 			out.add(Component.literal("Worms: ").withStyle(ChatFormatting.GRAY).append(Component.literal(String.valueOf(MiningAlerts.worms())).withStyle(ChatFormatting.WHITE))

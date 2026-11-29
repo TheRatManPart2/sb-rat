@@ -15,7 +15,8 @@
 		"HuntingGlowMixin",
 		"HudSidebarMixin",
 		"ParticleMixin",
-		"SignEditScreenAccessor"
+		"SignEditScreenAccessor",
+		"TabOverlayAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -90,7 +90,7 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 **Dungeons**
 - Hypixel's **dungeon map** always on your HUD, **starred mob** outlines, and **door highlights** (wither = black,
   blood = red, green when you have the key, gone once opened).
-- Blood room alerts and a **Livid finder** (F5/M5).
+- Blood room alerts, a **Livid finder** (F5/M5) and a live **score estimate** with S / S+ alerts.
 
 **Slayer, fishing, farming, foraging**
 - **Slayer HUD:** quest, progress, kill times, bosses/XP per hour, XP to next level. Boss spawn and

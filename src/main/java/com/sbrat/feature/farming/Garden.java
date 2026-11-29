@@ -45,6 +45,7 @@ public final class Garden extends HudWidget {
 	private static int pests;
 	private static String visitors = "";
 	private static int lastVisitors = -1;
+	private static String nextVisitor = "";
 	private static long jacobRemindedFor;
 
 	public Garden() {
@@ -97,6 +98,8 @@ public final class Garden extends HudWidget {
 			for (String line : SkyblockState.tabLines()) {
 				Matcher m = VISITORS.matcher(line);
 				if (m.find()) visitors = m.group(1);
+				String t = line.trim();
+				if (t.startsWith("Next Visitor: ")) nextVisitor = t.substring(14).trim();
 			}
 			int v = visitors.isEmpty() ? -1 : Integer.parseInt(visitors);
 			if (v > lastVisitors && lastVisitors >= 0 && SkyToolsConfig.get().farming.visitorAlert) {
@@ -240,7 +243,8 @@ public final class Garden extends HudWidget {
 		out.add(Component.literal("Pests: ").withStyle(ChatFormatting.GRAY)
 				.append(Component.literal(String.valueOf(pests)).withStyle(pests > 0 ? ChatFormatting.RED : ChatFormatting.GREEN)));
 		if (!visitors.isEmpty()) out.add(Component.literal("Visitors: ").withStyle(ChatFormatting.GRAY)
-				.append(Component.literal(visitors).withStyle(ChatFormatting.AQUA)));
+				.append(Component.literal(visitors).withStyle(ChatFormatting.AQUA))
+				.append(Component.literal(nextVisitor.isEmpty() ? "" : "  next " + nextVisitor).withStyle(ChatFormatting.DARK_GRAY)));
 		long now = System.currentTimeMillis();
 		int left = jacobMinutesLeft(now);
 		out.add(left >= 0

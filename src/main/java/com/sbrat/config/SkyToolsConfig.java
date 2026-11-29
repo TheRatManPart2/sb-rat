@@ -246,6 +246,10 @@ public final class SkyToolsConfig {
 		public boolean bloodAlerts = true;
 		/** F5/M5: outline the real Livid and say which one it is. */
 		public boolean lividFinder = true;
+		/** HUD: estimated score and rank during a run. */
+		public boolean scoreHud = true;
+		/** Titles at 270 (S) and 300 (S+) score. */
+		public boolean scoreAlerts = true;
 		/** Count team deaths in chat (each costs score). */
 		public boolean deathCounter = true;
 	}
@@ -393,6 +397,10 @@ public final class SkyToolsConfig {
 		public boolean previousServers = true;
 		/** Chocolate Factory: best rabbit to upgrade and stray rabbits to click. */
 		public boolean chocolateFactory = true;
+		/** Diana: waypoints on Griffin burrows found from their particles. */
+		public boolean burrowWaypoints = true;
+		/** Warn when your Booster Cookie isn't active or has under a day left. */
+		public boolean cookieWarning = true;
 		/** Diana tracker HUD (burrows, mobs, since Inquisitor). */
 		public boolean dianaTracker = true;
 		/** Big title when you dig out a Minos Inquisitor. */

@@ -12,6 +12,11 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   - **Lasso reel alert:** title and sound the moment you can reel.
   - A line to the nearest huntable creature.
   - `/sbr hunting`: the guide — every creature, where it lives, what it looks like and its shard price.
+- **Dungeon score estimate** with S (270) and S+ (300) alerts.
+- **Slayer:** RNG meter on the HUD and the Voidgloom laser phase timer.
+- **Mining event** (Goblin Raid, Raffle…) on the powder HUD, and the **next visitor** time on the farming HUD.
+- **Griffin burrow waypoints** (Diana) from the burrows' particles.
+- **Booster Cookie warning** when it isn't active or has under a day left.
 - **Bazaar sell hint:** on a product page, how many you carry and how much more a sell offer gets than selling now.
 - **Kuudra:** supply / fuel cell spots, ballista build spots, safe spots and pearl spots (positions from
   Skyblocker, LGPL-3.0), and a DANGER title when the floor under you turns colored.

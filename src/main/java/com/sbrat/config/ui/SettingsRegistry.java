@@ -249,6 +249,8 @@ public final class SettingsRegistry {
 						t("Blood room alerts", "Title when the Watcher has spawned every blood mob, and when the blood room is done.",
 								c -> c.dungeons.bloodAlerts, (c, v) -> c.dungeons.bloodAlerts = v),
 						t("Livid finder (F5 / M5)", "Says which Livid is real and outlines it.", c -> c.dungeons.lividFinder, (c, v) -> c.dungeons.lividFinder = v),
+						t("Score estimate", "Your estimated score and rank during a run (time, rooms, secrets, puzzles, crypts, deaths, Mimic).", c -> c.dungeons.scoreHud, (c, v) -> c.dungeons.scoreHud = v),
+						t("270 / 300 score alerts", "Titles when the run reaches S (270) and S+ (300).", c -> c.dungeons.scoreAlerts, (c, v) -> c.dungeons.scoreAlerts = v),
 						t("Death counter", "After each death in a run: how many team deaths so far and roughly what they cost in score.", c -> c.dungeons.deathCounter, (c, v) -> c.dungeons.deathCounter = v))));
 
 		out.add(cat("Solvers", "✦", "Puzzle and minigame helpers. They only highlight and show answers — you still click everything yourself.",
@@ -348,6 +350,8 @@ public final class SettingsRegistry {
 						t("Drop protection", "Stops accidental drops of valuable items (and Legendary+ items with no price). Hold Alt to drop on purpose.", c -> c.misc.dropProtection, (c, v) -> c.misc.dropProtection = v),
 						s("Protect items worth at least", "The value (whole stack) at which an item is protected.", 1, 100, 1, v -> v + "M coins",
 								c -> c.misc.dropProtectionMillions, (c, v) -> c.misc.dropProtectionMillions = v)),
+				sec("Booster Cookie", "",
+						t("Booster Cookie warning", "Once per session, if your Booster Cookie isn't active or has under a day left.", c -> c.misc.cookieWarning, (c, v) -> c.misc.cookieWarning = v)),
 				sec("Servers", "",
 						t("Recently visited server note", "Tells you when you land on a SkyBlock server you were on in the last hour (handy for mineshafts and hotspots).", c -> c.misc.previousServers, (c, v) -> c.misc.previousServers = v)),
 				sec("Chocolate Factory", "",
@@ -359,6 +363,7 @@ public final class SettingsRegistry {
 						t("Enigma Soul finder", "Waypoints to Enigma Souls you haven't found; they tick off when Hypixel says you found one.", c -> c.rift.enigmaSouls, (c, v) -> c.rift.enigmaSouls = v),
 						t("Effigy waypoints", "Stillgore Château effigies you still need to break.", c -> c.rift.effigies, (c, v) -> c.rift.effigies = v)),
 				sec("Diana (Mythological Ritual)", "",
+						t("Burrow waypoints", "Griffin burrows near you (found from their particles) get a waypoint until you dig them.", c -> c.misc.burrowWaypoints, (c, v) -> c.misc.burrowWaypoints = v),
 						t("Diana tracker", "Burrows dug, each mythological mob, coins, and mobs since your last Inquisitor.", c -> c.misc.dianaTracker, (c, v) -> c.misc.dianaTracker = v),
 						t("Inquisitor alert", "Big title and sound when you dig out a Minos Inquisitor.", c -> c.misc.inquisitorAlert, (c, v) -> c.misc.inquisitorAlert = v),
 						t("Share Inquisitor in party chat", "Posts your coordinates in party chat when you dig one out.", c -> c.misc.inquisitorShare, (c, v) -> c.misc.inquisitorShare = v)),

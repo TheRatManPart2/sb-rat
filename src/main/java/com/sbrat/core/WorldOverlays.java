@@ -37,6 +37,7 @@ public final class WorldOverlays {
 			run("titanium glow", () -> com.sbrat.feature.mining.TitaniumGlow.render(mc));
 			run("hotspots", () -> com.sbrat.feature.fishing.Hotspots.render(mc));
 			run("kuudra", () -> com.sbrat.feature.crimson.Kuudra.render(mc));
+			run("burrows", () -> com.sbrat.feature.events.Burrows.render(mc));
 			run("wishing compass", () -> com.sbrat.feature.mining.WishingCompass.render(mc));
 			run("rift", () -> com.sbrat.feature.rift.Rift.render(mc));
 		});
