@@ -62,7 +62,7 @@ public final class QuickNav {
 	public static void init() {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (!(screen instanceof AbstractContainerScreen<?> container) || screen instanceof CreativeModeInventoryScreen) return;
-			ScreenEvents.afterExtract(screen).register((s, g, mx, my, delta) -> {
+			com.sbrat.core.ScreenOverlays.add(screen, (s, g, mx, my, delta) -> {
 				if (visible()) draw(container, g, mx, my);
 			});
 			ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {

@@ -20,7 +20,7 @@ public final class SignCalculator {
 	public static void init() {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (!(screen instanceof AbstractSignEditScreen sign)) return;
-			ScreenEvents.afterExtract(screen).register((s, g, mx, my, delta) -> {
+			com.sbrat.core.ScreenOverlays.add(screen, (s, g, mx, my, delta) -> {
 				if (!SkyToolsConfig.get().items.signCalculator || !SkyblockState.inSkyblock()) return;
 				String result = preview(((SignEditScreenAccessor) sign).sbrat$messages()[0]);
 				if (result == null) return;

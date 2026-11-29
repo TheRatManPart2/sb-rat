@@ -31,30 +31,91 @@ public final class HudManager {
 		return SkyToolsConfig.get().hud.backgrounds;
 	}
 
+	/** Drawn just under the chat, so the chat and the tab list stay readable on top of HUD boxes. */
 	public static void register() {
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(SkyTools.MOD_ID, "widgets"), HudManager::render);
+		HudElementRegistry.attachElementBefore(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT,
+				Identifier.fromNamespaceAndPath(SkyTools.MOD_ID, "widgets"), HudManager::render);
 	}
 
 	private static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.gui.screen() instanceof HudEditorScreen) return;
 		Font font = mc.font;
+		List<HudWidget> shown = new ArrayList<>();
+		List<List<Component>> shownLines = new ArrayList<>();
 		for (HudWidget w : widgets) {
 			try {
 				if (!w.enabled() || !w.visible()) continue;
 				List<Component> lines = w.lines();
 				if (lines.isEmpty()) continue;
+				shown.add(w);
+				shownLines.add(lines);
+			} catch (RuntimeException e) {
+				SkyTools.LOGGER.error("HUD widget {} failed", w.id, e);
+			}
+		}
+		List<int[]> placed = layout(shown, shownLines, font, g.guiWidth(), g.guiHeight());
+		for (int i = 0; i < shown.size(); i++) {
+			HudWidget w = shown.get(i);
+			try {
 				float scale = scaleOf(w.id);
-				int[] pos = position(w, font, lines, g.guiWidth(), g.guiHeight());
 				g.pose().pushMatrix();
-				g.pose().translate(pos[0], pos[1]);
+				g.pose().translate(placed.get(i)[0], placed.get(i)[1]);
 				g.pose().scale(scale, scale);
-				w.draw(g, font, 0, 0, lines);
+				w.draw(g, font, 0, 0, shownLines.get(i));
 				g.pose().popMatrix();
 			} catch (RuntimeException e) {
 				SkyTools.LOGGER.error("HUD widget {} failed", w.id, e);
 			}
 		}
+	}
+
+	/**
+	 * Where each of these boxes goes this frame, so none of them overlap. Boxes you placed yourself stay where you
+	 * put them; the others start at their default spot and slide down past anything in the way (to the next column
+	 * if they'd go off the bottom). Returns {x, y} per box, in order.
+	 */
+	public static List<int[]> layout(List<HudWidget> shown, List<List<Component>> lines, Font font, int screenW, int screenH) {
+		int n = shown.size();
+		int[][] rects = new int[n][]; // x, y, w, h
+		List<int[]> taken = new ArrayList<>();
+		for (int pass = 0; pass < 2; pass++) { // your boxes first, then the defaults around them
+			for (int i = 0; i < n; i++) {
+				HudWidget w = shown.get(i);
+				boolean mine = SkyToolsConfig.get().hudPositions.containsKey(w.id);
+				if (mine != (pass == 0)) continue;
+				float scale = scaleOf(w.id);
+				int bw = Math.round(w.width(font, lines.get(i)) * scale), bh = Math.round(w.height(font, lines.get(i)) * scale);
+				int[] p = position(w, font, lines.get(i), screenW, screenH);
+				if (!mine) p = freeSpot(p[0], p[1], bw, bh, taken, screenW, screenH);
+				rects[i] = new int[]{p[0], p[1], bw, bh};
+				taken.add(rects[i]);
+			}
+		}
+		List<int[]> out = new ArrayList<>(n);
+		for (int[] r : rects) out.add(new int[]{r[0], r[1]});
+		return out;
+	}
+
+	/** The first spot at or below (x, y) where a w×h box doesn't touch any taken box. Public for the self-test. */
+	public static int[] freeSpot(int x, int y, int w, int h, List<int[]> taken, int screenW, int screenH) {
+		for (int tries = 0; tries < 64; tries++) {
+			int[] hit = null;
+			for (int[] t : taken) {
+				if (x < t[0] + t[2] + 2 && x + w + 2 > t[0] && y < t[1] + t[3] + 2 && y + h + 2 > t[1]) {
+					hit = t;
+					break;
+				}
+			}
+			if (hit == null) return clamp(x, y, w, h, screenW, screenH);
+			y = hit[1] + hit[3] + 2;
+			if (y + h > screenH) { // no room below: next column, back near the top
+				x = hit[0] + hit[2] + 4;
+				y = 4;
+				if (x + w > screenW) return clamp(x, y, w, h, screenW, screenH);
+			}
+		}
+		return clamp(x, y, w, h, screenW, screenH);
 	}
 
 	/**

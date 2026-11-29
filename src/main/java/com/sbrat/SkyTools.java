@@ -95,6 +95,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.slayer.Slayers.init();
 		com.sbrat.feature.fishing.Fishing.init();
 		com.sbrat.feature.farming.Garden.init();
+		com.sbrat.feature.farming.Trapper.init();
 		com.sbrat.feature.foraging.Foraging.init();
 		com.sbrat.feature.hunting.Hunting.init();
 		com.sbrat.feature.hunting.Shards.init();
@@ -132,6 +133,7 @@ public class SkyTools implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(SkyTools::onTick);
 		ClientTickEvents.START_CLIENT_TICK.register(com.sbrat.core.Keybinds::suppressSocialMenu);
 		com.sbrat.core.WorldOverlays.register();
+		com.sbrat.core.ScreenOverlays.init();
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> AutoTip.onJoin());
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> SkyblockState.reset());
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> Commands.register(dispatcher));
@@ -191,6 +193,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("slayer", () -> com.sbrat.feature.slayer.Slayers.tick(mc));
 		tickSafely("fishing", () -> com.sbrat.feature.fishing.Fishing.tick(mc));
 		tickSafely("garden", () -> com.sbrat.feature.farming.Garden.tick(mc));
+		tickSafely("trapper", () -> com.sbrat.feature.farming.Trapper.tick(mc));
 		tickSafely("hunting", () -> com.sbrat.feature.hunting.Hunting.tick(mc));
 		tickSafely("market autofill", () -> com.sbrat.feature.misc.MarketCommands.tick(mc));
 		tickSafely("powder", () -> com.sbrat.feature.mining.PowderTracker.tick(mc));

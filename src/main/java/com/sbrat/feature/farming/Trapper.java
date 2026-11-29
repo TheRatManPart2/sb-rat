@@ -1,0 +1,141 @@
+package com.sbrat.feature.farming;
+
+import com.sbrat.config.SkyToolsConfig;
+import com.sbrat.core.ChatBus;
+import com.sbrat.core.Keybinds;
+import com.sbrat.core.Notify;
+import com.sbrat.core.Waypoints;
+import com.sbrat.util.Locraw;
+import com.sbrat.util.SkyblockState;
+import com.sbrat.util.Text;
+import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.decoration.ArmorStand;
+
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Trevor the Trapper (Mushroom Desert): press one key to accept his quest, a waypoint to the one area your
+ * animal is in, and the animal glows in its rarity's color. You still accept, chase and kill it yourself.
+ */
+public final class Trapper {
+	public static final Pattern QUEST = Pattern.compile("^\\[NPC] Trevor: You can find your (\\w+) animal near the (.+?)\\.?$");
+	public static final Pattern ANIMAL = Pattern.compile("(Trackable|Untrackable|Undetected|Endangered|Elusive) (Cow|Horse|Sheep|Pig|Rabbit|Chicken)");
+	private static final String PROMPT = "Click an option: [YES] - [NO]";
+	private static final String DONE = "Return to the Trapper soon to get a new animal to hunt!";
+	private static final String OUT_OF_TIME = "You ran out of time and the animal disappeared!";
+	/** Where each area is (the middle of it). */
+	public static final Map<String, BlockPos> AREAS = Map.of(
+			"Oasis", new BlockPos(126, 77, -456), "Mushroom Gorge", new BlockPos(300, 80, -509),
+			"Overgrown Mushroom Cave", new BlockPos(242, 60, -389), "Desert Settlement", new BlockPos(184, 86, -384),
+			"Glowing Mushroom Cave", new BlockPos(199, 50, -512), "Desert Mountain", new BlockPos(255, 148, -518));
+
+	private static String acceptCommand;
+	private static long promptAt;
+	private static String area = "", rarity = "";
+	private static volatile Int2IntOpenHashMap glow = new Int2IntOpenHashMap();
+
+	private Trapper() {}
+
+	public static void init() {
+		ChatBus.onChat((message, plain) -> onChat(message, plain.trim()));
+	}
+
+	private static boolean here() {
+		return SkyToolsConfig.get().farming.trapper && SkyblockState.inSkyblock() && Locraw.mode().equalsIgnoreCase("farming_1");
+	}
+
+	static void onChat(Component message, String plain) {
+		if (!here()) return;
+		if (plain.contains(PROMPT)) {
+			String cmd = yesCommand(message);
+			if (cmd == null) return;
+			acceptCommand = cmd;
+			promptAt = System.currentTimeMillis();
+			Notify.chat(Component.literal("Press ").withStyle(ChatFormatting.GRAY)
+					.append(Keybinds.trapperAccept.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.YELLOW))
+					.append(Component.literal(" to accept Trevor's quest.").withStyle(ChatFormatting.GRAY)));
+			return;
+		}
+		Matcher m = QUEST.matcher(plain);
+		if (m.matches()) {
+			rarity = m.group(1);
+			area = Text.strip(m.group(2)).trim();
+			acceptCommand = null;
+			return;
+		}
+		if (plain.equals(DONE) || plain.equals(OUT_OF_TIME)) area = "";
+	}
+
+	/** The command behind the [YES] in Trevor's prompt, or null. Public for the self-test. */
+	public static String yesCommand(Component message) {
+		for (Component part : message.toFlatList()) {
+			if (part.getStyle().getClickEvent() instanceof ClickEvent.RunCommand run && run.command().contains("YES")) {
+				String c = run.command().trim();
+				return c.startsWith("/") ? c.substring(1) : c;
+			}
+		}
+		return null;
+	}
+
+	public static void tick(Minecraft mc) {
+		while (Keybinds.trapperAccept.consumeClick()) {
+			if (acceptCommand != null && System.currentTimeMillis() - promptAt < 20_000L && mc.getConnection() != null && here()) {
+				mc.getConnection().sendCommand(acceptCommand);
+				acceptCommand = null;
+			}
+		}
+		if (mc.player == null || mc.level == null || mc.player.tickCount % 10 != 0) return;
+		if (!here() || !SkyToolsConfig.get().farming.trapperGlow) {
+			if (!glow.isEmpty()) glow = new Int2IntOpenHashMap();
+			if (!here()) area = "";
+			return;
+		}
+		Int2IntOpenHashMap next = new Int2IntOpenHashMap();
+		for (ArmorStand stand : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(96), ArmorStand::hasCustomName)) {
+			Matcher m = ANIMAL.matcher(Text.strip(stand.getCustomName()));
+			if (!m.find()) continue;
+			Animal best = null;
+			double bestDist = 9;
+			for (Animal a : mc.level.getEntitiesOfClass(Animal.class, stand.getBoundingBox().inflate(1, 3, 1))) {
+				double d = a.distanceToSqr(stand);
+				if (d < bestDist) {
+					bestDist = d;
+					best = a;
+				}
+			}
+			if (best != null) next.put(best.getId(), rarityColor(m.group(1)));
+		}
+		glow = next;
+	}
+
+	/** Trapper animal rarities in their usual colors. Public for the self-test. */
+	public static int rarityColor(String rarity) {
+		return switch (rarity.toUpperCase(java.util.Locale.ROOT)) {
+			case "UNTRACKABLE" -> 0x55FF55;
+			case "UNDETECTED" -> 0x5555FF;
+			case "ENDANGERED" -> 0xAA00AA;
+			case "ELUSIVE" -> 0xFF55FF;
+			default -> 0xFFFFFF;
+		};
+	}
+
+	public static int glowColor(Entity e) {
+		Int2IntOpenHashMap g = glow;
+		return g.isEmpty() ? -1 : g.getOrDefault(e.getId(), -1);
+	}
+
+	public static void render(Minecraft mc) {
+		if (area.isEmpty() || !here()) return;
+		BlockPos pos = AREAS.get(area);
+		if (pos != null) Waypoints.draw(mc, "Trapper: " + area, pos, rarityColor(rarity));
+	}
+}

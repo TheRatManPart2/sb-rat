@@ -348,6 +348,10 @@ public final class SkyToolsConfig {
 		public boolean visitorAlert = true;
 		/** Chat 2 minutes before each Jacob's contest (only in the Garden). */
 		public boolean jacobReminder = true;
+		/** Trevor the Trapper: accept key and a waypoint to your animal's area. */
+		public boolean trapper = true;
+		/** Trevor the Trapper: your animal glows in its rarity's color. */
+		public boolean trapperGlow = true;
 	}
 
 	public static final class Crimson {

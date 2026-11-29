@@ -21,6 +21,7 @@ public final class Keybinds {
 	public static KeyMapping partyPanel;
 	/** Hold to see the whole chat without opening it. */
 	public static KeyMapping chatPeek;
+	public static KeyMapping trapperAccept;
 
 	private Keybinds() {}
 
@@ -37,6 +38,8 @@ public final class Keybinds {
 				"key.sbrat.party", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_P, CATEGORY));
 		chatPeek = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.sbrat.chatpeek", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY));
+		trapperAccept = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.sbrat.trapper", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, CATEGORY));
 	}
 
 	/**

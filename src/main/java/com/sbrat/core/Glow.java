@@ -13,6 +13,8 @@ public final class Glow {
 		if (c != -1) return c;
 		c = com.sbrat.feature.events.Carnival.glowColor(e);
 		if (c != -1) return c;
+		c = com.sbrat.feature.farming.Trapper.glowColor(e);
+		if (c != -1) return c;
 		return com.sbrat.feature.combat.MobHighlights.glowColor(e);
 	}
 }

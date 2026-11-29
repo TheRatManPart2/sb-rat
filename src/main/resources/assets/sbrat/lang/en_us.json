@@ -1,9 +1,10 @@
 {
-	"key.category.sbrat.main": "SB-Rat",
-	"key.sbrat.config": "Open SB-Rat settings",
-	"key.sbrat.hud": "Open HUD editor",
-	"key.sbrat.wiki": "Wiki lookup (hovered item)",
-	"key.sbrat.price": "Price lookup (hovered item)",
-	"key.sbrat.party": "Party control panel",
-  "key.sbrat.chatpeek": "Peek at chat (hold)"
+  "key.category.sbrat.main": "SB-Rat",
+  "key.sbrat.config": "Open SB-Rat settings",
+  "key.sbrat.hud": "Open HUD editor",
+  "key.sbrat.wiki": "Wiki lookup (hovered item)",
+  "key.sbrat.price": "Price lookup (hovered item)",
+  "key.sbrat.party": "Party Panel",
+  "key.sbrat.chatpeek": "Peek at chat (hold)",
+  "key.sbrat.trapper": "Accept trapper quest"
 }

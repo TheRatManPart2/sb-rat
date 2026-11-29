@@ -2108,6 +2108,57 @@ public final class SelfTest {
 			return changed && back && ocean && com.sbrat.core.Theme.ACCENT == original && com.sbrat.core.Theme.names().size() == 6
 					&& com.sbrat.core.Theme.names().getFirst().equals("Original");
 		});
+		check("HUD boxes never overlap", () -> {
+			java.util.List<int[]> taken = new java.util.ArrayList<>();
+			taken.add(new int[]{4, 150, 100, 30});
+			int[] a = com.sbrat.core.HudManager.freeSpot(4, 160, 80, 20, taken, 400, 300);
+			taken.add(new int[]{a[0], a[1], 80, 20});
+			int[] b = com.sbrat.core.HudManager.freeSpot(4, 150, 80, 200, taken, 400, 300); // too tall below: next column
+			boolean below = a[0] == 4 && a[1] == 182;
+			boolean column = b[0] > 4 && b[1] == 4;
+			// every default box on screen together, laid out: no two may touch
+			var all = new java.util.ArrayList<com.sbrat.core.HudWidget>();
+			var lines = new java.util.ArrayList<java.util.List<Component>>();
+			var saved = new java.util.HashMap<>(SkyToolsConfig.get().hudPositions);
+			SkyToolsConfig.get().hudPositions.clear();
+			try {
+				for (var w : com.sbrat.core.HudManager.widgets()) {
+					if (w.id.contains("map") || w.id.equals("scoreboard") || w.id.equals("stat_bars")) continue;
+					all.add(w);
+					lines.add(w.exampleLines());
+				}
+				var font = Minecraft.getInstance().font;
+				var pos = com.sbrat.core.HudManager.layout(all, lines, font, 1200, 700);
+				for (int i = 0; i < all.size(); i++) for (int j = i + 1; j < all.size(); j++) {
+					int[] p = pos.get(i), q = pos.get(j);
+					int pw = all.get(i).width(font, lines.get(i)), ph = all.get(i).height(font, lines.get(i));
+					int qw = all.get(j).width(font, lines.get(j)), qh = all.get(j).height(font, lines.get(j));
+					if (p[0] < q[0] + qw && q[0] < p[0] + pw && p[1] < q[1] + qh && q[1] < p[1] + ph) {
+						SkyTools.LOGGER.warn("[selftest] {} overlaps {}", all.get(i).id, all.get(j).id);
+						return false;
+					}
+				}
+			} finally {
+				SkyToolsConfig.get().hudPositions.putAll(saved);
+			}
+			return below && column;
+		});
+		check("tooltips drawn over SB-Rat's screen extras", () -> {
+			boolean hooked = false;
+			for (var m : net.minecraft.client.gui.screens.Screen.class.getDeclaredMethods()) hooked |= m.getName().contains("sbrat$overlays");
+			return hooked;
+		});
+		check("trapper helper", () -> {
+			Component prompt = Component.literal("Click an option: ").append(Component.literal("[YES]").withStyle(s -> s.withClickEvent(
+					new net.minecraft.network.chat.ClickEvent.RunCommand("/chatprompt 1a2b3c YES")))).append(" - ").append(Component.literal("[NO]").withStyle(s -> s.withClickEvent(
+					new net.minecraft.network.chat.ClickEvent.RunCommand("/chatprompt 1a2b3c NO"))));
+			var q = com.sbrat.feature.farming.Trapper.QUEST.matcher("[NPC] Trevor: You can find your TRACKABLE animal near the Desert Mountain.");
+			var a = com.sbrat.feature.farming.Trapper.ANIMAL.matcher("[Lv1] Elusive Rabbit 500/500❤");
+			return "chatprompt 1a2b3c YES".equals(com.sbrat.feature.farming.Trapper.yesCommand(prompt))
+					&& com.sbrat.feature.farming.Trapper.yesCommand(Component.literal("hi")) == null
+					&& q.matches() && q.group(1).equals("TRACKABLE") && com.sbrat.feature.farming.Trapper.AREAS.containsKey(q.group(2))
+					&& a.find() && a.group(1).equals("Elusive") && com.sbrat.feature.farming.Trapper.rarityColor("ELUSIVE") == 0xFF55FF;
+		});
 		check("teleport preview", () -> {
 			var tuned = new net.minecraft.nbt.CompoundTag();
 			tuned.putInt("tuned_transmission", 3);

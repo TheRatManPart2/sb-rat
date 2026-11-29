@@ -139,7 +139,7 @@ Needs your own Hypixel API key (see the README). A public release would need a b
 | Dungeons | map, secret waypoints, door highlights, starred mob outlines, every puzzle, F7 terminals and devices, Livid finder, blood alerts, score estimate + S/S+ alerts, death counter, Croesus / chest profit | ✅ |
 | Slayers | quest HUD, spawn / miniboss alerts, boss outline, kill times, XP/h, RNG meter, boss mechanics (Voidgloom beacons + laser, Inferno attunement, Bloodfiend) | ✅ |
 | Mining | commissions, waypoints, Crystal Hollows map, powder tracker, Puzzler, Fetchur, fossil solver, metal detector, wishing compass, corpse glow, titanium glow, mining alerts | ✅ |
-| Garden / farming | farming HUD (BPS, crops/min, milestone ETA), pests, visitor cost + alert, Jacob's contests, crop milestone numbers | ✅ |
+| Garden / farming | farming HUD (BPS, crops/min, milestone ETA), pests, visitor cost + alert, Jacob's contests, crop milestone numbers, Trevor the Trapper (accept key, area waypoint, animal glow) | ✅ |
 | Fishing | rare creature alerts, tracker, trophy fish, hotspots, "You caught …", bait warnings, Thunder sparks | ✅ |
 | Crimson Isle & Kuudra | Kuudra waypoints + danger warning, miniboss timers, faction quests HUD, every Dojo test | ✅ |
 | Rift, Foraging, Hunting | Enigma Souls, effigies, foraging HUD, hunted creature glow, hunting HUD + guide, lasso alert, shard tracker, shard prices (Hunting Box, Attribute Menu) | ✅ · 🔜 shard fusion helper |

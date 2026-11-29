@@ -41,6 +41,12 @@ public final class UpdateChecker {
 	private static void announceIfJustUpdated() {
 		SkyToolsConfig.Misc misc = SkyToolsConfig.get().misc;
 		String current = currentVersion();
+		if (misc.lastVersion.isEmpty()) { // first time SB-Rat runs: a short how-to
+			Notify.chat(Component.literal("Thanks for installing SB-Rat! ").withStyle(ChatFormatting.GREEN)
+					.append(Component.literal("Press R or type /sbr for tools and settings, /sbr hud to move HUD boxes. ").withStyle(ChatFormatting.GRAY))
+					.append(Component.literal("[Open SB-Rat]").withStyle(s -> s.withColor(ChatFormatting.AQUA)
+							.withClickEvent(new ClickEvent.RunCommand("/sbr")))));
+		}
 		if (!misc.lastVersion.isEmpty() && isNewer(current, misc.lastVersion)) {
 			Notify.chat(Component.literal("Updated to " + current + "! ").withStyle(ChatFormatting.GREEN)
 					.append(Component.literal("[What's new]").withStyle(s -> s.withColor(ChatFormatting.AQUA)

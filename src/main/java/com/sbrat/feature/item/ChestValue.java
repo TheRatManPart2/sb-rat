@@ -40,7 +40,7 @@ public final class ChestValue {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (!(screen instanceof AbstractContainerScreen<?> container) || screen instanceof InventoryScreen) return;
 			if (!STORAGE_TITLE.matcher(screen.getTitle().getString()).find()) return;
-			ScreenEvents.afterExtract(screen).register((s, g, mouseX, mouseY, delta) -> draw(container, g));
+			com.sbrat.core.ScreenOverlays.add(screen, (s, g, mouseX, mouseY, delta) -> draw(container, g));
 		});
 	}
 

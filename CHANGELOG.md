@@ -2,7 +2,21 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## 0.13.1
+## 0.14.0
+
+### New
+- **Trapper helper** (Mushroom Desert): when Trevor offers a quest, press **J** (rebind in Controls › SB-Rat) to
+  accept it. Then one waypoint shows the area your animal is in until the quest ends, and the animal glows through
+  walls in its rarity's color. You still chase and kill it yourself.
+- A short how-to the first time SB-Rat runs, with an [Open SB-Rat] button.
+
+### Fixed
+- **HUD boxes no longer overlap:** boxes you haven't moved yourself are laid out so they never cover each other
+  (several shared the same default spot). The HUD editor shows the same layout.
+- **Chat and the tab list draw over HUD boxes** instead of under them.
+- **Item tooltips are always on top:** the chest value box, inventory tabs, solver highlights and the bazaar and
+  sign hints are drawn under the tooltip you're reading instead of over it.
+
 
 ### New
 - **Teleport preview:** holding the Aspect of the End or Void, a Wither Impact blade or any item that teleports

@@ -43,11 +43,12 @@ public class HudEditorScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
 		super.extractRenderState(g, mouseX, mouseY, delta);
 		Font font = this.font;
+		java.util.Map<HudWidget, int[]> placed = placed();
 		for (HudWidget w : HudManager.widgets()) {
 			if (!w.enabled()) continue;
 			List<Component> lines = linesFor(w);
 			float scale = HudManager.scaleOf(w.id);
-			int[] pos = HudManager.position(w, font, lines, width, height);
+			int[] pos = placed.get(w);
 			int ww = Math.round(w.width(font, lines) * scale);
 			int hh = Math.round(w.height(font, lines) * scale);
 			boolean hovered = mouseX >= pos[0] && mouseX < pos[0] + ww && mouseY >= pos[1] && mouseY < pos[1] + hh;
@@ -141,7 +142,7 @@ public class HudEditorScreen extends Screen {
 				if (!w.enabled()) continue;
 				if (hit(w, event.x(), event.y())) {
 					dragging = w;
-					int[] pos = HudManager.position(w, font, linesFor(w), width, height);
+					int[] pos = placed().get(w);
 					dragOffsetX = (int) event.x() - pos[0];
 					dragOffsetY = (int) event.y() - pos[1];
 					return true;
@@ -186,11 +187,26 @@ public class HudEditorScreen extends Screen {
 		return super.mouseScrolled(mouseX, mouseY, dx, dy);
 	}
 
+	/** Where every enabled box is drawn, laid out like the HUD itself (no overlaps). */
+	private java.util.Map<HudWidget, int[]> placed() {
+		List<HudWidget> on = new java.util.ArrayList<>();
+		List<List<Component>> lines = new java.util.ArrayList<>();
+		for (HudWidget w : HudManager.widgets()) {
+			if (!w.enabled()) continue;
+			on.add(w);
+			lines.add(linesFor(w));
+		}
+		List<int[]> pos = HudManager.layout(on, lines, font, width, height);
+		java.util.Map<HudWidget, int[]> out = new java.util.IdentityHashMap<>();
+		for (int i = 0; i < on.size(); i++) out.put(on.get(i), pos.get(i));
+		return out;
+	}
+
 	/** Is (x, y) inside this widget's scaled box? */
 	private boolean hit(HudWidget w, double x, double y) {
 		List<Component> lines = linesFor(w);
 		float scale = HudManager.scaleOf(w.id);
-		int[] pos = HudManager.position(w, font, lines, width, height);
+		int[] pos = placed().get(w);
 		int ww = Math.round(w.width(font, lines) * scale);
 		int hh = Math.round(w.height(font, lines) * scale);
 		return x >= pos[0] && x < pos[0] + ww && y >= pos[1] && y < pos[1] + hh;

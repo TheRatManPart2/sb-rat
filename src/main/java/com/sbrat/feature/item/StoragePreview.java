@@ -60,6 +60,7 @@ public final class StoragePreview {
 				// Remember the page's contents while it's open (they arrive a moment after the screen opens).
 				ScreenEvents.afterTick(screen).register(s -> remember(container, key));
 			} else if (title.equals("Storage")) {
+				// drawn after the tooltips on purpose: the preview is the page's tooltip
 				ScreenEvents.afterExtract(screen).register((s, g, mx, my, delta) -> {
 					if (SkyToolsConfig.get().items.storagePreview && SkyblockState.inSkyblock()) drawPreview(container, g, mx, my);
 				});

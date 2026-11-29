@@ -70,7 +70,7 @@ public final class ContainerSolvers {
 			ScreenEvents.afterTick(screen).register(s -> {
 				if (active == solver) run(() -> solver.tick(board(container)));
 			});
-			ScreenEvents.afterExtract(screen).register((s, g, mx, my, delta) -> {
+			com.sbrat.core.ScreenOverlays.add(screen, (s, g, mx, my, delta) -> {
 				if (active == solver) run(() -> draw(container, solver, g, mc.font));
 			});
 			ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {

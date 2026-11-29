@@ -91,7 +91,7 @@ public final class ChatChannels {
 
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (!(screen instanceof ChatScreen)) return;
-			ScreenEvents.afterExtract(screen).register((s, g, mx, my, delta) -> {
+			com.sbrat.core.ScreenOverlays.add(screen, (s, g, mx, my, delta) -> {
 				if (visible()) draw(g, mc.font, s.width, s.height, mx, my);
 			});
 			ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {

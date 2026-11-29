@@ -17,6 +17,7 @@
 		"HudSidebarMixin",
 		"ItemLookMixin",
 		"ParticleMixin",
+		"ScreenOverlayMixin",
 		"SignEditScreenAccessor",
 		"TabOverlayAccessor"
 	],

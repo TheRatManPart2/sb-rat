@@ -31,7 +31,7 @@ public final class BazaarSellHint {
 			if (arrow < 0) return;
 			String id = ItemRepo.idByName(title.substring(arrow + 3).trim());
 			if (id.isEmpty() || Prices.bazaar(id) == null) return;
-			ScreenEvents.afterExtract(screen).register((s, g, mx, my, delta) -> {
+			com.sbrat.core.ScreenOverlays.add(screen, (s, g, mx, my, delta) -> {
 				if (!SkyToolsConfig.get().items.bazaarSellHint || !SkyblockState.inSkyblock() || mc.player == null) return;
 				int have = 0;
 				for (int i = 0; i < 36; i++) {
