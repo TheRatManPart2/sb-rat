@@ -901,6 +901,32 @@ public final class SelfTest {
 			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
+		check("diana tracker, fire pillar, commission mobs", () -> {
+			com.sbrat.feature.events.Diana.clear();
+			com.sbrat.feature.events.Diana.onChat("Uh oh! You dug out a Minos Hunter!");
+			com.sbrat.feature.events.Diana.onChat("Oi! You dug out a Minotaur!");
+			com.sbrat.feature.events.Diana.onChat("You dug out a Griffin Burrow! (1/4)");
+			boolean before = com.sbrat.feature.events.Diana.sinceInquisitor() == 2 && com.sbrat.feature.events.Diana.burrows() == 1;
+			boolean alert = SkyToolsConfig.get().misc.inquisitorAlert, share = SkyToolsConfig.get().misc.inquisitorShare;
+			SkyToolsConfig.get().misc.inquisitorAlert = false;
+			SkyToolsConfig.get().misc.inquisitorShare = false;
+			com.sbrat.feature.events.Diana.onChat("Woah! You dug out a Minos Inquisitor!");
+			SkyToolsConfig.get().misc.inquisitorAlert = alert;
+			SkyToolsConfig.get().misc.inquisitorShare = share;
+			boolean diana = before && com.sbrat.feature.events.Diana.sinceInquisitor() == 0 && com.sbrat.feature.events.Diana.count("Minos Inquisitor") == 1
+					&& com.sbrat.feature.events.Diana.count("Minotaur") == 1;
+			com.sbrat.feature.events.Diana.onChat("[MVP+] Bob: Woah! You dug out a Minos Inquisitor!");
+			diana &= com.sbrat.feature.events.Diana.count("Minos Inquisitor") == 1;
+			com.sbrat.feature.events.Diana.clear();
+			var m = com.sbrat.feature.slayer.Slayers.PILLAR.matcher("5s 8 hits");
+			boolean pillar = m.find() && m.group(1).equals("5");
+			var list = java.util.List.of(new com.sbrat.feature.mining.Commissions.Commission("Goblin Slayer", "45%", 0.45, false),
+					new com.sbrat.feature.mining.Commissions.Commission("Treasure Hoarder Puncher", "DONE", 1, true),
+					new com.sbrat.feature.mining.Commissions.Commission("Team Treasurite Member Slayer", "10%", 0.1, false),
+					new com.sbrat.feature.mining.Commissions.Commission("Mithril Miner", "20%", 0.2, false));
+			boolean comms = com.sbrat.feature.combat.MobHighlights.commissionMobs(list).equals(java.util.List.of("Goblin", "Team Treasurite"));
+			return diana && pillar && comms;
+		});
 		check("jacob timer, sea creature tags, dungeon deaths", () -> {
 			long at20 = 20 * 60_000L, at40 = 40 * 60_000L, at14 = 14 * 60_000L;
 			boolean jacob = com.sbrat.feature.farming.Garden.jacobMinutesLeft(at20) == 15 && com.sbrat.feature.farming.Garden.jacobMinutesLeft(at40) == -1

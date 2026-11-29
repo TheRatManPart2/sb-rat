@@ -22,7 +22,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Movable HUD, custom scoreboard, stat bars, skill tracker (+ level-up ETA), calendar, mayor
 - [x] Party panel, chat channel buttons + tags, chat waypoints, spam filters
 - [x] Quiver low warning
-- [x] Special mob highlights (Zealots, Bruisers, Special Zealots, Arachne's Keepers, Runic mobs)
+- [x] Mob highlights by name (Zealots, Special Zealots, Arachne's Keepers, Corleone… plus your own)
 - [ ] Potion effect expiry warning · chat peek key · damage splash hider
 
 ## Dungeons
@@ -33,12 +33,14 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 ## Slayer
 - [x] Quest HUD, spawn / miniboss alerts, boss outline, kill times, XP/h, mechanics
 - [x] Boss health on the slayer HUD
-- [ ] RNG meter progress · Voidgloom laser timer · fire pillar countdown
+- [x] Fire pillar countdown
+- [ ] RNG meter progress · Voidgloom laser timer
 
 ## Mining
 - [x] Commissions, waypoints, Crystal Hollows map, powder tracker, Puzzler, Fetchur
 - [ ] Metal detector solver · wishing compass solver · fossil excavator solver · corpse finder
-- [ ] Mining event display · commission mob highlight
+- [x] Commission mob glow
+- [ ] Mining event display
 
 ## Farming
 - [x] Garden HUD (BPS, crops/min), pests (outline + alert), visitor cost
@@ -56,6 +58,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 
 ## Events & islands
 - [x] Jerry's Workshop (sea creature popup, frozen treasure, gifts), fairy souls, experiments
+- [x] Diana tracker + Inquisitor alert
 - [ ] Diana burrow guesser · Hoppity / chocolate factory best upgrade · Rift helpers · Kuudra · dojo
 - [ ] Carnival helpers · Crimson Isle reputation / miniboss timers
 

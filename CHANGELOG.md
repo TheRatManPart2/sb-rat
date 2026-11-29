@@ -12,6 +12,10 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   - **Lasso reel alert:** title and sound the moment you can reel.
   - A line to the nearest huntable creature.
   - `/sbr hunting`: the guide — every creature, where it lives, what it looks like and its shard price.
+- **Diana tracker:** burrows, every mythological mob, coins, mobs since your last Inquisitor, and a big
+  Inquisitor alert (optionally post your coordinates in party chat).
+- **Blaze slayer fire pillar countdown** on the slayer HUD, with a title at 3 seconds.
+- **Commission mobs glow** (Goblins, Ice Walkers, Treasure Hoarders… whatever your commissions ask for).
 - **Mob highlights:** mobs glow by the name over their head — Zealots, Special Zealots, Arachne's Keepers,
   Corleone and more by default, and any names you add.
 - **Quiver warning** at 50 and 10 arrows, and when it's empty.

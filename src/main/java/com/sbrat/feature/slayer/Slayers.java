@@ -50,6 +50,9 @@ public final class Slayers extends HudWidget {
 	private static Entity bossEntity;
 	private static String mechanic = "";
 	private static String bossHp = "";
+	/** Blaze slayer fire pillar tag: "5s 8 hits". */
+	public static final Pattern PILLAR = Pattern.compile("(\\d+)s \\d+ hits");
+	private static int lastPillarAlert = -1;
 	public static final Pattern HP = Pattern.compile("([\\d.,]+[kKmMbB]?)(?:/[\\d.,]+[kKmMbB]?)?❤");
 	private static int mechanicColor = 0xFFFFFF;
 	private static final List<BlockPos> beacons = new ArrayList<>();
@@ -224,7 +227,7 @@ public final class Slayers extends HudWidget {
 
 	private static void tickMechanics(Minecraft mc) {
 		mechanic = "";
-		AABB near = bossEntity.getBoundingBox().inflate(2, 3, 2);
+		AABB near = bossEntity.getBoundingBox().inflate(8, 4, 8);
 		for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, near, ArmorStand::hasCustomName)) {
 			String n = Text.strip(s.getCustomName());
 			for (String a : new String[]{"ASHEN", "SPIRIT", "CRYSTAL", "AURIC"}) {
@@ -242,6 +245,16 @@ public final class Slayers extends HudWidget {
 				lastTwinclaws = System.currentTimeMillis();
 				Notify.title(Component.literal("TWINCLAWS").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), null, 20);
 				Notify.ping();
+			}
+			Matcher pillar = PILLAR.matcher(n);
+			if (pillar.find()) {
+				int secs = Integer.parseInt(pillar.group(1));
+				mechanic = "Fire pillar: " + secs + "s";
+				mechanicColor = 0xFF5555;
+				if (secs <= 3 && secs != lastPillarAlert) {
+					lastPillarAlert = secs;
+					Notify.title(Component.literal("PILLAR " + secs + "s").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), null, 12);
+				}
 			}
 			if (n.contains("MANIA")) {
 				mechanic = "MANIA";

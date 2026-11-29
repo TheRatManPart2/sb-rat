@@ -169,6 +169,8 @@ public final class SkyToolsConfig {
 	}
 
 	public static final class Mining {
+		/** Mobs your commissions ask for glow (Goblins, Ice Walkers, Treasure Hoarders…). */
+		public boolean commissionMobGlow = true;
 		/** HUD: Mithril / Gemstone / Glacite powder, gained and per hour. */
 		public boolean powderTracker = true;
 		/** Waypoints at the commission areas in the Dwarven Mines. */
@@ -337,6 +339,12 @@ public final class SkyToolsConfig {
 		/** Glow mobs by the name over their head (list below). */
 		public boolean mobHighlights = true;
 		public List<String> mobHighlightNames = new ArrayList<>(com.sbrat.feature.combat.MobHighlights.DEFAULTS);
+		/** Diana tracker HUD (burrows, mobs, since Inquisitor). */
+		public boolean dianaTracker = true;
+		/** Big title when you dig out a Minos Inquisitor. */
+		public boolean inquisitorAlert = true;
+		/** Post your coordinates in party chat when you dig out an Inquisitor (off unless you turn it on). */
+		public boolean inquisitorShare = false;
 		/** Title when your quiver is low or empty. */
 		public boolean quiverWarning = true;
 		/** Coins per Bit / Copper / Mote… in shop tooltips. */

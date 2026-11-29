@@ -52,6 +52,7 @@ public abstract class HudWidget {
 			case "foraging" -> c.foraging.hud = on;
 			case "hunting" -> c.hunting.hud = on;
 			case "powder" -> c.mining.powderTracker = on;
+			case "diana" -> c.misc.dianaTracker = on;
 			default -> { }
 		}
 	}

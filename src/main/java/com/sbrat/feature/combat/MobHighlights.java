@@ -51,6 +51,19 @@ public final class MobHighlights {
 		return null;
 	}
 
+	/** The mobs your unfinished commissions ask for ("Goblin Slayer" -> "Goblin"). Public for the self-test. */
+	public static List<String> commissionMobs(List<com.sbrat.feature.mining.Commissions.Commission> list) {
+		List<String> out = new java.util.ArrayList<>();
+		for (var c : list) {
+			if (c.done()) continue;
+			String n = c.name();
+			if (!n.endsWith(" Slayer") && !n.endsWith(" Puncher")) continue;
+			n = n.substring(0, n.lastIndexOf(' ')).replace(" Member", "").replace("Goblin Raid", "Goblin");
+			if (!n.equals("Mines") && !n.isBlank()) out.add(n);
+		}
+		return out;
+	}
+
 	public static int glowColor(Entity e) {
 		Int2IntOpenHashMap g = glow;
 		return g.isEmpty() ? -1 : g.getOrDefault(e.getId(), -1);
@@ -64,7 +77,13 @@ public final class MobHighlights {
 		}
 		Int2IntOpenHashMap next = new Int2IntOpenHashMap();
 		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(48), ArmorStand::hasCustomName)) {
-			String name = match(Text.strip(tag.getCustomName()), c.mobHighlightNames);
+			String text = Text.strip(tag.getCustomName());
+			String name = match(text, c.mobHighlightNames);
+			boolean commission = false;
+			if (name == null && SkyToolsConfig.get().mining.commissionMobGlow) {
+				name = match(text, commissionMobs(com.sbrat.feature.mining.Commissions.current()));
+				commission = name != null;
+			}
 			if (name == null) continue;
 			Entity body = null;
 			double best = 9;
@@ -75,7 +94,7 @@ public final class MobHighlights {
 					body = e;
 				}
 			}
-			if (body != null) next.put(body.getId(), colorFor(name));
+			if (body != null) next.put(body.getId(), commission ? 0x55FFFF : colorFor(name));
 		}
 		glow = next;
 	}

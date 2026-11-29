@@ -98,6 +98,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.hunting.Hunting.init();
 		com.sbrat.feature.mining.PowderTracker.init();
 		com.sbrat.feature.combat.MobHighlights.init();
+		com.sbrat.feature.events.Diana.init();
 		com.sbrat.feature.item.ShopValue.init();
 
 		// Solvers (highlight only — you still click everything yourself)
