@@ -8,12 +8,15 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Lets the Dojo and Carnival helpers see blocks the server changes (lime wool, lit lamps). Read-only. */
+/** Lets the Dojo and Carnival helpers see blocks the server changes (lime wool, lit lamps, dug sand). Read-only. */
 @Mixin(ClientLevel.class)
 public abstract class BlockUpdateMixin {
 	@Inject(method = "setServerVerifiedBlockState", at = @At("HEAD"))
 	private void sbrat$blockUpdate(BlockPos pos, BlockState state, int flags, CallbackInfo ci) {
 		com.sbrat.feature.crimson.Dojo.onBlockUpdate(pos, state);
 		com.sbrat.feature.events.Carnival.onBlockUpdate(pos, state);
+		if (pos.getY() == com.sbrat.feature.events.FruitDigging.Y) {
+			com.sbrat.feature.events.FruitDigging.onBlockUpdate(pos, ((ClientLevel) (Object) this).getBlockState(pos), state);
+		}
 	}
 }

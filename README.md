@@ -96,6 +96,9 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 - **Puzzler** and **Fetchur** in the Dwarven Mines.
 
 **Dungeons**
+- **Secret waypoints:** SB-Rat recognises the room you're in from its blocks and boxes every secret in it
+  (chests, items, bats, wither essence, redstone keys), plus the superboom / stonk / entrance spots that lead to
+  them. Each one goes away once you've found it. `/sbr secrets` names the room and what's left.
 - Hypixel's **dungeon map** always on your HUD, **starred mob** outlines, and **door highlights** (wither = black,
   blood = red, green when you have the key, gone once opened).
 - Blood room alerts, a **Livid finder** (F5/M5) and a live **score estimate** with S / S+ alerts.
@@ -108,7 +111,8 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 - **Garden:** blocks per second, crops per minute, crop milestone ETA, pest outlines and alerts, and visitor cost per copper.
 - **Foraging HUD:** trees felled, trees per hour, last sweep.
 - **Hunting:** huntable creatures glow in their own color, a HUD with distance and shard prices, a lasso reel
-  alert, a shard tracker, and `/sbr hunting` for the guide.
+  alert, a shard tracker, and `/sbr hunting` for the guide. In the Hunting Box and Attribute Menu: what your
+  shards are worth and what the next and max level cost.
 
 **Crimson Isle & Kuudra**
 - Supply / fuel spots, ballista build spots, safe and pearl spots, and a danger warning.
@@ -118,6 +122,8 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 
 **Carnival**
 - Zombie Shootout zombies glow by points with a timer over each, the lit lamp is boxed, and the yellow fish glow in Catch a Fish.
+- **Fruit Digging solver:** works out the odds behind every clue and boxes the best square to dig, with the
+  shovel mode to use and its bomb chance.
 
 **Diana**
 - Burrow waypoints, a **next-burrow guess** from your spade's echo and the dust trail, tracker and Inquisitor alert.
@@ -145,6 +151,7 @@ Every `/sbr` command also works as `/sbrat`. `/sbr help` lists them in game.
 | `/sbr recipes [search]` | Browse every item's recipe and what it costs |
 | `/sbr recipe <item>` | Recipe with ingredient prices |
 | `/sbr museum [reset]` | Cheapest museum donations you're missing |
+| `/sbr secrets [reset]` | The dungeon room you're in and its secrets left |
 | `/sbr accessories [reset]` | Cheapest accessories you're missing |
 | `/sbr souls [on/off/markall/reset]` | Fairy soul finder and souls found on this island |
 | `/sbr price <item>` | Bazaar, lowest BIN and NPC price |
@@ -170,7 +177,8 @@ Interactions), **F4** wiki lookup on the hovered item; the HUD editor and price 
 - **Verify a download yourself:** compare the jar's SHA-256 with `SHA256SUMS.txt` on the release, or run
   `gh attestation verify <jar> --repo itsme235again/sb-rat`.
 - **Scam warnings** flag links and "free coins" bait from other players — it only warns.
-- The Water Board lever timings come from Skyblocker (LGPL-3.0).
+- The Water Board lever timings come from Skyblocker (LGPL-3.0). The dungeon room data is downloaded from
+  Skyblocker at runtime, not bundled (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 - Bundled mods (Catharsis, Fabric Language Kotlin) are the exact published files, checked by hash at build
   time — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
@@ -185,7 +193,8 @@ SB-Rat only downloads public data. Downloads start once you're on SkyBlock:
 | `sky.coflnet.com/api/item/price/<item>` (+ `/bin`, `/history/day`) | Median, volume, 2nd-lowest BIN and 24h trend for one item | when you hover it (cached, throttled) |
 | `api.hypixel.net/v2/resources/skyblock/...` | Items, mayor, skill tables | hourly to daily |
 | `api.hypixel.net/v2/skyblock/firesales` | Fire sales | every 10 min (if enabled) |
-| `raw.githubusercontent.com/NotEnoughUpdates/...` | Level tables, enchants per item type, fairy soul positions | once a day |
+| `raw.githubusercontent.com/NotEnoughUpdates/...` | Level tables, enchants per item type, fairy soul positions, recipes, museum and shard lists | once a day / when needed |
+| `raw.githubusercontent.com/SkyblockerMod/Skyblocker/<pinned commit>/...` | Dungeon room data for secret waypoints (about 16 MB, each file checked by SHA-256) | once, the first time you meet each room shape |
 | `api.mojang.com/users/profiles/minecraft/<name>` | Player name → UUID for `/pv` | when you open `/pv` |
 | SB-Rat's profile backend (Cloudflare Worker) | SkyBlock profiles for `/pv` | when you open `/pv` (cached) |
 | `api.github.com` / `github.com` (this repo) | Update check, and the verified jar for auto-update | once per session / when updating |

@@ -936,6 +936,24 @@ public final class SelfTest {
 					&& quests.size() == 2 && quests.get(0).done() && quests.get(1).amount() == 2 && !quests.get(1).done()
 					&& quests.get(1).name().equals("Catch Lava Horse");
 		});
+		secretWaypointTests();
+		fruitDiggingTests();
+		check("attribute shard helper", () -> {
+			var d = com.sbrat.feature.hunting.Shards.parse("{\"attribute_levelling\":{\"COMMON\":[1,3,5,6,7,8,10,14,18,24]},"
+					+ "\"attributes\":[{\"bazaarName\":\"SHARD_GROVE\",\"displayName\":\"Grove\",\"rarity\":\"COMMON\",\"abilityName\":\"Nature Elemental\"}]}");
+			var byName = com.sbrat.feature.hunting.Shards.find("Grove Shard", java.util.List.of(), d);
+			var byAbility = com.sbrat.feature.hunting.Shards.find("Nature Elemental V", java.util.List.of(), d);
+			var byLore = com.sbrat.feature.hunting.Shards.find("Something", java.util.List.of("Nature Elemental III (Forest)"), d);
+			int[] costs = d.levels().get("COMMON");
+			return byName != null && byName.bazaarId().equals("SHARD_GROVE") && byAbility == byName && byLore == byName
+					&& com.sbrat.feature.hunting.Shards.level("Nature Elemental V", java.util.List.of()) == 5
+					&& com.sbrat.feature.hunting.Shards.level("Grove", java.util.List.of("Nature Elemental IX (Forest)")) == 9
+					&& com.sbrat.feature.hunting.Shards.toMax(costs, 8, 2) == 2 + 24
+					&& com.sbrat.feature.hunting.Shards.toMax(costs, 0, 0) == 96 && com.sbrat.feature.hunting.Shards.toMax(costs, 10, 0) == 0
+					&& com.sbrat.feature.hunting.Shards.MENU.matcher("(2/3) Hunting Box").matches() && com.sbrat.feature.hunting.Shards.MENU.matcher("Attribute Menu").matches()
+					&& com.sbrat.feature.hunting.Shards.OWNED.matcher("Owned: 1,729 Shards").matches()
+					&& com.sbrat.feature.hunting.Shards.SYPHON.matcher("Syphon 3 shards to level up!").matches();
+		});
 		check("museum and anvil", () -> {
 			var data = com.sbrat.feature.item.Museum.parse("{\"sets_to_items\":{\"SUPERIOR_DRAGON_ARMOR\":[\"SUPERIOR_DRAGON_HELMET\",\"SUPERIOR_DRAGON_BOOTS\"],"
 					+ "\"FARM_SUIT\":[\"FARM_SUIT_HELMET\"]},\"set_exceptions\":{}}");
@@ -1751,5 +1769,266 @@ public final class SelfTest {
 		}
 		for (String r : results) SkyTools.LOGGER.info("[selftest] {}", r);
 		mc.stop();
+	}
+
+	/** Dungeon secret waypoints: the room maths offline, then real room files (downloaded) recognised in every rotation. */
+	private static void secretWaypointTests() {
+		check("room grid and rotations", () -> {
+			boolean grid = com.sbrat.feature.dungeon.RoomMatcher.segmentCorner(-200) == -200 && com.sbrat.feature.dungeon.RoomMatcher.segmentCorner(-170) == -200
+					&& com.sbrat.feature.dungeon.RoomMatcher.segmentCorner(-169) == -168 && com.sbrat.feature.dungeon.RoomMatcher.segmentCorner(-10) == -40
+					&& com.sbrat.feature.dungeon.RoomMatcher.segmentCorner(-41) == -40 && com.sbrat.feature.dungeon.RoomMatcher.segmentCorner(-201) == -200
+					&& !com.sbrat.feature.dungeon.RoomMatcher.onGrid(com.sbrat.feature.dungeon.RoomMatcher.segmentOf(-9, -100));
+			boolean inverse = true;
+			java.util.Random rnd = new java.util.Random(7);
+			for (var d : com.sbrat.feature.dungeon.RoomMatcher.Dir.values()) {
+				for (int i = 0; i < 50; i++) {
+					net.minecraft.core.BlockPos w = new net.minecraft.core.BlockPos(-200 + rnd.nextInt(190), 60 + rnd.nextInt(40), -200 + rnd.nextInt(190));
+					net.minecraft.core.BlockPos r = com.sbrat.feature.dungeon.RoomMatcher.toRoom(d, -170, -138, w);
+					inverse &= com.sbrat.feature.dungeon.RoomMatcher.toWorld(d, -170, -138, r.getX(), r.getY(), r.getZ()).equals(w);
+				}
+			}
+			var one = java.util.Set.of(new com.sbrat.feature.dungeon.RoomMatcher.Seg(-200, -200));
+			int[] se = com.sbrat.feature.dungeon.RoomMatcher.corner(com.sbrat.feature.dungeon.RoomMatcher.Dir.SE, one);
+			boolean known = com.sbrat.feature.dungeon.RoomMatcher.toWorld(com.sbrat.feature.dungeon.RoomMatcher.Dir.NW, -200, -200, 15, 95, 29).equals(new net.minecraft.core.BlockPos(-185, 95, -171))
+					&& se[0] == -170 && se[1] == -170
+					&& com.sbrat.feature.dungeon.RoomMatcher.toWorld(com.sbrat.feature.dungeon.RoomMatcher.Dir.SE, se[0], se[1], 15, 95, 29).equals(new net.minecraft.core.BlockPos(-185, 95, -199));
+			return grid && inverse && known;
+		});
+		check("room shapes and directions", () -> {
+			var S = (java.util.function.BiFunction<Integer, Integer, com.sbrat.feature.dungeon.RoomMatcher.Seg>) com.sbrat.feature.dungeon.RoomMatcher.Seg::new;
+			var alongX = java.util.Set.of(S.apply(-200, -200), S.apply(-168, -200));
+			var alongZ = java.util.Set.of(S.apply(-200, -200), S.apply(-200, -168), S.apply(-200, -136));
+			var ell = java.util.Set.of(S.apply(-168, -200), S.apply(-200, -168), S.apply(-168, -168)); // missing the north-west one
+			var square = java.util.Set.of(S.apply(-200, -200), S.apply(-168, -200), S.apply(-200, -168), S.apply(-168, -168));
+			var D = com.sbrat.feature.dungeon.RoomMatcher.Dir.class;
+			return "1x2".equals(com.sbrat.feature.dungeon.RoomMatcher.shape(alongX)) && "1x3".equals(com.sbrat.feature.dungeon.RoomMatcher.shape(alongZ))
+					&& "l-shape".equals(com.sbrat.feature.dungeon.RoomMatcher.shape(ell)) && "2x2".equals(com.sbrat.feature.dungeon.RoomMatcher.shape(square))
+					&& com.sbrat.feature.dungeon.RoomMatcher.shape(java.util.Set.of(S.apply(-200, -200), S.apply(-136, -200))) == null
+					&& com.sbrat.feature.dungeon.RoomMatcher.directions("1x2", alongX).equals(java.util.List.of(com.sbrat.feature.dungeon.RoomMatcher.Dir.NW, com.sbrat.feature.dungeon.RoomMatcher.Dir.SE))
+					&& com.sbrat.feature.dungeon.RoomMatcher.directions("1x3", alongZ).equals(java.util.List.of(com.sbrat.feature.dungeon.RoomMatcher.Dir.NE, com.sbrat.feature.dungeon.RoomMatcher.Dir.SW))
+					&& com.sbrat.feature.dungeon.RoomMatcher.directions("l-shape", ell).equals(java.util.List.of(com.sbrat.feature.dungeon.RoomMatcher.Dir.SW))
+					&& com.sbrat.feature.dungeon.RoomMatcher.directions("2x2", square).size() == 4
+					&& com.sbrat.feature.dungeon.RoomMatcher.dataShapes("1x1").contains("puzzle") && D != null;
+		});
+		check("room files and block ids", () -> {
+			var index = com.sbrat.data.DungeonRoomData.index();
+			java.util.Set<String> shapes = new java.util.HashSet<>();
+			for (var e : index) shapes.add(e.shape());
+			long skeletons = index.stream().filter(e -> e.file().endsWith(".skeleton")).count();
+			java.util.Set<String> blockKeys = new java.util.HashSet<>();
+			for (var b : net.minecraft.core.registries.BuiltInRegistries.BLOCK) blockKeys.add(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b).toString());
+			boolean ids = true;
+			for (String k : com.sbrat.feature.dungeon.RoomMatcher.BLOCK_IDS.keySet()) {
+				if (!k.equals("minecraft:double_stone_slab") && !blockKeys.contains(k)) {
+					SkyTools.LOGGER.warn("[selftest] block id {} doesn't exist in this Minecraft version", k);
+					ids = false;
+				}
+			}
+			boolean badLines = com.sbrat.data.DungeonRoomData.parseIndex("../evil.skeleton " + "a".repeat(64) + " 5\n1x1/a/b.json " + "a".repeat(64) + " 5\n1x1/ok.json xyz 5").isEmpty();
+			return index.size() == 276 && skeletons == 138 && shapes.size() == 9 && ids && badLines;
+		});
+		check("room skeleton parser", () -> {
+			int[] blocks = {5, 9, 1 << 24 | 70 << 16 | 3 << 8 | 16, 2 << 24 | 71 << 16 | 4 << 8 | 18};
+			java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+			try (java.io.ObjectOutputStream out = new java.io.ObjectOutputStream(new java.util.zip.DeflaterOutputStream(bytes))) {
+				out.writeObject(blocks);
+			} catch (java.io.IOException e) {
+				throw new java.io.UncheckedIOException(e);
+			}
+			int[] back = com.sbrat.data.DungeonRoomData.parseSkeleton(bytes.toByteArray());
+			boolean rejected;
+			try {
+				com.sbrat.data.DungeonRoomData.parseSkeleton(java.util.Arrays.copyOf(bytes.toByteArray(), 10));
+				rejected = false;
+			} catch (IllegalArgumentException e) {
+				rejected = true;
+			}
+			return java.util.Arrays.equals(back, blocks) && rejected;
+		});
+		check("secret numbers and route spots", () -> {
+			var w = com.sbrat.feature.dungeon.SecretWaypoints.class;
+			boolean idx = com.sbrat.feature.dungeon.SecretWaypoints.indices("2/3 - Entrance").equals(java.util.Set.of(2, 3))
+					&& com.sbrat.feature.dungeon.SecretWaypoints.indices("1 - Chest").equals(java.util.Set.of(1))
+					&& com.sbrat.feature.dungeon.SecretWaypoints.indices("Fairy Soul behind Crypt").isEmpty();
+			var secrets = java.util.Set.of(1, 2, 3);
+			boolean route = com.sbrat.feature.dungeon.SecretWaypoints.routeSpotVisible(java.util.Set.of(2, 3), secrets, java.util.Set.of(2))
+					&& !com.sbrat.feature.dungeon.SecretWaypoints.routeSpotVisible(java.util.Set.of(2, 3), secrets, java.util.Set.of(2, 3))
+					&& com.sbrat.feature.dungeon.SecretWaypoints.routeSpotVisible(java.util.Set.of(), secrets, secrets)
+					&& com.sbrat.feature.dungeon.SecretWaypoints.routeSpotVisible(java.util.Set.of(9), secrets, secrets);
+			return idx && route && w != null;
+		});
+		try {
+			java.util.List<com.sbrat.data.DungeonRoomData.Room> single = new java.util.ArrayList<>();
+			for (String shape : java.util.List.of("puzzle", "trap", "miniboss")) {
+				single.addAll(com.sbrat.data.DungeonRoomData.shape(shape).get(120, java.util.concurrent.TimeUnit.SECONDS));
+			}
+			var doubles = com.sbrat.data.DungeonRoomData.shape("1x2").get(120, java.util.concurrent.TimeUnit.SECONDS);
+			var one = java.util.Set.of(new com.sbrat.feature.dungeon.RoomMatcher.Seg(-136, -104));
+			var alongX = java.util.Set.of(new com.sbrat.feature.dungeon.RoomMatcher.Seg(-136, -104), new com.sbrat.feature.dungeon.RoomMatcher.Seg(-104, -104));
+			var alongZ = java.util.Set.of(new com.sbrat.feature.dungeon.RoomMatcher.Seg(-72, -200), new com.sbrat.feature.dungeon.RoomMatcher.Seg(-72, -168));
+			int runs = 0, right = 0;
+			long blocksUsed = 0;
+			StringBuilder wrong = new StringBuilder();
+			for (var segs : java.util.List.of(one, alongX, alongZ)) {
+				String shape = com.sbrat.feature.dungeon.RoomMatcher.shape(segs);
+				var pool = segs.size() == 1 ? single : doubles;
+				for (var room : pool) {
+					for (var dir : com.sbrat.feature.dungeon.RoomMatcher.directions(shape, segs)) {
+						runs++;
+						int[] c = com.sbrat.feature.dungeon.RoomMatcher.corner(dir, segs);
+						var match = new com.sbrat.feature.dungeon.RoomMatcher.Match(segs, shape, pool);
+						int[] order = room.blocks().clone();
+						java.util.Random rnd = new java.util.Random(room.id().hashCode() * 31L + dir.ordinal());
+						for (int i = order.length - 1; i > 0; i--) {
+							int j = rnd.nextInt(i + 1), t = order[i];
+							order[i] = order[j];
+							order[j] = t;
+						}
+						int used = 0;
+						for (int b : order) {
+							var world = com.sbrat.feature.dungeon.RoomMatcher.toWorld(dir, c[0], c[1], b >>> 24 & 0xFF, b >>> 16 & 0xFF, b >>> 8 & 0xFF);
+							used++;
+							if (match.check(world, b & 0xFF) == com.sbrat.feature.dungeon.RoomMatcher.State.MATCHED) break;
+						}
+						blocksUsed += used;
+						if (match.state() == com.sbrat.feature.dungeon.RoomMatcher.State.MATCHED && match.room() == room && match.dir() == dir
+								&& match.cornerX() == c[0] && match.cornerZ() == c[1]) {
+							right++;
+						} else if (wrong.length() < 300) {
+							wrong.append(room.id()).append(' ').append(dir).append(' ').append(match.state()).append(match.room() == null ? "" : " -> " + match.room().id()).append("; ");
+						}
+					}
+				}
+			}
+			SkyTools.LOGGER.info("[selftest] room matching: {}/{} right, {} blocks on average", right, runs, runs == 0 ? 0 : blocksUsed / runs);
+			check("real dungeon rooms recognised in every rotation", runs > 60 && right == runs, right + "/" + runs + " " + wrong);
+			int secrets = 0;
+			for (var room : doubles) secrets += room.secrets().size();
+			check("room secrets load", secrets > 50, secrets + " secrets in 1x2 rooms");
+		} catch (Exception e) {
+			check("real dungeon rooms recognised in every rotation", false, e.toString());
+		}
+	}
+
+	/** Carnival Fruit Digging: clue parsing, a forced answer, and whole simulated games against random digging. */
+	private static void fruitDiggingTests() {
+		check("fruit digging clues", () -> {
+			var F = com.sbrat.feature.events.FruitDigging.class;
+			java.util.regex.Matcher t = com.sbrat.feature.events.FruitDigging.TREASURE.matcher("TREASURE! There is an Apple nearby.");
+			java.util.regex.Matcher m = com.sbrat.feature.events.FruitDigging.MINES.matcher("MINES! There are 2 bombs hidden nearby.");
+			java.util.regex.Matcher r = com.sbrat.feature.events.FruitDigging.REVEAL.matcher("Pomegranate (+300)");
+			return t.matches() && t.group(1).equals("Apple") && m.matches() && m.group(1).equals("2")
+					&& com.sbrat.feature.events.FruitDigging.MINES.matcher("MINES! There is 1 bomb hidden nearby.").matches()
+					&& com.sbrat.feature.events.FruitDigging.NO_FRUIT.matcher("ANCHOR! There are no fruits nearby!").matches()
+					&& r.matches() && com.sbrat.feature.events.FruitDiggingSolver.Fruit.byName(r.group(1)) == com.sbrat.feature.events.FruitDiggingSolver.Fruit.POMEGRANATE
+					&& com.sbrat.feature.events.FruitDiggingSolver.Fruit.byName("Dragonfruit") == com.sbrat.feature.events.FruitDiggingSolver.Fruit.DRAGONFRUIT
+					&& com.sbrat.feature.events.FruitDigging.cellAt(-112, 19) == 0 && com.sbrat.feature.events.FruitDigging.cellAt(-106, 25) == 48
+					&& com.sbrat.feature.events.FruitDigging.cellAt(-113, 19) == -1 && com.sbrat.feature.events.FruitDiggingSolver.label(8).equals("B2")
+					&& F != null;
+		});
+		check("fruit digging forced bombs", () -> {
+			var S = com.sbrat.feature.events.FruitDiggingSolver.class;
+			int n = com.sbrat.feature.events.FruitDiggingSolver.CELLS;
+			var known = new com.sbrat.feature.events.FruitDiggingSolver.Fruit[n];
+			boolean[] sand = new boolean[n];
+			java.util.Arrays.fill(sand, true);
+			sand[8] = false;
+			known[8] = com.sbrat.feature.events.FruitDiggingSolver.Fruit.MANGO;
+			// B2 was dug: 2 bombs among A1, A2 only (the rest of its neighbours were already gone)
+			var board = new com.sbrat.feature.events.FruitDiggingSolver.Board(known, sand, new boolean[n],
+					java.util.List.of(new com.sbrat.feature.events.FruitDiggingSolver.Bombs(new int[]{0, 1}, 2)), 0, 0, 1, false, 14);
+			var a = com.sbrat.feature.events.FruitDiggingSolver.advise(board, 1);
+			return a != null && !a.clash() && a.bomb()[0] > 0.999 && a.bomb()[1] > 0.999 && a.cell() != 0 && a.cell() != 1 && S != null;
+		});
+		check("fruit digging beats random digging", () -> {
+			double solverTotal = 0, randomTotal = 0;
+			int clashes = 0;
+			for (int game = 0; game < 30; game++) {
+				solverTotal += playFruitDigging(game, true);
+				randomTotal += playFruitDigging(game, false);
+				clashes += lastFruitClashes;
+			}
+			SkyTools.LOGGER.info("[selftest] fruit digging: solver {} avg, random {} avg, {} clue clashes", Math.round(solverTotal / 30), Math.round(randomTotal / 30), clashes);
+			return clashes == 0 && solverTotal > randomTotal * 1.15;
+		});
+	}
+
+	private static int lastFruitClashes;
+
+	/** One simulated game on a random layout; returns the points scored. */
+	private static double playFruitDigging(int seed, boolean useSolver) {
+		var Fr = com.sbrat.feature.events.FruitDiggingSolver.Fruit.class;
+		int n = com.sbrat.feature.events.FruitDiggingSolver.CELLS;
+		java.util.List<com.sbrat.feature.events.FruitDiggingSolver.Fruit> bag = new java.util.ArrayList<>();
+		for (var f : Fr.getEnumConstants()) for (int i = 0; i < f.count; i++) bag.add(f);
+		java.util.Random rnd = new java.util.Random(seed * 1_000_003L + 17);
+		java.util.Collections.shuffle(bag, rnd);
+		var truth = bag.toArray(new com.sbrat.feature.events.FruitDiggingSolver.Fruit[0]);
+		var known = new com.sbrat.feature.events.FruitDiggingSolver.Fruit[n];
+		boolean[] sand = new boolean[n], blown = new boolean[n];
+		java.util.Arrays.fill(sand, true);
+		java.util.List<com.sbrat.feature.events.FruitDiggingSolver.Clue> clues = new java.util.ArrayList<>();
+		double points = 0;
+		int apples = 0, cherries = 0;
+		com.sbrat.feature.events.FruitDiggingSolver.Fruit last = null;
+		lastFruitClashes = 0;
+		java.util.Random pick = new java.util.Random(seed);
+		for (int dig = 0; dig < com.sbrat.feature.events.FruitDiggingSolver.MAX_DIGS; dig++) {
+			double mult = last == com.sbrat.feature.events.FruitDiggingSolver.Fruit.POMEGRANATE ? 1.5 : last == com.sbrat.feature.events.FruitDiggingSolver.Fruit.DURIAN ? 0.5 : 1;
+			boolean coconut = last == com.sbrat.feature.events.FruitDiggingSolver.Fruit.COCONUT;
+			int cell;
+			String shovel;
+			if (useSolver) {
+				var board = new com.sbrat.feature.events.FruitDiggingSolver.Board(known.clone(), sand.clone(), blown.clone(), java.util.List.copyOf(clues),
+						apples, cherries, mult, coconut, com.sbrat.feature.events.FruitDiggingSolver.MAX_DIGS - dig);
+				var a = com.sbrat.feature.events.FruitDiggingSolver.advise(board, seed * 31L + dig);
+				if (a == null) break;
+				if (a.clash()) lastFruitClashes++;
+				cell = a.cell();
+				shovel = a.shovel();
+			} else {
+				java.util.List<Integer> open = new java.util.ArrayList<>();
+				for (int i = 0; i < n; i++) if (sand[i]) open.add(i);
+				if (open.isEmpty()) break;
+				cell = open.get(pick.nextInt(open.size()));
+				shovel = "Mines";
+			}
+			var got = truth[cell];
+			int[] around = java.util.Arrays.stream(com.sbrat.feature.events.FruitDiggingSolver.neighbours(cell)).filter(i -> sand[i] && i != cell).toArray();
+			sand[cell] = false;
+			known[cell] = got;
+			switch (got) {
+				case APPLE -> { points += mult * 100 * (apples + 1); apples++; }
+				case CHERRY -> { points += mult * (200 + 300 * cherries); cherries++; }
+				case BOMB -> {
+					if (!coconut) for (int i : around) {
+						if (truth[i].edible) {
+							sand[i] = false;
+							blown[i] = true;
+						}
+					}
+				}
+				case RUM, NOTHING -> { }
+				default -> points += mult * got.points;
+			}
+			last = got;
+			if (shovel.equals("Mines")) {
+				int bombs = 0;
+				for (int i : around) if (truth[i] == com.sbrat.feature.events.FruitDiggingSolver.Fruit.BOMB) bombs++;
+				clues.add(new com.sbrat.feature.events.FruitDiggingSolver.Bombs(around, bombs));
+			} else {
+				int worst = -1;
+				for (int i : around) {
+					if (!truth[i].edible) continue;
+					if (worst < 0 || truth[i].rank() < truth[worst].rank()) worst = i;
+				}
+				if (worst < 0) clues.add(new com.sbrat.feature.events.FruitDiggingSolver.NoFruit(around));
+				else {
+					clues.add(new com.sbrat.feature.events.FruitDiggingSolver.Worst(around, truth[worst]));
+					known[worst] = truth[worst];
+				}
+			}
+		}
+		return points;
 	}
 }

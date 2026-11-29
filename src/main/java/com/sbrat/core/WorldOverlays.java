@@ -29,6 +29,7 @@ public final class WorldOverlays {
 			run("room puzzles", () -> com.sbrat.feature.dungeon.RoomPuzzles.render(mc));
 			run("water board", () -> com.sbrat.feature.dungeon.WaterBoard.render(mc));
 			run("dungeon devices", () -> com.sbrat.feature.dungeon.Devices.render(mc));
+			run("secret waypoints", () -> com.sbrat.feature.dungeon.SecretWaypoints.render(mc));
 			run("dwarven npcs", () -> com.sbrat.feature.mining.DwarvenNpcs.render(mc));
 			run("slayer", () -> com.sbrat.feature.slayer.Slayers.render(mc));
 			run("garden", () -> com.sbrat.feature.farming.Garden.render(mc));
@@ -40,6 +41,7 @@ public final class WorldOverlays {
 			run("burrows", () -> com.sbrat.feature.events.Burrows.render(mc));
 			run("dojo", () -> com.sbrat.feature.crimson.Dojo.render(mc));
 			run("carnival", () -> com.sbrat.feature.events.Carnival.render(mc));
+			run("fruit digging", () -> com.sbrat.feature.events.FruitDigging.render(mc));
 			run("thunder sparks", () -> com.sbrat.feature.fishing.Bait.render(mc));
 			run("wishing compass", () -> com.sbrat.feature.mining.WishingCompass.render(mc));
 			run("rift", () -> com.sbrat.feature.rift.Rift.render(mc));

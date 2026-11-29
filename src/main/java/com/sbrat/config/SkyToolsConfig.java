@@ -261,6 +261,10 @@ public final class SkyToolsConfig {
 		public boolean scoreAlerts = true;
 		/** Count team deaths in chat (each costs score). */
 		public boolean deathCounter = true;
+		/** Recognise each room and box its secrets (room data downloaded once from Skyblocker). */
+		public boolean secretWaypoints = true;
+		/** Also show the spots that lead to secrets (superbooms, stonks, entrances, levers…). */
+		public boolean secretRouteSpots = true;
 	}
 
 	/** Puzzle and minigame helpers. They only highlight and show answers; you still click everything yourself. */
@@ -372,6 +376,8 @@ public final class SkyToolsConfig {
 		public boolean hud = true;
 		/** Title and sound when it's time to reel the lasso. */
 		public boolean lassoAlert = true;
+		/** Hunting Box / Attribute Menu: shard worth, next-level and max-level cost; Hunting Box total in the value box. */
+		public boolean shardPrices = true;
 	}
 
 	public static final class Foraging {
@@ -426,6 +432,8 @@ public final class SkyToolsConfig {
 		public boolean cookieWarning = true;
 		/** Chivalrous Carnival: Zombie Shootout and Catch a Fish helpers. */
 		public boolean carnivalHelpers = true;
+		/** Carnival Fruit Digging: best square to dig and shovel mode, from every clue so far. */
+		public boolean fruitDigging = true;
 		/** Diana tracker HUD (burrows, mobs, since Inquisitor). */
 		public boolean dianaTracker = true;
 		/** Big title when you dig out a Minos Inquisitor. */

@@ -30,6 +30,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 
 ## Dungeons
 - [x] Map, doors, starred mobs, every puzzle, terminals, devices, Livid, blood alerts, chest profit
+- [x] Secret waypoints (room recognition from blocks, every rotation; found secrets disappear)
 - [x] Score estimate with 270 / 300 alerts · death counter
 
 ## Slayer
@@ -52,6 +53,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 
 ## Foraging & hunting
 - [x] Foraging HUD, hunted creature glow, hunting HUD, lasso alert, /sbr hunting guide · shard tracker
+- [x] Shard prices in the Hunting Box and Attribute Menu (worth, next level, max level)
 
 ## Events & islands
 - [x] Jerry's Workshop (sea creature popup, frozen treasure, gifts), fairy souls, experiments
@@ -59,13 +61,10 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Chocolate factory best upgrade + stray rabbits · Rift Enigma Souls + effigies
 - [x] Kuudra waypoints + danger warning · Crimson miniboss timers · faction quests HUD
 - [x] Dojo: every test (Force, Stamina, Mastery, Discipline, Swiftness, Control, Tenacity)
-- [x] Carnival: Zombie Shootout (zombies by points, lamp timer), Catch a Fish
+- [x] Carnival: Zombie Shootout (zombies by points, lamp timer), Catch a Fish, Fruit Digging solver
 
 ## Not done yet
-Each of these needs data SB-Rat doesn't have yet:
-- Dungeon secret waypoints (needs a database of every room's blocks and secrets to recognise each room).
-- Attribute shard fusion helper (needs the fusion recipe list).
-- Carnival Fruit Digging solver (needs the full set of dig rules).
+- Attribute shard fusion helper: which two shards make which (no public list of fusion results yet).
 
 ## Won't do
 - Anything that clicks, moves or fights for you (macros, auto-solvers that click).

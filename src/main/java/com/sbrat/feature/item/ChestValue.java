@@ -23,9 +23,9 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Shows the total value of an open chest, backpack, ender chest, vault, minion or sack. */
+/** Shows the total value of an open chest, backpack, ender chest, vault, minion, sack or Hunting Box. */
 public final class ChestValue {
-	private static final Pattern STORAGE_TITLE = Pattern.compile("(?i)(chest|backpack|vault|minion|sack|storage)");
+	private static final Pattern STORAGE_TITLE = Pattern.compile("(?i)(chest|backpack|vault|minion|sack|storage|hunting box)");
 	private static final Pattern SACK_STORED = Pattern.compile("^Stored: ([\\d,.]+[kKmM]?)");
 
 	private record Entry(String name, double value) {}
@@ -77,7 +77,10 @@ public final class ChestValue {
 	private static void compute(AbstractContainerScreen<?> screen) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;
-		boolean sack = screen.getTitle().getString().toLowerCase(Locale.ROOT).contains("sack");
+		String title = screen.getTitle().getString().toLowerCase(Locale.ROOT);
+		boolean sack = title.contains("sack");
+		boolean huntingBox = title.contains("hunting box");
+		if (huntingBox && !SkyToolsConfig.get().hunting.shardPrices) return;
 		Map<String, Double> byName = new HashMap<>();
 		double total = 0;
 		for (Slot slot : screen.getMenu().slots) {
@@ -87,7 +90,13 @@ public final class ChestValue {
 
 			String priceId = SkyblockItems.priceId(stack);
 			double amount = stack.getCount();
-			if (sack) {
+			if (huntingBox) {
+				// the Hunting Box shows one of each shard; how many you own is in the lore
+				var owned = com.sbrat.feature.hunting.Shards.owned(stack);
+				if (owned == null) continue;
+				priceId = owned.getKey();
+				amount = owned.getValue();
+			} else if (sack) {
 				// Sack menus show display items; the real count is in the lore.
 				double stored = storedAmount(stack);
 				if (stored <= 0) continue;

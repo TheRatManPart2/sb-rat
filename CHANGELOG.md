@@ -2,7 +2,21 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## 0.11.0
+## 0.12.0
+
+### New
+- **Dungeon secret waypoints:** SB-Rat recognises the room you're in from its blocks (every room, in every
+  rotation) and boxes its secrets — chests, items, bats, wither essence and redstone keys — plus the spots that
+  lead to them (superbooms, stonks, entrances, levers). A secret goes once you open it, pick it up or kill its bat,
+  and every secret goes when the action bar says the room is done. `/sbr secrets` names the room and what's left.
+  The room data comes from Skyblocker and is downloaded once (about 16 MB), each file checked against a pinned
+  SHA-256; it isn't bundled in the jar.
+- **Carnival Fruit Digging solver:** reads every clue (Mines, Treasure, Anchor) and every fruit that shows up,
+  works out how likely each square is to hold each fruit or a bomb, and boxes the best square to dig with the
+  shovel mode to use. A HUD shows the suggestion, digs used and the best fruit still in the ground.
+- **Shard prices:** in the Hunting Box and Attribute Menu, each shard shows what the ones you own are worth and
+  what the next level and the max level would cost; the Hunting Box gets a total value box.
+
 
 ### New
 - **Recipe browser:** `/sbr recipes [search]` lets you search every item, see its recipe with what each ingredient

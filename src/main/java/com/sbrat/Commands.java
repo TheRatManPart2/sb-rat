@@ -123,6 +123,8 @@ public final class Commands {
 				.then(literal("storage").executes(c -> ok(() -> openLater(com.sbrat.feature.item.StorageOverlayScreen::new))))
 				.then(literal("accessories").executes(c -> ok(com.sbrat.feature.item.Accessories::show))
 						.then(literal("reset").executes(c -> ok(com.sbrat.feature.item.Accessories::reset))))
+				.then(literal("secrets").executes(c -> ok(com.sbrat.feature.dungeon.SecretWaypoints::info))
+						.then(literal("reset").executes(c -> ok(com.sbrat.feature.dungeon.SecretWaypoints::resetRoom))))
 				.then(literal("museum").executes(c -> ok(com.sbrat.feature.item.Museum::show))
 						.then(literal("reset").executes(c -> ok(com.sbrat.feature.item.Museum::reset))))
 				.then(literal("recipes").executes(c -> ok(() -> openLater(p -> new com.sbrat.feature.item.RecipeBrowserScreen(p, ""))))
@@ -211,6 +213,7 @@ public final class Commands {
 				"/sbr recipe <item> - an item's recipe with ingredient prices",
 				"/sbr accessories [reset] - the cheapest accessories you're missing",
 				"/sbr museum [reset] - the cheapest museum donations you're missing",
+				"/sbr secrets [reset] - the dungeon room you're in and its secrets left",
 				"/sbr price <item> · /sbr bzflips [count]",
 				"/sbr mayor · /sbr calendar · /sbr sendcoords [party]",
 				"/sbr update · /sbr refresh · /sbr reload · /sbr debug",

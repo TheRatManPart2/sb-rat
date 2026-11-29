@@ -237,13 +237,20 @@ public final class SettingsRegistry {
 								s -> com.sbrat.feature.misc.FairySouls.reset()))));
 
 		Toggle starred = t("Highlight starred mobs", "Outline starred (✯) mobs in dungeons, only where you can see them (not through walls).", c -> c.dungeons.starredMobs, (c, v) -> c.dungeons.starredMobs = v);
-		out.add(cat("Dungeons", "☠", "Dungeon mini-map, door and starred mob highlights, blood alerts and the Livid finder. Puzzle helpers are under Solvers.",
+		out.add(cat("Dungeons", "☠", "Dungeon mini-map, secret waypoints, door and starred mob highlights, blood alerts and the Livid finder. Puzzle helpers are under Solvers.",
 				sec("Map & doors", "",
 						t("Dungeon mini-map", "Hypixel's dungeon map on your HUD, always visible. Move or resize it in the HUD layout editor.",
 								c -> c.dungeons.dungeonMap, (c, v) -> c.dungeons.dungeonMap = v),
 						t("Door highlights", "Wither doors in black, the blood door in red, green once your team has the key. A door's highlight goes away when it's opened.",
 								c -> c.dungeons.doorHighlight, (c, v) -> c.dungeons.doorHighlight = v)),
 				sec("Starred mobs", "", starred),
+				sec("Secret waypoints", "SB-Rat recognises the room you're in from its blocks, then boxes its secrets. The room data comes from Skyblocker and is downloaded once (about 16 MB).",
+						t("Secret waypoints", "Boxes each secret in the room you're in: chests, items, bats, wither essence and redstone keys. Each goes away once you've found it.",
+								c -> c.dungeons.secretWaypoints, (c, v) -> c.dungeons.secretWaypoints = v),
+						t("Route spots", "Also show where to superboom, stonk, etherwarp or walk in to reach a secret, until that secret is found.",
+								c -> c.dungeons.secretRouteSpots, (c, v) -> c.dungeons.secretRouteSpots = v),
+						new Action("This room", "Which room you're in and how many secrets are left (/sbr secrets).", "Show",
+								s -> com.sbrat.feature.dungeon.SecretWaypoints.info())),
 				sec("Alerts", "",
 						t("Blood room alerts", "Title when the Watcher has spawned every blood mob, and when the blood room is done.",
 								c -> c.dungeons.bloodAlerts, (c, v) -> c.dungeons.bloodAlerts = v),
@@ -319,7 +326,9 @@ public final class SettingsRegistry {
 						t("Sparkling critters", "Also glow Safari creatures tagged SPARKLING.", c -> c.hunting.sparkling, (c, v) -> c.hunting.sparkling = v),
 						t("Line to the nearest", "A line from you to the closest huntable creature.", c -> c.hunting.guideLine, (c, v) -> c.hunting.guideLine = v),
 						t("Hunting HUD", "Creatures near you with distance and shard price, and your lasso's reel timer.", c -> c.hunting.hud, (c, v) -> c.hunting.hud = v),
-						t("Lasso reel alert", "Title and sound the moment you can reel.", c -> c.hunting.lassoAlert, (c, v) -> c.hunting.lassoAlert = v)),
+						t("Lasso reel alert", "Title and sound the moment you can reel.", c -> c.hunting.lassoAlert, (c, v) -> c.hunting.lassoAlert = v),
+						t("Shard prices", "In the Hunting Box and Attribute Menu: what each shard you own is worth, and what the next level and the max level cost at bazaar prices. The Hunting Box also gets a total value box.",
+								c -> c.hunting.shardPrices, (c, v) -> c.hunting.shardPrices = v)),
 				sec("Foraging", "",
 						t("Foraging HUD", "Trees felled, trees per hour, the last tree and your last sweep.", c -> c.foraging.hud, (c, v) -> c.foraging.hud = v))));
 
@@ -374,7 +383,9 @@ public final class SettingsRegistry {
 						t("Inquisitor alert", "Big title and sound when you dig out a Minos Inquisitor.", c -> c.misc.inquisitorAlert, (c, v) -> c.misc.inquisitorAlert = v),
 						t("Share Inquisitor in party chat", "Posts your coordinates in party chat when you dig one out.", c -> c.misc.inquisitorShare, (c, v) -> c.misc.inquisitorShare = v)),
 				sec("Carnival", "Chivalrous Carnival in the Hub.",
-						t("Carnival helpers", "Zombie Shootout: zombies glow by points with a timer over each, and the lit lamp is boxed. Catch a Fish: the yellow fish glow.", c -> c.misc.carnivalHelpers, (c, v) -> c.misc.carnivalHelpers = v)),
+						t("Carnival helpers", "Zombie Shootout: zombies glow by points with a timer over each, and the lit lamp is boxed. Catch a Fish: the yellow fish glow.", c -> c.misc.carnivalHelpers, (c, v) -> c.misc.carnivalHelpers = v),
+						t("Fruit Digging solver", "Works out the odds behind every clue and boxes the best square to dig, with the shovel mode to use and its bomb chance. Needs Carnival helpers on.",
+								c -> c.misc.fruitDigging, (c, v) -> c.misc.fruitDigging = v)),
 				sec("Highlights & shops", "",
 						t("Highlight mobs by name", "Mobs whose name tag contains a name on the list glow (Zealots purple, Keepers red, Corleone gold…).", c -> c.misc.mobHighlights, (c, v) -> c.misc.mobHighlights = v),
 						l("Mob names to highlight", "Any part of a mob's name tag, one per line.", c -> c.misc.mobHighlightNames, (c, v) -> c.misc.mobHighlightNames = v, "Zealot"),

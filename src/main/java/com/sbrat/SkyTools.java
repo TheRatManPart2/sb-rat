@@ -95,6 +95,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.farming.Garden.init();
 		com.sbrat.feature.foraging.Foraging.init();
 		com.sbrat.feature.hunting.Hunting.init();
+		com.sbrat.feature.hunting.Shards.init();
 		com.sbrat.feature.mining.PowderTracker.init();
 		com.sbrat.feature.combat.MobHighlights.init();
 		com.sbrat.feature.events.Diana.init();
@@ -115,6 +116,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.crimson.FactionQuests.init();
 		com.sbrat.feature.crimson.Dojo.init();
 		com.sbrat.feature.events.Carnival.init();
+		com.sbrat.feature.events.FruitDigging.init();
 		com.sbrat.feature.item.Museum.init();
 
 		// Solvers (highlight only — you still click everything yourself)
@@ -122,6 +124,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.dungeon.Puzzles.init();
 		com.sbrat.feature.dungeon.Devices.init();
 		com.sbrat.feature.dungeon.WaterBoard.init();
+		com.sbrat.feature.dungeon.SecretWaypoints.init();
 		com.sbrat.feature.mining.DwarvenNpcs.init();
 
 		ClientTickEvents.END_CLIENT_TICK.register(SkyTools::onTick);
@@ -192,6 +195,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("mob highlights", () -> com.sbrat.feature.combat.MobHighlights.tick(mc));
 		tickSafely("dojo", () -> com.sbrat.feature.crimson.Dojo.tick(mc));
 		tickSafely("carnival", () -> com.sbrat.feature.events.Carnival.tick(mc));
+		tickSafely("fruit digging", () -> com.sbrat.feature.events.FruitDigging.tick(mc));
 		tickSafely("bait", () -> com.sbrat.feature.fishing.Bait.tick(mc));
 		tickSafely("wishing compass", () -> com.sbrat.feature.mining.WishingCompass.tick(mc));
 		tickSafely("titanium glow", () -> com.sbrat.feature.mining.TitaniumGlow.tick(mc));
@@ -199,6 +203,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("hotspots", () -> com.sbrat.feature.fishing.Hotspots.tick(mc));
 		tickSafely("kuudra", () -> com.sbrat.feature.crimson.Kuudra.tick(mc));
 		tickSafely("dungeon score", () -> com.sbrat.feature.dungeon.DungeonScore.tick(mc));
+		tickSafely("secret waypoints", () -> com.sbrat.feature.dungeon.SecretWaypoints.tick(mc));
 		tickSafely("cookie", () -> com.sbrat.feature.misc.CookieWarning.tick(mc));
 		tickSafely("rift", () -> com.sbrat.feature.rift.Rift.tick(mc));
 		com.sbrat.feature.mining.Commissions.tick(mc);

@@ -161,6 +161,39 @@ public final class Http {
 		});
 	}
 
+	/**
+	 * Downloads a data file (bytes) from raw.githubusercontent.com over HTTPS, refusing anything larger than
+	 * {@code maxBytes}. Used for the dungeon room files; callers check each file's sha256 themselves.
+	 */
+	public static CompletableFuture<byte[]> getGithubFile(URI uri, int maxBytes) {
+		if (!"https".equals(uri.getScheme()) || !"raw.githubusercontent.com".equals(uri.getHost()) || uri.getUserInfo() != null) {
+			return CompletableFuture.failedFuture(new IllegalArgumentException("Data files may only come from raw.githubusercontent.com"));
+		}
+		HttpRequest request = HttpRequest.newBuilder(uri)
+				.timeout(Duration.ofSeconds(60))
+				.header("User-Agent", "SB-Rat")
+				.GET()
+				.build();
+		return NO_REDIRECTS.sendAsync(request, HttpResponse.BodyHandlers.ofInputStream()).thenApply(response -> {
+			try (java.io.InputStream in = response.body()) {
+				if (response.statusCode() != 200) throw new HttpError(response.statusCode(), uri.getHost(), "");
+				byte[] data = in.readNBytes(maxBytes + 1);
+				if (data.length > maxBytes) throw new IllegalStateException("Download too large");
+				return data;
+			} catch (IOException e) {
+				throw new java.util.concurrent.CompletionException(e);
+			}
+		});
+	}
+
+	/** A file in SB-Rat's cache folder ({@code config/sbrat/cache/<relative>}); the path can't leave that folder. */
+	public static Path cacheFile(String relative) {
+		Path base = CACHE_DIR.toAbsolutePath().normalize();
+		Path p = base.resolve(relative).normalize();
+		if (!p.startsWith(base) || p.equals(base)) throw new IllegalArgumentException("Bad cache path: " + relative);
+		return p;
+	}
+
 	/** Saves a response so the next game start has data before the first refresh finishes. */
 	public static void writeCache(String name, String body) {
 		try {

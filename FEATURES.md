@@ -51,7 +51,7 @@ Needs your own Hypixel API key (see the README). A public release would need a b
 | Backend keeps the one Hypixel key server-side; mod ships no key | — | ✅ |
 | Networking limited to public endpoints + your backend (`data/Http.java`) | — | ✅ |
 | Update checker: chat notice + link when a newer release is on GitHub (never auto-downloads) | new | ✅ |
-| Item protection: confirm before dropping/selling valuable items | Skyblocker | 🔜 |
+| Drop protection: valuable items need Alt to drop | Skyblocker | ✅ |
 | Low-ball auction warning when listing below lowest BIN | SkyHanni | 🔜 |
 
 ## Chat
@@ -70,7 +70,7 @@ Needs your own Hypixel API key (see the README). A public release would need a b
 | Command shortcuts / aliases (`/f7`, `/m7`, `/pt`, ...) | Skyblocker, SkyHanni | ✅ |
 | Ctrl+click a chat message to copy it (+ `/sbrat copy`) | SkyHanni | ✅ |
 | Profile icons (Ironman/Bingo/Stranded) in chat | SkyHanni, SkyOcean | 🔜 |
-| Chat peek, copy chat line, clean player chat format | SkyHanni | 🔜 |
+| Chat peek key, copy chat line | SkyHanni | ✅ |
 | Sack change value, compact potion messages | SkyHanni, Skyblocker | 🔜 |
 | Translator | SkyHanni | ⛔ sends chat to a third party |
 
@@ -89,19 +89,19 @@ Needs your own Hypixel API key (see the README). A public release would need a b
 | Item ability cooldowns on hotbar items | SkyHanni | ✅ |
 | Ctrl+F inventory search (dims non-matching items) | Skyblocker, SkyOcean | ✅ |
 | Wiki lookup hotkey on hovered item (F4) + `/wiki <term>` | Skyblocker, SkyHanni | ✅ |
-| Backpack / ender chest preview, storage overlay | Skyblocker, SkyOcean | 🔜 |
-| Item protection, hotbar slot lock | Skyblocker | 🔜 |
-| Estimated item value (stars, recombs, enchants...) | SkyHanni, Skyblocker, SkyOcean | 🔜 |
+| Backpack / ender chest preview, storage overlay | Skyblocker, SkyOcean | ✅ |
+| Hotbar slot lock | Skyblocker | 🔜 |
+| Estimated item value (stars, recombs, enchants...) | SkyHanni, Skyblocker, SkyOcean | ✅ |
 | Item customisation (rename, dye, trims, skins) | Skyblocker, SkyOcean | 🔜 |
-| Recipe viewer / craft helper | Skyblocker, SkyOcean | 🔜 |
-| Experiment solvers (Chronomatron, Ultrasequencer, Superpairs) | Skyblocker, SkyHanni | 🔜 |
-| Anvil / reforge / power stone helpers | SkyHanni, Skyblocker | 🔜 |
+| Recipe viewer / craft helper | Skyblocker, SkyOcean | ✅ |
+| Experiment solvers (Chronomatron, Ultrasequencer, Superpairs) | Skyblocker, SkyHanni | ✅ |
+| Anvil helper | SkyHanni, Skyblocker | ✅ |
+| Reforge / power stone helpers | SkyHanni, Skyblocker | 🔜 |
 
 ## HUD
 
 | Feature | From | Status |
 |---|---|---|
-| Status box: area, purse, bits, server | SkyHanni | ✅ |
 | Health / mana / defense bars from the action bar (option to hide them from it) | Skyblocker | ✅ |
 | Skill XP tracker (last skill, progress, XP/hour) | SkyHanni | ✅ |
 | Current pet display | SkyHanni | ✅ |
@@ -137,14 +137,14 @@ Needs your own Hypixel API key (see the README). A public release would need a b
 
 | Area | What SB-Rat has | Status |
 |---|---|---|
-| Dungeons | map, door highlights, starred mob outlines, every puzzle, F7 terminals and devices, Livid finder, blood alerts, score estimate + S/S+ alerts, death counter, Croesus / chest profit | ✅ · 🔜 secret waypoints (needs a room database) |
+| Dungeons | map, secret waypoints, door highlights, starred mob outlines, every puzzle, F7 terminals and devices, Livid finder, blood alerts, score estimate + S/S+ alerts, death counter, Croesus / chest profit | ✅ |
 | Slayers | quest HUD, spawn / miniboss alerts, boss outline, kill times, XP/h, RNG meter, boss mechanics (Voidgloom beacons + laser, Inferno attunement, Bloodfiend) | ✅ |
 | Mining | commissions, waypoints, Crystal Hollows map, powder tracker, Puzzler, Fetchur, fossil solver, metal detector, wishing compass, corpse glow, titanium glow, mining alerts | ✅ |
 | Garden / farming | farming HUD (BPS, crops/min, milestone ETA), pests, visitor cost + alert, Jacob's contests, crop milestone numbers | ✅ |
 | Fishing | rare creature alerts, tracker, trophy fish, hotspots, "You caught …", bait warnings, Thunder sparks | ✅ |
 | Crimson Isle & Kuudra | Kuudra waypoints + danger warning, miniboss timers, faction quests HUD, every Dojo test | ✅ |
-| Rift, Foraging, Hunting | Enigma Souls, effigies, foraging HUD, hunted creature glow, hunting HUD + guide, lasso alert, shard tracker | ✅ · 🔜 shard fusion helper |
-| Events | Diana burrows + next-burrow guess + tracker, Chocolate Factory, Jerry's Workshop, Carnival (Zombie Shootout, Catch a Fish) | ✅ · 🔜 Fruit Digging solver |
+| Rift, Foraging, Hunting | Enigma Souls, effigies, foraging HUD, hunted creature glow, hunting HUD + guide, lasso alert, shard tracker, shard prices (Hunting Box, Attribute Menu) | ✅ · 🔜 shard fusion helper |
+| Events | Diana burrows + next-burrow guess + tracker, Chocolate Factory, Jerry's Workshop, Carnival (Zombie Shootout, Catch a Fish, Fruit Digging solver) | ✅ |
 | Items | storage overlay, recipe browser + craft cost, accessory / museum / anvil helpers | ✅ |
 | Fun & cosmetics | animal players, gambling animations, transparent armor, mob icons | 🔜 |
 

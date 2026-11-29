@@ -50,3 +50,19 @@ The Water Board lever timings, the Enigma Soul positions and the Kuudra safe / p
 in-game by the Skyblocker team. These files are included unmodified (only renamed into SB-Rat's folder) and stay under the GNU Lesser
 General Public License v3.0: https://www.gnu.org/licenses/lgpl-3.0.html. You can replace them with your own
 copies in the jar. SB-Rat's code that reads them is SB-Rat's own (MIT).
+
+# Data downloaded at runtime (not bundled)
+
+SB-Rat downloads these public files while you play; none of them are in the jar.
+
+| Data | From | License | Source |
+|---|---|---|---|
+| Dungeon room files (each room's notable blocks and secret positions), used for secret waypoints | Skyblocker (SkyblockerMod), many derived from DungeonRoomsMod by Quantizr | Skyblocker: LGPL-3.0; DungeonRoomsMod: GPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/tree/2ba8ff93cfdda05e9f0a33ac53edb36b0a874fbf/src/main/resources/assets/skyblocker/dungeons/catacombs |
+| Recipes, museum sets, attribute shards, level tables, enchants, fairy souls, pets | NotEnoughUpdates repo | MIT | https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO |
+
+The jar only carries `assets/sbrat/data/dungeon_rooms.txt`: the names, sizes and SHA-256 hashes of the room
+files at that one Skyblocker commit, so SB-Rat can check every download. The room files themselves are saved
+in `config/sbrat/cache/dungeon-rooms/` and keep their own licenses.
+
+The Carnival Fruit Digging helper recognises fruit heads by their Hypixel skin texture ids, listed in SkyHanni's
+public repo data (https://github.com/hannibal002/SkyHanni-REPO, MIT).
