@@ -26,7 +26,6 @@ public final class Widgets {
 	private Widgets() {}
 
 	public static void init() {
-		HudManager.add(new Status());
 		HudManager.add(new Pet());
 		HudManager.add(new Mayor());
 		HudManager.add(new Clock());
@@ -39,34 +38,6 @@ public final class Widgets {
 	private static Component kv(String key, String value, ChatFormatting valueColor) {
 		return Component.literal(key + ": ").withStyle(ChatFormatting.GRAY)
 				.append(Component.literal(value).withStyle(valueColor));
-	}
-
-	/** Area, purse, bits, server. */
-	static final class Status extends HudWidget {
-		Status() { super("status", "Status", 4, 4); }
-
-		@Override public boolean enabled() { return SkyToolsConfig.get().hud.status; }
-
-		@Override
-		public List<Component> lines() {
-			List<Component> out = new ArrayList<>();
-			out.add(Component.literal("SB-Rat").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
-			out.add(kv("Area", SkyblockState.area().isEmpty() ? "?" : SkyblockState.area(), ChatFormatting.WHITE));
-			if (!Double.isNaN(SkyblockState.purse())) out.add(kv("Purse", Numbers.coins(SkyblockState.purse()), ChatFormatting.GOLD));
-			String bank = formatBank(TabList.value("Bank"));
-			if (!bank.isEmpty()) out.add(kv("Bank", bank, ChatFormatting.GOLD));
-			if (!Double.isNaN(SkyblockState.bits())) out.add(kv("Bits", Numbers.full(SkyblockState.bits()), ChatFormatting.AQUA));
-			if (!SkyblockState.serverId().isEmpty()) out.add(kv("Server", SkyblockState.serverId(), ChatFormatting.DARK_GRAY));
-			if (Prices.bazaarCount() == 0) out.add(Component.literal("Loading prices...").withStyle(ChatFormatting.DARK_GRAY));
-			return out;
-		}
-
-		@Override
-		public List<Component> exampleLines() {
-			return List.of(Component.literal("SB-Rat").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
-					kv("Area", "Hub", ChatFormatting.WHITE), kv("Purse", "12.5M", ChatFormatting.GOLD),
-					kv("Bank", "1.2B", ChatFormatting.GOLD), kv("Bits", "4,500", ChatFormatting.AQUA));
-		}
 	}
 
 	/**

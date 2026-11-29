@@ -7,7 +7,6 @@ base {
 }
 
 repositories {
-	maven { name = 'isXander'; url = 'https://maven.isxander.dev/releases' }
 	maven { name = 'TerraformersMC'; url = 'https://maven.terraformersmc.com/releases' }
 	// Modrinth's maven is only ever asked for Modrinth projects (nothing else can be swapped in through it).
 	exclusiveContent {
@@ -37,9 +36,6 @@ dependencies {
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	// Settings screen library, bundled inside our jar so players don't need to install it separately.
-	implementation("dev.isxander:yet-another-config-lib:${project.yacl_version}") { transitive = false }
-	include "dev.isxander:yet-another-config-lib:${project.yacl_version}"
 
 	// Mod Menu integration (optional at runtime: only used if Mod Menu is installed).
 	compileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive = false }

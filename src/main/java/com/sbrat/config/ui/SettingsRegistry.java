@@ -1,6 +1,5 @@
 package com.sbrat.config.ui;
 
-import com.sbrat.config.ConfigScreens;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.config.ui.Setting.Action;
 import com.sbrat.config.ui.Setting.Category;
@@ -50,9 +49,7 @@ public final class SettingsRegistry {
 						new Action("Website & help", "Guide, changelog and downloads on GitHub.", "Open",
 								s -> ConfirmLinkScreen.confirmLinkNow(s, REPO_URL)),
 						new Action("Discord", "Join our Discord for help, ideas and update news.", "Join",
-								s -> ConfirmLinkScreen.confirmLinkNow(s, DISCORD_URL)),
-						new Action("Classic settings", "The older, long-form settings screen (YACL).", "Open",
-								s -> Minecraft.getInstance().setScreenAndShow(ConfigScreens.create(s)))),
+								s -> ConfirmLinkScreen.confirmLinkNow(s, DISCORD_URL))),
 				sec("Quick switches", "",
 						t("Custom scoreboard", "SB-Rat's movable scoreboard with K / M / B / T money.", c -> c.hud.scoreboard, (c, v) -> c.hud.scoreboard = v),
 						t("Chat channel buttons", "All / Party / Guild / Co-op / Officer buttons when chat is open.", c -> c.chat.channelButtons, (c, v) -> c.chat.channelButtons = v),
@@ -167,7 +164,6 @@ public final class SettingsRegistry {
 						t("Hide www.hypixel.net", "Drop the footer line.", c -> c.hud.scoreboardHideFooter, (c, v) -> c.hud.scoreboardHideFooter = v),
 						t("Collapse blank lines", "Never show two empty lines in a row.", c -> c.hud.scoreboardCollapseBlank, (c, v) -> c.hud.scoreboardCollapseBlank = v)),
 				sec("Widgets", "Each box can be placed in the HUD layout editor.",
-						t("Status", "Area, purse, bits and server.", c -> c.hud.status, (c, v) -> c.hud.status = v),
 						t("Cooldowns", "Running item and pickaxe ability cooldowns.", c -> c.hud.cooldowns, (c, v) -> c.hud.cooldowns = v),
 						t("Cooldown ready alert", "Subtitle and sound when a tracked ability is ready.", c -> c.hud.cooldownReadyAlert, (c, v) -> c.hud.cooldownReadyAlert = v),
 						t("Commissions", "Your commissions with progress bars.", c -> c.hud.commissions, (c, v) -> c.hud.commissions = v),

@@ -8,7 +8,6 @@ them installed, Fabric uses yours instead.
 |---|---|---|---|
 | Catharsis (Meowdding) | 1.0.0-beta.23 for 26.2 | MIT | https://github.com/meowdding/catharsis |
 | Fabric Language Kotlin (FabricMC) | 1.14.2+kotlin.2.4.21 | Apache-2.0 | https://github.com/FabricMC/fabric-language-kotlin |
-| YetAnotherConfigLib (isXander) | 3.9.7+26.2-fabric | LGPL-3.0-or-later | https://github.com/isXander/YetAnotherConfigLib |
 
 The bundled Catharsis and Fabric Language Kotlin jars are the exact files published on Modrinth; the
 build checks each against Modrinth's published SHA-512 and fails if they differ.
@@ -36,11 +35,6 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
 Distributed unmodified, as published by FabricMC.
-
-## YetAnotherConfigLib — GNU LGPL 3.0 or later
-
-Licensed under the GNU Lesser General Public License v3.0 or later: https://www.gnu.org/licenses/lgpl-3.0.html
-Distributed unmodified, as published by isXander; its source is at the link above.
 
 # Third-party data
 

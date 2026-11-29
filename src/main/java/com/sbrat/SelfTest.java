@@ -1,6 +1,5 @@
 package com.sbrat;
 
-import com.sbrat.config.ConfigScreens;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.HudEditorScreen;
 import com.sbrat.data.ItemRepo;
@@ -109,13 +108,16 @@ public final class SelfTest {
 			switch (step++) {
 				case 0 -> logic();
 				case 1 -> chatTests();
-				case 2 -> {
-					mc.setScreenAndShow(ConfigScreens.create(null));
-					waitTicks = 10;
-				}
+				case 2 -> waitTicks = 2;
 				case 3 -> {
-					check("classic settings screen opens", mc.gui.screen() != null
-							&& mc.gui.screen().getClass().getName().contains("yacl"), String.valueOf(mc.gui.screen()));
+					boolean classicGone;
+					try {
+						Class.forName("com.sbrat.config.ConfigScreens");
+						classicGone = false;
+					} catch (ClassNotFoundException e) {
+						classicGone = true;
+					}
+					check("classic settings screen removed", classicGone, "");
 					mc.setScreenAndShow(new com.sbrat.config.ui.SettingsScreen(null));
 					waitTicks = 5;
 				}
@@ -659,14 +661,14 @@ public final class SelfTest {
 		});
 		check("HUD box on/off from the editor", () -> {
 			var hud = SkyToolsConfig.get().hud;
-			boolean before = hud.status;
+			boolean before = hud.clock;
 			for (var w : com.sbrat.core.HudManager.widgets()) {
-				if (!w.id.equals("status")) continue;
+				if (!w.id.equals("clock")) continue;
 				w.setEnabled(false);
 				boolean off = !w.enabled();
 				w.setEnabled(true);
 				boolean on = w.enabled();
-				hud.status = before;
+				hud.clock = before;
 				return off && on;
 			}
 			return false;
@@ -1418,15 +1420,15 @@ public final class SelfTest {
 		check("copy tag sets insertion", () -> "full message".equals(com.sbrat.feature.chat.CopyChat.tag(
 				net.minecraft.network.chat.Component.literal("x"), "full message").getStyle().getInsertion()));
 
-		check("hud scale default 1", () -> com.sbrat.core.HudManager.scaleOf("status") == 1f);
+		check("hud scale default 1", () -> com.sbrat.core.HudManager.scaleOf("clock") == 1f);
 		com.sbrat.core.HudWidget status = com.sbrat.core.HudManager.widgets().stream()
-				.filter(w -> w.id.equals("status")).findFirst().orElse(null);
+				.filter(w -> w.id.equals("clock")).findFirst().orElse(null);
 		check("hud scale nudges and clamps", () -> {
 			if (status == null) return false;
 			com.sbrat.core.HudManager.nudgeScale(status, 1);
-			boolean up = com.sbrat.core.HudManager.scaleOf("status") == 1.1f;
+			boolean up = com.sbrat.core.HudManager.scaleOf("clock") == 1.1f;
 			for (int i = 0; i < 20; i++) com.sbrat.core.HudManager.nudgeScale(status, 1);
-			boolean capped = com.sbrat.core.HudManager.scaleOf("status") == 2f;
+			boolean capped = com.sbrat.core.HudManager.scaleOf("clock") == 2f;
 			SkyToolsConfig.get().hudScales.clear();
 			return up && capped;
 		});

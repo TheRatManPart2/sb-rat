@@ -1,6 +1,5 @@
 package com.sbrat;
 
-import com.sbrat.config.ConfigScreens;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.ChatBus;
 import com.sbrat.core.HudEditorScreen;

@@ -2,6 +2,13 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.10.0
+
+### Removed
+- The Status HUD box (area, purse, bank, bits, server); the scoreboard already shows all of it.
+- The old "classic" settings screen, and with it the bundled YACL library (smaller jar). Everything is in the
+  normal SB-Rat settings (R or `/sbr`).
+
 ## 0.9.0
 
 ### New

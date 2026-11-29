@@ -5,7 +5,6 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-import com.sbrat.config.ConfigScreens;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.HudEditorScreen;
 import com.sbrat.core.Notify;

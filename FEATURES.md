@@ -13,7 +13,7 @@ Status: ✅ done · 🔜 planned (needs more work or testing on Hypixel) · ⛔ 
 | Feature | From | Status |
 |---|---|---|
 | Hypixel / SkyBlock / area detection (scoreboard + tab list) | all | ✅ |
-| Compact custom settings screen (categories, search, toggle pills, sliders, list editors, reset), Mod Menu button; classic YACL screen kept | Skyblocker, SkyOcean | ✅ |
+| Compact custom settings screen (categories, search, toggle pills, sliders, list editors, reset), Mod Menu button | Skyblocker, SkyOcean | ✅ |
 | Custom scoreboard (movable, K/M/B/T money, hides vanilla) | SkyHanni, Skyblocker | ✅ |
 | Chat channel buttons (All/Party/Guild/Co-op/Officer) + colored channel tags | SkyHanni | ✅ |
 | Ability cooldown HUD (items + pickaxe) with ready alert | SkyHanni, Skyblocker | ✅ |

@@ -54,7 +54,7 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 - **Etherwarp target:** sneak with an etherwarp item to see where you'd land (purple) or can't (red).
 
 **HUD** (move, resize, or Delete+click to hide in `/sbr hud`)
-- Custom scoreboard with K / M / B / T money that stays where you put it, status (purse, bank, bits), cooldowns,
+- Custom scoreboard with K / M / B / T money that stays where you put it, cooldowns,
   commissions, skill tracker, health/mana bars, pet, calendar & events, mayor, clock, fishing timer and more.
 
 **Chat & party**
@@ -149,7 +149,7 @@ Interactions), **F4** wiki lookup on the hovered item; the HUD editor and price 
   `gh attestation verify <jar> --repo itsme235again/sb-rat`.
 - **Scam warnings** flag links and "free coins" bait from other players — it only warns.
 - The Water Board lever timings come from Skyblocker (LGPL-3.0).
-- Bundled mods (Catharsis, Fabric Language Kotlin, YACL) are the exact published files, checked by hash at build
+- Bundled mods (Catharsis, Fabric Language Kotlin) are the exact published files, checked by hash at build
   time — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Network use

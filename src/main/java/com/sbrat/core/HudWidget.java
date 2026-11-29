@@ -30,7 +30,6 @@ public abstract class HudWidget {
 	public void setEnabled(boolean on) {
 		var c = com.sbrat.config.SkyToolsConfig.get();
 		switch (id) {
-			case "status" -> c.hud.status = on;
 			case "pet" -> c.hud.pet = on;
 			case "mayor" -> c.hud.mayor = on;
 			case "clock" -> c.hud.clock = on;

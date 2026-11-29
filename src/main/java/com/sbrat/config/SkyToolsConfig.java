@@ -158,7 +158,6 @@ public final class SkyToolsConfig {
 
 	public static final class Hud {
 		public boolean backgrounds = true;
-		public boolean status = true;
 		public boolean statBars = false;
 		public boolean hideActionBarStats = false;
 		public boolean skillTracker = true;
