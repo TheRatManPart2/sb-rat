@@ -20,7 +20,8 @@ public abstract class ParticleMixin {
 		if (!Minecraft.getInstance().isSameThread()) return; // the handler runs again on the game thread
 		ParticleType<?> type = packet.getParticle().getType();
 		WishingCompass.onParticle(type == ParticleTypes.HAPPY_VILLAGER, packet.getX(), packet.getY(), packet.getZ());
-		int burrowKind = type == ParticleTypes.CRIT ? 1 : type == ParticleTypes.ENCHANT ? 2 : 0;
+		int burrowKind = type == ParticleTypes.CRIT ? Burrows.CRIT : type == ParticleTypes.ENCHANT ? Burrows.ENCHANT
+				: type == ParticleTypes.DUST ? Burrows.DUST : type == ParticleTypes.DRIPPING_LAVA && packet.getCount() == 2 ? Burrows.ECHO : 0;
 		if (burrowKind != 0) Burrows.onParticle(burrowKind, packet.getX(), packet.getY(), packet.getZ());
 	}
 }

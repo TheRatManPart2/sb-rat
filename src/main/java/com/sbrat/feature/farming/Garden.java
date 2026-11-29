@@ -47,6 +47,8 @@ public final class Garden extends HudWidget {
 	private static int lastVisitors = -1;
 	private static String nextVisitor = "";
 	private static long jacobRemindedFor;
+	private static final java.util.Map<String, Long> milestoneLeft = new java.util.HashMap<>();
+	private static String heldCrop = "";
 
 	public Garden() {
 		super("farming", "Farming", 4, 175);
@@ -84,8 +86,13 @@ public final class Garden extends HudWidget {
 		if (mc.player == null || !inGarden()) return;
 		if (mc.player.tickCount % 10 == 0) {
 			long count = counterOf(mc.player.getMainHandItem());
+			String crop = cropOfTool(SkyblockItems.skyblockId(mc.player.getMainHandItem()));
+			if (!crop.equals(heldCrop)) counter.clear(); // switched tools
+			heldCrop = crop;
 			if (count > 0) {
 				if (!counter.isEmpty() && counter.peekLast()[1] > count) counter.clear(); // switched tools
+				long gained = counter.isEmpty() ? 0 : count - counter.peekLast()[1];
+				if (gained > 0 && gained < 5000) milestoneLeft.computeIfPresent(heldCrop, (k, v) -> Math.max(0, v - gained));
 				if (counter.isEmpty() || counter.peekLast()[1] != count) counter.addLast(new long[]{now, count});
 			}
 			while (!counter.isEmpty() && now - counter.peekFirst()[0] > 60_000) counter.removeFirst();
@@ -131,6 +138,35 @@ public final class Garden extends HudWidget {
 		jacobRemindedFor = hour;
 		Notify.chat(Component.literal("Jacob's Farming Contest starts in 2 minutes.").withStyle(ChatFormatting.YELLOW));
 		Notify.ping();
+	}
+
+	/** Remembers how many crops a milestone still needs (from the Crop Milestones menu). */
+	public static void recordMilestone(String crop, long left) {
+		milestoneLeft.put(crop, left);
+	}
+
+	/** The crop a farming tool harvests ("Nether Wart" for a Newton hoe), or "". Public for the self-test. */
+	public static String cropOfTool(String id) {
+		if (id.startsWith("THEORETICAL_HOE_")) id = id.substring(16);
+		if (id.startsWith("WHEAT")) return "Wheat";
+		if (id.startsWith("CARROT")) return "Carrot";
+		if (id.startsWith("POTATO")) return "Potato";
+		if (id.startsWith("WARTS")) return "Nether Wart";
+		if (id.startsWith("CANE")) return "Sugar Cane";
+		return switch (id) {
+			case "MELON_DICER", "MELON_DICER_2", "MELON_DICER_3" -> "Melon";
+			case "PUMPKIN_DICER", "PUMPKIN_DICER_2", "PUMPKIN_DICER_3" -> "Pumpkin";
+			case "CACTUS_KNIFE" -> "Cactus";
+			case "COCO_CHOPPER" -> "Cocoa Beans";
+			case "FUNGI_CUTTER" -> "Mushroom";
+			default -> "";
+		};
+	}
+
+	/** "1h 12m" for minutes, used by the milestone ETA. Public for the self-test. */
+	public static String eta(double minutes) {
+		long m = Math.max(1, Math.round(minutes));
+		return m >= 60 ? m / 60 + "h " + m % 60 + "m" : m + "m";
 	}
 
 	/** A farming tool's crop counter from its lore, or 0. */
@@ -240,6 +276,9 @@ public final class Garden extends HudWidget {
 				.append(Component.literal(String.format(Locale.ROOT, "%.1f", bps)).withStyle(bps >= 19 ? ChatFormatting.GREEN : bps >= 15 ? ChatFormatting.YELLOW : ChatFormatting.RED)));
 		if (perMin > 0) out.add(Component.literal("Crops/min: ").withStyle(ChatFormatting.GRAY)
 				.append(Component.literal(Numbers.full(Math.round(perMin))).withStyle(ChatFormatting.WHITE)));
+		Long cropLeft = milestoneLeft.get(heldCrop);
+		if (cropLeft != null && perMin > 0) out.add(Component.literal(heldCrop + " milestone: ").withStyle(ChatFormatting.GRAY)
+				.append(Component.literal(cropLeft == 0 ? "done" : eta(cropLeft / perMin)).withStyle(ChatFormatting.AQUA)));
 		out.add(Component.literal("Pests: ").withStyle(ChatFormatting.GRAY)
 				.append(Component.literal(String.valueOf(pests)).withStyle(pests > 0 ? ChatFormatting.RED : ChatFormatting.GREEN)));
 		if (!visitors.isEmpty()) out.add(Component.literal("Visitors: ").withStyle(ChatFormatting.GRAY)

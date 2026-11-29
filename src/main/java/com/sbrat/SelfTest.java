@@ -903,6 +903,36 @@ public final class SelfTest {
 			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
+		check("accessory helper", () -> com.sbrat.feature.item.Accessories.family("SPEED_RING").equals("SPEED")
+				&& com.sbrat.feature.item.Accessories.missing(java.util.List.of("SPEED_TALISMAN", "SPEED_ARTIFACT", "WOLF_PAW", "CAT_TALISMAN"),
+						java.util.List.of("SPEED_RING", "CAT_TALISMAN")).equals(java.util.List.of("SPEED_ARTIFACT", "WOLF_PAW")));
+		check("diana next-burrow guess", () -> {
+			double[] hit = com.sbrat.feature.events.Burrows.intersect(0, 0, 1, 0, 5, -5, 0, 1);
+			return hit != null && Math.abs(hit[0] - 5) < 1e-9 && Math.abs(hit[1]) < 1e-9
+					&& com.sbrat.feature.events.Burrows.intersect(0, 0, 1, 1, 3, 0, 2, 2) == null;
+		});
+		check("crop milestone ETA", () -> com.sbrat.feature.solver.MoreMenus.CropMilestones.milestoneLeft(
+						java.util.List.of("Harvest Wheat crops!", "Progress to Tier 15: 42.4%", "------------- 21.2k/50k")) == 28800
+				&& com.sbrat.feature.solver.MoreMenus.CropMilestones.milestoneLeft(java.util.List.of("Max tier reached!")) == -1
+				&& com.sbrat.feature.farming.Garden.cropOfTool("THEORETICAL_HOE_WARTS_2").equals("Nether Wart")
+				&& com.sbrat.feature.farming.Garden.cropOfTool("COCO_CHOPPER").equals("Cocoa Beans")
+				&& com.sbrat.feature.farming.Garden.cropOfTool("ASPECT_OF_THE_END").isEmpty()
+				&& com.sbrat.feature.farming.Garden.eta(72.4).equals("1h 12m") && com.sbrat.feature.farming.Garden.eta(0.2).equals("1m"));
+		check("shard tracker", () -> {
+			com.sbrat.feature.hunting.Hunting.clearShards();
+			com.sbrat.feature.hunting.Hunting.onChat("CAPTURE! You caught a Mudfish and gained a Mudfish Shard!");
+			com.sbrat.feature.hunting.Hunting.onChat("CAPTURE! You caught an Ent and gained 3x Ent Shard!");
+			com.sbrat.feature.hunting.Hunting.onChat("[MVP+] Bob: CAPTURE! You caught a Mudfish and gained a Mudfish Shard!");
+			boolean ok = com.sbrat.feature.hunting.Hunting.shards("Mudfish") == 1 && com.sbrat.feature.hunting.Hunting.shards("Ent") == 3;
+			com.sbrat.feature.hunting.Hunting.clearShards();
+			return ok;
+		});
+		check("crimson minibosses and dojo", () -> "Barbarian Duke X".equals(com.sbrat.feature.crimson.Minibosses.minibossDown("  BARBARIAN DUKE X DOWN!  "))
+				&& "Mage Outlaw".equals(com.sbrat.feature.crimson.Minibosses.minibossDown("MAGE OUTLAW DOWN!"))
+				&& com.sbrat.feature.crimson.Minibosses.minibossDown("Bob: BLADESOUL DOWN!") == null
+				&& com.sbrat.feature.combat.MobHighlights.disciplineColor("Zombie Gold", "GOLD_SWORD") == 0xFFD700
+				&& com.sbrat.feature.combat.MobHighlights.disciplineColor("Zombie Gold", "IRON_SWORD") == -1
+				&& com.sbrat.feature.combat.MobHighlights.disciplineColor("Zombie Diamond", "ASPECT_OF_THE_END") == -1);
 		check("recipes, craft cost, storage overlay", () -> {
 			var r = com.sbrat.data.Recipes.parse("{\"recipe\":{\"A1\":\"ENCHANTED_DIAMOND:32\",\"A2\":\"\",\"B1\":\"ENCHANTED_DIAMOND:32\",\"C3\":\"STICK:1\"}}");
 			boolean parsed = r.get("ENCHANTED_DIAMOND") == 64 && r.get("STICK") == 1 && r.size() == 2

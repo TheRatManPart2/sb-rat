@@ -121,6 +121,8 @@ public final class Commands {
 				.then(literal("party").executes(c -> ok(() -> openLater(com.sbrat.feature.party.PartyPanelScreen::new))))
 				.then(literal("hunting").executes(c -> ok(com.sbrat.feature.hunting.Hunting::guide)))
 				.then(literal("storage").executes(c -> ok(() -> openLater(com.sbrat.feature.item.StorageOverlayScreen::new))))
+				.then(literal("accessories").executes(c -> ok(com.sbrat.feature.item.Accessories::show))
+						.then(literal("reset").executes(c -> ok(com.sbrat.feature.item.Accessories::reset))))
 				.then(literal("recipe").then(argument("item", StringArgumentType.greedyString())
 						.executes(c -> ok(() -> com.sbrat.feature.item.CraftCost.show(StringArgumentType.getString(c, "item"))))))
 				.then(literal("souls")
@@ -201,6 +203,7 @@ public final class Commands {
 				"/sbr hunting - what you can hunt, where, and shard prices",
 				"/sbr storage - every backpack and ender chest page on one screen",
 				"/sbr recipe <item> - an item's recipe with ingredient prices",
+				"/sbr accessories [reset] - the cheapest accessories you're missing",
 				"/sbr price <item> · /sbr bzflips [count]",
 				"/sbr mayor · /sbr calendar · /sbr sendcoords [party]",
 				"/sbr update · /sbr refresh · /sbr reload · /sbr debug",

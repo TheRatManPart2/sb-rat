@@ -64,6 +64,11 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 - Party members can type `!pt` (transfer) or `!w` (warp). Shortcuts `/f1`–`/f7`, `/m1`–`/m7`, `/t1`–`/t5`, `/pd`.
 - Item autofill for `/bz` (bazaar items) and `/ahs` (any item) — just items, never player names.
 
+**Items & storage**
+- **Storage overlay** (`/sbr storage`): every backpack and ender chest page you've opened, on one screen, with search.
+- **Craft cost** on Shift and `/sbr recipe <item>`: what the ingredients cost, and whether crafting beats buying.
+- **Accessory helper** (`/sbr accessories`): the cheapest accessories you're still missing.
+
 **Waypoints & maps**
 - Chat coordinates become a list you manage (`/sbr waypoints`): pick which chats count, keywords, hide / keep /
   delete; plus your own saved waypoints. Labels stay readable at any distance.
@@ -97,13 +102,17 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
   miniboss alerts, your boss outlined, and boss mechanics (Voidgloom beacons, Inferno attunement, Bloodfiend).
 - **Fishing:** rare sea creature alerts, double hook, **"You caught 2× Raw Salmon"** after each catch, and a
   tracker HUD (catches, rare-creature timers, trophy fish).
-- **Garden:** blocks per second, crops per minute, pest outlines and alerts, and visitor cost per copper.
+- **Garden:** blocks per second, crops per minute, crop milestone ETA, pest outlines and alerts, and visitor cost per copper.
 - **Foraging HUD:** trees felled, trees per hour, last sweep.
 - **Hunting:** huntable creatures glow in their own color, a HUD with distance and shard prices, a lasso reel
-  alert, and `/sbr hunting` for the guide.
+  alert, a shard tracker, and `/sbr hunting` for the guide.
 
-**Kuudra**
+**Crimson Isle & Kuudra**
 - Supply / fuel spots, ballista build spots, safe and pearl spots, and a danger warning.
+- Miniboss timers (how long ago each went down) and the Dojo Discipline glow.
+
+**Diana**
+- Burrow waypoints, a **next-burrow guess** from your spade's echo and the dust trail, tracker and Inquisitor alert.
 
 **Jerry's Workshop**
 - Reindrake / Yeti / Nutcracker popup, frozen treasure helper for the Glacial Cave, gift finder.
@@ -124,6 +133,9 @@ Every `/sbr` command also works as `/sbrat`. `/sbr help` lists them in game.
 | `/sbr waypoints` | Chat and saved waypoints |
 | `/sbr waypoint add/remove/clear/list` | Waypoints on this island |
 | `/sbr hunting` | Hunting guide: creatures, where, shard prices |
+| `/sbr storage` | Every backpack and ender chest page on one screen |
+| `/sbr recipe <item>` | Recipe with ingredient prices |
+| `/sbr accessories [reset]` | Cheapest accessories you're missing |
 | `/sbr souls [on/off/markall/reset]` | Fairy soul finder and souls found on this island |
 | `/sbr price <item>` | Bazaar, lowest BIN and NPC price |
 | `/sbr bzflips [count]` | Best bazaar order flips right now |

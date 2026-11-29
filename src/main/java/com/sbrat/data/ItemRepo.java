@@ -50,6 +50,11 @@ public final class ItemRepo {
 		idsByName = Map.copyOf(names);
 	}
 
+	/** Every known item. */
+	public static java.util.Collection<Info> all() {
+		return items.values();
+	}
+
 	public static int count() {
 		return items.size();
 	}

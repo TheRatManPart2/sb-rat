@@ -78,7 +78,28 @@ public final class MoreMenus {
 				if (space < 0 || !n.substring(space + 1).matches("\\d{1,2}")) continue;
 				boolean maxed = c.lore().stream().anyMatch(l -> l.contains("Max tier reached!"));
 				out.label(i, n.substring(space + 1), maxed ? 0xFFFFAA00 : 0xFFFFFFFF);
+				long left = milestoneLeft(c.lore());
+				if (left >= 0) com.sbrat.feature.farming.Garden.recordMilestone(n.substring(0, space), left);
 			}
+		}
+
+		private static final java.util.regex.Pattern PROGRESS = java.util.regex.Pattern.compile("([\\d,.]+[kKmM]?)/([\\d,.]+[kKmM]?)\\s*$");
+
+		/** Crops still needed for the next tier, from a milestone's lore ("Progress to Tier 15" then "… 21.2k/50k"), or -1. Public for the self-test. */
+		public static long milestoneLeft(java.util.List<String> lore) {
+			boolean progress = false;
+			for (String raw : lore) {
+				String l = raw.trim();
+				if (l.startsWith("Progress to Tier")) { progress = true; continue; }
+				if (!progress) continue;
+				java.util.regex.Matcher m = PROGRESS.matcher(l);
+				if (m.find()) {
+					double have = com.sbrat.util.Numbers.parse(m.group(1)), need = com.sbrat.util.Numbers.parse(m.group(2));
+					if (Double.isNaN(have) || Double.isNaN(need)) return -1;
+					return Math.max(0, Math.round(need - have));
+				}
+			}
+			return -1;
 		}
 	}
 }

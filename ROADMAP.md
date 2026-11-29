@@ -14,7 +14,9 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Auction highlighter (sold = green, expired = red)
 - [x] 24 h price trend in auction details
 - [x] Quick-nav tabs · sign calculator
-- [x] Storage preview (hover a page in /storage)
+- [x] Storage preview (hover a page in /storage) · storage overlay (`/sbr storage`, every page on one screen, with search)
+- [x] Craft cost on Shift + `/sbr recipe <item>` (recipes from the NEU repo)
+- [x] Accessory helper (`/sbr accessories`: the cheapest accessories you're missing)
 - [x] Drop protection (valuable items need Alt)
 
 ## HUD & general
@@ -41,30 +43,28 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 
 ## Farming
 - [x] Garden HUD (BPS, crops/min), pests (outline + alert), visitor cost, alert and next-visitor timer
-- [x] Jacob's contest timer + reminder · coins per Copper in Sky Mart · crop milestone numbers
+- [x] Jacob's contest timer + reminder · coins per Copper in Sky Mart · crop milestone numbers + ETA
 
 ## Fishing
 - [x] Rare sea creature alerts, double hook, "You caught …", tracker, trophy counts, bite alert, bobber timer
 - [x] Sea creatures alive nearby (cap) · hotspot rings
 
 ## Foraging & hunting
-- [x] Foraging HUD, hunted creature glow, hunting HUD, lasso alert, /sbr hunting guide
+- [x] Foraging HUD, hunted creature glow, hunting HUD, lasso alert, /sbr hunting guide · shard tracker
 
 ## Events & islands
 - [x] Jerry's Workshop (sea creature popup, frozen treasure, gifts), fairy souls, experiments
-- [x] Diana tracker, Inquisitor alert, Griffin burrow waypoints
+- [x] Diana tracker, Inquisitor alert, Griffin burrow waypoints + next-burrow guess
 - [x] Chocolate factory best upgrade + stray rabbits · Rift Enigma Souls + effigies
-- [x] Kuudra waypoints + danger warning
+- [x] Kuudra waypoints + danger warning · Crimson miniboss timers · Dojo Discipline glow
 
-## Later — bigger projects
-These need large data sets or whole new screens, so each is its own release:
-- Recipe viewer and craft cost (needs the full NEU recipe set and a browsing screen).
-- Full storage overlay (every backpack and ender chest page on one screen).
-- Museum donation and accessory bag helpers (need Hypixel's museum / accessory lists).
-- Dungeon secret waypoints (need a room database to recognise each room).
-- Diana next-burrow guesser (needs the particle-trail direction maths on top of the burrow waypoints).
-- Dojo, Carnival and Crimson Isle reputation / miniboss helpers.
-- Crop milestone ETA, attribute shard tracker / fusion helper, anvil helper, Thunder spark and bait warnings.
+## Not done yet
+Each of these needs data or a test plan SB-Rat doesn't have yet:
+- Museum donation helper (needs Hypixel's museum item list and a way to read what you've donated).
+- Dungeon secret waypoints (needs a database of every room's secrets to recognise each room).
+- A recipe browsing screen (craft cost and `/sbr recipe` are in; a full NEU-style browser isn't).
+- Attribute fusion helper, anvil helper, Carnival games, Crimson Isle reputation, the other Dojo tests,
+  Thunder spark and bait warnings.
 
 ## Won't do
 - Anything that clicks, moves or fights for you (macros, auto-solvers that click).

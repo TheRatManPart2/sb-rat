@@ -119,6 +119,8 @@ public final class SkyToolsConfig {
 		/** Tabs under every inventory that run menu commands. */
 		public boolean quickNav = true;
 		public List<String> quickNavTabs = new ArrayList<>(com.sbrat.feature.item.QuickNav.DEFAULTS);
+		/** Accessories seen in your Accessory Bag (for /sbr accessories). */
+		public List<String> ownedAccessories = new ArrayList<>();
 		/** Shift: what a craftable item's ingredients cost, and whether crafting beats buying. */
 		public boolean craftCost = true;
 		/** On a bazaar product page: how much more a sell offer gets for what you carry. */
@@ -329,6 +331,10 @@ public final class SkyToolsConfig {
 		public boolean kuudraWaypoints = true;
 		/** Kuudra: DANGER title when the floor under you turns colored. */
 		public boolean kuudraDanger = true;
+		/** HUD: how long ago each Crimson Isle miniboss went down. */
+		public boolean minibossTimers = true;
+		/** Dojo Discipline: glow the zombie that matches the sword you're holding. */
+		public boolean disciplineDojo = true;
 	}
 
 	public static final class Rift {
@@ -523,6 +529,7 @@ public final class SkyToolsConfig {
 		if (hud.customTextLines == null) hud.customTextLines = new ArrayList<>();
 		if (hud.tabWidgetNames == null) hud.tabWidgetNames = new ArrayList<>();
 		if (misc.commandAliases == null) misc.commandAliases = new ArrayList<>();
+		if (items.ownedAccessories == null) items.ownedAccessories = new ArrayList<>();
 		if (items.quickNavTabs == null) items.quickNavTabs = new ArrayList<>(com.sbrat.feature.item.QuickNav.DEFAULTS);
 		if (misc.mobHighlightNames == null) misc.mobHighlightNames = new ArrayList<>(com.sbrat.feature.combat.MobHighlights.DEFAULTS);
 		if (misc.lastVersion == null) misc.lastVersion = "";

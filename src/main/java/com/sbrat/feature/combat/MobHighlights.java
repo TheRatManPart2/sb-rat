@@ -72,6 +72,18 @@ public final class MobHighlights {
 		return !n.isEmpty() && n.chars().anyMatch(Character::isDigit) && DAMAGE.matcher(n).matches();
 	}
 
+	/** Dojo Discipline: the zombie whose tag ("Wood", "Iron"…) matches the sword you hold, in that sword's color; -1 otherwise. Public for the self-test. */
+	public static int disciplineColor(String tag, String heldId) {
+		String t = tag.trim();
+		return switch (heldId) {
+			case "WOOD_SWORD" -> t.endsWith(" Wood") ? 0xA52A2A : -1;
+			case "IRON_SWORD" -> t.endsWith(" Iron") ? 0xC0C0C0 : -1;
+			case "GOLD_SWORD" -> t.endsWith(" Gold") ? 0xFFD700 : -1;
+			case "DIAMOND_SWORD" -> t.endsWith(" Diamond") ? 0x00FFFF : -1;
+			default -> -1;
+		};
+	}
+
 	public static int glowColor(Entity e) {
 		Int2IntOpenHashMap g = glow;
 		return g.isEmpty() ? -1 : g.getOrDefault(e.getId(), -1);
@@ -79,13 +91,20 @@ public final class MobHighlights {
 
 	public static void tick(Minecraft mc) {
 		SkyToolsConfig.Misc c = SkyToolsConfig.get().misc;
-		if (mc.player == null || mc.level == null || !c.mobHighlights || !SkyblockState.inSkyblock() || mc.player.tickCount % 5 != 0) {
-			if ((mc.player == null || !c.mobHighlights || !SkyblockState.inSkyblock()) && !glow.isEmpty()) glow = new Int2IntOpenHashMap();
+		boolean on = c.mobHighlights || SkyToolsConfig.get().crimson.disciplineDojo;
+		if (mc.player == null || mc.level == null || !on || !SkyblockState.inSkyblock() || mc.player.tickCount % 5 != 0) {
+			if ((mc.player == null || !on || !SkyblockState.inSkyblock()) && !glow.isEmpty()) glow = new Int2IntOpenHashMap();
 			return;
 		}
 		Int2IntOpenHashMap next = new Int2IntOpenHashMap();
 		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(48), ArmorStand::hasCustomName)) {
 			String text = Text.strip(tag.getCustomName());
+			int dojo = disciplineColor(text, com.sbrat.util.SkyblockItems.skyblockId(mc.player.getMainHandItem()));
+			if (dojo != -1 && SkyToolsConfig.get().crimson.disciplineDojo && com.sbrat.util.Locraw.mode().equalsIgnoreCase("crimson_isle")) {
+				for (Entity e : mc.level.getEntities(tag, tag.getBoundingBox().inflate(1, 3, 1), e -> !(e instanceof ArmorStand) && e != mc.player && e.isAlive())) next.put(e.getId(), dojo);
+				continue;
+			}
+			if (!c.mobHighlights) continue;
 			String name = match(text, c.mobHighlightNames);
 			boolean commission = false;
 			if (name == null && SkyToolsConfig.get().mining.commissionMobGlow) {

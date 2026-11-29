@@ -92,8 +92,26 @@ public final class Hunting extends HudWidget {
 		super("hunting", "Hunting", 4, 175);
 	}
 
+	public static final java.util.regex.Pattern CAPTURE = java.util.regex.Pattern.compile("^CAPTURE! You caught an? .+? and gained (?:an? |(\\d+)x )(.+?) Shard!$");
+	private static final Map<String, Integer> shards = new java.util.LinkedHashMap<>();
+
 	public static void init() {
 		HudManager.add(new Hunting());
+		com.sbrat.core.ChatBus.onChat((message, plain) -> onChat(plain.trim()));
+	}
+
+	/** Counts a captured shard. Public for the self-test. */
+	public static void onChat(String plain) {
+		java.util.regex.Matcher m = CAPTURE.matcher(plain);
+		if (m.matches()) shards.merge(m.group(2), m.group(1) == null ? 1 : Integer.parseInt(m.group(1)), Integer::sum);
+	}
+
+	public static int shards(String name) {
+		return shards.getOrDefault(name, 0);
+	}
+
+	public static void clearShards() {
+		shards.clear();
 	}
 
 	public static boolean onHuntingIsland() {
@@ -272,6 +290,17 @@ public final class Hunting extends HudWidget {
 			out.add(row(e.getKey(), e.getValue().size(), d));
 		}
 		if (out.size() == 1) out.add(Component.literal("Nothing huntable nearby").withStyle(ChatFormatting.DARK_GRAY));
+		if (!shards.isEmpty()) {
+			int total = 0;
+			double value = 0;
+			for (Map.Entry<String, Integer> e : shards.entrySet()) {
+				total += e.getValue();
+				var bz = Prices.bazaar("SHARD_" + e.getKey().toUpperCase(Locale.ROOT).replace(' ', '_'));
+				if (bz != null && bz.instaSell() > 0) value += bz.instaSell() * e.getValue();
+			}
+			out.add(Component.literal("Shards: ").withStyle(ChatFormatting.GRAY).append(Component.literal(String.valueOf(total)).withStyle(ChatFormatting.WHITE))
+					.append(Component.literal(value > 0 ? "  worth " + Numbers.coins(value) : "").withStyle(ChatFormatting.GOLD)));
+		}
 		return out;
 	}
 

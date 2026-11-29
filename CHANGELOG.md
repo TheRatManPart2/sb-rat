@@ -9,6 +9,15 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   screen, with search.
 - **Craft cost:** with Shift, a craftable item shows what its ingredients cost and whether crafting beats buying.
   `/sbr recipe <item>` lists the recipe with prices (recipes from the NotEnoughUpdates repo).
+- **Accessory helper:** open your Accessory Bag once, then `/sbr accessories` lists the cheapest accessories you're
+  still missing (skipping lower tiers of ones you have).
+- **Diana next-burrow guess:** after digging a burrow, use your Ancestral Spade — where its echo line crosses the
+  dust trail is marked as the likely next burrow.
+- **Crop milestone ETA:** open Crop Milestones once and the farming HUD shows how long until the next tier of the
+  crop your tool farms.
+- **Shard tracker:** shards you capture this session, with their bazaar value, on the hunting HUD.
+- **Crimson Isle miniboss timers:** a HUD with how long ago each miniboss went down.
+- **Dojo Discipline:** the zombie matching the sword you hold glows in that sword's color.
 
 ### Removed
 - The Status HUD box (area, purse, bank, bits, server); the scoreboard already shows all of it.
