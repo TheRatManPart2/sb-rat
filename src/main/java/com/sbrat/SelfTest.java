@@ -901,6 +901,11 @@ public final class SelfTest {
 			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
+		check("storage preview keys", () -> "bp3".equals(com.sbrat.feature.item.StoragePreview.keyForScreen("Large Backpack (Slot #3)"))
+				&& "ec2".equals(com.sbrat.feature.item.StoragePreview.keyForScreen("Ender Chest (2/9)"))
+				&& "bp3".equals(com.sbrat.feature.item.StoragePreview.keyForItem("Backpack Slot 3"))
+				&& "ec2".equals(com.sbrat.feature.item.StoragePreview.keyForItem("Ender Chest Page 2"))
+				&& com.sbrat.feature.item.StoragePreview.keyForScreen("Storage") == null);
 		check("24h price trend", () -> {
 			double up = com.sbrat.data.AuctionStats.trend("[{\"avg\":110,\"time\":\"2026-11-28T10:00:00\"},{\"avg\":100,\"time\":\"2026-11-27T10:00:00\"}]");
 			var line = com.sbrat.feature.item.PriceTooltip.trendLine(up);

@@ -104,6 +104,7 @@ public final class SettingsRegistry {
 								c -> c.items.inventorySearch, (c, v) -> c.items.inventorySearch = v),
 						t("Quick-nav tabs", "A row of tabs under every inventory: one click opens the SkyBlock Menu, Bazaar, Auction House, Storage, Pets…", c -> c.items.quickNav, (c, v) -> c.items.quickNav = v),
 						l("Quick-nav tabs list", "One per line: Label | command | item (e.g. Bazaar | bz | emerald).", c -> c.items.quickNavTabs, (c, v) -> c.items.quickNavTabs = v, "Label | command | item"),
+						t("Storage preview", "In /storage, hover a backpack or ender chest page to see what's in it (each page you've opened this session).", c -> c.items.storagePreview, (c, v) -> c.items.storagePreview = v),
 						t("Sign calculator", "Type maths on a sign (custom bazaar amount, auction price, bank…) and see the answer above it.", c -> c.items.signCalculator, (c, v) -> c.items.signCalculator = v),
 						t("Official wiki", "Wiki lookup (F4 / /wiki) uses wiki.hypixel.net. Off: the fandom wiki.", c -> c.items.wikiOfficial, (c, v) -> c.items.wikiOfficial = v))));
 
