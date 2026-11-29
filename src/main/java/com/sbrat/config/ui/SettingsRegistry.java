@@ -216,15 +216,14 @@ public final class SettingsRegistry {
 						new Action("Reset this island", "Show every soul on this island again.", "Reset",
 								s -> com.sbrat.feature.misc.FairySouls.reset()))));
 
-		Toggle starred = t("Highlight starred mobs", "Outline starred (✯) mobs in dungeons.", c -> c.dungeons.starredMobs, (c, v) -> c.dungeons.starredMobs = v);
+		Toggle starred = t("Highlight starred mobs", "Outline starred (✯) mobs in dungeons, only where you can see them (not through walls).", c -> c.dungeons.starredMobs, (c, v) -> c.dungeons.starredMobs = v);
 		out.add(cat("Dungeons", "☠", "Dungeon mini-map, door and starred mob highlights, blood alerts and the Livid finder. Puzzle helpers are under Solvers.",
 				sec("Map & doors", "",
 						t("Dungeon mini-map", "Hypixel's dungeon map on your HUD, always visible. Move or resize it in the HUD layout editor.",
 								c -> c.dungeons.dungeonMap, (c, v) -> c.dungeons.dungeonMap = v),
 						t("Door highlights", "Wither doors in black, the blood door in red, green once your team has the key. A door's highlight goes away when it's opened.",
 								c -> c.dungeons.doorHighlight, (c, v) -> c.dungeons.doorHighlight = v)),
-				master("Starred mobs", "", starred,
-						t("Through walls", "See the outline through walls.", c -> c.dungeons.starredMobsThroughWalls, (c, v) -> c.dungeons.starredMobsThroughWalls = v)),
+				sec("Starred mobs", "", starred),
 				sec("Alerts", "",
 						t("Blood room alerts", "Title when the Watcher has spawned every blood mob, and when the blood room is done.",
 								c -> c.dungeons.bloodAlerts, (c, v) -> c.dungeons.bloodAlerts = v),

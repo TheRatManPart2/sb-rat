@@ -34,7 +34,7 @@ public final class StarredMobs {
 				a -> a.hasCustomName() && isStarredTag(Text.strip(a.getCustomName())));
 		for (ArmorStand tag : tags) {
 			LivingEntity body = mobUnder(mc, tag);
-			if (body != null) Waypoints.outline(Waypoints.lerpedBox(body), COLOR, cfg.starredMobsThroughWalls);
+			if (body != null) Waypoints.outline(Waypoints.lerpedBox(body), COLOR, false);
 		}
 	}
 

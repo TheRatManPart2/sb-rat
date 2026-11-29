@@ -202,7 +202,6 @@ public final class SkyToolsConfig {
 	public static final class Dungeons {
 		/** Outline starred (✯) mobs in dungeons. */
 		public boolean starredMobs = true;
-		public boolean starredMobsThroughWalls = true;
 		/** Dungeon mini-map HUD (Hypixel's map, always visible). */
 		public boolean dungeonMap = true;
 		/** Highlight wither (black) and blood (red) doors; green once you have the key; gone once opened. */

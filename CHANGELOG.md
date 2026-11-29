@@ -57,6 +57,7 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Bolder look:**
   - HUD boxes have a purple-to-teal accent bar, a soft glowing border and a tinted title band.
   - The settings window has a gradient header, a bigger logo, bolder categories and headings.
+- Starred mob outlines no longer show through walls (the setting is gone).
 - The fairy soul finder is now **off by default** (turn it on in Settings › Islands or with
   `/sbr souls on`).
 
