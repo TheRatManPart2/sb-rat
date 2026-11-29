@@ -112,6 +112,13 @@ public final class FairySouls {
 		return souls.getOrDefault(island, List.of());
 	}
 
+	/** Every fairy soul in SkyBlock (0 until the data is loaded). */
+	public static int total() {
+		int n = 0;
+		for (List<BlockPos> l : souls.values()) n += l.size();
+		return n;
+	}
+
 	public static List<String> foundOn(String island) {
 		return SkyToolsConfig.get().fairySouls.found.computeIfAbsent(island, k -> new ArrayList<>());
 	}
@@ -171,7 +178,15 @@ public final class FairySouls {
 		int found = total - missing(island, null).size();
 		Notify.chat(Component.literal("Fairy souls here: ").withStyle(ChatFormatting.GRAY)
 				.append(Component.literal(found + "/" + total).withStyle(ChatFormatting.LIGHT_PURPLE))
+				.append(Component.literal(SkyToolsConfig.get().fairySouls.enabled ? "  finder on" : "  finder off (/sbr souls on)")
+						.withStyle(SkyToolsConfig.get().fairySouls.enabled ? ChatFormatting.GREEN : ChatFormatting.YELLOW))
 				.append(Component.literal("  (/sbr souls markall · /sbr souls reset)").withStyle(ChatFormatting.DARK_GRAY)));
+	}
+
+	public static void setEnabled(boolean on) {
+		SkyToolsConfig.get().fairySouls.enabled = on;
+		SkyToolsConfig.save();
+		Notify.chat("Fairy soul finder " + (on ? "on." : "off."));
 	}
 
 	public static void markAll() {

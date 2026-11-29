@@ -24,7 +24,7 @@ public final class SkyToolsConfig {
 	private static SkyToolsConfig instance = new SkyToolsConfig();
 	private static final List<Runnable> reloadListeners = new ArrayList<>();
 
-	public int configVersion = 3;
+	public int configVersion = 4;
 	public Chat chat = new Chat();
 	public Items items = new Items();
 	public Hud hud = new Hud();
@@ -32,6 +32,11 @@ public final class SkyToolsConfig {
 	public Mining mining = new Mining();
 	public Dungeons dungeons = new Dungeons();
 	public Winter winter = new Winter();
+	public Solvers solvers = new Solvers();
+	public Slayer slayer = new Slayer();
+	public Fishing fishing = new Fishing();
+	public Farming farming = new Farming();
+	public Foraging foraging = new Foraging();
 	public FairySouls fairySouls = new FairySouls();
 	public ProfileViewer profileViewer = new ProfileViewer();
 	public Map<String, HudPos> hudPositions = new HashMap<>();
@@ -91,6 +96,12 @@ public final class SkyToolsConfig {
 		public boolean channelButtons = true;
 		/** Colored tag in front of party, guild, co-op and officer messages. */
 		public boolean channelTags = true;
+		/** After joining Hypixel, put you back in the chat channel you last used (and show it right). */
+		public boolean keepChannel = true;
+		/** The channel you were last in (ALL, PARTY, GUILD, COOP, OFFICER). */
+		public String lastChannel = "ALL";
+		/** P opens only the party panel, never Minecraft's Social Interactions screen. */
+		public boolean replaceSocialMenu = true;
 	}
 
 	public static final class Items {
@@ -181,7 +192,7 @@ public final class SkyToolsConfig {
 	}
 
 	public static final class FairySouls {
-		public boolean enabled = true;
+		public boolean enabled = false;
 		/** How many of the nearest unfound souls get a name label (the rest just a dot). */
 		public int labelled = 3;
 		/** Island (Hypixel mode, e.g. "hub") -> found souls as "x,y,z". */
@@ -196,6 +207,71 @@ public final class SkyToolsConfig {
 		public boolean dungeonMap = true;
 		/** Highlight wither (black) and blood (red) doors; green once you have the key; gone once opened. */
 		public boolean doorHighlight = true;
+		/** Title when the Watcher has spawned all blood mobs / the blood room is done. */
+		public boolean bloodAlerts = true;
+		/** F5/M5: outline the real Livid and say which one it is. */
+		public boolean lividFinder = true;
+	}
+
+	/** Puzzle and minigame helpers. They only highlight and show answers; you still click everything yourself. */
+	public static final class Solvers {
+		public boolean chronomatron = true;
+		public boolean ultrasequencer = true;
+		public boolean superpairs = true;
+		public boolean terminals = true;
+		public boolean devices = true;
+		public boolean threeWeirdos = true;
+		public boolean trivia = true;
+		public boolean blaze = true;
+		public boolean creeperBeams = true;
+		public boolean ticTacToe = true;
+		public boolean chestProfit = true;
+		public boolean puzzler = true;
+		public boolean fetchur = true;
+	}
+
+	public static final class Slayer {
+		/** HUD with your quest, progress, kill times and XP per hour. */
+		public boolean hud = true;
+		/** Title and sound when your boss spawns. */
+		public boolean spawnAlert = true;
+		/** Title when a slayer miniboss spawns. */
+		public boolean minibossAlert = true;
+		/** Outline your own boss (through walls). */
+		public boolean highlightBoss = true;
+		/** "Boss killed in 23.4s" in chat. */
+		public boolean killTime = true;
+		/** Voidgloom beacons, Inferno attunement, Bloodfiend twinclaws/stake. */
+		public boolean bossMechanics = true;
+	}
+
+	public static final class Fishing {
+		/** Title and sound for rare sea creatures. */
+		public boolean rareAlert = true;
+		/** Lowest rarity that gets the alert: 0 common .. 5 mythic. */
+		public int alertRarity = 4;
+		/** "Double hook!" title. */
+		public boolean doubleHookAlert = true;
+		/** "You caught 2x Raw Salmon" after reeling in an item. */
+		public boolean catchMessages = true;
+		/** HUD with sea creatures caught, rare-creature timers and trophy fish this session. */
+		public boolean trackerHud = true;
+	}
+
+	public static final class Farming {
+		/** HUD: blocks per second, crops per minute, pests. */
+		public boolean hud = true;
+		/** Outline pests in the Garden. */
+		public boolean pestHighlight = true;
+		/** Title when pests spawn. */
+		public boolean pestAlert = true;
+		/** Cost of a visitor's request and what you get, on the Accept button. */
+		public boolean visitorProfit = true;
+	}
+
+	public static final class Foraging {
+		/** HUD: trees felled, trees per hour, last sweep. */
+		public boolean hud = true;
 	}
 
 	public static final class Misc {
@@ -232,6 +308,8 @@ public final class SkyToolsConfig {
 		public boolean autoUpdate = true;
 		/** The version that ran last time, to say "Updated to X" once after an update. */
 		public String lastVersion = "";
+		/** 0.8.0: the settings key was set to R once (only if it was still unbound). */
+		public boolean settingsKeyDefaulted = false;
 		/** Remind you a few minutes before a SkyBlock event starts. */
 		public boolean eventReminders = true;
 	}
@@ -312,6 +390,11 @@ public final class SkyToolsConfig {
 		if (mining == null) mining = d.mining;
 		if (dungeons == null) dungeons = d.dungeons;
 		if (winter == null) winter = d.winter;
+		if (solvers == null) solvers = d.solvers;
+		if (slayer == null) slayer = d.slayer;
+		if (fishing == null) fishing = d.fishing;
+		if (farming == null) farming = d.farming;
+		if (foraging == null) foraging = d.foraging;
 		if (fairySouls == null) fairySouls = d.fairySouls;
 		if (fairySouls.found == null) fairySouls.found = new HashMap<>();
 		if (mining.commissionRequirements == null) mining.commissionRequirements = new HashMap<>();
@@ -331,6 +414,11 @@ public final class SkyToolsConfig {
 			// is now "!pt" in party chat instead.
 			misc.commandAliases.removeIf(a -> a != null && a.replace(" ", "").equalsIgnoreCase("pt=partytransfer"));
 			configVersion = 3;
+		}
+		if (configVersion < 4) {
+			// 0.8.0: the fairy soul finder is now off by default (turn it on in Settings › Islands or /sbr souls).
+			fairySouls.enabled = false;
+			configVersion = 4;
 		}
 		items.priceRefreshMinutes = Math.max(1, items.priceRefreshMinutes);
 	}

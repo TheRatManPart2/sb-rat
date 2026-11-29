@@ -42,24 +42,43 @@ public final class ChatChannels {
 	}
 
 	private static final Pattern NOW_IN = Pattern.compile("^You are now in the (.+?) channel");
+	/** Hypixel's answers when /chat can't switch (not in a party / guild / co-op, or not an officer). */
+	private static final Pattern CANT_SWITCH = Pattern.compile(
+			"(?i)^(?:You must be in a party|You're not in a party|You are not in a party|You must be in a guild|You're not in a guild"
+					+ "|You are not in a guild|You must be in a co-?op|You are not in a co-?op|You don't have permission|You do not have permission"
+					+ "|You must be an officer|You're not an officer)");
+	private static final Pattern ALREADY_IN = Pattern.compile("(?i)^You're already in this channel");
 	private static final int PILL_H = 12;
 	private static final int PAD = 6;
 	private static final int GAP = 3;
 
 	private static Channel active = Channel.ALL;
+	/** When to re-check the channel after joining (0 = nothing pending). */
+	private static long syncAt;
+	/** Until when the reply to our own /chat is hidden. */
+	private static long hideReplyUntil;
 
 	private ChatChannels() {}
 
 	public static Channel active() { return active; }
 
 	public static void init() {
+		active = saved();
 		ChatBus.onChat((message, plain) -> {
 			Matcher m = NOW_IN.matcher(plain);
 			if (m.find()) {
 				Channel c = fromServerName(m.group(1));
-				if (c != null) active = c;
+				if (c != null) remember(c);
+			} else if (System.currentTimeMillis() < hideReplyUntil && CANT_SWITCH.matcher(plain).find()) {
+				// The channel we tried to go back to isn't available any more (left the party, etc.).
+				remember(Channel.ALL);
 			}
 		});
+		// Hide Hypixel's reply to SB-Rat's own re-check, so joining isn't noisy.
+		ChatBus.filter((message, plain) -> System.currentTimeMillis() < hideReplyUntil
+				&& (NOW_IN.matcher(plain).find() || ALREADY_IN.matcher(plain).find() || CANT_SWITCH.matcher(plain).find()));
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) ->
+				syncAt = System.currentTimeMillis() + 4000);
 
 		ChatBus.modifyChat((message, plain) -> {
 			if (!SkyToolsConfig.get().chat.channelTags || !SkyblockState.onHypixel()) return message;
@@ -114,8 +133,45 @@ public final class ChatChannels {
 	private static void switchTo(Minecraft mc, Channel c) {
 		if (mc.player == null) return;
 		mc.player.connection.sendCommand("chat " + c.arg);
-		active = c;
+		remember(c);
 		mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.2f));
+	}
+
+	/**
+	 * A few seconds after joining Hypixel: put you back in the channel you last used, so the buttons always
+	 * show the channel you're really in (Hypixel answers "You are now in the X channel", which SB-Rat hides).
+	 */
+	public static void tick(Minecraft mc) {
+		if (syncAt == 0 || System.currentTimeMillis() < syncAt) return;
+		if (mc.player == null) return;
+		if (!SkyblockState.onHypixel()) {
+			// Not recognised as Hypixel yet (or not Hypixel at all): try again shortly, give up after a while.
+			if (System.currentTimeMillis() - syncAt > 30_000) syncAt = 0;
+			return;
+		}
+		syncAt = 0;
+		if (!SkyToolsConfig.get().chat.keepChannel) return;
+		Channel c = saved();
+		hideReplyUntil = System.currentTimeMillis() + 5000;
+		active = c;
+		mc.player.connection.sendCommand("chat " + c.arg);
+	}
+
+	private static void remember(Channel c) {
+		active = c;
+		var cfg = SkyToolsConfig.get().chat;
+		if (!c.name().equals(cfg.lastChannel)) {
+			cfg.lastChannel = c.name();
+			SkyToolsConfig.save();
+		}
+	}
+
+	private static Channel saved() {
+		try {
+			return Channel.valueOf(SkyToolsConfig.get().chat.lastChannel);
+		} catch (RuntimeException e) {
+			return Channel.ALL;
+		}
 	}
 
 	private static int pillWidth(Font font, Channel c) {

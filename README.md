@@ -19,8 +19,8 @@ Made by **TheRatManPart2** 🐀
 
 </div>
 
-Prices, maps, waypoints, a movable HUD, a party panel, dungeon and mining helpers, a profile viewer and scam
-warnings — in one client-side mod. Inspired by SkyHanni, Skyblocker, SkyOcean, Coflnet and Autotip; all code is
+Prices, maps, waypoints, a movable HUD, a party panel, solvers for experiments, dungeon puzzles and terminals,
+slayer / fishing / farming / foraging helpers, a profile viewer and scam warnings — in one client-side mod. Inspired by SkyHanni, Skyblocker, SkyOcean, Coflnet and Autotip; all code is
 written from scratch.
 
 > **Not affiliated with Hypixel.** SB-Rat never reads or sends your account, session token, or any private
@@ -31,7 +31,8 @@ written from scratch.
 1. Install [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1+ for Minecraft **26.2**.
 2. Put [Fabric API](https://modrinth.com/mod/fabric-api) (26.2) in your `mods` folder.
 3. [**Download the latest SB-Rat jar**](https://github.com/itsme235again/sb-rat/releases/latest) and drop it in `mods`.
-4. Join SkyBlock and type `/sbr` for settings, `/sbr hud` to arrange the HUD, or press **P** for the party panel.
+4. Join SkyBlock and press **R** (or type `/sbr`) for settings, `/sbr hud` to arrange the HUD, or press **P**
+   for the party panel.
 
 After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 
@@ -66,16 +67,34 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 **Waypoints & maps**
 - Chat coordinates become a list you manage (`/sbr waypoints`): pick which chats count, keywords, hide / keep /
   delete; plus your own saved waypoints. Labels stay readable at any distance.
-- **Fairy soul finder** for the island you're on (`/sbr souls`).
+- **Fairy soul finder** for the island you're on (off by default; `/sbr souls on`).
 
 **Mining**
 - Commission tracker (counts completions, `45%` or `157/350`), every Dwarven Mines area in yellow and the
   ones you need in green, Emissaries outlined on the NPC, Glacite gemstone spots.
 - **Crystal Hollows mini-map** with zones, you, and the places you've found in your lobby.
 
+**Solvers** (they highlight and show answers; you still click everything yourself)
+- **Experimentation table:** Chronomatron, Ultrasequencer (hidden numbers shown again) and Superpairs (every
+  flipped card remembered, pairs highlighted).
+- **Dungeon puzzles:** Three Weirdos, Trivia, Blaze, Creeper Beams and Tic Tac Toe.
+- **Floor 7:** every terminal (order, starts with, select color, correct panes, same color, melody), plus
+  Simon Says, Lights On and Arrow Align.
+- **Dungeon chest profit** in Croesus and the end-of-run chests.
+- **Puzzler** and **Fetchur** in the Dwarven Mines.
+
 **Dungeons**
 - Hypixel's **dungeon map** always on your HUD, **starred mob** outlines, and **door highlights** (wither = black,
   blood = red, green when you have the key, gone once opened).
+- Blood room alerts and a **Livid finder** (F5/M5).
+
+**Slayer, fishing, farming, foraging**
+- **Slayer HUD:** quest, progress, kill times, bosses/XP per hour, XP to next level. Boss spawn and
+  miniboss alerts, your boss outlined, and boss mechanics (Voidgloom beacons, Inferno attunement, Bloodfiend).
+- **Fishing:** rare sea creature alerts, double hook, **"You caught 2× Raw Salmon"** after each catch, and a
+  tracker HUD (catches, rare-creature timers, trophy fish).
+- **Garden:** blocks per second, crops per minute, pest outlines and alerts, and visitor cost per copper.
+- **Foraging HUD:** trees felled, trees per hour, last sweep.
 
 **Jerry's Workshop**
 - Reindrake / Yeti / Nutcracker popup, frozen treasure helper for the Glacial Cave, gift finder.
@@ -95,7 +114,7 @@ Every `/sbr` command also works as `/sbrat`. `/sbr help` lists them in game.
 | **P** or `/sbr party` | Party panel |
 | `/sbr waypoints` | Chat and saved waypoints |
 | `/sbr waypoint add/remove/clear/list` | Waypoints on this island |
-| `/sbr souls [markall/reset]` | Fairy souls found on this island |
+| `/sbr souls [on/off/markall/reset]` | Fairy soul finder and souls found on this island |
 | `/sbr price <item>` | Bazaar, lowest BIN and NPC price |
 | `/sbr bzflips [count]` | Best bazaar order flips right now |
 | `/sbr sendcoords [party]` | Post your coordinates |
@@ -106,8 +125,8 @@ Every `/sbr` command also works as `/sbrat`. `/sbr help` lists them in game.
 | `/pd` | Party disband |
 | `/wiki <term>` | Search the wiki |
 
-Keys (Options → Controls → SB-Rat): **P** party panel, **F4** wiki lookup on the hovered item; settings, HUD
-editor and price lookup can be bound too.
+Keys (Options → Controls → SB-Rat): **R** settings, **P** party panel (instead of Minecraft's Social
+Interactions), **F4** wiki lookup on the hovered item; the HUD editor and price lookup can be bound too.
 
 ## Safety
 

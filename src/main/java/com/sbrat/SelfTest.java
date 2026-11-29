@@ -75,6 +75,11 @@ public final class SelfTest {
 		}
 	}
 
+	/** A test item: vanilla item id, display name ("" = none), count, enchantment glint. */
+	private static com.sbrat.feature.solver.ContainerSolver.Cell st(String id, String name, int count, boolean glint) {
+		return com.sbrat.feature.solver.ContainerSolver.Cell.test(id, name, count, glint, java.util.List.of());
+	}
+
 	/** Feeds a message through Fabric's events in the same order the game does: ALLOW_GAME, then MODIFY_GAME. */
 	private static Component chat(String raw) {
 		Component message = Component.literal(raw);
@@ -124,7 +129,7 @@ public final class SelfTest {
 						return;
 					}
 					check("new settings renders every category", mc.gui.screen() instanceof com.sbrat.config.ui.SettingsScreen
-							&& settingsCat == 9, "categories shown " + settingsCat + ", screen " + mc.gui.screen());
+							&& settingsCat == 11, "categories shown " + settingsCat + ", screen " + mc.gui.screen());
 					if (mc.gui.screen() instanceof com.sbrat.config.ui.SettingsScreen s) s.searchFor("tip");
 					waitTicks = 3;
 				}
@@ -566,7 +571,7 @@ public final class SelfTest {
 			var cats = com.sbrat.config.ui.SettingsRegistry.categories();
 			int settings = 0;
 			for (var c : cats) for (var s : c.sections()) settings += s.settings().size();
-			return cats.size() == 9 && settings > 90;
+			return cats.size() == 11 && settings > 130;
 		});
 		// --- 0.5.0: waypoint labels, starred mobs, Crystal Hollows map, bundled Catharsis ---
 		check("waypoint label sits just above its box", () -> {
@@ -736,6 +741,197 @@ public final class SelfTest {
 					&& com.sbrat.feature.misc.FairySouls.isSoulMessage("You have already found that Fairy Soul!");
 			f.clear();
 			return ok;
+		});
+		// ---- 0.8.0: solvers, slayer, fishing, farming, foraging ----
+		check("chronomatron remembers the chain", () -> {
+			var s = new com.sbrat.feature.solver.Experiments.Chronomatron();
+			s.reset();
+			var stacks = com.sbrat.feature.solver.ContainerSolver.Board.blank(54);
+			stacks.set(20, st("red_terracotta", "", 1, false));
+			stacks.set(21, st("blue_terracotta", "", 1, false));
+			var board = com.sbrat.feature.solver.ContainerSolver.Board.of(stacks);
+			// round 1: red lights up, then the timer starts
+			s.slotChanged(20, st("red_terracotta", "", 1, true));
+			s.slotChanged(49, st("clock", "Timer: 10s", 1, false));
+			var o1 = new com.sbrat.feature.solver.ContainerSolver.Overlay();
+			s.draw(board, o1);
+			boolean round1 = o1.marks.containsKey(20) && !o1.marks.containsKey(21);
+			s.clicked(20, 0, board);
+			s.slotChanged(49, st("clock", "Remember the pattern!", 1, false));
+			// round 2: red again (known), then blue (new)
+			s.slotChanged(20, st("red_terracotta", "", 1, true));
+			s.slotChanged(20, st("red_terracotta", "", 1, false));
+			s.slotChanged(21, st("blue_terracotta", "", 1, true));
+			s.slotChanged(49, st("clock", "Timer: 9s", 1, false));
+			var o2 = new com.sbrat.feature.solver.ContainerSolver.Overlay();
+			s.draw(board, o2);
+			s.clicked(20, 0, board);
+			var o3 = new com.sbrat.feature.solver.ContainerSolver.Overlay();
+			s.draw(board, o3);
+			return round1 && s.chain().equals(java.util.List.of("red", "blue")) && o2.marks.containsKey(20) && o3.marks.containsKey(21);
+		});
+		check("ultrasequencer shows hidden numbers", () -> {
+			var s = new com.sbrat.feature.solver.Experiments.Ultrasequencer();
+			s.reset();
+			var stacks = com.sbrat.feature.solver.ContainerSolver.Board.blank(54);
+			stacks.set(49, st("glowstone", "Remember the pattern!", 1, false));
+			stacks.set(10, st("lime_dye", "1", 1, false));
+			stacks.set(12, st("lime_dye", "2", 2, false));
+			var board = com.sbrat.feature.solver.ContainerSolver.Board.of(stacks);
+			s.tick(board);
+			stacks.set(49, st("clock", "Timer: 5s", 1, false));
+			stacks.set(10, st("lime_stained_glass_pane", " ", 1, false));
+			stacks.set(12, st("lime_stained_glass_pane", " ", 1, false));
+			s.tick(board);
+			var o = new com.sbrat.feature.solver.ContainerSolver.Overlay();
+			s.draw(board, o);
+			boolean first = s.showing() && o.reveals.containsKey(10) && o.reveals.containsKey(12) && o.marks.containsKey(10);
+			s.clicked(10, 0, board);
+			return first && s.next() == 2;
+		});
+		check("superpairs remembers cards", () -> {
+			var s = new com.sbrat.feature.solver.Experiments.Superpairs();
+			s.reset();
+			var stacks = com.sbrat.feature.solver.ContainerSolver.Board.blank(54);
+			var board = com.sbrat.feature.solver.ContainerSolver.Board.of(stacks);
+			stacks.set(10, st("cyan_stained_glass", "Click any button!", 1, false));
+			stacks.set(16, st("cyan_stained_glass", "Click any button!", 1, false));
+			s.tick(board);
+			stacks.set(10, st("diamond", "Diamond", 1, false));
+			s.tick(board);
+			stacks.set(10, st("cyan_stained_glass", "Click any button!", 1, false));
+			stacks.set(16, st("diamond", "Diamond", 1, false));
+			s.tick(board);
+			stacks.set(16, st("cyan_stained_glass", "Click any button!", 1, false));
+			var o = new com.sbrat.feature.solver.ContainerSolver.Overlay();
+			s.draw(board, o);
+			return o.reveals.size() == 2 && o.marks.containsKey(10) && o.marks.containsKey(16);
+		});
+		check("terminal solvers", () -> {
+			var stacks = com.sbrat.feature.solver.ContainerSolver.Board.blank(45);
+			stacks.set(10, st("red_stained_glass_pane", " ", 3, false));
+			stacks.set(11, st("red_stained_glass_pane", " ", 1, false));
+			stacks.set(12, st("lime_stained_glass_pane", " ", 2, false));
+			var board = com.sbrat.feature.solver.ContainerSolver.Board.of(stacks);
+			var order = new com.sbrat.feature.solver.Terminals.Order();
+			var o = new com.sbrat.feature.solver.ContainerSolver.Overlay();
+			order.draw(board, o);
+			boolean orderOk = order.matches("Click in order!") && o.marks.containsKey(11) && !o.marks.containsKey(12);
+			var sw = new com.sbrat.feature.solver.Terminals.StartsWith();
+			boolean swMatch = sw.matches("What starts with: 'B'?");
+			var s2 = com.sbrat.feature.solver.ContainerSolver.Board.blank(45);
+			s2.set(10, st("bone", "Bone", 1, false));
+			s2.set(11, st("apple", "Apple", 1, false));
+			var o2 = new com.sbrat.feature.solver.ContainerSolver.Overlay();
+			sw.draw(com.sbrat.feature.solver.ContainerSolver.Board.of(s2), o2);
+			var s3 = com.sbrat.feature.solver.ContainerSolver.Board.blank(45);
+			s3.set(10, st("red_stained_glass_pane", " ", 1, false));
+			s3.set(11, st("red_stained_glass_pane", " ", 1, false));
+			s3.set(12, st("red_stained_glass_pane", " ", 1, false));
+			s3.set(13, st("orange_stained_glass_pane", " ", 1, false));
+			s3.set(14, st("blue_stained_glass_pane", " ", 1, false));
+			var clicks = com.sbrat.feature.solver.Terminals.SameColor.clicks(com.sbrat.feature.solver.ContainerSolver.Board.of(s3));
+			return orderOk && swMatch && o2.marks.containsKey(10) && !o2.marks.containsKey(11)
+					&& com.sbrat.feature.solver.Terminals.SelectColor.target("LIGHT BLUE").equals("light_blue")
+					&& com.sbrat.feature.solver.Terminals.SelectColor.target("SILVER").equals("light_gray")
+					&& clicks.get(13) == -1 && clicks.get(14) == 1 && !clicks.containsKey(10)
+					&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Select all the RED items!") instanceof com.sbrat.feature.solver.Terminals.SelectColor
+					&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Chronomatron (Supreme)") instanceof com.sbrat.feature.solver.Experiments.Chronomatron;
+		});
+		check("dungeon chest profit", () -> com.sbrat.feature.solver.DungeonChests.cost(java.util.List.of("Contents", " Wither Essence x20", "", "Cost", "250,000 Coins", "")) == 250_000
+				&& com.sbrat.feature.solver.DungeonChests.cost(java.util.List.of("Cost", "FREE")) == 0
+				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Catacombs - Floor VII") instanceof com.sbrat.feature.solver.DungeonChests.Croesus
+				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Master Mode Catacombs - Floor VII") instanceof com.sbrat.feature.solver.DungeonChests.Croesus
+				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Bedrock Chest") instanceof com.sbrat.feature.solver.DungeonChests.RewardChest);
+		check("trivia, weirdos, blaze", () -> {
+			var p = com.sbrat.feature.dungeon.Puzzles.class;
+			boolean trivia = com.sbrat.feature.dungeon.Puzzles.answersFor("What is the status of Livid?").equals(java.util.List.of("Master Necromancer"))
+					&& com.sbrat.feature.dungeon.Puzzles.feedTrivia("     What is the name of Rick's brother?").equals(java.util.List.of("Pat"))
+					&& com.sbrat.feature.dungeon.Puzzles.answersFor("What SkyBlock year is it?").getFirst().startsWith("Year ");
+			com.sbrat.feature.dungeon.Puzzles.feedTrivia("[STATUE] Oruo the Omniscient: Yikes");
+			boolean weirdos = com.sbrat.feature.dungeon.Puzzles.WEIRDO.matcher("[NPC] Baxter: My chest has the reward and I'm telling the truth!").matches()
+					&& com.sbrat.feature.dungeon.Puzzles.WEIRDO.matcher("[NPC] Hope: Both of them are telling the truth. Also, Ardis has the reward in their chest!").matches()
+					&& !com.sbrat.feature.dungeon.Puzzles.WEIRDO.matcher("[NPC] Baxter: The reward is in my chest!").matches();
+			boolean blaze = com.sbrat.feature.dungeon.Puzzles.blazeHealth("[Lv15] Blaze 3,200/3,200❤") == 3200
+					&& com.sbrat.feature.dungeon.Puzzles.blazeHealth("Zombie 100/100❤") == -1;
+			return p != null && trivia && weirdos && blaze;
+		});
+		check("creeper beams and tic tac toe", () -> {
+			var c = new net.minecraft.world.phys.Vec3(0.5, 75.75, 0.5);
+			var targets = java.util.List.of(new net.minecraft.core.BlockPos(5, 76, 0), new net.minecraft.core.BlockPos(-5, 75, 0),
+					new net.minecraft.core.BlockPos(0, 76, 6), new net.minecraft.core.BlockPos(0, 75, -5),
+					new net.minecraft.core.BlockPos(10, 80, 10), new net.minecraft.core.BlockPos(12, 80, 10));
+			var beams = com.sbrat.feature.dungeon.Puzzles.solveBeams(c, targets);
+			char[][] block = {{'X', 'X', 0}, {0, 'O', 0}, {0, 0, 0}};
+			int[] b = com.sbrat.feature.dungeon.Puzzles.bestMove(block);
+			char[][] win = {{'X', 'X', 0}, {'O', 'O', 0}, {0, 0, 'X'}};
+			int[] w = com.sbrat.feature.dungeon.Puzzles.bestMove(win);
+			return beams.size() == 2 && b != null && b[0] == 0 && b[1] == 2 && w != null && w[0] == 1 && w[1] == 2;
+		});
+		check("devices, livid, dwarven npcs", () -> {
+			var frames = new java.util.HashMap<Integer, Character>();
+			for (int row = 0; row < 5; row += 2) {
+				frames.put(row * 5, 'S');
+				for (int c = 1; c <= 3; c++) frames.put(row * 5 + c, 'A');
+				frames.put(row * 5 + 4, 'E');
+			}
+			String layout = com.sbrat.feature.dungeon.Devices.matchArrowLayout(frames);
+			var puzzler = com.sbrat.feature.mining.DwarvenNpcs.solvePuzzler("▲▲▲▲▲▶▶▶▶▶");
+			return layout != null && layout.startsWith("SRRRE")
+					&& com.sbrat.feature.dungeon.Devices.lividFor("red_wool").equals("Hockey Livid")
+					&& puzzler.equals(new net.minecraft.core.BlockPos(176, 195, 140))
+					&& "Red Wool".equals(com.sbrat.feature.mining.DwarvenNpcs.fetchurItem("[NPC] Fetchur: its red and soft"))
+					&& "Mithril".equals(com.sbrat.feature.mining.DwarvenNpcs.fetchurItem("[NPC] Fetchur: theyre expensive minerals"))
+					&& com.sbrat.feature.mining.DwarvenNpcs.fetchurItem("[NPC] Fetchur: hello") == null;
+		});
+		check("slayer quest tracking", () -> {
+			com.sbrat.feature.slayer.Slayers.readSidebar(java.util.List.of("Slayer Quest", "Revenant Horror IV", "(1,234/2,400) Combat XP"));
+			boolean quest = com.sbrat.feature.slayer.Slayers.boss().equals("Revenant Horror") && com.sbrat.feature.slayer.Slayers.tier() == 4
+					&& !com.sbrat.feature.slayer.Slayers.bossAlive();
+			com.sbrat.feature.slayer.Slayers.readSidebar(java.util.List.of("Slayer Quest", "Revenant Horror IV", "Slay the boss!"));
+			boolean alive = com.sbrat.feature.slayer.Slayers.bossAlive();
+			com.sbrat.feature.slayer.Slayers.onChat("NICE! SLAYER BOSS SLAIN!");
+			com.sbrat.feature.slayer.Slayers.readSidebar(java.util.List.of());
+			return quest && alive && !com.sbrat.feature.slayer.Slayers.bossAlive()
+					&& com.sbrat.feature.slayer.Slayers.xpFor("Revenant Horror", 4) == 500
+					&& com.sbrat.feature.slayer.Slayers.xpFor("Riftstalker Bloodfiend", 3) == 60
+					&& com.sbrat.feature.slayer.Slayers.MINIBOSS.matcher("SLAYER MINI-BOSS Revenant Champion has spawned!").find();
+		});
+		check("fishing: creatures, trophies, catches", () -> {
+			var jawbus = com.sbrat.feature.fishing.Fishing.creatureFor("You have angered a legendary creature... Lord Jawbus has arrived.");
+			var got = com.sbrat.feature.fishing.Fishing.gained(java.util.Map.of("Raw Fish", 3), java.util.Map.of("Raw Fish", 5, "Sponge", 1));
+			var ordered = new java.util.LinkedHashMap<String, Integer>();
+			ordered.put("Raw Fish", 2);
+			ordered.put("Sponge", 1);
+			String line = com.sbrat.feature.fishing.Fishing.catchLine(ordered).getString();
+			return jawbus != null && jawbus.name().equals("Lord Jawbus") && jawbus.rarity() == 5
+					&& com.sbrat.feature.fishing.Fishing.creatureFor("[NPC] Bob: hi") == null
+					&& com.sbrat.feature.fishing.Fishing.TROPHY.matcher("TROPHY FISH! You caught a Sulphur Skitter BRONZE.").matches()
+					&& got.equals(java.util.Map.of("Raw Fish", 2, "Sponge", 1))
+					&& line.equals("You caught 2× Raw Fish, 1× Sponge");
+		});
+		check("garden pests and visitors, foraging", () -> {
+			var m1 = com.sbrat.feature.farming.Garden.PEST_SPAWN.matcher("GROSS! A Pest has appeared in Plot - 4!");
+			var m2 = com.sbrat.feature.farming.Garden.PEST_SPAWN.matcher("EWW! 2 Pests have spawned in Plot - 12!");
+			boolean pests = m1.find() && m1.group(2).equals("4") && m2.find() && "2".equals(m2.group(1)) && m2.group(2).equals("12");
+			var lines = com.sbrat.feature.farming.Garden.visitorLines(java.util.List.of("Items Required:", " Unknown Thing x2", "", "Rewards:", " +12 Copper", " +1.5k Farming XP"));
+			boolean visitor = lines.stream().anyMatch(l -> l.getString().startsWith("Copper: 12"));
+			int before = com.sbrat.feature.foraging.Foraging.trees();
+			com.sbrat.feature.foraging.Foraging.onChat("TIMBER! You felled the entire Fig Tree!");
+			return pests && visitor && com.sbrat.feature.foraging.Foraging.trees() == before + 1;
+		});
+		check("keys: R opens settings, P skips social menu", () -> {
+			var mc = Minecraft.getInstance();
+			boolean rDefault = com.sbrat.core.Keybinds.openConfig.getDefaultKey().getValue() == org.lwjgl.glfw.GLFW.GLFW_KEY_R;
+			var social = mc.options.keySocialInteractions;
+			if (!social.same(com.sbrat.core.Keybinds.partyPanel)) return rDefault;
+			while (social.consumeClick()) { }
+			while (com.sbrat.core.Keybinds.partyPanel.consumeClick()) { }
+			net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey(social.saveString()));
+			com.sbrat.core.Keybinds.suppressSocialMenu(mc);
+			boolean socialDropped = !social.consumeClick();
+			boolean partyKept = com.sbrat.core.Keybinds.partyPanel.consumeClick();
+			return rDefault && socialDropped && partyKept;
 		});
 		check("HUD boxes stay put when they resize", () -> {
 			// right side: the right edge stays at 390 whatever the width

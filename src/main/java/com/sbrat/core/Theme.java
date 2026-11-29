@@ -22,7 +22,8 @@ public final class Theme {
 	public static final int ROW = 0xFF1A1A24;
 	public static final int ROW_HOVER = 0xFF242433;
 	public static final int LINE = 0x22FFFFFF;
-	public static final int HUD_BG = 0x9A0D0D14;
+	public static final int HUD_BG = 0xB80C0C14;
+	public static final int HUD_HEADER = 0x40000000 | (ACCENT & 0x00FFFFFF);
 
 	/** A filled box with 1px-rounded corners. */
 	public static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
@@ -43,10 +44,41 @@ public final class Theme {
 		g.fill(x + w - 1, y + 1, x + w, y + h - 1, color);
 	}
 
-	/** HUD box: dark translucent panel with a thin accent line on the left. */
+	/**
+	 * HUD box: a dark panel with a soft accent border, a bright purple-to-teal bar down the left and a glow
+	 * line along the top, so boxes stand out against any background.
+	 */
 	public static void hudBox(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+		panel(g, x - 1, y - 1, w + 2, h + 2, 0x50000000);
 		panel(g, x, y, w, h, HUD_BG);
-		g.fill(x, y + 2, x + 1, y + h - 2, (ACCENT & 0x00FFFFFF) | 0xCC000000);
+		outline(g, x, y, w, h, withAlpha(ACCENT, 0x55));
+		vgrad(g, x, y + 1, 2, h - 2, ACCENT, TEAL);
+		hgrad(g, x + 2, y, w - 3, 1, withAlpha(ACCENT, 0xDD), withAlpha(TEAL, 0x00));
+	}
+
+	/** A tinted band behind a HUD box's title line. */
+	public static void hudHeader(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+		hgrad(g, x + 2, y + 1, w - 3, h, HUD_HEADER, withAlpha(ACCENT, 0x00));
+	}
+
+	/** Left-to-right gradient (drawn in thin strips). */
+	public static void hgrad(GuiGraphicsExtractor g, int x, int y, int w, int h, int from, int to) {
+		if (w <= 0 || h <= 0) return;
+		int step = Math.max(1, w / 24);
+		for (int i = 0; i < w; i += step) {
+			int end = Math.min(w, i + step);
+			g.fill(x + i, y, x + end, y + h, mix(from, to, w <= 1 ? 0 : (float) i / (w - 1)));
+		}
+	}
+
+	/** Top-to-bottom gradient. */
+	public static void vgrad(GuiGraphicsExtractor g, int x, int y, int w, int h, int from, int to) {
+		if (w <= 0 || h <= 0) return;
+		int step = Math.max(1, h / 24);
+		for (int i = 0; i < h; i += step) {
+			int end = Math.min(h, i + step);
+			g.fill(x, y + i, x + w, y + end, mix(from, to, h <= 1 ? 0 : (float) i / (h - 1)));
+		}
 	}
 
 	public static int withAlpha(int color, int alpha) {

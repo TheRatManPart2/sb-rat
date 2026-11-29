@@ -158,6 +158,25 @@ public final class Waypoints {
 		return (float) (PER_BLOCK * size * d);
 	}
 
+	/** A line between two points, always on top (puzzle beams, "next" arrows). */
+	public static void line(Vec3 a, Vec3 b, int rgb, float width) {
+		Gizmos.line(a, b, 0xFF000000 | rgb, width).setAlwaysOnTop();
+	}
+
+	/** A filled and outlined box (a solver's answer). */
+	public static void solid(AABB box, int rgb, boolean throughWalls) {
+		var g = Gizmos.cuboid(box, GizmoStyle.strokeAndFill(0xFF000000 | rgb, 3.0f, 0x60000000 | rgb));
+		if (throughWalls) g.setAlwaysOnTop();
+	}
+
+	/** A text label at a point, without the distance (a number on a puzzle piece, a boss name). */
+	public static void text(Minecraft mc, String text, Vec3 at, int rgb) {
+		if (mc.player == null) return;
+		float scale = labelScale(mc.player.position().distanceTo(at), SkyToolsConfig.get().misc.waypointTextScale);
+		Gizmos.billboardText(text, new Vec3(at.x, labelAnchorY(at.y, scale) - 0.25, at.z),
+				TextGizmo.Style.forColorAndCentered(0xFF000000 | rgb).withScale(scale)).setAlwaysOnTop();
+	}
+
 	/** Outline box around an entity-sized area (used for marked players). */
 	public static void outline(AABB box, int rgb) {
 		outline(box, rgb, true);

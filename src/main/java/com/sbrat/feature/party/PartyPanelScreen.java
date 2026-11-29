@@ -92,11 +92,13 @@ public final class PartyPanelScreen extends Screen {
 		}
 		pills.clear();
 
-		Theme.panel(g, x0 - 1, y0 - 1, w + 2, h + 2, 0x60000000);
+		Theme.panel(g, x0 - 3, y0 - 3, w + 6, h + 6, 0x30000000);
+		Theme.panel(g, x0 - 1, y0 - 1, w + 2, h + 2, Theme.withAlpha(Theme.ACCENT, 0x40));
 		Theme.panel(g, x0, y0, w, h, Theme.BG);
-		Theme.outline(g, x0, y0, w, h, 0x26FFFFFF);
-		g.fill(x0 + 1, y0, x0 + w - 1, y0 + 1, Theme.withAlpha(Theme.ACCENT, 0xAA));
-		g.fill(x0, y0 + HEADER - 1, x0 + w, y0 + HEADER, Theme.LINE);
+		Theme.hgrad(g, x0 + 1, y0 + 1, w - 2, HEADER - 2, 0xFF1C1530, 0xFF111118);
+		Theme.hgrad(g, x0 + 1, y0, w - 2, 2, Theme.ACCENT, Theme.TEAL);
+		Theme.outline(g, x0, y0, w, h, Theme.withAlpha(Theme.ACCENT, 0x66));
+		g.fill(x0, y0 + HEADER - 1, x0 + w, y0 + HEADER, Theme.withAlpha(Theme.ACCENT, 0x55));
 
 		List<Party.Member> members = Party.members();
 		boolean leader = iAmLeader();

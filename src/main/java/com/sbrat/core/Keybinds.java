@@ -24,7 +24,7 @@ public final class Keybinds {
 
 	public static void register() {
 		openConfig = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.sbrat.config", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
+				"key.sbrat.config", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY));
 		openHudEditor = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.sbrat.hud", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
 		wikiLookup = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -33,5 +33,36 @@ public final class Keybinds {
 				"key.sbrat.price", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
 		partyPanel = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.sbrat.party", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_P, CATEGORY));
+	}
+
+	/**
+	 * Settings moved to R in 0.8.0. Saved controls keep the old (unbound) key, so once, if it's still
+	 * unbound, set it to R. A key you picked yourself is never changed.
+	 */
+	private static void defaultSettingsKey(net.minecraft.client.Minecraft mc) {
+		var misc = com.sbrat.config.SkyToolsConfig.get().misc;
+		if (misc.settingsKeyDefaulted || openConfig == null || mc.options == null) return;
+		misc.settingsKeyDefaulted = true;
+		if (openConfig.isUnbound()) {
+			openConfig.setKey(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_R));
+			KeyMapping.resetMapping();
+			mc.options.save();
+		}
+		com.sbrat.config.SkyToolsConfig.save();
+	}
+
+	/**
+	 * Minecraft's Social Interactions screen is on P too. Runs at the start of each tick, before Minecraft
+	 * handles its keys: while both share a key, the vanilla screen's press is dropped, so P only opens the
+	 * party panel. Rebind either key and both work again.
+	 */
+	public static void suppressSocialMenu(net.minecraft.client.Minecraft mc) {
+		defaultSettingsKey(mc);
+		if (partyPanel == null || mc.options == null || !com.sbrat.config.SkyToolsConfig.get().chat.replaceSocialMenu) return;
+		KeyMapping social = mc.options.keySocialInteractions;
+		if (social == null || partyPanel.isUnbound() || !social.same(partyPanel)) return;
+		while (social.consumeClick()) {
+			// dropped: the party panel opens instead
+		}
 	}
 }

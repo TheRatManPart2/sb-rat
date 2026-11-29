@@ -122,6 +122,8 @@ public final class Commands {
 				.then(literal("party").executes(c -> ok(() -> openLater(com.sbrat.feature.party.PartyPanelScreen::new))))
 				.then(literal("souls")
 						.executes(c -> ok(com.sbrat.feature.misc.FairySouls::summary))
+						.then(literal("on").executes(c -> ok(() -> com.sbrat.feature.misc.FairySouls.setEnabled(true))))
+						.then(literal("off").executes(c -> ok(() -> com.sbrat.feature.misc.FairySouls.setEnabled(false))))
 						.then(literal("markall").executes(c -> ok(com.sbrat.feature.misc.FairySouls::markAll)))
 						.then(literal("reset").executes(c -> ok(com.sbrat.feature.misc.FairySouls::reset))))
 				.then(literal("waypoint")
@@ -192,7 +194,7 @@ public final class Commands {
 				"/sbr (or /sbrat) - settings",
 				"/sbr hud - move & resize HUD boxes", "/sbr party - party panel (or press P)",
 				"/sbr waypoints - chat & saved waypoints", "/sbr waypoint add|remove|clear|list",
-				"/sbr souls [markall|reset] - fairy souls on this island",
+				"/sbr souls [on|off|markall|reset] - fairy soul finder on this island",
 				"/sbr price <item> · /sbr bzflips [count]",
 				"/sbr mayor · /sbr calendar · /sbr sendcoords [party]",
 				"/sbr update · /sbr refresh · /sbr reload · /sbr debug",

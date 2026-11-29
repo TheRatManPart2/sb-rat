@@ -2,6 +2,60 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.8.0
+
+### New
+- **Solvers.** They only highlight and show answers; you still click everything yourself.
+  - **Experimentation table:**
+    - **Chronomatron:** remembers the color chain and highlights the next color.
+    - **Ultrasequencer:** remembers every number, shows them again once they're hidden, and
+      highlights the next one.
+    - **Superpairs:** every card you've flipped is shown again once it's turned back over. Known
+      pairs are yellow, and the partner of the card that's up is green.
+  - **Dungeon puzzles:**
+    - **Three Weirdos:** the reward chest is outlined and the right NPC's line turns green.
+    - **Trivia:** the right answer is green and the wrong ones are crossed out.
+    - **Blaze:** the next blaze is shown, with a line to the one after.
+    - **Creeper Beams:** lantern pairs, each pair in its own color.
+    - **Tic Tac Toe:** your best move is highlighted.
+  - **Floor 7 terminals:** click in order, starts with, select color, correct panes, same color
+    (clicks per pane: + is left, − is right) and melody.
+  - **Floor 7 devices:** Simon Says (the next buttons), Lights On (levers to flip) and Arrow Align
+    (clicks per frame).
+  - **Dungeon chest profit** in Croesus and in end-of-run chests. It shows what each chest is worth
+    after its cost; the best is outlined green and a second one yellow when it's worth more than the key.
+  - **Dwarven Mines:** Puzzler (highlights the right block) and Fetchur (shows the item he wants).
+- **Dungeons:** blood room alerts (all mobs spawned / blood done) and a Livid finder for F5/M5.
+- **Slayer:**
+  - A HUD with your quest, progress, kills, average and best kill time, bosses and XP per hour, and
+    XP to the next level.
+  - Boss spawn and miniboss alerts, an outline on your own boss, and the kill time in chat.
+  - Boss mechanics: Voidgloom beacons, Inferno attunement, and Bloodfiend twinclaws, mania and stake.
+- **Fishing:**
+  - Alerts for rare sea creatures; you pick the lowest rarity, Legendary by default.
+  - A double hook alert.
+  - After each catch, **"You caught 2× Raw Salmon"** in the item's rarity color.
+  - A tracker HUD: sea creatures caught and per hour, time and catches since each rare one, and
+    trophy fish by tier.
+- **Farming (Garden):**
+  - A HUD with blocks per second, crops per minute from your tool's counter, pests and visitors.
+  - Pest outlines and pest spawn alerts.
+  - A visitor's request cost and coins per copper, on the Accept Offer button.
+- **Foraging:** a HUD with trees felled, trees per hour, the last tree and your last sweep.
+- **R** opens SB-Rat's settings (rebind it in Controls).
+- **Chat channel stays right:** every time you join, SB-Rat checks you're back in the channel you last
+  used (e.g. guild), and the channel buttons show the real one.
+- **P only opens the party panel:** Minecraft's Social Interactions screen no longer opens on the same key.
+- `/sbr souls on` / `/sbr souls off`.
+- New **Solvers** and **Skills** settings pages.
+
+### Changed
+- **Bolder look:**
+  - HUD boxes have a purple-to-teal accent bar, a soft glowing border and a tinted title band.
+  - The settings window has a gradient header, a bigger logo, bolder categories and headings.
+- The fairy soul finder is now **off by default** (turn it on in Settings › Islands or with
+  `/sbr souls on`).
+
 ## 0.7.0
 
 ### New

@@ -42,7 +42,12 @@ public final class SettingsScreen extends Screen {
 	private static final int ROW = 18;
 	private static final int SECTION = 18;
 	private static final int PAD = 10;
-	private static final int CAT_H = 19;
+	private static final int CAT_H_MAX = 19;
+
+	/** Category row height: shrinks a little on small screens so every category fits. */
+	private int catH() {
+		return Math.max(13, Math.min(CAT_H_MAX, (h - HEADER - 6 - 26) / Math.max(1, categories.size())));
+	}
 
 	private enum Kind { TITLE, SECTION, SETTING, EMPTY }
 
@@ -181,7 +186,7 @@ public final class SettingsScreen extends Screen {
 				}
 			}
 			out.add(new Row(Kind.TITLE, null, "Search",
-					found == 0 ? "Nothing matches \"" + search.getValue().trim() + "\"." : found + (found == 1 ? " match" : " matches"), y, 30));
+					found == 0 ? "Nothing matches \"" + search.getValue().trim() + "\"." : found + (found == 1 ? " match" : " matches"), y, 32));
 			out.addAll(results);
 			y = ry;
 		}
@@ -194,7 +199,7 @@ public final class SettingsScreen extends Screen {
 	}
 
 	private int titleHeight(String subtitle) {
-		return 18 + Math.max(1, font.split(Component.literal(subtitle), rowW()).size()) * 10 + 2;
+		return 20 + Math.max(1, font.split(Component.literal(subtitle), rowW()).size()) * 10 + 2;
 	}
 
 	/** Cuts text to a width, ending with "…" when it had to cut. */
@@ -223,14 +228,17 @@ public final class SettingsScreen extends Screen {
 		targetScroll = Math.max(0, Math.min(maxScroll(), targetScroll));
 
 		// window
-		Theme.panel(g, x0 - 1, y0 - 1, w + 2, h + 2, 0x60000000);
+		Theme.panel(g, x0 - 3, y0 - 3, w + 6, h + 6, 0x30000000);
+		Theme.panel(g, x0 - 1, y0 - 1, w + 2, h + 2, Theme.withAlpha(Theme.ACCENT, 0x40));
 		Theme.panel(g, x0, y0, w, h, Theme.BG);
+		// header: purple glow fading to the right, over a gradient accent bar
+		Theme.hgrad(g, x0 + 1, y0 + 1, w - 2, HEADER - 2, 0xFF1C1530, 0xFF111118);
+		Theme.hgrad(g, x0 + 1, y0, w - 2, 2, Theme.ACCENT, Theme.TEAL);
 		g.fill(x0, y0 + HEADER, x0 + SIDEBAR, y0 + h - 1, Theme.BG_SIDE);
-		g.fill(x0, y0 + HEADER - 1, x0 + w, y0 + HEADER, Theme.LINE);
+		g.fill(x0, y0 + HEADER - 1, x0 + w, y0 + HEADER, Theme.withAlpha(Theme.ACCENT, 0x55));
 		g.fill(x0 + SIDEBAR, y0 + HEADER, x0 + SIDEBAR + 1, y0 + h - 1, Theme.LINE);
 		g.fill(x0 + SIDEBAR + 1, y0 + h - FOOTER, x0 + w - 1, y0 + h - FOOTER + 1, Theme.LINE);
-		Theme.outline(g, x0, y0, w, h, 0x26FFFFFF);
-		g.fill(x0 + 1, y0, x0 + w - 1, y0 + 1, Theme.withAlpha(Theme.ACCENT, 0xAA));
+		Theme.outline(g, x0, y0, w, h, Theme.withAlpha(Theme.ACCENT, 0x66));
 
 		drawHeader(g, mx, my);
 		drawSidebar(g, mx, my);
@@ -241,10 +249,15 @@ public final class SettingsScreen extends Screen {
 	}
 
 	private void drawHeader(GuiGraphicsExtractor g, int mx, int my) {
-		int ty = y0 + 9;
-		g.text(font, Component.literal("SB").withStyle(s -> s.withColor(Theme.ACCENT & 0xFFFFFF).withBold(true))
-				.append(Component.literal("-Rat").withStyle(s -> s.withColor(0xFFFFFF).withBold(true))), x0 + 10, ty, 0xFFFFFFFF, false);
-		g.text(font, "Settings", x0 + 10 + font.width("SB-Rat") + 8, ty, Theme.MUTED, false);
+		int ty = y0 + 8;
+		Component logo = Component.literal("SB").withStyle(s -> s.withColor(Theme.ACCENT & 0xFFFFFF).withBold(true))
+				.append(Component.literal("-Rat").withStyle(s -> s.withColor(0xFFFFFF).withBold(true)));
+		g.pose().pushMatrix();
+		g.pose().translate(x0 + 10, ty - 1);
+		g.pose().scale(1.25f, 1.25f);
+		g.text(font, logo, 0, 0, 0xFFFFFFFF, true);
+		g.pose().popMatrix();
+		g.text(font, "Settings", x0 + 10 + (int) (font.width(logo) * 1.25f) + 8, ty + 1, Theme.MUTED, true);
 
 		int[] sr = searchRect();
 		boolean focused = search.isFocused();
@@ -263,19 +276,22 @@ public final class SettingsScreen extends Screen {
 		int y = y0 + HEADER + 6;
 		for (int i = 0; i < categories.size(); i++) {
 			Category c = categories.get(i);
-			int[] r = {x0 + 5, y, SIDEBAR - 10, CAT_H - 2};
+			int[] r = {x0 + 5, y, SIDEBAR - 10, catH() - 2};
 			boolean sel = i == category && !searching;
 			boolean hov = in(r, mx, my);
 			if (sel) {
 				Theme.panel(g, r[0], r[1], r[2], r[3], Theme.ROW);
-				g.fill(r[0], r[1] + 3, r[0] + 2, r[1] + r[3] - 3, Theme.ACCENT);
+				Theme.hgrad(g, r[0] + 1, r[1] + 1, r[2] - 2, r[3] - 2, Theme.withAlpha(Theme.ACCENT, 0x55), Theme.withAlpha(Theme.ACCENT, 0x08));
+				Theme.vgrad(g, r[0], r[1] + 2, 3, r[3] - 4, Theme.ACCENT, Theme.TEAL);
 			} else if (hov) {
 				Theme.panel(g, r[0], r[1], r[2], r[3], 0xFF16161F);
 			}
-			int color = sel ? Theme.TEXT : hov ? 0xFFD0D0DC : Theme.MUTED;
-			g.text(font, c.icon(), r[0] + 8, r[1] + 5, sel ? Theme.ACCENT : color, false);
-			g.text(font, c.name(), r[0] + 22, r[1] + 5, color, false);
-			y += CAT_H;
+			int color = sel ? 0xFFFFFFFF : hov ? 0xFFD0D0DC : Theme.MUTED;
+			int ty = r[1] + Math.max(1, (r[3] - 8) / 2 + 1);
+			g.text(font, c.icon(), r[0] + 8, ty, sel ? Theme.TEAL : color, sel);
+			g.text(font, sel ? Component.literal(c.name()).withStyle(s -> s.withBold(true)) : Component.literal(c.name()),
+					r[0] + 22, ty, color, sel);
+			y += catH();
 		}
 		int by = y0 + h - 22;
 		g.text(font, "v" + version, x0 + 10, by, Theme.FAINT, false);
@@ -297,9 +313,10 @@ public final class SettingsScreen extends Screen {
 					g.pose().pushMatrix();
 					g.pose().translate(rx, ry + 2);
 					g.pose().scale(1.5f, 1.5f);
-					g.text(font, r.title(), 0, 0, Theme.TEXT, false);
+					g.text(font, Component.literal(r.title()).withStyle(s -> s.withBold(true)), 0, 0, 0xFFFFFFFF, true);
 					g.pose().popMatrix();
-					int sy = ry + 18;
+					Theme.hgrad(g, rx, ry + 15, Math.min(rw, 120), 2, Theme.ACCENT, Theme.withAlpha(Theme.TEAL, 0));
+					int sy = ry + 20;
 					for (FormattedCharSequence line : font.split(Component.literal(r.subtitle()), rw)) {
 						g.text(font, line, rx, sy, Theme.MUTED, false);
 						sy += 10;
@@ -307,14 +324,16 @@ public final class SettingsScreen extends Screen {
 				}
 				case SECTION -> {
 					String t = r.title().toUpperCase(Locale.ROOT);
-					g.text(font, t, rx, ry + 6, Theme.ACCENT, false);
-					int after = rx + font.width(t) + 6;
+					Component tc = Component.literal(t).withStyle(s -> s.withBold(true));
+					g.fill(rx - 5, ry + 4, rx - 3, ry + 13, Theme.TEAL);
+					g.text(font, tc, rx, ry + 5, 0xFFB7A6FF, true);
+					int after = rx + font.width(tc) + 6;
 					if (!r.subtitle().isEmpty()) {
 						String d = fit(r.subtitle(), Math.max(0, rx + rw - after - 10));
 						g.text(font, d, after, ry + 6, Theme.FAINT, false);
 						after += font.width(d) + 6;
 					}
-					if (after < rx + rw) g.fill(after, ry + 10, rx + rw, ry + 11, Theme.LINE);
+					if (after < rx + rw) Theme.hgrad(g, after, ry + 9, rx + rw - after, 1, Theme.withAlpha(Theme.ACCENT, 0x88), Theme.withAlpha(Theme.ACCENT, 0x10));
 				}
 				case SETTING -> {
 					boolean hov = mouseIn && my >= ry && my < ry + r.height();
@@ -464,7 +483,7 @@ public final class SettingsScreen extends Screen {
 		// sidebar
 		int y = y0 + HEADER + 6;
 		for (int i = 0; i < categories.size(); i++) {
-			if (button == 0 && in(new int[]{x0 + 5, y, SIDEBAR - 10, CAT_H - 2}, mx, my)) {
+			if (button == 0 && in(new int[]{x0 + 5, y, SIDEBAR - 10, catH() - 2}, mx, my)) {
 				category = i;
 				lastCategory = i;
 				search.setValue("");
@@ -473,7 +492,7 @@ public final class SettingsScreen extends Screen {
 				click();
 				return true;
 			}
-			y += CAT_H;
+			y += catH();
 		}
 		// rows
 		Row r = rowAt(mx, my);

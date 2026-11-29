@@ -1,0 +1,343 @@
+package com.sbrat.feature.slayer;
+
+import com.sbrat.config.SkyToolsConfig;
+import com.sbrat.core.ChatBus;
+import com.sbrat.core.HudManager;
+import com.sbrat.core.HudWidget;
+import com.sbrat.core.Notify;
+import com.sbrat.core.Waypoints;
+import com.sbrat.util.Numbers;
+import com.sbrat.util.SkyblockState;
+import com.sbrat.util.Text;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Slayer helpers: your quest and progress, boss spawn and miniboss alerts, an outline on your own boss,
+ * kill times, bosses and XP per hour, and boss mechanics (Voidgloom beacons, Inferno attunement,
+ * Bloodfiend twinclaws / stake).
+ */
+public final class Slayers extends HudWidget {
+	public static final Pattern QUEST = Pattern.compile("\\b(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster"
+			+ "|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend|Bloodfiend)(?:\\s+(V|IV|III|II|I))?\\b");
+	public static final Pattern PROGRESS = Pattern.compile("\\(?([\\d,.]+[kKmM]?)/([\\d,.]+[kKmM]?)\\)? (?:Combat XP|Kills)");
+	public static final Pattern NEXT_LEVEL = Pattern.compile("(Wolf|Zombie|Spider|Enderman|Blaze|Vampire) Slayer LVL (\\d) - (?:Next LVL in ([\\d,]+) XP!|LVL MAXED OUT!)");
+	public static final Pattern MINIBOSS = Pattern.compile("^SLAYER MINI-BOSS (.+?) has spawned!");
+	private static final int[] XP = {5, 25, 100, 500, 1500};
+	private static final int[] VAMPIRE_XP = {10, 25, 60, 120, 150};
+
+	// quest state
+	private static String boss = "";
+	private static int tier;
+	private static String progress = "";
+	private static boolean bossAlive;
+	private static long questStartAt, spawnAt;
+	private static Entity bossEntity;
+	private static String mechanic = "";
+	private static int mechanicColor = 0xFFFFFF;
+	private static final List<BlockPos> beacons = new ArrayList<>();
+	private static long lastTwinclaws;
+
+	// session
+	private static int kills;
+	private static long sessionStart;
+	private static long totalKillMs, bestKillMs;
+	private static double xpGained;
+	private static int xpToNext = -1;
+
+	public Slayers() {
+		super("slayer", "Slayer", 4, 175);
+	}
+
+	public static void init() {
+		HudManager.add(new Slayers());
+		ChatBus.onChat((message, plain) -> onChat(plain.trim()));
+	}
+
+	/** Tier XP for a boss. Public for the self-test. */
+	public static int xpFor(String bossName, int tier) {
+		if (tier < 1 || tier > 5) return 0;
+		return bossName.contains("Bloodfiend") ? VAMPIRE_XP[tier - 1] : XP[tier - 1];
+	}
+
+	public static void onChat(String plain) {
+		long now = System.currentTimeMillis();
+		SkyToolsConfig.Slayer c = SkyToolsConfig.get().slayer;
+		switch (plain) {
+			case "SLAYER QUEST STARTED!" -> {
+				questStartAt = now;
+				spawnAt = 0;
+				return;
+			}
+			case "Your Slayer Quest has been cancelled!", "SLAYER QUEST FAILED!" -> {
+				spawnAt = 0;
+				bossAlive = false;
+				bossEntity = null;
+				return;
+			}
+			case "NICE! SLAYER BOSS SLAIN!", "SLAYER QUEST COMPLETE!" -> {
+				if (spawnAt > 0) {
+					long took = now - spawnAt;
+					if (sessionStart == 0) sessionStart = questStartAt > 0 ? questStartAt : spawnAt;
+					kills++;
+					totalKillMs += took;
+					if (bestKillMs == 0 || took < bestKillMs) bestKillMs = took;
+					xpGained += xpFor(boss, tier);
+					if (xpToNext > 0) xpToNext = Math.max(0, xpToNext - xpFor(boss, tier));
+					if (c.killTime) {
+						String total = questStartAt > 0 ? "  (quest " + secs(now - questStartAt) + ")" : "";
+						Notify.chat(Component.literal("Boss killed in ").withStyle(ChatFormatting.GRAY)
+								.append(Component.literal(secs(took)).withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD))
+								.append(Component.literal(total).withStyle(ChatFormatting.DARK_GRAY)));
+					}
+				}
+				spawnAt = 0;
+				bossAlive = false;
+				bossEntity = null;
+				return;
+			}
+			default -> { }
+		}
+		Matcher m = MINIBOSS.matcher(plain);
+		if (m.find() && c.minibossAlert) {
+			Notify.title(Component.literal("Miniboss!").withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
+					Component.literal(m.group(1)).withStyle(ChatFormatting.GOLD), 25);
+			Notify.ping();
+			return;
+		}
+		Matcher n = NEXT_LEVEL.matcher(plain);
+		if (n.find()) xpToNext = n.group(3) == null ? 0 : (int) Numbers.parse(n.group(3));
+	}
+
+	public static void tick(Minecraft mc) {
+		if (mc.player == null || mc.level == null || !SkyblockState.inSkyblock()) return;
+		readSidebar(SkyblockState.sidebar());
+		if (!bossAlive) {
+			mechanic = "";
+			beacons.clear();
+			return;
+		}
+		if (bossEntity == null || !bossEntity.isAlive() || bossEntity.isRemoved()) bossEntity = findBoss(mc);
+		if (bossEntity != null && SkyToolsConfig.get().slayer.bossMechanics) tickMechanics(mc);
+	}
+
+	/** Reads the quest, progress and "Slay the boss!" from the sidebar lines. Public for the self-test. */
+	public static void readSidebar(List<String> lines) {
+		String foundBoss = "";
+		int foundTier = 0;
+		String foundProgress = "";
+		boolean slay = false;
+		boolean inQuest = false;
+		for (String raw : lines) {
+			String line = raw.trim();
+			if (line.equals("Slayer Quest")) { inQuest = true; continue; }
+			Matcher q = QUEST.matcher(line);
+			if (q.find() && (inQuest || line.startsWith(q.group(1)))) {
+				foundBoss = q.group(1);
+				foundTier = q.group(2) == null ? 0 : Numbers.roman(q.group(2));
+				continue;
+			}
+			if (!foundBoss.isEmpty()) {
+				Matcher p = PROGRESS.matcher(line);
+				if (p.find()) foundProgress = p.group(1) + "/" + p.group(2);
+				if (line.equals("Slay the boss!")) slay = true;
+				if (line.equals("Boss slain!")) foundProgress = "slain";
+			}
+		}
+		boss = foundBoss;
+		tier = foundTier;
+		progress = foundProgress;
+		if (slay && !bossAlive) {
+			bossAlive = true;
+			spawnAt = System.currentTimeMillis();
+			bossEntity = null;
+			if (SkyToolsConfig.get().slayer.spawnAlert) {
+				Notify.title(Component.literal("BOSS SPAWNED").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
+						Component.literal(boss).withStyle(ChatFormatting.RED), 30);
+				Notify.ping();
+			}
+		} else if (!slay && bossAlive && !foundBoss.isEmpty() && !foundProgress.equals("slain")) {
+			bossAlive = false; // left the quest area or the boss despawned
+		}
+	}
+
+	public static boolean bossAlive() { return bossAlive; }
+
+	public static String boss() { return boss; }
+
+	public static int tier() { return tier; }
+
+	/** The boss under your "Spawned by: <you>" tag. */
+	private static Entity findBoss(Minecraft mc) {
+		String me = mc.player.getName().getString();
+		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(40), ArmorStand::hasCustomName)) {
+			String n = Text.strip(tag.getCustomName());
+			if (!n.startsWith("Spawned by: ") || !n.substring(12).trim().equals(me)) continue;
+			Entity best = null;
+			double bestD = Double.MAX_VALUE;
+			AABB around = new AABB(tag.getX() - 1.5, tag.getY() - 4, tag.getZ() - 1.5, tag.getX() + 1.5, tag.getY() + 0.5, tag.getZ() + 1.5);
+			for (Entity e : mc.level.getEntities(tag, around, e -> e instanceof LivingEntity && !(e instanceof ArmorStand) && e != mc.player)) {
+				double d = e.distanceToSqr(tag);
+				if (d < bestD) {
+					bestD = d;
+					best = e;
+				}
+			}
+			if (best != null) return best;
+		}
+		return null;
+	}
+
+	private static void tickMechanics(Minecraft mc) {
+		mechanic = "";
+		AABB near = bossEntity.getBoundingBox().inflate(2, 3, 2);
+		for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, near, ArmorStand::hasCustomName)) {
+			String n = Text.strip(s.getCustomName());
+			for (String a : new String[]{"ASHEN", "SPIRIT", "CRYSTAL", "AURIC"}) {
+				if (n.contains(a)) {
+					mechanic = "Attunement: " + a;
+					mechanicColor = switch (a) {
+						case "ASHEN" -> 0xAAAAAA;
+						case "SPIRIT" -> 0xFFFFFF;
+						case "CRYSTAL" -> 0x55FFFF;
+						default -> 0xFFFF55;
+					};
+				}
+			}
+			if (n.contains("TWINCLAWS") && System.currentTimeMillis() - lastTwinclaws > 3000) {
+				lastTwinclaws = System.currentTimeMillis();
+				Notify.title(Component.literal("TWINCLAWS").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), null, 20);
+				Notify.ping();
+			}
+			if (n.contains("MANIA")) {
+				mechanic = "MANIA";
+				mechanicColor = 0xFF55FF;
+			}
+		}
+		if (bossEntity.hasCustomName() && Text.strip(bossEntity.getCustomName()).contains("҉") || nameTagContains(mc, "҉")) {
+			mechanic = "STAKE IT NOW";
+			mechanicColor = 0xFF5555;
+		}
+		if (boss.equals("Voidgloom Seraph") && mc.player.tickCount % 5 == 0) {
+			beacons.clear();
+			BlockPos c = bossEntity.blockPosition();
+			for (BlockPos p : BlockPos.betweenClosed(c.offset(-12, -4, -12), c.offset(12, 6, 12))) {
+				if (mc.level.getBlockState(p).is(Blocks.BEACON)) beacons.add(p.immutable());
+			}
+			if (!beacons.isEmpty()) {
+				mechanic = "BEACON — break it!";
+				mechanicColor = 0xFF5555;
+			}
+		}
+	}
+
+	private static boolean nameTagContains(Minecraft mc, String what) {
+		AABB above = bossEntity.getBoundingBox().inflate(1, 3, 1);
+		for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, above, ArmorStand::hasCustomName)) {
+			String n = Text.strip(s.getCustomName());
+			if (n.contains(what) && (n.contains("Bloodfiend") || n.contains("❤"))) return true;
+		}
+		return false;
+	}
+
+	public static void render(Minecraft mc) {
+		if (!bossAlive || bossEntity == null || !SkyToolsConfig.get().slayer.highlightBoss) return;
+		Waypoints.outline(Waypoints.lerpedBox(bossEntity).inflate(0.1), 0xFF3355, true);
+		for (BlockPos b : beacons) {
+			Waypoints.solid(new AABB(b), 0xFF5555, true);
+			Waypoints.text(mc, "BEACON", Vec3.atCenterOf(b).add(0, 0.8, 0), 0xFF5555);
+		}
+	}
+
+	private static String secs(long ms) {
+		return String.format(Locale.ROOT, "%.1fs", ms / 1000.0);
+	}
+
+	// ---------------------------------------------------------------- HUD
+
+	@Override
+	public boolean enabled() {
+		return SkyToolsConfig.get().slayer.hud;
+	}
+
+	@Override
+	public boolean visible() {
+		return SkyblockState.inSkyblock() && (!boss.isEmpty() || kills > 0);
+	}
+
+	@Override
+	public List<Component> lines() {
+		return build(boss, tier, progress, bossAlive ? System.currentTimeMillis() - spawnAt : -1, kills,
+				sessionStart == 0 ? 0 : System.currentTimeMillis() - sessionStart, totalKillMs, bestKillMs, xpGained, xpToNext, mechanic, mechanicColor);
+	}
+
+	@Override
+	public List<Component> exampleLines() {
+		return build("Revenant Horror", 4, "1,240/2,400", -1, 6, 15 * 60_000L, 6 * 28_000L, 21_000, 3000, 12_500, "", 0);
+	}
+
+	static List<Component> build(String boss, int tier, String progress, long aliveMs, int kills, long sessionMs,
+								 long totalKillMs, long bestMs, double xp, int toNext, String mechanic, int mechanicColor) {
+		List<Component> out = new ArrayList<>();
+		out.add(title("Slayer", ChatFormatting.RED));
+		if (!boss.isEmpty()) {
+			out.add(Component.literal(boss + (tier > 0 ? " " + roman(tier) : "")).withStyle(ChatFormatting.WHITE));
+			if (aliveMs >= 0) {
+				out.add(Component.literal("Boss alive ").withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
+						.append(Component.literal(secs(aliveMs)).withStyle(ChatFormatting.WHITE)));
+			} else if (progress.equals("slain")) {
+				out.add(Component.literal("Boss slain — claim it").withStyle(ChatFormatting.GREEN));
+			} else if (!progress.isEmpty()) {
+				out.add(kv("Progress", progress + " XP", ChatFormatting.YELLOW));
+			}
+		}
+		if (!mechanic.isEmpty()) out.add(Component.literal(mechanic).withStyle(s -> s.withColor(mechanicColor).withBold(true)));
+		if (kills > 0) {
+			MutableComponent k = kv("Kills", String.valueOf(kills), ChatFormatting.GREEN)
+					.append(Component.literal("  avg " + secs(totalKillMs / kills) + "  best " + secs(bestMs)).withStyle(ChatFormatting.GRAY));
+			out.add(k);
+			if (sessionMs > 60_000) {
+				double hours = sessionMs / 3_600_000.0;
+				out.add(kv("Per hour", String.format(Locale.ROOT, "%.1f bosses", kills / hours), ChatFormatting.AQUA)
+						.append(Component.literal("  " + Numbers.coins(xp / hours) + " XP").withStyle(ChatFormatting.GRAY)));
+			}
+		}
+		int per = xpFor(boss, tier);
+		if (toNext > 0) {
+			String left = per > 0 ? "  (" + (int) Math.ceil(toNext / (double) per) + " bosses)" : "";
+			out.add(kv("Next level", Numbers.full(toNext) + " XP", ChatFormatting.LIGHT_PURPLE)
+					.append(Component.literal(left).withStyle(ChatFormatting.DARK_GRAY)));
+		}
+		return out;
+	}
+
+	private static MutableComponent kv(String k, String v, ChatFormatting color) {
+		return Component.literal(k + ": ").withStyle(ChatFormatting.GRAY).append(Component.literal(v).withStyle(color));
+	}
+
+	private static String roman(int n) {
+		return switch (n) {
+			case 1 -> "I";
+			case 2 -> "II";
+			case 3 -> "III";
+			case 4 -> "IV";
+			case 5 -> "V";
+			default -> String.valueOf(n);
+		};
+	}
+}

@@ -91,8 +91,19 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.dungeon.DungeonMap.init();
 		com.sbrat.feature.dungeon.DungeonDoors.init();
 		com.sbrat.feature.mining.CrystalHollowsMap.init();
+		com.sbrat.feature.slayer.Slayers.init();
+		com.sbrat.feature.fishing.Fishing.init();
+		com.sbrat.feature.farming.Garden.init();
+		com.sbrat.feature.foraging.Foraging.init();
+
+		// Solvers (highlight only — you still click everything yourself)
+		com.sbrat.feature.solver.ContainerSolvers.init();
+		com.sbrat.feature.dungeon.Puzzles.init();
+		com.sbrat.feature.dungeon.Devices.init();
+		com.sbrat.feature.mining.DwarvenNpcs.init();
 
 		ClientTickEvents.END_CLIENT_TICK.register(SkyTools::onTick);
+		ClientTickEvents.START_CLIENT_TICK.register(com.sbrat.core.Keybinds::suppressSocialMenu);
 		com.sbrat.core.WorldOverlays.register();
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> AutoTip.onJoin());
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> SkyblockState.reset());
@@ -102,9 +113,18 @@ public class SkyTools implements ClientModInitializer {
 		LOGGER.info("SB-Rat loaded");
 	}
 
+	private static void tickSafely(String what, Runnable r) {
+		try {
+			r.run();
+		} catch (RuntimeException e) {
+			LOGGER.error("{} tick failed", what, e);
+		}
+	}
+
 	private static void onTick(Minecraft mc) {
 		Commands.tick(mc);
 		SkyblockState.tick(mc);
+		com.sbrat.feature.chat.ChatChannels.tick(mc);
 
 		if (SkyblockState.inSkyblock() && !dataLoaded) {
 			// Only start downloading once you're actually on SkyBlock.
@@ -136,6 +156,12 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.calendar.CalendarEvents.tick();
 		AutoTip.tick(mc);
 		FishingHelper.tick(mc);
+		tickSafely("solvers", () -> com.sbrat.feature.solver.ContainerSolvers.tick(mc));
+		tickSafely("puzzles", () -> com.sbrat.feature.dungeon.Puzzles.tick(mc));
+		tickSafely("devices", () -> com.sbrat.feature.dungeon.Devices.tick(mc));
+		tickSafely("slayer", () -> com.sbrat.feature.slayer.Slayers.tick(mc));
+		tickSafely("fishing", () -> com.sbrat.feature.fishing.Fishing.tick(mc));
+		tickSafely("garden", () -> com.sbrat.feature.farming.Garden.tick(mc));
 		com.sbrat.feature.mining.Commissions.tick(mc);
 		com.sbrat.feature.item.CooldownHud.tick(mc);
 		com.sbrat.feature.mining.CrystalHollowsMap.tick(mc);

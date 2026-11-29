@@ -184,6 +184,7 @@ public final class Widgets {
 
 		@Override public boolean enabled() { return SkyToolsConfig.get().hud.customText; }
 		@Override public boolean visible() { return SkyblockState.onHypixel(); }
+		@Override protected boolean hasTitle() { return false; }
 
 		@Override
 		public List<Component> lines() {

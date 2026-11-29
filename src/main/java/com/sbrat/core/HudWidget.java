@@ -46,8 +46,22 @@ public abstract class HudWidget {
 			case "calendar" -> c.hud.events = on;
 			case "dungeon_map" -> c.dungeons.dungeonMap = on;
 			case "crystal_hollows_map" -> c.mining.crystalHollowsMap = on;
+			case "slayer" -> c.slayer.hud = on;
+			case "fishing_tracker" -> c.fishing.trackerHud = on;
+			case "farming" -> c.farming.hud = on;
+			case "foraging" -> c.foraging.hud = on;
 			default -> { }
 		}
+	}
+
+	/** Whether the first line is a title (gets the tinted header band). */
+	protected boolean hasTitle() {
+		return true;
+	}
+
+	/** A bold colored title line, the way every SB-Rat box starts. */
+	protected static net.minecraft.network.chat.MutableComponent title(String text, net.minecraft.ChatFormatting color) {
+		return Component.literal(text).withStyle(color, net.minecraft.ChatFormatting.BOLD);
 	}
 
 	/** Only drawn on SkyBlock unless overridden. */
@@ -81,7 +95,10 @@ public abstract class HudWidget {
 	public void draw(GuiGraphicsExtractor g, Font font, int x, int y, List<Component> lines) {
 		int w = width(font, lines);
 		int h = height(font, lines);
-		if (HudManager.backgrounds()) Theme.hudBox(g, x, y, w, h);
+		if (HudManager.backgrounds()) {
+			Theme.hudBox(g, x, y, w, h);
+			if (lines.size() > 1 && hasTitle()) Theme.hudHeader(g, x, y, w, font.lineHeight + 2);
+		}
 		int ty = y + 3;
 		for (Component line : lines) {
 			g.text(font, line, x + 4, ty, 0xFFFFFFFF, true);

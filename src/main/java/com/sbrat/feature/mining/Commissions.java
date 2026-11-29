@@ -459,7 +459,10 @@ public final class Commissions {
 		public void draw(GuiGraphicsExtractor g, Font font, int x, int y, List<Component> lines) {
 			int w = width(font, lines);
 			int h = height(font, lines);
-			if (HudManager.backgrounds()) Theme.hudBox(g, x, y, w, h);
+			if (HudManager.backgrounds()) {
+				Theme.hudBox(g, x, y, w, h);
+				Theme.hudHeader(g, x, y, w, font.lineHeight + 3);
+			}
 			List<Commission> list = current;
 			int ty = y + 3;
 			for (int i = 0; i < lines.size(); i++) {
