@@ -279,7 +279,7 @@ public final class SettingsScreen extends Screen {
 		}
 		int by = y0 + h - 22;
 		g.text(font, "v" + version, x0 + 10, by, Theme.FAINT, false);
-		g.text(font, "by TheRatMan", x0 + 10, by + 10, 0xFF44445A, false);
+		g.text(font, "by TheRatManPart2", x0 + 10, by + 10, 0xFF44445A, false);
 	}
 
 	private void drawContent(GuiGraphicsExtractor g, int mx, int my) {

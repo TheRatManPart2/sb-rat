@@ -148,8 +148,7 @@ public final class ConfigScreens {
 						bool("Rare drop title", "Big title when you get a RARE / CRAZY RARE / RNGesus drop.", d.chat.rareDropAlert, () -> c.chat.rareDropAlert, v -> c.chat.rareDropAlert = v),
 						bool("Rare drop sound", "Play a sound with the rare drop title.", d.chat.rareDropSound, () -> c.chat.rareDropSound, v -> c.chat.rareDropSound = v),
 						bool("Server restart warning", "Title when the server you're on is about to restart.", d.chat.serverRestartAlert, () -> c.chat.serverRestartAlert, v -> c.chat.serverRestartAlert = v),
-						bool("Mark players in chat", "Adds a ★ before messages from players you marked with /sbrat mark.", d.chat.markedPlayersInChat, () -> c.chat.markedPlayersInChat, v -> c.chat.markedPlayersInChat = v),
-						bool("Ctrl+click to copy", "Hold Ctrl and click a chat message to copy it (also /sbrat copy).", d.chat.copyOnClick, () -> c.chat.copyOnClick, v -> c.chat.copyOnClick = v),
+						bool("Ctrl+click to copy", "Hold Ctrl and click a chat message to copy it.", d.chat.copyOnClick, () -> c.chat.copyOnClick, v -> c.chat.copyOnClick = v),
 						bool("Coordinates → waypoint", "When someone posts coordinates (x: 1, y: 2, z: 3) a temporary waypoint appears.", d.chat.coordsToWaypoint, () -> c.chat.coordsToWaypoint, v -> c.chat.coordsToWaypoint = v),
 						slider("Chat waypoint seconds", "How long coordinate waypoints stay.", 10, 600, 10, d.chat.coordsWaypointSeconds, () -> c.chat.coordsWaypointSeconds, v -> c.chat.coordsWaypointSeconds = v)))
 				.build();
@@ -189,10 +188,9 @@ public final class ConfigScreens {
 				.group(groupD("Auto tip", "Runs /tip all on a fixed interval while on Hypixel. Off by default.",
 						bool("Auto tip", "Runs /tip all on a timer while on Hypixel.", d.misc.autoTip, () -> c.misc.autoTip, v -> c.misc.autoTip = v),
 						bool("Hide tip replies", "Hide Hypixel's reply to the automatic /tip all.", d.misc.hideTipMessages, () -> c.misc.hideTipMessages, v -> c.misc.hideTipMessages = v)))
-				.group(groupD("Waypoints & players", "Saved / chat waypoints and marked players.",
+				.group(groupD("Waypoints", "Saved and chat waypoints.",
 						bool("Waypoints", "Show saved and chat waypoints.", d.misc.waypoints, () -> c.misc.waypoints, v -> c.misc.waypoints = v),
-						bool("Through walls", "Draw waypoints on top of everything.", d.misc.waypointsThroughWalls, () -> c.misc.waypointsThroughWalls, v -> c.misc.waypointsThroughWalls = v),
-						bool("Highlight marked players", "Outline players you marked with /sbrat mark.", d.misc.markedPlayersHighlight, () -> c.misc.markedPlayersHighlight, v -> c.misc.markedPlayersHighlight = v)))
+						bool("Through walls", "Draw waypoints on top of everything.", d.misc.waypointsThroughWalls, () -> c.misc.waypointsThroughWalls, v -> c.misc.waypointsThroughWalls = v)))
 				.group(groupD("Safety", "Warnings that protect you from scams.",
 						bool("Scam warnings", "Flag chat links and classic \"free coins / claim reward\" scam phrases from other players.", d.misc.scamWarnings, () -> c.misc.scamWarnings, v -> c.misc.scamWarnings = v),
 						bool("Fire sale notifications", "Chat message when a fire sale starts.", d.misc.fireSaleNotify, () -> c.misc.fireSaleNotify, v -> c.misc.fireSaleNotify = v)))

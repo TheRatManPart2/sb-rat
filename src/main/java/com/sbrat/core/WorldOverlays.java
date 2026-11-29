@@ -22,7 +22,6 @@ public final class WorldOverlays {
 			run("crystal hollows", () -> com.sbrat.feature.mining.CrystalHollowsMap.render(mc));
 			run("starred mobs", () -> com.sbrat.feature.dungeon.StarredMobs.render(mc));
 			run("dungeon doors", () -> com.sbrat.feature.dungeon.DungeonDoors.render(mc));
-			run("marked players", () -> com.sbrat.feature.misc.MarkedPlayers.render(mc));
 			run("etherwarp", () -> com.sbrat.feature.item.EtherwarpHighlight.render(mc));
 			run("jerry's workshop", () -> com.sbrat.feature.winter.JerryWorkshop.render(mc));
 			run("fairy souls", () -> com.sbrat.feature.misc.FairySouls.render(mc));

@@ -695,6 +695,19 @@ public final class SelfTest {
 			com.sbrat.feature.dungeon.DungeonDoors.resetForTest();
 			return D != null && blocks && ignoresChat && wither && used && blood && bloodUsed;
 		});
+		check("command list: removed ones gone, the rest there", () -> {
+			var d = new com.mojang.brigadier.CommandDispatcher<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>();
+			Commands.register(d);
+			var top = new java.util.HashSet<String>();
+			for (var n : d.getRoot().getChildren()) top.add(n.getName());
+			var sub = new java.util.HashSet<String>();
+			for (var n : d.getRoot().getChild("sbrat").getChildren()) sub.add(n.getName());
+			boolean removed = !top.contains("rboop") && java.util.Collections.disjoint(sub,
+					java.util.Set.of("copy", "mark", "marks", "calc", "classic", "config"));
+			boolean kept = top.containsAll(java.util.Set.of("sbrat", "sbr", "pd", "pv", "bz", "ahs"))
+					&& sub.containsAll(java.util.Set.of("hud", "party", "waypoints", "souls", "price", "bzflips", "update", "debug"));
+			return removed && kept;
+		});
 		check("winter sea creature popups", () -> "REINDRAKE".equals(com.sbrat.feature.winter.JerryWorkshop.creatureFor("A Reindrake forms from the depths."))
 				&& "YETI".equals(com.sbrat.feature.winter.JerryWorkshop.creatureFor("What is this creature!?"))
 				&& "NUTCRACKER".equals(com.sbrat.feature.winter.JerryWorkshop.creatureFor("You found a forgotten Nutcracker laying beneath the ice."))

@@ -12,32 +12,18 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Deque;
-import java.util.List;
 
 /**
  * Hold Ctrl and click a chat message to copy its text to the clipboard.
  *
  * How it works without a mixin: every incoming message gets its plain text stored on its style's
  * "insertion" field. When you Ctrl+click in the open chat, we ask vanilla's own clickable-text
- * finder which style is under the cursor and copy that style's stored text. It also keeps the last
- * messages so {@code /sbrat copy [n]} works even without clicking.
+ * finder which style is under the cursor and copy that style's stored text.
  */
 public final class CopyChat {
-	private static final int BUFFER = 100;
-	private static final Deque<String> recent = new ArrayDeque<>();
-
 	private CopyChat() {}
 
 	public static void init() {
-		ChatBus.onChat((message, plain) -> {
-			if (plain.isBlank()) return;
-			recent.addLast(plain);
-			while (recent.size() > BUFFER) recent.removeFirst();
-		});
-
 		// Tag each message with its plain text so a Ctrl+click can read it back.
 		ChatBus.modifyChat((message, plain) -> {
 			if (!SkyToolsConfig.get().chat.copyOnClick || plain.isBlank()) return message;
@@ -75,23 +61,6 @@ public final class CopyChat {
 		} catch (RuntimeException e) {
 			return null; // never break a normal chat click
 		}
-	}
-
-	/** Copies the nth-from-latest message (1 = most recent). Used by /sbrat copy. */
-	public static void copyRecent(int n) {
-		List<String> list = new ArrayList<>(recent);
-		if (list.isEmpty()) {
-			Notify.chat("No recent chat messages to copy.");
-			return;
-		}
-		int index = list.size() - Math.max(1, n);
-		if (index < 0) {
-			Notify.chat("Only " + list.size() + " messages are remembered.");
-			return;
-		}
-		String text = list.get(index);
-		Minecraft.getInstance().keyboardHandler.setClipboard(text);
-		Notify.chat("Copied: " + (text.length() > 60 ? text.substring(0, 57) + "..." : text));
 	}
 
 	/** Testable core: the text a Ctrl+click would copy, given the style the finder resolved. */

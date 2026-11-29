@@ -28,7 +28,6 @@ import com.sbrat.feature.item.PriceTooltip;
 import com.sbrat.feature.item.SlotText;
 import com.sbrat.feature.misc.AutoTip;
 import com.sbrat.feature.misc.CommandAliases;
-import com.sbrat.feature.misc.MarkedPlayers;
 import com.sbrat.feature.safety.ScamGuard;
 import com.sbrat.util.SkyblockState;
 import net.fabricmc.api.ClientModInitializer;

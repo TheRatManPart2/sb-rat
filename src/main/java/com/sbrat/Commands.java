@@ -15,7 +15,6 @@ import com.sbrat.data.ItemRepo;
 import com.sbrat.data.Prices;
 import com.sbrat.feature.chat.PlayerChat;
 import com.sbrat.feature.item.ItemHotkeys;
-import com.sbrat.feature.misc.MarkedPlayers;
 import com.sbrat.feature.misc.PriceCommands;
 import com.sbrat.feature.pv.ProfileApi;
 import com.sbrat.feature.pv.ProfileViewerScreen;
@@ -92,8 +91,6 @@ public final class Commands {
 	public static void register(CommandDispatcher<FabricClientCommandSource> d) {
 		com.mojang.brigadier.tree.LiteralCommandNode<FabricClientCommandSource> root = d.register(literal("sbrat")
 				.executes(c -> ok(Commands::openSettings))
-				.then(literal("config").executes(c -> ok(Commands::openSettings)))
-				.then(literal("classic").executes(c -> ok(() -> openLater(ConfigScreens::create))))
 				.then(literal("hud").executes(c -> ok(() -> openLater(HudEditorScreen::new))))
 				.then(literal("help").executes(c -> ok(Commands::help)))
 				.then(literal("debug").executes(c -> ok(Commands::debug)))
@@ -117,23 +114,10 @@ public final class Commands {
 						.executes(c -> ok(() -> PriceCommands.bazaarFlips(10)))
 						.then(argument("count", IntegerArgumentType.integer(1, 30))
 								.executes(c -> ok(() -> PriceCommands.bazaarFlips(IntegerArgumentType.getInteger(c, "count"))))))
-				.then(literal("calc")
-						.then(argument("expression", StringArgumentType.greedyString())
-								.executes(Commands::calc)))
 				.then(literal("sendcoords")
 						.executes(c -> ok(() -> sendCoords(false)))
 						.then(literal("party").executes(c -> ok(() -> sendCoords(true)))))
 				.then(literal("mayor").executes(c -> ok(Commands::mayor)))
-				.then(literal("mark")
-						.then(argument("player", StringArgumentType.word())
-								.executes(c -> ok(() -> {
-									String name = StringArgumentType.getString(c, "player");
-									boolean added = MarkedPlayers.toggle(name);
-									Notify.chat((added ? "Marked " : "Unmarked ") + name + ".");
-								}))))
-				.then(literal("marks").executes(c -> ok(() ->
-						Notify.chat("Marked players: " + (SkyToolsConfig.get().markedPlayers.isEmpty()
-								? "none" : String.join(", ", SkyToolsConfig.get().markedPlayers))))))
 				.then(literal("waypoints").executes(c -> ok(() -> openLater(com.sbrat.core.WaypointsScreen::new))))
 				.then(literal("party").executes(c -> ok(() -> openLater(com.sbrat.feature.party.PartyPanelScreen::new))))
 				.then(literal("souls")
@@ -170,10 +154,6 @@ public final class Commands {
 						})))
 						.then(argument("key", StringArgumentType.word())
 								.executes(c -> ok(() -> setApiKey(StringArgumentType.getString(c, "key"))))))
-				.then(literal("copy")
-						.executes(c -> ok(() -> com.sbrat.feature.chat.CopyChat.copyRecent(1)))
-						.then(argument("n", IntegerArgumentType.integer(1, 100))
-								.executes(c -> ok(() -> com.sbrat.feature.chat.CopyChat.copyRecent(IntegerArgumentType.getInteger(c, "n"))))))
 				.then(literal("pvbackend")
 						.executes(c -> ok(Commands::pvBackendStatus))
 						.then(literal("clear").executes(c -> ok(() -> {
@@ -201,7 +181,6 @@ public final class Commands {
 				.executes(c -> ok(() -> profileViewer(null)))
 				.then(argument("player", StringArgumentType.word()).suggests(PLAYER_NAMES)
 						.executes(c -> ok(() -> profileViewer(StringArgumentType.getString(c, "player"))))));
-		d.register(literal("rboop").executes(c -> ok(PlayerChat::replyBoop)));
 		if (SkyToolsConfig.get().misc.wikiCommand) {
 			d.register(literal("wiki").then(argument("term", StringArgumentType.greedyString())
 					.executes(c -> ok(() -> wiki(StringArgumentType.getString(c, "term"))))));
@@ -210,36 +189,19 @@ public final class Commands {
 
 	private static void help() {
 		String[] lines = {
-				"/sbr (or /sbrat) - settings · /sbr classic - old settings screen",
+				"/sbr (or /sbrat) - settings",
 				"/sbr hud - move & resize HUD boxes", "/sbr party - party panel (or press P)",
 				"/sbr waypoints - chat & saved waypoints", "/sbr waypoint add|remove|clear|list",
 				"/sbr souls [markall|reset] - fairy souls on this island",
-				"/sbr price <item> · /sbr bzflips [count] · /sbr calc <maths>",
+				"/sbr price <item> · /sbr bzflips [count]",
 				"/sbr mayor · /sbr calendar · /sbr sendcoords [party]",
-				"/sbr mark <player> · /sbr marks",
-				"/sbr copy [n] - copy a recent chat message (or Ctrl+click one)",
 				"/sbr update · /sbr refresh · /sbr reload · /sbr debug",
-				"/pv [player] - profile viewer · /wiki <term> · /rboop",
+				"/pv [player] - profile viewer · /wiki <term>",
 				"/bz <item> · /ahs <item> - with Tab item autofill · /pd - party disband",
 				"Shortcuts: /f1-/f7, /m1-/m7 (dungeons), /t1-/t5 (Kuudra)"};
 		Notify.chat(Component.literal("SB-Rat commands:").withStyle(ChatFormatting.YELLOW));
 		for (String l : lines) Notify.chat(Component.literal("  " + l).withStyle(ChatFormatting.GRAY));
 		Notify.chat(Component.literal("SB-Rat is not affiliated with Hypixel.").withStyle(ChatFormatting.DARK_GRAY));
-	}
-
-	private static int calc(CommandContext<FabricClientCommandSource> c) {
-		String expr = StringArgumentType.getString(c, "expression");
-		try {
-			double result = Calc.eval(expr);
-			String exact = result == Math.rint(result) && Math.abs(result) < 1e15
-					? Numbers.full(result) : String.format(Locale.ROOT, "%,.4f", result);
-			Notify.chat(Component.literal(expr + " = ").withStyle(ChatFormatting.GRAY)
-					.append(Component.literal(exact).withStyle(ChatFormatting.GREEN))
-					.append(Component.literal(" (" + Numbers.coins(result) + ")").withStyle(ChatFormatting.DARK_GRAY)));
-		} catch (RuntimeException e) {
-			Notify.chat(Component.literal("Can't calculate that: " + e.getMessage()).withStyle(ChatFormatting.RED));
-		}
-		return 1;
 	}
 
 	private static void sendCoords(boolean party) {

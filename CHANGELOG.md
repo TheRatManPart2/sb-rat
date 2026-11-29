@@ -22,6 +22,16 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - SB-Rat now asks Hypixel which island you're on (`/locraw`, once per server, reply hidden), like
   other SkyBlock mods, so per-island features know exactly where you are.
 
+### Removed
+- Commands `/sbr copy`, `/sbr mark`, `/sbr marks`, `/rboop`, `/sbr calc`, `/sbr classic` and
+  `/sbr config` (`/sbr` alone opens settings).
+  - Ctrl+click to copy a chat message still works.
+  - The calculator still lives in the inventory search bar.
+- Marked players (the ★ in chat and the outline), since players can no longer be marked.
+
+### Changed
+- SB-Rat is now credited to **TheRatManPart2**.
+
 ## 0.6.0
 
 ### New

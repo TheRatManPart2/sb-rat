@@ -39,7 +39,6 @@ public final class SkyToolsConfig {
 	public Map<String, Float> hudScales = new HashMap<>();
 	/** Island name (lower case) → waypoints. */
 	public Map<String, List<Waypoint>> waypoints = new HashMap<>();
-	public List<String> markedPlayers = new ArrayList<>();
 
 	public static final class Chat {
 		public boolean filterEnabled = true;
@@ -67,7 +66,6 @@ public final class SkyToolsConfig {
 		public boolean rareDropAlert = true;
 		public boolean rareDropSound = true;
 		public boolean serverRestartAlert = true;
-		public boolean markedPlayersInChat = true;
 		/** Coordinates posted in chat become waypoints (listed in /sbr waypoints). */
 		public boolean coordsToWaypoint = true;
 		public int coordsWaypointSeconds = 180;
@@ -222,7 +220,6 @@ public final class SkyToolsConfig {
 		public boolean waypointsThroughWalls = true;
 		/** Waypoint label size in percent (50-200). Labels also shrink as you get close. */
 		public int waypointTextScale = 100;
-		public boolean markedPlayersHighlight = true;
 		public boolean wikiCommand = true;
 		public double bazaarTaxPercent = 1.25;
 		/** Warn in chat about links and common scam phrases from other players. */
@@ -322,7 +319,6 @@ public final class SkyToolsConfig {
 		if (hudPositions == null) hudPositions = new HashMap<>();
 		if (hudScales == null) hudScales = new HashMap<>();
 		if (waypoints == null) waypoints = new HashMap<>();
-		if (markedPlayers == null) markedPlayers = new ArrayList<>();
 		if (chat.customFilters == null) chat.customFilters = new ArrayList<>();
 		if (chat.chatRules == null) chat.chatRules = new ArrayList<>();
 		if (chat.chatWaypointKeywords == null) chat.chatWaypointKeywords = new ArrayList<>();
