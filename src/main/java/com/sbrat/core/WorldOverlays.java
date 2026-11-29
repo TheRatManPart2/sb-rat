@@ -33,6 +33,9 @@ public final class WorldOverlays {
 			run("slayer", () -> com.sbrat.feature.slayer.Slayers.render(mc));
 			run("garden", () -> com.sbrat.feature.farming.Garden.render(mc));
 			run("hunting", () -> com.sbrat.feature.hunting.Hunting.render(mc));
+			run("metal detector", () -> com.sbrat.feature.mining.MetalDetector.render(mc));
+			run("wishing compass", () -> com.sbrat.feature.mining.WishingCompass.render(mc));
+			run("rift", () -> com.sbrat.feature.rift.Rift.render(mc));
 		});
 	}
 

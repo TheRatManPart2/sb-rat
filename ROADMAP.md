@@ -44,13 +44,15 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 ## Mining
 - [x] Commissions, waypoints, Crystal Hollows map, powder tracker, Puzzler, Fetchur
 - [x] Mineshaft corpse glow
-- [ ] Metal detector solver · wishing compass solver · fossil excavator solver
+- [x] Metal detector helper · wishing compass solver
+- [ ] Fossil excavator solver
 - [x] Commission mob glow
 - [ ] Mining event display
 
 ## Farming
 - [x] Garden HUD (BPS, crops/min), pests (outline + alert), visitor cost
 - [x] Visitor alert · Jacob's contest timer + reminder · coins per Copper in Sky Mart
+- [x] Crop milestone numbers
 - [ ] Crop milestone ETA · visitor timer
 
 ## Fishing
@@ -65,7 +67,8 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 ## Events & islands
 - [x] Jerry's Workshop (sea creature popup, frozen treasure, gifts), fairy souls, experiments
 - [x] Diana tracker + Inquisitor alert
-- [ ] Diana burrow guesser · Hoppity / chocolate factory best upgrade · Rift helpers · Kuudra · dojo
+- [x] Chocolate factory best upgrade + stray rabbits · Rift Enigma Souls + effigies
+- [ ] Diana burrow guesser · Kuudra · dojo
 - [ ] Carnival helpers · Crimson Isle reputation / miniboss timers
 
 ## Won't do

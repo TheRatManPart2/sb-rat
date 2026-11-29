@@ -38,6 +38,7 @@ public final class SkyToolsConfig {
 	public Farming farming = new Farming();
 	public Foraging foraging = new Foraging();
 	public Hunting hunting = new Hunting();
+	public Rift rift = new Rift();
 	public FairySouls fairySouls = new FairySouls();
 	public ProfileViewer profileViewer = new ProfileViewer();
 	public Map<String, HudPos> hudPositions = new HashMap<>();
@@ -184,6 +185,10 @@ public final class SkyToolsConfig {
 	}
 
 	public static final class Mining {
+		/** Mines of Divan: narrow the metal detector down to the treasure chest. */
+		public boolean metalDetector = true;
+		/** Crystal Hollows: where two Wishing Compass trails cross. */
+		public boolean wishingCompass = true;
 		/** Glacite Mineshaft corpses glow by type (Lapis blue, Umber orange, Tungsten gray, Vanguard aqua). */
 		public boolean corpseGlow = true;
 		/** Mobs your commissions ask for glow (Goblins, Ice Walkers, Treasure Hoarders…). */
@@ -295,10 +300,20 @@ public final class SkyToolsConfig {
 		public boolean pestAlert = true;
 		/** Cost of a visitor's request and what you get, on the Accept button. */
 		public boolean visitorProfit = true;
+		/** Crop milestone tier as a number in the Crop Milestones menu. */
+		public boolean cropMilestoneNumbers = true;
 		/** Title when a new visitor arrives. */
 		public boolean visitorAlert = true;
 		/** Chat 2 minutes before each Jacob's contest (only in the Garden). */
 		public boolean jacobReminder = true;
+	}
+
+	public static final class Rift {
+		/** Waypoints to Enigma Souls you haven't found (off by default, like fairy souls). */
+		public boolean enigmaSouls = false;
+		public List<String> foundEnigma = new ArrayList<>();
+		/** Stillgore Château effigies you still need to break. */
+		public boolean effigies = true;
 	}
 
 	public static final class Hunting {
@@ -356,6 +371,8 @@ public final class SkyToolsConfig {
 		/** Glow mobs by the name over their head (list below). */
 		public boolean mobHighlights = true;
 		public List<String> mobHighlightNames = new ArrayList<>(com.sbrat.feature.combat.MobHighlights.DEFAULTS);
+		/** Chocolate Factory: best rabbit to upgrade and stray rabbits to click. */
+		public boolean chocolateFactory = true;
 		/** Diana tracker HUD (burrows, mobs, since Inquisitor). */
 		public boolean dianaTracker = true;
 		/** Big title when you dig out a Minos Inquisitor. */
@@ -461,6 +478,8 @@ public final class SkyToolsConfig {
 		if (farming == null) farming = d.farming;
 		if (foraging == null) foraging = d.foraging;
 		if (hunting == null) hunting = d.hunting;
+		if (rift == null) rift = d.rift;
+		if (rift.foundEnigma == null) rift.foundEnigma = new ArrayList<>();
 		if (fairySouls == null) fairySouls = d.fairySouls;
 		if (fairySouls.found == null) fairySouls.found = new HashMap<>();
 		if (mining.commissionRequirements == null) mining.commissionRequirements = new HashMap<>();

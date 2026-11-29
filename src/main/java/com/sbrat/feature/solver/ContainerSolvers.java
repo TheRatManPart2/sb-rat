@@ -30,7 +30,8 @@ public final class ContainerSolvers {
 			new Terminals.Order(), new Terminals.StartsWith(), new Terminals.SelectColor(), new Terminals.Panes(),
 			new Terminals.SameColor(), new Terminals.Melody(),
 			new DungeonChests.Croesus(), new DungeonChests.RewardChest(),
-			new MarketMenus.BazaarOrders(), new MarketMenus.Auctions());
+			new MarketMenus.BazaarOrders(), new MarketMenus.Auctions(),
+			new MoreMenus.ChocolateFactory(), new MoreMenus.CropMilestones());
 
 	private static ContainerSolver active;
 	private static AbstractContainerScreen<?> activeScreen;

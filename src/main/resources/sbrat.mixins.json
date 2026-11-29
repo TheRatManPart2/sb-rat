@@ -14,6 +14,7 @@
 		"HuntingGlowColorMixin",
 		"HuntingGlowMixin",
 		"HudSidebarMixin",
+		"ParticleMixin",
 		"SignEditScreenAccessor"
 	],
 	"injectors": {

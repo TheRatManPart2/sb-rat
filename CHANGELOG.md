@@ -12,6 +12,13 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   - **Lasso reel alert:** title and sound the moment you can reel.
   - A line to the nearest huntable creature.
   - `/sbr hunting`: the guide — every creature, where it lives, what it looks like and its shard price.
+- **Metal detector helper** (Mines of Divan): stand still a few times while it reads a distance; SB-Rat narrows it
+  to the treasure chest and marks it.
+- **Wishing compass solver:** use it twice from spots 8+ blocks apart; SB-Rat marks where the trails cross.
+- **Chocolate Factory:** the best-value rabbit to upgrade (green if affordable) and stray rabbits to click.
+- **Crop milestone numbers** in the Crop Milestones menu.
+- **The Rift:** Enigma Soul finder (off by default; positions from Skyblocker, LGPL-3.0) and Stillgore Château
+  effigies you still need to break.
 - **Mineshaft corpses glow** by type (Lapis, Umber, Tungsten, Vanguard).
 - **Chat peek:** hold Z (rebindable) to see the whole chat without opening it.
 - **Hide damage numbers** option (the floating ✧12,345✧ splashes).

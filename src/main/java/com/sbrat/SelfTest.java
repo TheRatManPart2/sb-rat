@@ -901,6 +901,45 @@ public final class SelfTest {
 			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
+		check("every mixin target class loads (no crash on join)", () -> {
+			// Loading a class applies SB-Rat's mixins to it; a bad target would throw here instead of in game.
+			for (String c : new String[]{"net.minecraft.client.multiplayer.ClientPacketListener", "net.minecraft.world.inventory.AbstractContainerMenu",
+					"net.minecraft.client.player.LocalPlayer", "net.minecraft.client.renderer.entity.ArmorStandRenderer",
+					"net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen", "net.minecraft.client.gui.screens.inventory.AbstractContainerScreen",
+					"net.minecraft.client.gui.components.ChatComponent", "net.minecraft.world.entity.Entity", "net.minecraft.client.gui.Hud"}) {
+				try {
+					Class.forName(c, true, SelfTest.class.getClassLoader());
+				} catch (ClassNotFoundException e) {
+					return false;
+				}
+			}
+			return true;
+		});
+		check("metal detector, wishing compass, chocolate, crops, rift", () -> {
+			var center = new net.minecraft.core.BlockPos(500, 100, 500);
+			boolean keeper = center.equals(com.sbrat.feature.mining.MetalDetector.centerFrom("Keeper of Diamond", new net.minecraft.core.BlockPos(467, 100, 497)))
+					&& com.sbrat.feature.mining.MetalDetector.centerFrom("Keeper of Nothing", center) == null;
+			var chest = center.offset(-38, -22 + 1, 26);
+			var from = new net.minecraft.world.phys.Vec3(chest.getX() + 3, chest.getY(), chest.getZ() + 4);
+			var all = com.sbrat.feature.mining.MetalDetector.narrow(null, center, from, 5.0);
+			boolean detector = all.contains(chest) && all.size() < 6;
+			var hit = com.sbrat.feature.mining.WishingCompass.crossing(new net.minecraft.world.phys.Vec3(0, 100, 0), new net.minecraft.world.phys.Vec3(1, 0, 0),
+					new net.minecraft.world.phys.Vec3(20, 100, -20), new net.minecraft.world.phys.Vec3(0, 0, 1));
+			boolean compass = hit != null && hit.distanceTo(new net.minecraft.world.phys.Vec3(20, 100, 0)) < 1e-6
+					&& com.sbrat.feature.mining.WishingCompass.crossing(net.minecraft.world.phys.Vec3.ZERO, new net.minecraft.world.phys.Vec3(1, 0, 0), new net.minecraft.world.phys.Vec3(0, 0, 5), new net.minecraft.world.phys.Vec3(1, 0, 0)) == null;
+			double[] hired = com.sbrat.feature.solver.MoreMenus.rabbitUpgrade(java.util.List.of("Produces +10 Chocolate per second", "Upgrade to [11]", "+12 Chocolate per second", "Cost", "5,000 Chocolate"));
+			double[] fresh = com.sbrat.feature.solver.MoreMenus.rabbitUpgrade(java.util.List.of("+3 Chocolate per second", "Cost", "900 Chocolate"));
+			boolean choc = hired != null && hired[0] == 2 && hired[1] == 5000 && fresh != null && fresh[0] == 3 && fresh[1] == 900
+					&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Chocolate Factory") instanceof com.sbrat.feature.solver.MoreMenus.ChocolateFactory
+					&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Crop Milestones") instanceof com.sbrat.feature.solver.MoreMenus.CropMilestones;
+			var line = net.minecraft.network.chat.Component.literal("Effigies: ")
+					.append(net.minecraft.network.chat.Component.literal("⧯").withStyle(net.minecraft.ChatFormatting.RED))
+					.append(net.minecraft.network.chat.Component.literal("⧯").withStyle(net.minecraft.ChatFormatting.GRAY))
+					.append(net.minecraft.network.chat.Component.literal("⧯⧯⧯").withStyle(net.minecraft.ChatFormatting.RED))
+					.append(net.minecraft.network.chat.Component.literal("⧯").withStyle(net.minecraft.ChatFormatting.GRAY));
+			boolean rift = com.sbrat.feature.rift.Rift.unbrokenFrom(line).equals(java.util.List.of(1, 5)) && com.sbrat.feature.rift.Rift.soulCount() == 52;
+			return keeper && detector && compass && choc && rift;
+		});
 		check("mineshaft corpse colors", () -> com.sbrat.feature.combat.MobHighlights.corpseColor("VANGUARD_HELMET") == 0x55FFFF
 				&& com.sbrat.feature.combat.MobHighlights.corpseColor("MINERAL_HELMET") != -1
 				&& com.sbrat.feature.combat.MobHighlights.corpseColor("DIAMOND_HELMET") == -1);
