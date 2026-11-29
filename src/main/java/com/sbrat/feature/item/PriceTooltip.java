@@ -149,6 +149,13 @@ public final class PriceTooltip {
 		}
 	}
 
+	/** "24h: ▲ 3.2%" (green up, red down), or null if unknown / flat. Public for the self-test. */
+	public static Component trendLine(double trend) {
+		if (Double.isNaN(trend) || Math.abs(trend) < 0.005) return null;
+		boolean up = trend > 0;
+		return kv("24h trend: ", (up ? "▲ " : "▼ ") + String.format(Locale.ROOT, "%.1f%%", Math.abs(trend) * 100), up ? ChatFormatting.GREEN : ChatFormatting.RED);
+	}
+
 	/** "NPC pays more" when selling to an NPC beats both the bazaar and the auction house. Public for the self-test. */
 	public static Component npcTip(double npc, String priceId) {
 		Prices.Bazaar bz = Prices.bazaar(priceId);
@@ -221,6 +228,8 @@ public final class PriceTooltip {
 			lines.add(line);
 		}
 		if (!Double.isNaN(s.secondLowest())) lines.add(kv("2nd Lowest BIN: ", Numbers.coins(s.secondLowest()), ChatFormatting.GOLD));
+		Component trend = trendLine(s.trend());
+		if (trend != null) lines.add(trend);
 		if (!Double.isNaN(listed)) {
 			double target = !Double.isNaN(s.secondLowest()) && listed <= s.lowest() ? s.secondLowest() : s.median();
 			double net = com.sbrat.data.AuctionStats.afterTax(target);

@@ -901,6 +901,13 @@ public final class SelfTest {
 			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
+		check("24h price trend", () -> {
+			double up = com.sbrat.data.AuctionStats.trend("[{\"avg\":110,\"time\":\"2026-11-28T10:00:00\"},{\"avg\":100,\"time\":\"2026-11-27T10:00:00\"}]");
+			var line = com.sbrat.feature.item.PriceTooltip.trendLine(up);
+			return Math.abs(up - 0.10) < 1e-9 && line != null && line.getString().equals("24h trend: ▲ 10.0%")
+					&& Double.isNaN(com.sbrat.data.AuctionStats.trend("[]")) && Double.isNaN(com.sbrat.data.AuctionStats.trend("oops"))
+					&& com.sbrat.feature.item.PriceTooltip.trendLine(0.001) == null;
+		});
 		check("drop protection", () -> com.sbrat.feature.item.DropProtection.protects(2_500_000, "RARE", 1_000_000)
 				&& !com.sbrat.feature.item.DropProtection.protects(400_000, "MYTHIC", 1_000_000)
 				&& com.sbrat.feature.item.DropProtection.protects(Double.NaN, "LEGENDARY", 1_000_000)

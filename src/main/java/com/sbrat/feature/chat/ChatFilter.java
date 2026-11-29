@@ -60,7 +60,13 @@ public final class ChatFilter {
 			cat(c -> c.hideFriendGuildStatus,
 					"^(?:Friend|Guild) > \\w{1,16} (?:joined|left)\\.$"),
 			cat(c -> c.hideAutopet,
-					"^Autopet equipped your .*$")
+					"^Autopet equipped your .*$"),
+			cat(c -> c.hideBossDialogue,
+					"^\\[BOSS\\] .*$"),
+			cat(c -> c.hideFireSaleReminder,
+					"^(?:♨ )?(?:A )?Fire Sale .*(?:ending|starting|reminder|in \\d).*$"),
+			cat(c -> c.hideOtherDeaths,
+					"^ ?☠ (?!You )\\w{1,16} .*$")
 	);
 
 	private static List<Pattern> custom = List.of();

@@ -20,7 +20,11 @@ import java.util.regex.Pattern;
  */
 public final class AuctionStats {
 	public record Stats(double median, double min, double max, double volume, double lowest, double secondLowest,
-						long fetchedAt) {}
+						long fetchedAt, double trend) {
+		public Stats(double median, double min, double max, double volume, double lowest, double secondLowest, long fetchedAt) {
+			this(median, min, max, volume, lowest, secondLowest, fetchedAt, Double.NaN);
+		}
+	}
 
 	private static final Pattern SAFE_TAG = Pattern.compile("^[A-Z0-9_:\\-]{1,64}$");
 	private static final long TTL_MS = 10 * 60_000L;
@@ -58,7 +62,10 @@ public final class AuctionStats {
 		CompletableFuture<String> history = Http.get(URI.create("https://sky.coflnet.com/api/item/price/" + tag));
 		CompletableFuture<String> bin = Http.get(URI.create("https://sky.coflnet.com/api/item/price/" + tag + "/bin"))
 				.exceptionally(e -> "{}");
+		CompletableFuture<String> day = Http.get(URI.create("https://sky.coflnet.com/api/item/price/" + tag + "/history/day"))
+				.exceptionally(e -> "[]");
 		history.thenCombine(bin, (h, b) -> parse(h, b, System.currentTimeMillis()))
+				.thenCombine(day, (s, d) -> new Stats(s.median(), s.min(), s.max(), s.volume(), s.lowest(), s.secondLowest(), s.fetchedAt(), trend(d)))
 				.thenAccept(s -> {
 					cache.put(tag, s);
 					failedAt.remove(tag);
@@ -83,6 +90,24 @@ public final class AuctionStats {
 		}
 		return new Stats(num(h, "median"), num(h, "min"), num(h, "max"), num(h, "volume"),
 				num(b, "lowest"), num(b, "secondLowest"), now);
+	}
+
+	/** Price change over the last day (first vs last hourly average), e.g. 0.032 = +3.2%; NaN if unknown. Public for the self-test. */
+	public static double trend(String dayJson) {
+		try {
+			JsonElement e = JsonParser.parseString(dayJson == null || dayJson.isBlank() ? "[]" : dayJson);
+			if (!e.isJsonArray() || e.getAsJsonArray().size() < 2) return Double.NaN;
+			var arr = e.getAsJsonArray();
+			// Coflnet lists newest first or oldest first depending on the endpoint: sort by time.
+			java.util.List<JsonObject> points = new java.util.ArrayList<>();
+			for (JsonElement p : arr) if (p.isJsonObject()) points.add(p.getAsJsonObject());
+			points.sort(java.util.Comparator.comparing(p -> p.has("time") ? p.get("time").getAsString() : ""));
+			double first = num(points.getFirst(), "avg"), last = num(points.getLast(), "avg");
+			if (Double.isNaN(first) || Double.isNaN(last)) return Double.NaN;
+			return (last - first) / first;
+		} catch (RuntimeException ex) {
+			return Double.NaN;
+		}
 	}
 
 	private static double num(JsonObject o, String key) {

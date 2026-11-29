@@ -155,7 +155,7 @@ SB-Rat only downloads public data. Downloads start once you're on SkyBlock:
 |---|---|---|
 | `api.hypixel.net/v2/skyblock/bazaar` | Bazaar prices | every 5 min (configurable) |
 | `sky.coflnet.com/api/prices/neu` | Lowest BIN prices | every 5 min |
-| `sky.coflnet.com/api/item/price/<item>` (+ `/bin`) | Median, volume, 2nd-lowest BIN for one item | when you hover it (cached, throttled) |
+| `sky.coflnet.com/api/item/price/<item>` (+ `/bin`, `/history/day`) | Median, volume, 2nd-lowest BIN and 24h trend for one item | when you hover it (cached, throttled) |
 | `api.hypixel.net/v2/resources/skyblock/...` | Items, mayor, skill tables | hourly to daily |
 | `api.hypixel.net/v2/skyblock/firesales` | Fire sales | every 10 min (if enabled) |
 | `raw.githubusercontent.com/NotEnoughUpdates/...` | Level tables, enchants per item type, fairy soul positions | once a day |

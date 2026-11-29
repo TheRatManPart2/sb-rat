@@ -63,6 +63,12 @@ public final class SkyToolsConfig {
 		public boolean hideEmptyLines = false;
 		public boolean hideFriendGuildStatus = false;
 		public boolean hideAutopet = false;
+		/** [BOSS] dialogue lines (dungeon bosses, slayer bosses, Kuudra…). SB-Rat's own alerts still work. */
+		public boolean hideBossDialogue = false;
+		/** Repeating fire sale reminders. */
+		public boolean hideFireSaleReminder = false;
+		/** Other players' death messages (yours still show). */
+		public boolean hideOtherDeaths = false;
 		/** Extra regexes (matched against the plain message) to hide. */
 		public List<String> customFilters = new ArrayList<>();
 		/** "regex => action" rules, see ChatRules. */
