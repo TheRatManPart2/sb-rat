@@ -8,7 +8,15 @@
 	"contact": {
 		"homepage": "https://itsme235again.github.io/sb-rat/",
 		"sources": "https://github.com/itsme235again/sb-rat",
-		"issues": "https://github.com/itsme235again/sb-rat/issues"
+		"issues": "https://github.com/itsme235again/sb-rat/issues",
+		"discord": "https://discord.gg/PCD9daTxdC"
+	},
+	"custom": {
+		"modmenu": {
+			"links": {
+				"modmenu.discord": "https://discord.gg/PCD9daTxdC"
+			}
+		}
 	},
 	"license": "MIT",
 	"icon": "assets/sbrat/icon.png",

@@ -11,8 +11,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![Minecraft 26.2](https://img.shields.io/badge/Minecraft-26.2-brightgreen)
 ![Fabric](https://img.shields.io/badge/loader-Fabric-c29d61)
+[![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?logo=discord&logoColor=white)](https://discord.gg/PCD9daTxdC)
 
-[**⬇ Download**](https://github.com/itsme235again/sb-rat/releases/latest) · [**🌐 Website**](https://itsme235again.github.io/sb-rat/) · [**📝 Changelog**](CHANGELOG.md) · [**🐞 Report a bug**](https://github.com/itsme235again/sb-rat/issues)
+[**⬇ Download**](https://github.com/itsme235again/sb-rat/releases/latest) · [**💬 Discord**](https://discord.gg/PCD9daTxdC) · [**🌐 Website**](https://itsme235again.github.io/sb-rat/) · [**📝 Changelog**](CHANGELOG.md) · [**🐞 Report a bug**](https://github.com/itsme235again/sb-rat/issues)
 
 Made by **TheRatManPart2** 🐀
 
@@ -33,6 +34,9 @@ written from scratch.
 4. Join SkyBlock and type `/sbr` for settings, `/sbr hud` to arrange the HUD, or press **P** for the party panel.
 
 After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
+
+**Questions, ideas or bugs?** Join our Discord: **[discord.gg/PCD9daTxdC](https://discord.gg/PCD9daTxdC)** — or
+[open an issue](https://github.com/itsme235again/sb-rat/issues).
 
 ## What's in it
 

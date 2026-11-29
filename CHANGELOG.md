@@ -31,6 +31,8 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
 ### Changed
 - SB-Rat is now credited to **TheRatManPart2**.
+- **Discord:** our server ([discord.gg/PCD9daTxdC](https://discord.gg/PCD9daTxdC)) is linked from Settings ›
+  General, the end of `/sbr help`, Mod Menu, the README and the website.
 
 ## 0.6.0
 

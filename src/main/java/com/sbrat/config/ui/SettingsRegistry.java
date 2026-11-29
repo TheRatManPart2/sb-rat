@@ -26,6 +26,8 @@ import java.util.function.ToIntFunction;
 /** Every option in the settings screen, grouped into categories and sections. */
 public final class SettingsRegistry {
 	public static final String REPO_URL = "https://github.com/itsme235again/sb-rat";
+	/** Our guild Discord (the SB-Rat community server). */
+	public static final String DISCORD_URL = "https://discord.gg/PCD9daTxdC";
 
 	private static List<Category> categories;
 
@@ -47,6 +49,8 @@ public final class SettingsRegistry {
 								s -> Minecraft.getInstance().setScreenAndShow(new HudEditorScreen(s))),
 						new Action("Website & help", "Guide, changelog and downloads on GitHub.", "Open",
 								s -> ConfirmLinkScreen.confirmLinkNow(s, REPO_URL)),
+						new Action("Discord", "Join our Discord for help, ideas and update news.", "Join",
+								s -> ConfirmLinkScreen.confirmLinkNow(s, DISCORD_URL)),
 						new Action("Classic settings", "The older, long-form settings screen (YACL).", "Open",
 								s -> Minecraft.getInstance().setScreenAndShow(ConfigScreens.create(s)))),
 				sec("Quick switches", "",

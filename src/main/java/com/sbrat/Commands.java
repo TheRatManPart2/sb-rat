@@ -201,6 +201,12 @@ public final class Commands {
 				"Shortcuts: /f1-/f7, /m1-/m7 (dungeons), /t1-/t5 (Kuudra)"};
 		Notify.chat(Component.literal("SB-Rat commands:").withStyle(ChatFormatting.YELLOW));
 		for (String l : lines) Notify.chat(Component.literal("  " + l).withStyle(ChatFormatting.GRAY));
+		Notify.chat(Component.literal("Questions or ideas? ").withStyle(ChatFormatting.GRAY)
+				.append(Component.literal("[Join our Discord]").withStyle(s -> s.withColor(0x5865F2).withBold(true)
+						.withClickEvent(new net.minecraft.network.chat.ClickEvent.OpenUrl(
+								java.net.URI.create(com.sbrat.config.ui.SettingsRegistry.DISCORD_URL)))
+						.withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(
+								Component.literal(com.sbrat.config.ui.SettingsRegistry.DISCORD_URL))))));
 		Notify.chat(Component.literal("SB-Rat is not affiliated with Hypixel.").withStyle(ChatFormatting.DARK_GRAY));
 	}
 
