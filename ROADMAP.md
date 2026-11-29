@@ -47,6 +47,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Metal detector helper · wishing compass solver
 - [ ] Fossil excavator solver
 - [x] Commission mob glow · titanium glow for titanium commissions
+- [x] Mining alerts (Mineshaft portal, Suspicious Scrap, Golden / Diamond Goblin, worms)
 - [ ] Mining event display
 
 ## Farming
@@ -58,6 +59,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 ## Fishing
 - [x] Rare sea creature alerts, double hook, "You caught …", tracker, trophy counts, bite alert, bobber timer
 - [x] Sea creatures alive nearby (cap)
+- [x] Hotspot rings
 - [ ] Thunder spark highlight · fishing bait warning
 
 ## Foraging & hunting

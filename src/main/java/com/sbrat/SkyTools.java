@@ -100,6 +100,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.combat.MobHighlights.init();
 		com.sbrat.feature.events.Diana.init();
 		com.sbrat.feature.mining.MetalDetector.init();
+		com.sbrat.feature.mining.MiningAlerts.init();
 		com.sbrat.feature.mining.WishingCompass.init();
 		com.sbrat.feature.rift.Rift.init();
 		com.sbrat.feature.item.ShopValue.init();
@@ -182,6 +183,8 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("mob highlights", () -> com.sbrat.feature.combat.MobHighlights.tick(mc));
 		tickSafely("wishing compass", () -> com.sbrat.feature.mining.WishingCompass.tick(mc));
 		tickSafely("titanium glow", () -> com.sbrat.feature.mining.TitaniumGlow.tick(mc));
+		tickSafely("previous servers", () -> com.sbrat.feature.misc.PreviousServers.tick(mc));
+		tickSafely("hotspots", () -> com.sbrat.feature.fishing.Hotspots.tick(mc));
 		tickSafely("rift", () -> com.sbrat.feature.rift.Rift.tick(mc));
 		com.sbrat.feature.mining.Commissions.tick(mc);
 		com.sbrat.feature.item.CooldownHud.tick(mc);

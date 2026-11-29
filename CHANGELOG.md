@@ -12,6 +12,10 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   - **Lasso reel alert:** title and sound the moment you can reel.
   - A line to the nearest huntable creature.
   - `/sbr hunting`: the guide — every creature, where it lives, what it looks like and its shard price.
+- **Mining alerts:** titles for a Glacite Mineshaft portal, a Suspicious Scrap, Golden and Diamond Goblins, and
+  worm spawns (counted on the powder HUD in the Crystal Hollows).
+- **Fishing hotspots:** a ring on the water and the buff for each hotspot nearby.
+- **Recently visited server note:** "You were on this server 12 minutes ago."
 - **Titanium glow:** titanium glows green while you have a titanium commission for the area you're in
   ("Royal Mines Titanium" in the Royal Mines, "Titanium Miner" anywhere in the Dwarven Mines).
 - **Metal detector helper** (Mines of Divan): stand still a few times while it reads a distance; SB-Rat narrows it

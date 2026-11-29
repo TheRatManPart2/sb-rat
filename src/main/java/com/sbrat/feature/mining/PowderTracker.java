@@ -97,6 +97,11 @@ public final class PowderTracker extends HudWidget {
 			}
 			out.add(line);
 		}
+		if (MiningAlerts.worms() > 0 && Locraw.mode().equalsIgnoreCase("crystal_hollows")) {
+			long s = MiningAlerts.secondsSinceWorm();
+			out.add(Component.literal("Worms: ").withStyle(ChatFormatting.GRAY).append(Component.literal(String.valueOf(MiningAlerts.worms())).withStyle(ChatFormatting.WHITE))
+					.append(Component.literal(s >= 0 ? "  last " + (s < 60 ? s + "s" : s / 60 + "m") + " ago" : "").withStyle(ChatFormatting.DARK_GRAY)));
+		}
 		return out;
 	}
 

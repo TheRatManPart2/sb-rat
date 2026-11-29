@@ -185,6 +185,8 @@ public final class SkyToolsConfig {
 	}
 
 	public static final class Mining {
+		/** Titles for Mineshaft portals, Suspicious Scrap, Golden / Diamond Goblins and worms. */
+		public boolean miningAlerts = true;
 		/** Titanium (polished diorite) glows green while you have a titanium commission for the area you're in. */
 		public boolean titaniumGlow = true;
 		/** Mines of Divan: narrow the metal detector down to the treasure chest. */
@@ -287,6 +289,8 @@ public final class SkyToolsConfig {
 		public int alertRarity = 4;
 		/** "Double hook!" title. */
 		public boolean doubleHookAlert = true;
+		/** Rings and buff labels on fishing hotspots. */
+		public boolean hotspots = true;
 		/** "You caught 2x Raw Salmon" after reeling in an item. */
 		public boolean catchMessages = true;
 		/** HUD with sea creatures caught, rare-creature timers and trophy fish this session. */
@@ -373,6 +377,8 @@ public final class SkyToolsConfig {
 		/** Glow mobs by the name over their head (list below). */
 		public boolean mobHighlights = true;
 		public List<String> mobHighlightNames = new ArrayList<>(com.sbrat.feature.combat.MobHighlights.DEFAULTS);
+		/** "You were on this server 12 minutes ago" when you land on a recent server. */
+		public boolean previousServers = true;
 		/** Chocolate Factory: best rabbit to upgrade and stray rabbits to click. */
 		public boolean chocolateFactory = true;
 		/** Diana tracker HUD (burrows, mobs, since Inquisitor). */

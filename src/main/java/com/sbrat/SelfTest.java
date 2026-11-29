@@ -901,6 +901,19 @@ public final class SelfTest {
 			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
+		check("mining alerts, previous servers, hotspots", () -> {
+			boolean alerts = "Mineshaft".equals(com.sbrat.feature.mining.MiningAlerts.alertFor("WOW! You found a Glacite Mineshaft portal!")[0])
+					&& "Worm".equals(com.sbrat.feature.mining.MiningAlerts.alertFor("You hear the sound of something approaching...")[0])
+					&& com.sbrat.feature.mining.MiningAlerts.alertFor("Hello") == null;
+			long now = 10_000_000L;
+			boolean servers = com.sbrat.feature.misc.PreviousServers.note(now - 12 * 60_000L, now).equals("You were on this server 12 minutes ago.")
+					&& com.sbrat.feature.misc.PreviousServers.note(null, now) == null
+					&& com.sbrat.feature.misc.PreviousServers.note(now - 2 * 3_600_000L, now) == null;
+			boolean spots = com.sbrat.feature.fishing.Hotspots.typeOf("+15☯ Sea Creature Chance") == com.sbrat.feature.fishing.Hotspots.Type.SEA_CREATURE
+					&& com.sbrat.feature.fishing.Hotspots.typeOf("Chance of Mudfish Shard") == com.sbrat.feature.fishing.Hotspots.Type.SHARD
+					&& com.sbrat.feature.fishing.Hotspots.typeOf("[Lv5] Squid") == null;
+			return alerts && servers && spots;
+		});
 		check("titanium glow follows titanium commissions", () -> {
 			java.util.function.BiFunction<String, Boolean, com.sbrat.feature.mining.Commissions.Commission> c = (n, done) -> new com.sbrat.feature.mining.Commissions.Commission(n, done ? "DONE" : "40%", done ? 1 : 0.4, done);
 			return com.sbrat.feature.mining.TitaniumGlow.active(java.util.List.of(c.apply("Royal Mines Titanium", false)), "Royal Mines")
