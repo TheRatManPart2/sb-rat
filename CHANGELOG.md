@@ -2,6 +2,12 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.14.5
+
+### Changed
+- **Potion effects are hidden next to the inventory** on SkyBlock (all those SkyBlock effects cluttered it). Turn
+  "Hide potion effects" off in Settings › Items to see them again.
+
 ## 0.14.4
 
 ### Fixed

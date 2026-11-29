@@ -2164,6 +2164,12 @@ public final class SelfTest {
 					&& q.matches() && q.group(1).equals("TRACKABLE") && com.sbrat.feature.farming.Trapper.AREAS.containsKey(q.group(2))
 					&& a.find() && a.group(1).equals("Elusive") && com.sbrat.feature.farming.Trapper.rarityColor("ELUSIVE") == 0xFF55FF;
 		});
+		check("inventory potion effects hook", () -> {
+			int hooks = 0;
+			for (var m : net.minecraft.client.gui.screens.inventory.EffectsInInventory.class.getDeclaredMethods())
+				if (m.getName().contains("sbrat$hideEffects") || m.getName().contains("sbrat$noEffects")) hooks++;
+			return hooks == 2 && SkyToolsConfig.get().items.hideInventoryEffects;
+		});
 		check("inventory search bar centred", () -> {
 			int[] p = com.sbrat.feature.item.InventorySearch.place(100, 50, 176, 166, 300);
 			int[] wide = com.sbrat.feature.item.InventorySearch.place(40, 10, 256, 200, 230); // no room above: below it

@@ -127,6 +127,8 @@ public final class SettingsRegistry {
 						t("Menu levels", "Skill, collection and slayer levels in SkyBlock menus.", c -> c.items.slotMenuLevels, (c, v) -> c.items.slotMenuLevels = v)),
 				sec("Visuals", "",
 						t("Rarity border", "Thin colored border showing item rarity.", c -> c.items.rarityBorder, (c, v) -> c.items.rarityBorder = v),
+						t("Hide potion effects", "Don't show the list of active potion effects next to your inventory on SkyBlock.",
+								c -> c.items.hideInventoryEffects, (c, v) -> c.items.hideInventoryEffects = v),
 						t("Item customisation", "Show the names, looks, dyes, trims and glints you set in Tools › Customise items.", c -> c.items.customise, (c, v) -> c.items.customise = v),
 						t("Ability cooldowns", "Track item and pickaxe ability cooldowns (hotbar overlay and Cooldowns HUD).", c -> c.items.abilityCooldowns, (c, v) -> c.items.abilityCooldowns = v)),
 				sec("Tools", "",

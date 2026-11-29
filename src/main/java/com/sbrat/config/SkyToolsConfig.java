@@ -136,6 +136,8 @@ public final class SkyToolsConfig {
 		public boolean placementPreview = true;
 		/** "Press Shift for more info" at the bottom of tooltips that have more with Shift. */
 		public boolean shiftHint = true;
+		/** Hide the potion effects list next to inventories (SkyBlock only). */
+		public boolean hideInventoryEffects = true;
 		/** AOTE / AOTV / Wither Impact: a line to where you'd teleport and that block, see-through. */
 		public boolean teleportPreview = true;
 		public java.util.Map<String, ItemLook> looks = new java.util.HashMap<>();
