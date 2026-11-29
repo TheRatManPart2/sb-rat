@@ -49,6 +49,8 @@ public final class Slayers extends HudWidget {
 	private static long questStartAt, spawnAt;
 	private static Entity bossEntity;
 	private static String mechanic = "";
+	private static String bossHp = "";
+	public static final Pattern HP = Pattern.compile("([\\d.,]+[kKmMbB]?)(?:/[\\d.,]+[kKmMbB]?)?❤");
 	private static int mechanicColor = 0xFFFFFF;
 	private static final List<BlockPos> beacons = new ArrayList<>();
 	private static long lastTwinclaws;
@@ -134,6 +136,7 @@ public final class Slayers extends HudWidget {
 		}
 		if (bossEntity == null || !bossEntity.isAlive() || bossEntity.isRemoved()) bossEntity = findBoss(mc);
 		if (bossEntity != null && SkyToolsConfig.get().slayer.bossMechanics) tickMechanics(mc);
+		bossHp = bossEntity == null ? "" : readHp(mc);
 	}
 
 	/** Reads the quest, progress and "Slay the boss!" from the sidebar lines. Public for the self-test. */
@@ -201,6 +204,22 @@ public final class Slayers extends HudWidget {
 			if (best != null) return best;
 		}
 		return null;
+	}
+
+	/** The boss's health from the name tag over it. */
+	private static String readHp(Minecraft mc) {
+		for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, bossEntity.getBoundingBox().inflate(1.5, 3, 1.5), ArmorStand::hasCustomName)) {
+			String h = hpFrom(Text.strip(s.getCustomName()));
+			if (!h.isEmpty()) return h;
+		}
+		return "";
+	}
+
+	/** "1.5M" from a boss name tag like "☠ Revenant Horror 1.5M❤", or "". Public for the self-test. */
+	public static String hpFrom(String tag) {
+		if (tag.startsWith("Spawned by")) return "";
+		Matcher m = HP.matcher(tag.replace(" ", ""));
+		return m.find() ? m.group(1) : "";
 	}
 
 	private static void tickMechanics(Minecraft mc) {
@@ -298,8 +317,10 @@ public final class Slayers extends HudWidget {
 		if (!boss.isEmpty()) {
 			out.add(Component.literal(boss + (tier > 0 ? " " + roman(tier) : "")).withStyle(ChatFormatting.WHITE));
 			if (aliveMs >= 0) {
-				out.add(Component.literal("Boss alive ").withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
-						.append(Component.literal(secs(aliveMs)).withStyle(ChatFormatting.WHITE)));
+				var alive = Component.literal("Boss alive ").withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
+						.append(Component.literal(secs(aliveMs)).withStyle(ChatFormatting.WHITE));
+				if (!bossHp.isEmpty()) alive.append(Component.literal("  ❤ " + bossHp).withStyle(ChatFormatting.RED));
+				out.add(alive);
 			} else if (progress.equals("slain")) {
 				out.add(Component.literal("Boss slain — claim it").withStyle(ChatFormatting.GREEN));
 			} else if (!progress.isEmpty()) {

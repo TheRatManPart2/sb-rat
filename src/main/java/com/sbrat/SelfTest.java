@@ -901,6 +901,44 @@ public final class SelfTest {
 			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
+		check("jacob timer, sea creature tags, dungeon deaths", () -> {
+			long at20 = 20 * 60_000L, at40 = 40 * 60_000L, at14 = 14 * 60_000L;
+			boolean jacob = com.sbrat.feature.farming.Garden.jacobMinutesLeft(at20) == 15 && com.sbrat.feature.farming.Garden.jacobMinutesLeft(at40) == -1
+					&& com.sbrat.feature.farming.Garden.jacobMinutesUntil(at40) == 35 && com.sbrat.feature.farming.Garden.jacobMinutesUntil(at14) == 1;
+			boolean fish = com.sbrat.feature.fishing.Fishing.isSeaCreatureTag("[Lv45] Sea Walker 1,000/1,000❤")
+					&& !com.sbrat.feature.fishing.Fishing.isSeaCreatureTag("[Lv1] Zombie 100❤")
+					&& !com.sbrat.feature.fishing.Fishing.isSeaCreatureTag("Sea Walker");
+			boolean deaths = com.sbrat.feature.dungeon.Devices.isDeath(" ☠ Bob was killed by Zombie Soldier and became a ghost.")
+					&& com.sbrat.feature.dungeon.Devices.isDeath(" ☠ You died and became a ghost.")
+					&& !com.sbrat.feature.dungeon.Devices.isDeath("[NPC] Bob: I died");
+			return jacob && fish && deaths;
+		});
+		check("mob highlights, quiver, shop value, market menus, boss hp", () -> {
+			boolean mobs = "Special Zealot".equals(com.sbrat.feature.combat.MobHighlights.match("[Lv55] Special Zealot 2,000❤", com.sbrat.feature.combat.MobHighlights.DEFAULTS))
+					&& "Zealot".equals(com.sbrat.feature.combat.MobHighlights.match("[Lv55] Zealot 13,000❤", com.sbrat.feature.combat.MobHighlights.DEFAULTS))
+					&& com.sbrat.feature.combat.MobHighlights.match("[Lv1] Sheep 10❤", com.sbrat.feature.combat.MobHighlights.DEFAULTS) == null
+					&& com.sbrat.feature.combat.MobHighlights.colorFor("Special Zealot") != com.sbrat.feature.combat.MobHighlights.colorFor("Zealot");
+			boolean quiver = "10 arrows left".equals(com.sbrat.feature.combat.MobHighlights.quiverWarning("You only have 10 Arrows left in your Quiver!"))
+					&& "Quiver empty!".equals(com.sbrat.feature.combat.MobHighlights.quiverWarning("You don't have any more Arrows left in your Quiver!"))
+					&& com.sbrat.feature.combat.MobHighlights.quiverWarning("You only have 10 coins") == null;
+			var bits = com.sbrat.feature.item.ShopValue.line(java.util.List.of("Some text", "Cost", "2,000 Bits", ""), 4_000_000);
+			var copper = com.sbrat.feature.item.ShopValue.line(java.util.List.of("Cost", "50 Copper"), 100_000);
+			boolean shop = bits != null && bits.getString().equals(com.sbrat.util.Numbers.coins(2000) + " coins per Bit")
+					&& copper != null && copper.getString().endsWith("coins per Copper")
+					&& com.sbrat.feature.item.ShopValue.line(java.util.List.of("Cost", "1,000 Coins"), 5000) == null;
+			var bz = new com.sbrat.data.Prices.Bazaar(105, 100, 0, 0, 0, 0);
+			boolean orders = com.sbrat.feature.solver.MarketMenus.orderState("BUY Enchanted Diamond", java.util.List.of("Price per unit: 99.0 coins"), bz) == -1
+					&& com.sbrat.feature.solver.MarketMenus.orderState("BUY Enchanted Diamond", java.util.List.of("Price per unit: 100.0 coins"), bz) == 0
+					&& com.sbrat.feature.solver.MarketMenus.orderState("SELL Enchanted Diamond", java.util.List.of("Price per unit: 110.0 coins"), bz) == -1
+					&& com.sbrat.feature.solver.MarketMenus.orderState("BUY Enchanted Diamond", java.util.List.of("Filled: 64/64 100%!"), bz) == 1
+					&& com.sbrat.feature.solver.MarketMenus.auctionState(java.util.List.of("Status: Sold!")) == 1
+					&& com.sbrat.feature.solver.MarketMenus.auctionState(java.util.List.of("Status: Expired!")) == -1
+					&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Your Bazaar Orders") instanceof com.sbrat.feature.solver.MarketMenus.BazaarOrders
+					&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Manage Auctions") instanceof com.sbrat.feature.solver.MarketMenus.Auctions;
+			boolean hp = com.sbrat.feature.slayer.Slayers.hpFrom("☠ Revenant Horror IV 1.5M❤").equals("1.5M")
+					&& com.sbrat.feature.slayer.Slayers.hpFrom("Spawned by: Bob").isEmpty();
+			return mobs && quiver && shop && orders && hp;
+		});
 		check("inventory bar hint fits, skill ETA, tooltips, powder", () -> {
 			var font = Minecraft.getInstance().font;
 			boolean hints = true;

@@ -42,6 +42,12 @@ public final class Devices {
 
 	public static void init() {
 		ChatBus.onChat((message, plain) -> {
+			if (SkyblockState.inDungeon() && SkyToolsConfig.get().dungeons.deathCounter && isDeath(plain)) {
+				deaths++;
+				Notify.chat(Component.literal("Team deaths: ").withStyle(ChatFormatting.GRAY)
+						.append(Component.literal(String.valueOf(deaths)).withStyle(deaths >= 3 ? ChatFormatting.RED : ChatFormatting.YELLOW))
+						.append(Component.literal("  (about -" + (deaths * 2) + " score)").withStyle(ChatFormatting.DARK_GRAY)));
+			}
 			if (!SkyblockState.inDungeon() || !SkyToolsConfig.get().dungeons.bloodAlerts) return;
 			if (plain.equals("[BOSS] The Watcher: That will be enough for now.")) {
 				Notify.title(Component.literal("Blood spawned").withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
@@ -62,8 +68,17 @@ public final class Devices {
 		});
 	}
 
+	private static int deaths;
+
+	/** A teammate's death line: " ☠ Bob was killed by Zombie and became a ghost." / " ☠ You died…". Public for the self-test. */
+	public static boolean isDeath(String plain) {
+		String p = plain.trim();
+		return p.startsWith("☠ ") && (p.contains(" became a ghost") || p.contains(" died") || p.contains(" was killed") || p.contains(" fell"));
+	}
+
 	public static void tick(Minecraft mc) {
 		if (mc.player == null || mc.level == null || !SkyblockState.inDungeon()) {
+			deaths = 0;
 			simonReset();
 			arrowSolution = null;
 			lividColor = "";

@@ -44,6 +44,8 @@ public final class Garden extends HudWidget {
 	private static final ArrayDeque<long[]> counter = new ArrayDeque<>(); // {time, count}
 	private static int pests;
 	private static String visitors = "";
+	private static int lastVisitors = -1;
+	private static long jacobRemindedFor;
 
 	public Garden() {
 		super("farming", "Farming", 4, 175);
@@ -96,7 +98,36 @@ public final class Garden extends HudWidget {
 				Matcher m = VISITORS.matcher(line);
 				if (m.find()) visitors = m.group(1);
 			}
+			int v = visitors.isEmpty() ? -1 : Integer.parseInt(visitors);
+			if (v > lastVisitors && lastVisitors >= 0 && SkyToolsConfig.get().farming.visitorAlert) {
+				Notify.title(Component.literal("New visitor!").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD),
+						Component.literal(v + " waiting").withStyle(ChatFormatting.GRAY), 30);
+				Notify.ping();
+			}
+			lastVisitors = v;
+			jacobReminder(now);
 		}
+	}
+
+	/** Jacob's Farming Contests run every hour from :15 to :35 (real time). Minutes left in the current one, or -1. Public for the self-test. */
+	public static int jacobMinutesLeft(long millis) {
+		int min = (int) ((millis / 60_000L) % 60);
+		return min >= 15 && min < 35 ? 35 - min : -1;
+	}
+
+	/** Minutes until the next contest starts. Public for the self-test. */
+	public static int jacobMinutesUntil(long millis) {
+		int min = (int) ((millis / 60_000L) % 60);
+		return Math.floorMod(15 - min, 60);
+	}
+
+	private static void jacobReminder(long now) {
+		if (!SkyToolsConfig.get().farming.jacobReminder || jacobMinutesUntil(now) != 2) return;
+		long hour = now / 3_600_000L;
+		if (jacobRemindedFor == hour) return;
+		jacobRemindedFor = hour;
+		Notify.chat(Component.literal("Jacob's Farming Contest starts in 2 minutes.").withStyle(ChatFormatting.YELLOW));
+		Notify.ping();
 	}
 
 	/** A farming tool's crop counter from its lore, or 0. */
@@ -210,6 +241,11 @@ public final class Garden extends HudWidget {
 				.append(Component.literal(String.valueOf(pests)).withStyle(pests > 0 ? ChatFormatting.RED : ChatFormatting.GREEN)));
 		if (!visitors.isEmpty()) out.add(Component.literal("Visitors: ").withStyle(ChatFormatting.GRAY)
 				.append(Component.literal(visitors).withStyle(ChatFormatting.AQUA)));
+		long now = System.currentTimeMillis();
+		int left = jacobMinutesLeft(now);
+		out.add(left >= 0
+				? Component.literal("Jacob's contest: ").withStyle(ChatFormatting.GRAY).append(Component.literal(left + "m left").withStyle(ChatFormatting.GOLD))
+				: Component.literal("Next contest: ").withStyle(ChatFormatting.GRAY).append(Component.literal(jacobMinutesUntil(now) + "m").withStyle(ChatFormatting.YELLOW)));
 		return out;
 	}
 }

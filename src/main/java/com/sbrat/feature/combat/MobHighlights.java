@@ -1,0 +1,103 @@
+package com.sbrat.feature.combat;
+
+import com.sbrat.config.SkyToolsConfig;
+import com.sbrat.core.ChatBus;
+import com.sbrat.core.Notify;
+import com.sbrat.util.SkyblockState;
+import com.sbrat.util.Text;
+import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Glows mobs by the name over their head: Zealots, Special Zealots, Arachne's Keepers, Corleone and any
+ * names you add. Also warns when your quiver is running low.
+ */
+public final class MobHighlights {
+	public static final List<String> DEFAULTS = List.of("Special Zealot", "Zealot", "Arachne's Keeper", "Corleone",
+			"Voidling Extremist", "Millennia-Aged Blaze", "Star Sentry", "Minos Inquisitor");
+
+	private static volatile Int2IntOpenHashMap glow = new Int2IntOpenHashMap();
+
+	private MobHighlights() {}
+
+	public static void init() {
+		ChatBus.onChat((message, plain) -> quiver(plain.trim()));
+	}
+
+	/** The glow color for a name on the list (special ones have their own color). Public for the self-test. */
+	public static int colorFor(String name) {
+		String n = name.toLowerCase(Locale.ROOT);
+		if (n.contains("special zealot")) return 0xFF55FF;
+		if (n.contains("zealot")) return 0xAA00AA;
+		if (n.contains("keeper")) return 0xFF5555;
+		if (n.contains("corleone")) return 0xFFAA00;
+		if (n.contains("inquisitor")) return 0xFFD700;
+		return 0xFFFF55;
+	}
+
+	/** Which listed name a name tag shows, or null. Public for the self-test. */
+	public static String match(String tag, List<String> names) {
+		String t = tag.toLowerCase(Locale.ROOT);
+		for (String n : names) {
+			if (n != null && !n.isBlank() && t.contains(n.toLowerCase(Locale.ROOT).trim())) return n;
+		}
+		return null;
+	}
+
+	public static int glowColor(Entity e) {
+		Int2IntOpenHashMap g = glow;
+		return g.isEmpty() ? -1 : g.getOrDefault(e.getId(), -1);
+	}
+
+	public static void tick(Minecraft mc) {
+		SkyToolsConfig.Misc c = SkyToolsConfig.get().misc;
+		if (mc.player == null || mc.level == null || !c.mobHighlights || !SkyblockState.inSkyblock() || mc.player.tickCount % 5 != 0) {
+			if ((mc.player == null || !c.mobHighlights || !SkyblockState.inSkyblock()) && !glow.isEmpty()) glow = new Int2IntOpenHashMap();
+			return;
+		}
+		Int2IntOpenHashMap next = new Int2IntOpenHashMap();
+		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(48), ArmorStand::hasCustomName)) {
+			String name = match(Text.strip(tag.getCustomName()), c.mobHighlightNames);
+			if (name == null) continue;
+			Entity body = null;
+			double best = 9;
+			for (Entity e : mc.level.getEntities(tag, tag.getBoundingBox().inflate(1, 3, 1), e -> !(e instanceof ArmorStand) && e != mc.player && e.isAlive())) {
+				double d = e.distanceToSqr(tag.getX(), tag.getY() - 1.5, tag.getZ());
+				if (d < best) {
+					best = d;
+					body = e;
+				}
+			}
+			if (body != null) next.put(body.getId(), colorFor(name));
+		}
+		glow = next;
+	}
+
+	// ---------------------------------------------------------------- quiver
+
+	/** Quiver warnings: "You only have 50 Arrows left…", "…10…", "You don't have any more Arrows…". */
+	public static String quiverWarning(String plain) {
+		String l = plain.toLowerCase(Locale.ROOT);
+		if (!l.contains("quiver") && !l.contains("arrows")) return null;
+		if (l.startsWith("you only have 50")) return "50 arrows left";
+		if (l.startsWith("you only have 10")) return "10 arrows left";
+		if (l.startsWith("you don't have any more")) return "Quiver empty!";
+		return null;
+	}
+
+	private static void quiver(String plain) {
+		if (!SkyToolsConfig.get().misc.quiverWarning || plain.contains(": ")) return;
+		String w = quiverWarning(plain);
+		if (w == null) return;
+		Notify.title(Component.literal("Quiver").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
+				Component.literal(w).withStyle(w.startsWith("Quiver") ? ChatFormatting.RED : ChatFormatting.YELLOW), 40);
+		Notify.ping();
+	}
+}

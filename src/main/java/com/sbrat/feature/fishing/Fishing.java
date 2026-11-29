@@ -117,6 +117,8 @@ public final class Fishing extends HudWidget {
 
 	// session tracking
 	private static int seaCreatures, doubleHooks;
+	/** Sea creatures alive near you right now (Hypixel caps how many you can have). */
+	private static int alive;
 	private static long sessionStart;
 	private static final Map<String, Integer> caught = new LinkedHashMap<>();
 	private static final Map<String, Long> lastRareAt = new LinkedHashMap<>();
@@ -193,6 +195,7 @@ public final class Fishing extends HudWidget {
 	public static void tick(Minecraft mc) {
 		if (mc.player == null || mc.level == null || !SkyblockState.inSkyblock()) return;
 		long now = System.currentTimeMillis();
+		if (mc.player.tickCount % 20 == 0) alive = countAlive(mc);
 		FishingHook hook = mc.player.fishing;
 		if (hook != null) {
 			if (hookOutSince == 0) hookOutSince = now;
@@ -224,6 +227,23 @@ public final class Fishing extends HudWidget {
 			reelAt = 0;
 			flying.clear();
 		}
+	}
+
+	/** Name tags of sea creatures within 30 blocks. */
+	private static int countAlive(Minecraft mc) {
+		int n = 0;
+		for (var tag : mc.level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, mc.player.getBoundingBox().inflate(30),
+				net.minecraft.world.entity.decoration.ArmorStand::hasCustomName)) {
+			if (isSeaCreatureTag(com.sbrat.util.Text.strip(tag.getCustomName()))) n++;
+		}
+		return n;
+	}
+
+	/** Whether a name tag ("[Lv45] Sea Walker 1,000❤") is a sea creature's. Public for the self-test. */
+	public static boolean isSeaCreatureTag(String tag) {
+		if (!tag.contains("❤")) return false;
+		for (Creature c : CREATURES) if (tag.contains(c.name())) return true;
+		return false;
 	}
 
 	private static Map<String, Integer> inventory(Minecraft mc) {
@@ -283,7 +303,10 @@ public final class Fishing extends HudWidget {
 
 	@Override
 	public List<Component> lines() {
-		return build(seaCreatures, sessionStart == 0 ? 0 : System.currentTimeMillis() - sessionStart, doubleHooks, lastRareAt, sinceRare, trophies);
+		List<Component> out = build(seaCreatures, sessionStart == 0 ? 0 : System.currentTimeMillis() - sessionStart, doubleHooks, lastRareAt, sinceRare, trophies);
+		if (alive > 0) out.add(1, Component.literal("Alive nearby: ").withStyle(ChatFormatting.GRAY)
+				.append(Component.literal(String.valueOf(alive)).withStyle(alive >= 20 ? ChatFormatting.RED : ChatFormatting.WHITE)));
+		return out;
 	}
 
 	@Override

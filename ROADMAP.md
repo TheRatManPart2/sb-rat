@@ -1,0 +1,64 @@
+# SB-Rat roadmap
+
+What other SkyBlock mods (SkyHanni, Skyblocker, SkyOcean, …) offer, compared with SB-Rat. Ticked = in
+SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and highlights, you click).
+
+## Items, prices & menus
+- [x] Bazaar / lowest BIN / NPC prices, stack totals, estimated item value with breakdown
+- [x] Auction details (median, volume, 2nd-lowest BIN, resale), bazaar details (spread, flip, volume)
+- [x] Missing enchants (Shift), "NPC pays more" tip, obtained date (Shift)
+- [x] Inventory search + calculator, slot numbers, rarity borders, cooldown numbers on items
+- [x] Chest / backpack / sack value
+- [x] Coins per Bit / Copper / Mote / Gem in shop tooltips
+- [x] Bazaar order highlighter (filled = green, outbid / undercut = red)
+- [x] Auction highlighter (sold = green, expired = red)
+- [ ] Craft cost from recipes · recipe viewer
+- [ ] Price history / 24 h trend in tooltips
+- [ ] Storage overlay (all backpacks / ender chest pages on one screen)
+- [ ] Museum donation helper · accessory bag missing-talisman helper
+- [ ] Anvil combine helper · item protection (lock slots)
+
+## HUD & general
+- [x] Movable HUD, custom scoreboard, stat bars, skill tracker (+ level-up ETA), calendar, mayor
+- [x] Party panel, chat channel buttons + tags, chat waypoints, spam filters
+- [x] Quiver low warning
+- [x] Special mob highlights (Zealots, Bruisers, Special Zealots, Arachne's Keepers, Runic mobs)
+- [ ] Potion effect expiry warning · chat peek key · damage splash hider
+
+## Dungeons
+- [x] Map, doors, starred mobs, every puzzle, terminals, devices, Livid, blood alerts, chest profit
+- [x] Death counter
+- [ ] Score estimate · secret waypoints · milestone display
+
+## Slayer
+- [x] Quest HUD, spawn / miniboss alerts, boss outline, kill times, XP/h, mechanics
+- [x] Boss health on the slayer HUD
+- [ ] RNG meter progress · Voidgloom laser timer · fire pillar countdown
+
+## Mining
+- [x] Commissions, waypoints, Crystal Hollows map, powder tracker, Puzzler, Fetchur
+- [ ] Metal detector solver · wishing compass solver · fossil excavator solver · corpse finder
+- [ ] Mining event display · commission mob highlight
+
+## Farming
+- [x] Garden HUD (BPS, crops/min), pests (outline + alert), visitor cost
+- [x] Visitor alert · Jacob's contest timer + reminder · coins per Copper in Sky Mart
+- [ ] Crop milestone ETA · visitor timer
+
+## Fishing
+- [x] Rare sea creature alerts, double hook, "You caught …", tracker, trophy counts, bite alert, bobber timer
+- [x] Sea creatures alive nearby (cap)
+- [ ] Thunder spark highlight · fishing bait warning
+
+## Foraging & hunting
+- [x] Foraging HUD, hunted creature glow, hunting HUD, lasso alert, /sbr hunting guide
+- [ ] Shard fusion helper · attribute shard tracker
+
+## Events & islands
+- [x] Jerry's Workshop (sea creature popup, frozen treasure, gifts), fairy souls, experiments
+- [ ] Diana burrow guesser · Hoppity / chocolate factory best upgrade · Rift helpers · Kuudra · dojo
+- [ ] Carnival helpers · Crimson Isle reputation / miniboss timers
+
+## Won't do
+- Anything that clicks, moves or fights for you (macros, auto-solvers that click).
+- Reading account tokens or anything private.

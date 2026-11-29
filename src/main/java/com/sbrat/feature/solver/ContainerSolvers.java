@@ -29,7 +29,8 @@ public final class ContainerSolvers {
 			new Experiments.Chronomatron(), new Experiments.Ultrasequencer(), new Experiments.Superpairs(),
 			new Terminals.Order(), new Terminals.StartsWith(), new Terminals.SelectColor(), new Terminals.Panes(),
 			new Terminals.SameColor(), new Terminals.Melody(),
-			new DungeonChests.Croesus(), new DungeonChests.RewardChest());
+			new DungeonChests.Croesus(), new DungeonChests.RewardChest(),
+			new MarketMenus.BazaarOrders(), new MarketMenus.Auctions());
 
 	private static ContainerSolver active;
 	private static AbstractContainerScreen<?> activeScreen;

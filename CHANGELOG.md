@@ -12,6 +12,16 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   - **Lasso reel alert:** title and sound the moment you can reel.
   - A line to the nearest huntable creature.
   - `/sbr hunting`: the guide — every creature, where it lives, what it looks like and its shard price.
+- **Mob highlights:** mobs glow by the name over their head — Zealots, Special Zealots, Arachne's Keepers,
+  Corleone and more by default, and any names you add.
+- **Quiver warning** at 50 and 10 arrows, and when it's empty.
+- **Coins per Bit / Copper / Mote / Gem / North Star** in shop tooltips.
+- **Bazaar orders:** filled ones green, outbid or undercut ones red. **Your auctions:** sold green, expired red.
+- **Slayer HUD** shows the boss's health.
+- **Garden:** new visitor alert, Jacob's contest timer on the farming HUD, and a reminder 2 minutes before.
+- **Fishing tracker** shows how many sea creatures are alive near you (Hypixel caps it).
+- **Dungeon death counter:** team deaths so far and roughly what they cost in score.
+- `ROADMAP.md`: what other SkyBlock mods offer and what's next for SB-Rat.
 - **Powder tracker** (mining): Mithril, Gemstone and Glacite powder, gained this session and per hour.
 - **Skill tracker:** now says how long until your next level, for every skill.
 - **Price tooltips:** an "NPC pays more" tip when selling to an NPC beats the bazaar and auction house, and

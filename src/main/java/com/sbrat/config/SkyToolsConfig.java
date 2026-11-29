@@ -213,6 +213,8 @@ public final class SkyToolsConfig {
 		public boolean bloodAlerts = true;
 		/** F5/M5: outline the real Livid and say which one it is. */
 		public boolean lividFinder = true;
+		/** Count team deaths in chat (each costs score). */
+		public boolean deathCounter = true;
 	}
 
 	/** Puzzle and minigame helpers. They only highlight and show answers; you still click everything yourself. */
@@ -274,6 +276,10 @@ public final class SkyToolsConfig {
 		public boolean pestAlert = true;
 		/** Cost of a visitor's request and what you get, on the Accept button. */
 		public boolean visitorProfit = true;
+		/** Title when a new visitor arrives. */
+		public boolean visitorAlert = true;
+		/** Chat 2 minutes before each Jacob's contest (only in the Garden). */
+		public boolean jacobReminder = true;
 	}
 
 	public static final class Hunting {
@@ -328,6 +334,15 @@ public final class SkyToolsConfig {
 		public boolean autoUpdate = true;
 		/** The version that ran last time, to say "Updated to X" once after an update. */
 		public String lastVersion = "";
+		/** Glow mobs by the name over their head (list below). */
+		public boolean mobHighlights = true;
+		public List<String> mobHighlightNames = new ArrayList<>(com.sbrat.feature.combat.MobHighlights.DEFAULTS);
+		/** Title when your quiver is low or empty. */
+		public boolean quiverWarning = true;
+		/** Coins per Bit / Copper / Mote… in shop tooltips. */
+		public boolean currencyValue = true;
+		/** Bazaar orders: filled green, outbid red. Your auctions: sold green, expired red. */
+		public boolean marketHighlights = true;
 		/** 0.8.0: the settings key was set to R once (only if it was still unbound). */
 		public boolean settingsKeyDefaulted = false;
 		/** Remind you a few minutes before a SkyBlock event starts. */
@@ -429,6 +444,7 @@ public final class SkyToolsConfig {
 		if (hud.customTextLines == null) hud.customTextLines = new ArrayList<>();
 		if (hud.tabWidgetNames == null) hud.tabWidgetNames = new ArrayList<>();
 		if (misc.commandAliases == null) misc.commandAliases = new ArrayList<>();
+		if (misc.mobHighlightNames == null) misc.mobHighlightNames = new ArrayList<>(com.sbrat.feature.combat.MobHighlights.DEFAULTS);
 		if (misc.lastVersion == null) misc.lastVersion = "";
 		if (configVersion < 3) {
 			// 0.3.2: the old default "/pt = party transfer" alias hid Hypixel's /pt (playtime). Party transfer

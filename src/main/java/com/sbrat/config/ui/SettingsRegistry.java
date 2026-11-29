@@ -230,7 +230,8 @@ public final class SettingsRegistry {
 				sec("Alerts", "",
 						t("Blood room alerts", "Title when the Watcher has spawned every blood mob, and when the blood room is done.",
 								c -> c.dungeons.bloodAlerts, (c, v) -> c.dungeons.bloodAlerts = v),
-						t("Livid finder (F5 / M5)", "Says which Livid is real and outlines it.", c -> c.dungeons.lividFinder, (c, v) -> c.dungeons.lividFinder = v))));
+						t("Livid finder (F5 / M5)", "Says which Livid is real and outlines it.", c -> c.dungeons.lividFinder, (c, v) -> c.dungeons.lividFinder = v),
+						t("Death counter", "After each death in a run: how many team deaths so far and roughly what they cost in score.", c -> c.dungeons.deathCounter, (c, v) -> c.dungeons.deathCounter = v))));
 
 		out.add(cat("Solvers", "✦", "Puzzle and minigame helpers. They only highlight and show answers — you still click everything yourself.",
 				sec("Experimentation table", "Remembers what the table shows you.",
@@ -285,6 +286,8 @@ public final class SettingsRegistry {
 						t("Farming HUD", "Blocks per second, crops per minute (from your tool's counter), pests and visitors.", c -> c.farming.hud, (c, v) -> c.farming.hud = v),
 						t("Pest outlines", "Outlines pests with a line pointing to each.", c -> c.farming.pestHighlight, (c, v) -> c.farming.pestHighlight = v),
 						t("Pest alert", "Title when pests spawn, with the plot.", c -> c.farming.pestAlert, (c, v) -> c.farming.pestAlert = v),
+						t("Visitor alert", "Title when a new visitor arrives.", c -> c.farming.visitorAlert, (c, v) -> c.farming.visitorAlert = v),
+						t("Jacob's contest reminder", "Chat 2 minutes before each contest (they run every hour, :15 to :35). The HUD shows the time left / until the next.", c -> c.farming.jacobReminder, (c, v) -> c.farming.jacobReminder = v),
 						t("Visitor cost", "What a visitor's request costs at the bazaar and the coins per copper, on the Accept Offer button.",
 								c -> c.farming.visitorProfit, (c, v) -> c.farming.visitorProfit = v)),
 				sec("Hunting", "Moonglade Marsh, Torrhus Canyon and the Safari. /sbr hunting shows the guide.",
@@ -321,6 +324,12 @@ public final class SettingsRegistry {
 								c -> c.chat.coordsWaypointSeconds, (c, v) -> c.chat.coordsWaypointSeconds = v),
 						t("Remove when reached", "Delete it once you're standing at it.", c -> c.chat.chatWaypointsRemoveOnArrival, (c, v) -> c.chat.chatWaypointsRemoveOnArrival = v),
 						t("Only on the island it was posted", "A Hub waypoint won't show on your island, and so on.", c -> c.chat.chatWaypointsSameIsland, (c, v) -> c.chat.chatWaypointsSameIsland = v)),
+				sec("Highlights & shops", "",
+						t("Highlight mobs by name", "Mobs whose name tag contains a name on the list glow (Zealots purple, Keepers red, Corleone gold…).", c -> c.misc.mobHighlights, (c, v) -> c.misc.mobHighlights = v),
+						l("Mob names to highlight", "Any part of a mob's name tag, one per line.", c -> c.misc.mobHighlightNames, (c, v) -> c.misc.mobHighlightNames = v, "Zealot"),
+						t("Quiver warning", "Title when you're down to 50 or 10 arrows, or out.", c -> c.misc.quiverWarning, (c, v) -> c.misc.quiverWarning = v),
+						t("Coins per Bit / Copper / Mote", "In shops that cost Bits, Copper, Motes, Gems, North Stars… what each one is worth on that item.", c -> c.misc.currencyValue, (c, v) -> c.misc.currencyValue = v),
+						t("Bazaar order & auction highlights", "Your orders: filled green, outbid or undercut red. Your auctions: sold green, expired red.", c -> c.misc.marketHighlights, (c, v) -> c.misc.marketHighlights = v)),
 				sec("Safety", "",
 						t("Scam warnings", "Flag chat links and \"free coins / claim reward\" scam phrases from other players.", c -> c.misc.scamWarnings, (c, v) -> c.misc.scamWarnings = v),
 						t("Fire sale notifications", "Chat message when a fire sale starts.", c -> c.misc.fireSaleNotify, (c, v) -> c.misc.fireSaleNotify = v)),
