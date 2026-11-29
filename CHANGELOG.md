@@ -12,6 +12,8 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   - **Lasso reel alert:** title and sound the moment you can reel.
   - A line to the nearest huntable creature.
   - `/sbr hunting`: the guide — every creature, where it lives, what it looks like and its shard price.
+- **Chat peek:** hold Z (rebindable) to see the whole chat without opening it.
+- **Hide damage numbers** option (the floating ✧12,345✧ splashes).
 - **Storage preview:** in /storage, hover a backpack or ender chest page to see what's inside.
 - **24h price trend** in auction details (▲ / ▼ percent).
 - **Chat filters:** boss dialogue, fire sale reminders, and other players' death messages (all off by default).

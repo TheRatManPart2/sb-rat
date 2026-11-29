@@ -27,7 +27,8 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Quiver low warning
 - [x] Mob highlights by name (Zealots, Special Zealots, Arachne's Keepers, Corleone… plus your own)
 - [x] Chat filters for boss dialogue, fire sale reminders, other players' deaths
-- [ ] Potion effect expiry warning · chat peek key · damage splash hider
+- [x] Chat peek key · damage number hider
+- [ ] Potion effect expiry warning
 
 ## Dungeons
 - [x] Map, doors, starred mobs, every puzzle, terminals, devices, Livid, blood alerts, chest profit

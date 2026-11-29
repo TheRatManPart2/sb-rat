@@ -107,6 +107,8 @@ public final class SkyToolsConfig {
 		public boolean keepChannel = true;
 		/** The channel you were last in (ALL, PARTY, GUILD, COOP, OFFICER). */
 		public String lastChannel = "ALL";
+		/** Hold the peek key (Z) to see the whole chat without opening it. */
+		public boolean chatPeek = true;
 		/** P opens only the party panel, never Minecraft's Social Interactions screen. */
 		public boolean replaceSocialMenu = true;
 	}
@@ -361,6 +363,8 @@ public final class SkyToolsConfig {
 		/** Q / throwing an item worth at least this many million coins (or a Legendary+ with no price) needs Alt. */
 		public boolean dropProtection = true;
 		public int dropProtectionMillions = 1;
+		/** Hide the floating damage numbers. */
+		public boolean hideDamageSplash = false;
 		/** Title when your quiver is low or empty. */
 		public boolean quiverWarning = true;
 		/** Coins per Bit / Copper / Mote… in shop tooltips. */

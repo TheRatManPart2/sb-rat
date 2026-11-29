@@ -19,6 +19,8 @@ public final class Keybinds {
 	public static KeyMapping priceLookup;
 	/** Opens the party control panel. */
 	public static KeyMapping partyPanel;
+	/** Hold to see the whole chat without opening it. */
+	public static KeyMapping chatPeek;
 
 	private Keybinds() {}
 
@@ -33,6 +35,8 @@ public final class Keybinds {
 				"key.sbrat.price", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
 		partyPanel = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.sbrat.party", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_P, CATEGORY));
+		chatPeek = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.sbrat.chatpeek", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY));
 	}
 
 	/**

@@ -64,6 +64,14 @@ public final class MobHighlights {
 		return out;
 	}
 
+	private static final java.util.regex.Pattern DAMAGE = java.util.regex.Pattern.compile("^[✧✯❤⚔♞☄⚡✷✦❁♣☠✿⚚\\s\\d,.'+kKmMbB-]+$");
+
+	/** A floating damage number like "✧12,345✧" or "1,234" (digits and symbols only). Public for the self-test. */
+	public static boolean isDamageSplash(String name) {
+		String n = name.trim();
+		return !n.isEmpty() && n.chars().anyMatch(Character::isDigit) && DAMAGE.matcher(n).matches();
+	}
+
 	public static int glowColor(Entity e) {
 		Int2IntOpenHashMap g = glow;
 		return g.isEmpty() ? -1 : g.getOrDefault(e.getId(), -1);

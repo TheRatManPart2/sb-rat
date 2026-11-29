@@ -130,7 +130,7 @@ Every `/sbr` command also works as `/sbrat`. `/sbr help` lists them in game.
 | `/pd` | Party disband |
 | `/wiki <term>` | Search the wiki |
 
-Keys (Options → Controls → SB-Rat): **R** settings, **P** party panel (instead of Minecraft's Social
+Keys (Options → Controls → SB-Rat): **R** settings, **Z** peek at chat (hold), **P** party panel (instead of Minecraft's Social
 Interactions), **F4** wiki lookup on the hovered item; the HUD editor and price lookup can be bound too.
 
 ## Safety

@@ -901,6 +901,11 @@ public final class SelfTest {
 			var last = com.sbrat.feature.dungeon.RoomPuzzles.finalPad(pads, java.util.Set.of(pads.get(2), pads.get(3)), center);
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
+		check("damage splash names", () -> com.sbrat.feature.combat.MobHighlights.isDamageSplash("✧12,345✧")
+				&& com.sbrat.feature.combat.MobHighlights.isDamageSplash("1,234")
+				&& !com.sbrat.feature.combat.MobHighlights.isDamageSplash("[Lv5] Zombie 100❤")
+				&& !com.sbrat.feature.combat.MobHighlights.isDamageSplash("Bob")
+				&& !com.sbrat.feature.combat.MobHighlights.isDamageSplash("✧✧"));
 		check("storage preview keys", () -> "bp3".equals(com.sbrat.feature.item.StoragePreview.keyForScreen("Large Backpack (Slot #3)"))
 				&& "ec2".equals(com.sbrat.feature.item.StoragePreview.keyForScreen("Ender Chest (2/9)"))
 				&& "bp3".equals(com.sbrat.feature.item.StoragePreview.keyForItem("Backpack Slot 3"))
