@@ -50,7 +50,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 ## Farming
 - [x] Garden HUD (BPS, crops/min), pests (outline + alert), visitor cost, alert and next-visitor timer
 - [x] Jacob's contest timer + reminder · coins per Copper in Sky Mart · crop milestone numbers + ETA
-- [x] Trevor the Trapper: accept key, area waypoint, animal glow
+- [x] Trevor the Trapper: accept key, area waypoint, animal glow, no blindness fog
 
 ## Fishing
 - [x] Rare sea creature alerts, double hook, "You caught …", tracker, trophy counts, bite alert, bobber timer

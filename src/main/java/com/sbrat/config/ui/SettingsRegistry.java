@@ -369,6 +369,8 @@ public final class SettingsRegistry {
 						t("Trapper helper", "Mushroom Desert: press J (Controls › SB-Rat) to accept Trevor's quest, then a waypoint shows the one area your animal is in until the quest ends.",
 								c -> c.farming.trapper, (c, v) -> c.farming.trapper = v),
 						t("Trapper animal glow", "Your trapper animal glows through walls in its rarity's color.", c -> c.farming.trapperGlow, (c, v) -> c.farming.trapperGlow = v),
+						t("No trapper blindness", "On the Farming Islands, hide the dark blindness fog so you can still see your animal. Only the look changes.",
+								c -> c.farming.trapperNoBlindness, (c, v) -> c.farming.trapperNoBlindness = v),
 						t("Pest alert", "Title when pests spawn, with the plot.", c -> c.farming.pestAlert, (c, v) -> c.farming.pestAlert = v),
 						t("Crop milestone numbers", "The milestone tier on each crop in the Crop Milestones menu (gold when maxed).", c -> c.farming.cropMilestoneNumbers, (c, v) -> c.farming.cropMilestoneNumbers = v),
 						t("Visitor alert", "Title when a new visitor arrives.", c -> c.farming.visitorAlert, (c, v) -> c.farming.visitorAlert = v),

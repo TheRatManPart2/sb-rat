@@ -2,6 +2,12 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.14.2
+
+### New
+- **No trapper blindness:** on the Farming Islands the dark blindness fog is hidden so you can still see your
+  animal (Settings › Skills › Farming, on by default). Only the look changes; the effect itself stays.
+
 ## 0.14.1
 
 ### New

@@ -352,6 +352,8 @@ public final class SkyToolsConfig {
 		public boolean trapper = true;
 		/** Trevor the Trapper: your animal glows in its rarity's color. */
 		public boolean trapperGlow = true;
+		/** Farming Islands: hide the blindness fog (the effect itself stays). */
+		public boolean trapperNoBlindness = true;
 	}
 
 	public static final class Crimson {

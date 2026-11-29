@@ -117,8 +117,8 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 - **Fishing:** rare sea creature alerts, double hook, **"You caught 2× Raw Salmon"** after each catch, and a
   tracker HUD (catches, rare-creature timers, trophy fish, your bait), and a warning when your bait changes or runs out.
 - **Garden:** blocks per second, crops per minute, crop milestone ETA, pest outlines and alerts, and visitor cost per copper.
-- **Trapper (Mushroom Desert):** press J to accept Trevor's quest, a waypoint to your animal's area, and the
-  animal glows in its rarity's color.
+- **Trapper (Mushroom Desert):** press J to accept Trevor's quest, a waypoint to your animal's area, the
+  animal glows in its rarity's color, and the blindness fog is hidden.
 - **Foraging HUD:** trees felled, trees per hour, last sweep.
 - **Hunting:** huntable creatures glow in their own color, a HUD with distance and shard prices, a lasso reel
   alert, a shard tracker, and a guide in Tools. In the Hunting Box and Attribute Menu: what your

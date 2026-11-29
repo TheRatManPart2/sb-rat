@@ -2148,6 +2148,11 @@ public final class SelfTest {
 			for (var m : net.minecraft.client.gui.screens.Screen.class.getDeclaredMethods()) hooked |= m.getName().contains("sbrat$overlays");
 			return hooked;
 		});
+		check("trapper blindness fog hook", () -> {
+			boolean hooked = false;
+			for (var m : net.minecraft.client.renderer.fog.environment.MobEffectFogEnvironment.class.getDeclaredMethods()) hooked |= m.getName().contains("sbrat$noTrapperBlindness");
+			return hooked && !com.sbrat.feature.farming.Trapper.hideBlindness(); // not on the Farming Islands here
+		});
 		check("trapper helper", () -> {
 			Component prompt = Component.literal("Click an option: ").append(Component.literal("[YES]").withStyle(s -> s.withClickEvent(
 					new net.minecraft.network.chat.ClickEvent.RunCommand("/chatprompt 1a2b3c YES")))).append(" - ").append(Component.literal("[NO]").withStyle(s -> s.withClickEvent(

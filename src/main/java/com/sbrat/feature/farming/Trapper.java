@@ -128,6 +128,11 @@ public final class Trapper {
 		};
 	}
 
+	/** Hide the blindness fog here (the trapper's animals blind you)? */
+	public static boolean hideBlindness() {
+		return SkyToolsConfig.get().farming.trapperNoBlindness && SkyblockState.inSkyblock() && Locraw.mode().equalsIgnoreCase("farming_1");
+	}
+
 	public static int glowColor(Entity e) {
 		Int2IntOpenHashMap g = glow;
 		return g.isEmpty() ? -1 : g.getOrDefault(e.getId(), -1);
