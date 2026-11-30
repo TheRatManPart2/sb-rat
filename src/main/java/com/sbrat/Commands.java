@@ -238,7 +238,7 @@ public final class Commands {
 		long now = System.currentTimeMillis();
 		java.util.List<com.sbrat.feature.calendar.CalendarEvents.Upcoming> up = com.sbrat.feature.calendar.CalendarEvents.upcoming(8);
 		if (up.isEmpty()) {
-			Notify.chat("No events known yet — open /calendar in game once to load them.");
+			Notify.chat("No events yet. Open /calendar in game once and SB-Rat will pick them up.");
 			return;
 		}
 		for (com.sbrat.feature.calendar.CalendarEvents.Upcoming u : up) {

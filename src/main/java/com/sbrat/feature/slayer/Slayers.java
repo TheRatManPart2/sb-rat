@@ -289,7 +289,7 @@ public final class Slayers extends HudWidget {
 				if (mc.level.getBlockState(p).is(Blocks.BEACON)) beacons.add(p.immutable());
 			}
 			if (!beacons.isEmpty()) {
-				mechanic = "BEACON — break it!";
+				mechanic = "BEACON! Break it!";
 				mechanicColor = 0xFF5555;
 			}
 		}
@@ -352,7 +352,7 @@ public final class Slayers extends HudWidget {
 				if (!bossHp.isEmpty()) alive.append(Component.literal("  ❤ " + bossHp).withStyle(ChatFormatting.RED));
 				out.add(alive);
 			} else if (progress.equals("slain")) {
-				out.add(Component.literal("Boss slain — claim it").withStyle(ChatFormatting.GREEN));
+				out.add(Component.literal("Boss slain, go claim it").withStyle(ChatFormatting.GREEN));
 			} else if (!progress.isEmpty()) {
 				out.add(kv("Progress", progress + " XP", ChatFormatting.YELLOW));
 			}

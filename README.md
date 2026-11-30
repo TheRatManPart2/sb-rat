@@ -4,7 +4,7 @@
 
 # SB-Rat
 
-**Hypixel SkyBlock quality-of-life for Fabric — Minecraft 26.2**
+**Hypixel SkyBlock quality-of-life for Fabric, Minecraft 26.2**
 
 [![Latest release](https://img.shields.io/github/v/release/itsme235again/sb-rat?label=download&color=8c6cff)](https://github.com/itsme235again/sb-rat/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/itsme235again/sb-rat/total?color=4fd1c5)](https://github.com/itsme235again/sb-rat/releases)
@@ -20,11 +20,11 @@ Made by **TheRatManPart2** 🐀
 </div>
 
 Prices, maps, waypoints, a movable HUD, a party panel, solvers for experiments, dungeon puzzles and terminals,
-slayer / fishing / farming / foraging helpers, a profile viewer and scam warnings — in one client-side mod. Inspired by SkyHanni, Skyblocker, SkyOcean, Coflnet and Autotip; all code is
-written from scratch.
+slayer, fishing, farming and foraging helpers, a profile viewer and scam warnings, all in one client-side mod.
+It's inspired by SkyHanni, Skyblocker, SkyOcean, Coflnet and Autotip, but every line of code is our own.
 
 > **Not affiliated with Hypixel.** SB-Rat never reads or sends your account, session token, or any private
-> data — see [Network use](#network-use).
+> data. See [Network use](#network-use) for exactly what it downloads.
 
 ## Quick start
 
@@ -36,7 +36,7 @@ written from scratch.
 
 After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 
-**Questions, ideas or bugs?** Join our Discord: **[discord.gg/PCD9daTxdC](https://discord.gg/PCD9daTxdC)** — or
+**Questions, ideas or bugs?** Come say hi on our Discord: **[discord.gg/PCD9daTxdC](https://discord.gg/PCD9daTxdC)**, or
 [open an issue](https://github.com/itsme235again/sb-rat/issues).
 
 ## What's in it
@@ -67,7 +67,7 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 - Spam filters that actually hide messages, your own filters and chat rules, Ctrl+click to copy a message.
 - **Party Panel (P):** members with online status; transfer, promote, kick, warp, invite, leave, disband.
 - Party members can type `!pt` (transfer) or `!w` (warp). Shortcuts `/f1`–`/f7`, `/m1`–`/m7`, `/t1`–`/t5`, `/pd`.
-- Item autofill for `/bz` (bazaar items) and `/ahs` (any item) — just items, never player names.
+- Item autofill for `/bz` (bazaar items) and `/ahs` (any item). It only suggests items, never player names.
 
 **Items & storage**
 - **Storage overlay:** every backpack and ender chest page you've opened, on one screen, with search (Tools).
@@ -98,7 +98,7 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 - **Experimentation table:** Chronomatron, Ultrasequencer (hidden numbers shown again) and Superpairs (every
   flipped card remembered, pairs highlighted).
 - **Dungeon puzzles:** Three Weirdos, Trivia, Blaze, Creeper Beams, Tic Tac Toe, Ice Fill, Ice Path (silverfish),
-  Boulder, Teleport Maze and Water Board — every dungeon puzzle.
+  Boulder, Teleport Maze and Water Board. That's every dungeon puzzle.
 - **Floor 7:** every terminal (order, starts with, select color, correct panes, same color, melody), plus
   Simon Says, Lights On and Arrow Align.
 - **Dungeon chest profit** in Croesus and the end-of-run chests.
@@ -170,18 +170,18 @@ Interactions), **F4** wiki lookup on the hovered item; the HUD editor and price 
 
 ## Safety
 
-- SB-Rat never reads or sends your Microsoft/Minecraft session, access token, or Discord — and never will.
+- SB-Rat never reads or sends your Microsoft/Minecraft session, access token, or Discord, and it never will.
 - **Safe auto-updates:** a new version is only installed if it's 12+ hours old, comes from this repository's
   GitHub releases over HTTPS, matches its SHA-256 checksum, has GitHub's build-provenance record (built by this
   repo's release workflow, not uploaded by hand), and really is SB-Rat. It's swapped in after you close the game.
   Turn it off in Settings › Misc › Commands & updates.
 - **Verify a download yourself:** compare the jar's SHA-256 with `SHA256SUMS.txt` on the release, or run
   `gh attestation verify <jar> --repo itsme235again/sb-rat`.
-- **Scam warnings** flag links and "free coins" bait from other players — it only warns.
+- **Scam warnings** flag links and "free coins" bait from other players. They only warn; nothing gets blocked.
 - The Water Board lever timings come from Skyblocker (LGPL-3.0). The dungeon room data is downloaded from
   Skyblocker at runtime, not bundled (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 - Bundled mods (Catharsis, Fabric Language Kotlin) are the exact published files, checked by hash at build
-  time — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+  time (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
 ## Network use
 

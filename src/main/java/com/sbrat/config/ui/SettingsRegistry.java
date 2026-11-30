@@ -314,7 +314,7 @@ public final class SettingsRegistry {
 						t("270 / 300 score alerts", "Titles when the run reaches S (270) and S+ (300).", c -> c.dungeons.scoreAlerts, (c, v) -> c.dungeons.scoreAlerts = v),
 						t("Death counter", "After each death in a run: how many team deaths so far and roughly what they cost in score.", c -> c.dungeons.deathCounter, (c, v) -> c.dungeons.deathCounter = v))));
 
-		out.add(cat("Solvers", "✦", "Puzzle and minigame helpers. They only highlight and show answers — you still click everything yourself.",
+		out.add(cat("Solvers", "✦", "Puzzle and minigame helpers. They point out the answer; you still do the clicking.",
 				sec("Experimentation table", "Remembers what the table shows you.",
 						t("Chronomatron", "Remembers the color chain and highlights the next color to click.", c -> c.solvers.chronomatron, (c, v) -> c.solvers.chronomatron = v),
 						t("Ultrasequencer", "Remembers where each number was, shows them again once hidden and highlights the next one.",

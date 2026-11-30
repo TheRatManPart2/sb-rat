@@ -88,7 +88,7 @@ public final class MetalDetector {
 				newTreasure = true;
 			} else if (candidates.size() != before) {
 				Notify.chat(Component.literal(candidates.size() == 1 ? "Metal detector: found the treasure!"
-						: "Metal detector: " + candidates.size() + " possible spots — move and stand still again.").withStyle(ChatFormatting.AQUA));
+						: "Metal detector: " + candidates.size() + " possible spots. Move a few blocks and stand still again.").withStyle(ChatFormatting.AQUA));
 			}
 		}
 		lastDistance = distance;

@@ -91,7 +91,7 @@ public final class PriceCommands {
 	public static void bazaarFlips(int count) {
 		Map<String, Prices.Bazaar> all = Prices.allBazaar();
 		if (all.isEmpty()) {
-			Notify.chat("Bazaar prices haven't loaded yet. Try /sbrat refresh.");
+			Notify.chat("Bazaar prices haven't loaded yet. Give it a minute, or hit Refresh data in /sbr > Tools.");
 			return;
 		}
 		double tax = SkyToolsConfig.get().misc.bazaarTaxPercent / 100.0;

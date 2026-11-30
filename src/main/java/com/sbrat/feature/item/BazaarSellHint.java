@@ -51,12 +51,12 @@ public final class BazaarSellHint {
 		});
 	}
 
-	/** "You have 640 — a sell offer gets +12.3K more than selling now", or null. Public for the self-test. */
+	/** "You have 640. A sell offer gets +12.3K more than selling now", or null. Public for the self-test. */
 	public static String hint(int have, Prices.Bazaar bz) {
 		if (have <= 0 || bz == null || bz.instaBuy() <= 0 || bz.instaSell() <= 0) return null;
 		double offer = (bz.instaBuy() - 0.1) * (1 - TAX), instant = bz.instaSell() * (1 - TAX);
 		double diff = (offer - instant) * have;
-		if (diff <= 0) return "You have " + Numbers.full(have) + " — sell instantly (" + Numbers.coins(instant * have) + ")";
-		return "You have " + Numbers.full(have) + " — a sell offer gets +" + Numbers.coins(diff) + " more than selling now";
+		if (diff <= 0) return "You have " + Numbers.full(have) + ". Just sell instantly (" + Numbers.coins(instant * have) + ")";
+		return "You have " + Numbers.full(have) + ". A sell offer gets +" + Numbers.coins(diff) + " more than selling now";
 	}
 }

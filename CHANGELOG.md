@@ -2,6 +2,17 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.15.3
+
+### Fixed
+- When bazaar prices hadn't loaded, `/sbr price` told you to run `/sbrat refresh`, which no longer exists. It now
+  points to Refresh data in Tools.
+- Item customisation could, in a rare case, switch itself off if two threads read an item's real name at the same
+  time.
+
+### Changed
+- Friendlier wording in chat messages, the README and the website (fewer robotic dashes, plainer sentences).
+
 ## 0.15.2
 
 ### Changed

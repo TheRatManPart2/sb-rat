@@ -33,7 +33,8 @@ import java.util.function.Supplier;
  */
 public final class ItemCustomiser {
 	private static volatile boolean active;
-	private static int bypass;
+	/** Per thread, so a name read on another thread can never leave customisation switched off. */
+	private static final ThreadLocal<int[]> BYPASS = ThreadLocal.withInitial(() -> new int[1]);
 	/** uuid per item data, by identity (item data never changes in place). */
 	private static final Map<CustomData, String> UUIDS = new MapMaker().weakKeys().makeMap();
 	private static final Map<String, Optional<ArmorTrim>> TRIMS = new ConcurrentHashMap<>();
@@ -54,11 +55,12 @@ public final class ItemCustomiser {
 
 	/** Runs {@code read} with customisation off, so SB-Rat's own features see an item's real name. */
 	public static <T> T raw(Supplier<T> read) {
-		bypass++;
+		int[] depth = BYPASS.get();
+		depth[0]++;
 		try {
 			return read.get();
 		} finally {
-			bypass--;
+			depth[0]--;
 		}
 	}
 
@@ -71,9 +73,10 @@ public final class ItemCustomiser {
 
 	/** Called for every component read (see ItemLookMixin), so the quick checks come first. */
 	public static Object component(DataComponentHolder holder, DataComponentType<?> type, Object original) {
-		if (!active || bypass > 0) return original;
+		if (!active) return original;
 		if (type != DataComponents.CUSTOM_NAME && type != DataComponents.ITEM_MODEL && type != DataComponents.DYED_COLOR
 				&& type != DataComponents.TRIM && type != DataComponents.ENCHANTMENT_GLINT_OVERRIDE) return original;
+		if (BYPASS.get()[0] > 0) return original;
 		if (!(holder instanceof ItemStack stack)) return original;
 		String uuid = uuid(stack);
 		if (uuid.isEmpty()) return original;

@@ -41,7 +41,7 @@ public final class DropProtection {
 			Notify.chat(Component.literal("Didn't drop ").withStyle(ChatFormatting.GRAY)
 					.append(stack.getHoverName().copy())
 					.append(Component.literal(Double.isNaN(each) ? " (rare item)" : " (worth " + Numbers.coins(each * stack.getCount()) + ")").withStyle(ChatFormatting.GOLD))
-					.append(Component.literal(" — hold Alt to drop it.").withStyle(ChatFormatting.GRAY)));
+					.append(Component.literal(". Hold Alt if you really want to drop it.").withStyle(ChatFormatting.GRAY)));
 		}
 		return block;
 	}

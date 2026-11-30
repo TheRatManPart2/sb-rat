@@ -84,7 +84,7 @@ public final class WishingCompass {
 		Vec3 hit = crossing(first[0], first[1], start, dir);
 		first = null;
 		if (hit == null) {
-			Notify.chat(Component.literal("Wishing compass: the two trails are almost parallel — try again from further to the side.").withStyle(ChatFormatting.YELLOW));
+			Notify.chat(Component.literal("Wishing compass: those two trails are almost parallel. Try again from further to the side.").withStyle(ChatFormatting.YELLOW));
 			return;
 		}
 		target = hit;
