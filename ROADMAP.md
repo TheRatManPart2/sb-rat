@@ -36,6 +36,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Map, doors, starred mobs, every puzzle, terminals, devices, Livid, blood alerts, chest profit
 - [x] Secret waypoints (room recognition from blocks, every rotation; found secrets disappear)
 - [x] Score estimate with 270 / 300 alerts · death counter
+- [x] F7 / M7 role helper (standard ADG roles per class and phase, phase timer)
 
 ## Slayer
 - [x] Quest HUD, spawn / miniboss alerts, boss outline, kill times, XP/h, mechanics

@@ -2164,6 +2164,22 @@ public final class SelfTest {
 					&& q.matches() && q.group(1).equals("TRACKABLE") && com.sbrat.feature.farming.Trapper.AREAS.containsKey(q.group(2))
 					&& a.find() && a.group(1).equals("Elusive") && com.sbrat.feature.farming.Trapper.rarityColor("ELUSIVE") == 0xFF55FF;
 		});
+		check("F7 role helper", () -> {
+			var tab = java.util.List.of("Party (5)", "[42] Steve (Mage 42)", "[40] Alex (Tank XL)");
+			boolean cls = com.sbrat.feature.dungeon.F7Roles.classOf(tab, "Steve").equals("Mage")
+					&& com.sbrat.feature.dungeon.F7Roles.classOf(tab, "Alex").equals("Tank")
+					&& com.sbrat.feature.dungeon.F7Roles.classOf(tab, "Nobody").isEmpty();
+			boolean steps = com.sbrat.feature.dungeon.F7Roles.stepFor("[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!", 0) == 1
+					&& com.sbrat.feature.dungeon.F7Roles.stepFor("[BOSS] Storm: Pathetic Maxor, just like expected.", 1) == 2
+					&& com.sbrat.feature.dungeon.F7Roles.stepFor("[BOSS] Goldor: Who dares trespass into my domain?", 2) == 3
+					&& com.sbrat.feature.dungeon.F7Roles.stepFor("[BOSS] Goldor: Little ants, plotting and scheming.", 5) == 5
+					&& com.sbrat.feature.dungeon.F7Roles.stepFor("The Core entrance is opening!", 6) == 7
+					&& com.sbrat.feature.dungeon.F7Roles.stepFor("hello", 3) == -1;
+			var p = com.sbrat.feature.dungeon.F7Roles.PROGRESS.matcher("Steve activated a terminal! (7/7)");
+			boolean full = true;
+			for (var r : com.sbrat.feature.dungeon.F7Roles.ROLES.values()) full &= r.length == com.sbrat.feature.dungeon.F7Roles.STEPS.length;
+			return cls && steps && p.matches() && p.group(1).equals("7") && full && com.sbrat.feature.dungeon.F7Roles.ROLES.size() == 5;
+		});
 		check("inventory potion effects hook", () -> {
 			int hooks = 0;
 			for (var m : net.minecraft.client.gui.screens.inventory.EffectsInInventory.class.getDeclaredMethods())

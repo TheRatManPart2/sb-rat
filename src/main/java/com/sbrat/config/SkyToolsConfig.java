@@ -277,6 +277,8 @@ public final class SkyToolsConfig {
 		public boolean secretWaypoints = true;
 		/** Also show the spots that lead to secrets (superbooms, stonks, entrances, levers…). */
 		public boolean secretRouteSpots = true;
+		/** F7 / M7: what your class does now and next (standard roles), with a phase timer. */
+		public boolean roleHelper = true;
 	}
 
 	/** Puzzle and minigame helpers. They only highlight and show answers; you still click everything yourself. */

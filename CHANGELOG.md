@@ -2,6 +2,14 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.15.0
+
+### New
+- **F7 / M7 role helper:** a HUD box with what your class does now and next using the standard (ADG) roles —
+  crystals in Maxor, Storm's pads and aggro, your terminals, devices and levers in each Goldor section, then Necron —
+  plus a timer since the phase started. Your class comes from the tab list and the phase from the boss's lines.
+  Your party's calls always come first (Settings › Dungeons › F7 / M7 roles).
+
 ## 0.14.6
 
 ### Changed
