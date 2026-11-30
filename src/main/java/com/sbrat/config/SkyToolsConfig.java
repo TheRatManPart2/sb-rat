@@ -120,6 +120,9 @@ public final class SkyToolsConfig {
 		/** Tabs under every inventory that run menu commands. */
 		public boolean quickNav = true;
 		public List<String> quickNavTabs = new ArrayList<>(com.sbrat.feature.item.QuickNav.DEFAULTS);
+		/** Where the inventory buttons go (Below / Above / Left / Right) and how big they are (Small / Normal / Large). */
+		public String quickNavPlacement = "Below";
+		public String quickNavSize = "Normal";
 		/** Accessories seen in your Accessory Bag (for Tools › Missing accessories). */
 		public List<String> ownedAccessories = new ArrayList<>();
 		/** Shift: what a craftable item's ingredients cost, and whether crafting beats buying. */
@@ -180,6 +183,8 @@ public final class SkyToolsConfig {
 
 	public static final class Hud {
 		public boolean backgrounds = true;
+		/** SkyBlock: a compact tab list (no blank rows, heads, ping bars or adverts). */
+		public boolean compactTab = true;
 		public boolean statBars = false;
 		public boolean hideActionBarStats = false;
 		public boolean skillTracker = true;
@@ -508,6 +513,8 @@ public final class SkyToolsConfig {
 	/** SB-Rat's theme and the colors of its highlights (0xRRGGBB). */
 	public static final class Look {
 		public String theme = "Original";
+		/** The game's font: Minecraft, Inter, Open Sans or Unifont. */
+		public String font = "Minecraft";
 		public int starredMobs = 0xFFAA00;
 		public int witherDoor = 0x111111;
 		public int bloodDoor = 0xFF2222;
@@ -604,9 +611,12 @@ public final class SkyToolsConfig {
 		if (rift.foundEnigma == null) rift.foundEnigma = new ArrayList<>();
 		if (items.museumMissing == null) items.museumMissing = new ArrayList<>();
 		if (items.looks == null) items.looks = new java.util.HashMap<>();
+		if (items.quickNavPlacement == null || !com.sbrat.feature.item.QuickNav.PLACES.contains(items.quickNavPlacement)) items.quickNavPlacement = "Below";
+		if (items.quickNavSize == null || !com.sbrat.feature.item.QuickNav.SIZES.contains(items.quickNavSize)) items.quickNavSize = "Normal";
 		if (fairySouls == null) fairySouls = d.fairySouls;
 		if (look == null) look = d.look;
 		if (look.theme == null) look.theme = "Original";
+		if (look.font == null || !com.sbrat.core.Fonts.NAMES.contains(look.font)) look.font = "Minecraft";
 		if (fairySouls.found == null) fairySouls.found = new HashMap<>();
 		if (mining.commissionRequirements == null) mining.commissionRequirements = new HashMap<>();
 		if (profileViewer == null) profileViewer = d.profileViewer;

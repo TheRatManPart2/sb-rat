@@ -30,7 +30,6 @@ public final class QuickNav {
 			"SkyBlock Menu | sbmenu | nether_star", "Bazaar | bz | emerald", "Auction House | ah | gold_ingot",
 			"Storage | storage | chest", "Pets | pets | bone", "Wardrobe | wardrobe | leather_chestplate",
 			"Sacks | sacks | bundle", "Skills | skills | diamond_sword", "Collections | collection | painting");
-	private static final int TAB = 20, GAP = 2;
 	public static final int MAX = 12;
 
 	public record Tab(String label, String command, String item) {}
@@ -89,43 +88,92 @@ public final class QuickNav {
 		return SkyToolsConfig.get().items.quickNav && SkyblockState.inSkyblock();
 	}
 
-	/** Tabs sit in a row right under the inventory, centered. Returns {x, y} of the first tab or null if no room. */
-	private static int[] origin(AbstractContainerScreen<?> screen, int count) {
+	public static final java.util.List<String> PLACES = java.util.List.of("Below", "Above", "Left", "Right");
+	public static final java.util.List<String> SIZES = java.util.List.of("Small", "Normal", "Large");
+
+	private static int size() {
+		return switch (SkyToolsConfig.get().items.quickNavSize) {
+			case "Small" -> 16;
+			case "Large" -> 24;
+			default -> 20;
+		};
+	}
+
+	/**
+	 * Where each button goes ({x, y} per tab) for an inventory at (left, top) of this size, or null if they
+	 * don't fit there. Rows are centred above or below the inventory (clear of the search bar); columns run down
+	 * its left or right side, wrapping into a second column. Public for the self-test.
+	 */
+	public static int[][] layout(String place, int count, int size, int left, int top, int imageW, int imageH,
+								 int screenW, int screenH, boolean searchAbove, boolean searchBelow) {
+		int[][] out = new int[count][];
+		int gap = 2, step = size + gap;
+		switch (place) {
+			case "Left", "Right" -> {
+				int perColumn = Math.max(1, (imageH + gap) / step);
+				for (int i = 0; i < count; i++) {
+					int col = i / perColumn, row = i % perColumn;
+					int x = place.equals("Left") ? left - 3 - size - col * step : left + imageW + 3 + col * step;
+					int y = top + row * step;
+					if (x < 0 || x + size > screenW) return null;
+					out[i] = new int[]{x, y};
+				}
+			}
+			default -> {
+				int total = count * step - gap;
+				int x = left + (imageW - total) / 2;
+				int y = place.equals("Above") ? top - 3 - size - (searchAbove ? 18 : 0) : top + imageH + 3 + (searchBelow ? 18 : 0);
+				if (y < 0 || y + size > screenH) return null;
+				for (int i = 0; i < count; i++) out[i] = new int[]{x + i * step, y};
+			}
+		}
+		return out;
+	}
+
+	private static int[][] layout(AbstractContainerScreen<?> screen, int count) {
 		ContainerScreenAccessor acc = (ContainerScreenAccessor) screen;
-		int total = count * TAB + (count - 1) * GAP;
-		int x = acc.sbrat$left() + (acc.sbrat$imageWidth() - total) / 2;
-		int y = acc.sbrat$top() + acc.sbrat$imageHeight() + 3;
-		// on small screens the search bar sits below the inventory too: go under it
-		if (SkyToolsConfig.get().items.inventorySearch && acc.sbrat$top() < 20) y += 18;
-		if (y + TAB > screen.height - 1) return null;
-		return new int[]{x, y};
+		var c = SkyToolsConfig.get().items;
+		boolean search = c.inventorySearch, roomAbove = acc.sbrat$top() >= 20;
+		return layout(c.quickNavPlacement, count, size(), acc.sbrat$left(), acc.sbrat$top(), acc.sbrat$imageWidth(), acc.sbrat$imageHeight(),
+				screen.width, screen.height, search && roomAbove, search && !roomAbove);
+	}
+
+	/** Whether the buttons are on the right of the inventory (the chest value box moves left then). */
+	public static boolean onRight() {
+		return visible() && SkyToolsConfig.get().items.quickNavPlacement.equals("Right");
 	}
 
 	private static Tab tabAt(AbstractContainerScreen<?> screen, double mx, double my) {
 		List<Tab> tabs = tabs();
-		int[] o = origin(screen, tabs.size());
-		if (o == null || my < o[1] || my >= o[1] + TAB) return null;
+		int[][] pos = layout(screen, tabs.size());
+		if (pos == null) return null;
+		int size = size();
 		for (int i = 0; i < tabs.size(); i++) {
-			int x = o[0] + i * (TAB + GAP);
-			if (mx >= x && mx < x + TAB) return tabs.get(i);
+			if (mx >= pos[i][0] && mx < pos[i][0] + size && my >= pos[i][1] && my < pos[i][1] + size) return tabs.get(i);
 		}
 		return null;
 	}
 
 	private static void draw(AbstractContainerScreen<?> screen, GuiGraphicsExtractor g, int mx, int my) {
 		List<Tab> tabs = tabs();
-		int[] o = origin(screen, tabs.size());
-		if (o == null) return;
+		int[][] pos = layout(screen, tabs.size());
+		if (pos == null) return;
+		int size = size();
 		String title = Text.strip(screen.getTitle()).toLowerCase(Locale.ROOT);
 		Tab hovered = tabAt(screen, mx, my);
 		for (int i = 0; i < tabs.size(); i++) {
 			Tab t = tabs.get(i);
-			int x = o[0] + i * (TAB + GAP), y = o[1];
+			int x = pos[i][0], y = pos[i][1];
 			boolean here = title.contains(t.label().toLowerCase(Locale.ROOT));
 			boolean hov = t == hovered;
-			Theme.panel(g, x, y, TAB, TAB, here ? Theme.withAlpha(Theme.ACCENT, 0xC0) : hov ? 0xF0262636 : 0xE0141420);
-			Theme.outline(g, x, y, TAB, TAB, hov || here ? Theme.withAlpha(Theme.TEAL, 0xCC) : Theme.withAlpha(Theme.ACCENT, 0x55));
-			g.item(icon(t.item()), x + 2, y + 2);
+			Theme.panel(g, x, y, size, size, hov ? Theme.ROW_HOVER : Theme.withAlpha(Theme.ROW, 0xE8));
+			Theme.outline(g, x, y, size, size, here ? Theme.withAlpha(Theme.ACCENT, 0xDD) : hov ? 0x55FFFFFF : 0x22FFFFFF);
+			int pad = (size - 16) / 2;
+			ItemStack icon = icon(t.item());
+			if (size >= 16 && !icon.isEmpty()) {
+				if (size == 16) g.item(icon, x, y);
+				else g.item(icon, x + pad, y + pad);
+			}
 			if (hov) g.setTooltipForNextFrame(Minecraft.getInstance().font, java.util.List.of(
 					Component.literal(t.label() + "  /" + t.command()).getVisualOrderText(),
 					Component.literal("Right-click to edit").withStyle(net.minecraft.ChatFormatting.DARK_GRAY).getVisualOrderText()), mx, my);

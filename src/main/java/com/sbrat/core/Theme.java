@@ -71,21 +71,16 @@ public final class Theme {
 		g.fill(x + w - 1, y + 1, x + w, y + h - 1, color);
 	}
 
-	/**
-	 * HUD box: a dark panel with a soft accent border, a bright purple-to-teal bar down the left and a glow
-	 * line along the top, so boxes stand out against any background.
-	 */
+	/** HUD box: a flat dark panel with a hairline border and a thin accent edge on the left. */
 	public static void hudBox(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		panel(g, x - 1, y - 1, w + 2, h + 2, 0x50000000);
 		panel(g, x, y, w, h, HUD_BG);
-		outline(g, x, y, w, h, withAlpha(ACCENT, 0x55));
-		vgrad(g, x, y + 1, 2, h - 2, ACCENT, TEAL);
-		hgrad(g, x + 2, y, w - 3, 1, withAlpha(ACCENT, 0xDD), withAlpha(TEAL, 0x00));
+		outline(g, x, y, w, h, 0x1CFFFFFF);
+		g.fill(x, y + 2, x + 1, y + h - 2, withAlpha(ACCENT, 0xCC));
 	}
 
-	/** A tinted band behind a HUD box's title line. */
+	/** A faint line under a HUD box's title. */
 	public static void hudHeader(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		hgrad(g, x + 2, y + 1, w - 3, h, HUD_HEADER, withAlpha(ACCENT, 0x00));
+		g.fill(x + 4, y + h, x + w - 4, y + h + 1, 0x1CFFFFFF);
 	}
 
 	/** Left-to-right gradient (drawn in thin strips). */

@@ -45,7 +45,7 @@ public final class BazaarSellHint {
 				int x = acc.sbrat$left() + (acc.sbrat$imageWidth() - tw) / 2, y = acc.sbrat$top() - 30;
 				if (y < 2) return;
 				Theme.panel(g, x - 5, y - 3, tw + 10, 14, 0xE0101018);
-				Theme.outline(g, x - 5, y - 3, tw + 10, 14, Theme.withAlpha(Theme.ACCENT, 0x88));
+				Theme.outline(g, x - 5, y - 3, tw + 10, 14, 0x26FFFFFF);
 				g.text(mc.font, text, x, y, Theme.TEXT, false);
 			});
 		});

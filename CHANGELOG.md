@@ -2,6 +2,24 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.16.0
+
+### New
+- **Font picker** (Settings › General › Font): Minecraft, **Inter**, **Open Sans** or Unifont for all of the game's
+  text. Symbols a font doesn't have (✯ ❤ ⚔…) still come from Minecraft's font, so Hypixel's icons keep working.
+- **Compact tab list** on SkyBlock: Hypixel's columns without the blank rows, player heads, ping bars and advert
+  lines, in one tidy panel (Settings › HUD).
+- **Inventory tabs are customisable:** put them below, above, or down the left or right side of the inventory, in
+  small, normal or large (Settings › Items). They keep clear of the search bar, and the chest value box moves to
+  the other side when the tabs are on the right.
+
+### Fixed
+- HUD boxes (including the custom scoreboard) hide while you hold Tab, so they no longer overlap the tab list.
+
+### Changed
+- HUD boxes, the chest value box and the bazaar hint use the same clean, flat style as the menu: a hairline border,
+  a thin accent edge and a simple line under the title instead of the glow and gradients.
+
 ## 0.15.3
 
 ### Fixed

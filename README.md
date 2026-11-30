@@ -59,6 +59,8 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 **HUD & look** (move, resize, or Delete+click to hide in `/sbr hud`)
 - Custom scoreboard with K / M / B / T money that stays where you put it, cooldowns,
   commissions, skill tracker, health/mana bars, pet, calendar & events, mayor, clock, fishing timer and more.
+- **Fonts:** switch the game's font to Inter, Open Sans or Unifont (or keep Minecraft's).
+- **Compact tab list** on SkyBlock, and HUD boxes step aside while you hold Tab.
 - **Themes** (Original, Ocean, Forest, Ember, Rose, Mono) and your own colors for highlights: starred mobs,
   doors, etherwarp, fairy souls, pests, your slayer boss, the placement preview.
 
@@ -77,7 +79,8 @@ After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
 - **Museum helper:** "Not in your museum yet" on items you haven't donated, and the cheapest ones in Tools.
 - **Item customisation** (Tools): give your items a name, another item's look, an armor dye, a trim or a glint.
   Only you see it.
-- **Inventory tabs:** a row of buttons under every inventory; right-click one to change, add or reorder them.
+- **Inventory tabs:** buttons around every inventory (below, above, left or right, in three sizes); right-click
+  one to change, add or reorder them.
 - **Placement preview** for the Builder's Wand, Builder's Ruler and Infinidirt Wand on your island and Garden.
 - **Anvil helper:** items in your inventory that combine with the one in the anvil light up.
 

@@ -116,7 +116,9 @@ Needs your own Hypixel API key (see the README). A public release would need a b
 | Tab-list widgets on screen (Commissions, Powders, Pet, Garden, ...) | Skyblocker | ✅ |
 | Fishing bobber timer + bite alert | Skyblocker, SkyOcean, SkyHanni | ✅ |
 | Fire sale notifications | SkyHanni | ✅ |
-| Fancy tab HUD (fully custom), TPS display | Skyblocker, SkyHanni | 🔜 |
+| Compact tab list | Skyblocker, SkyHanni | ✅ |
+| Custom fonts (Inter, Open Sans, Unifont) | SkyOcean | ✅ |
+| TPS display | Skyblocker, SkyHanni | 🔜 |
 
 ## Commands
 

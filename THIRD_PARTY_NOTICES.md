@@ -36,6 +36,16 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
 Distributed unmodified, as published by FabricMC.
 
+# Fonts bundled in SB-Rat
+
+| Font | License | Source | In the jar |
+|---|---|---|---|
+| Inter (variable, by Rasmus Andersson / The Inter Project Authors) | SIL Open Font License 1.1 | https://github.com/rsms/inter (file from https://github.com/google/fonts/tree/main/ofl/inter) | `assets/sbrat/font/inter.ttf`, license in `licenses/Inter-OFL.txt` |
+| Open Sans Regular (The Open Sans Project Authors) | SIL Open Font License 1.1 | https://github.com/googlefonts/opensans | `assets/sbrat/font/open_sans.ttf`, license in `licenses/OpenSans-OFL.txt` |
+
+Both fonts are included unmodified and keep their own license (the full text ships in the jar). The font picker
+only points Minecraft's default font at them.
+
 # Third-party data
 
 | Data | From | License | Source |

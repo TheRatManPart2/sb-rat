@@ -81,7 +81,9 @@ public final class SettingsRegistry {
 								c -> c.look.theme, (c, v) -> {
 									c.look.theme = v;
 									com.sbrat.core.Theme.apply(v);
-								})),
+								}),
+						new Setting.Choice("Font", "The font for all of Minecraft's text: Minecraft's own, Inter, Open Sans or Unifont. Symbols a font lacks still use Minecraft's.",
+								com.sbrat.core.Fonts.NAMES, c -> c.look.font, (c, v) -> c.look.font = v)),
 				sec("Quick switches", "",
 						t("Custom scoreboard", "SB-Rat's movable scoreboard with K / M / B / T money.", c -> c.hud.scoreboard, (c, v) -> c.hud.scoreboard = v),
 						t("Chat channel buttons", "All / Party / Guild / Co-op / Officer buttons when chat is open.", c -> c.chat.channelButtons, (c, v) -> c.chat.channelButtons = v),
@@ -149,6 +151,10 @@ public final class SettingsRegistry {
 						t("Quick-nav tabs", "A row of tabs under every inventory: one click opens the SkyBlock Menu, Bazaar, Auction House, Storage, Pets…", c -> c.items.quickNav, (c, v) -> c.items.quickNav = v),
 						open("Edit tabs", "Change, add, remove or reorder the tabs. You can also right-click a tab in any inventory.", "Edit",
 								p -> new com.sbrat.feature.item.QuickNavEditScreen(p, 0)),
+						new Setting.Choice("Tab position", "Where the tabs sit: below, above, or down the left or right side of the inventory.",
+								com.sbrat.feature.item.QuickNav.PLACES, c -> c.items.quickNavPlacement, (c, v) -> c.items.quickNavPlacement = v),
+						new Setting.Choice("Tab size", "How big the tab buttons are.", com.sbrat.feature.item.QuickNav.SIZES,
+								c -> c.items.quickNavSize, (c, v) -> c.items.quickNavSize = v),
 						t("Craft cost (Shift)", "What a craftable item's ingredients cost and whether crafting beats buying. Tools › Recipes has every recipe.", c -> c.items.craftCost, (c, v) -> c.items.craftCost = v),
 						t("Anvil helper", "With one item in the anvil, the items in your inventory it combines with light up. Two books that won't combine mark the result red.", c -> c.items.anvilHelper, (c, v) -> c.items.anvilHelper = v),
 						t("Museum helper", "Look through your museum's pages once: items you haven't donated get a 'Not in your museum yet' line, and Tools › Museum donations lists the cheapest.", c -> c.items.museumTooltip, (c, v) -> c.items.museumTooltip = v),
@@ -208,7 +214,9 @@ public final class SettingsRegistry {
 				sec("Layout", "",
 						new Action("HUD layout", "Drag boxes to move them, scroll over a box to resize it.", "Edit",
 								s -> Minecraft.getInstance().setScreenAndShow(new HudEditorScreen(s))),
-						t("Box backgrounds", "Dark rounded background behind HUD boxes.", c -> c.hud.backgrounds, (c, v) -> c.hud.backgrounds = v)),
+						t("Box backgrounds", "Dark rounded background behind HUD boxes.", c -> c.hud.backgrounds, (c, v) -> c.hud.backgrounds = v),
+						t("Compact tab list", "On SkyBlock, the tab list without blank rows, player heads, ping bars or the advert lines, in one tidy panel.",
+								c -> c.hud.compactTab, (c, v) -> c.hud.compactTab = v)),
 				master("Scoreboard", "", board,
 						t("Hide vanilla scoreboard", "Hide Hypixel's sidebar while SB-Rat's is showing.", c -> c.hud.scoreboardHideVanilla, (c, v) -> c.hud.scoreboardHideVanilla = v),
 						t("Compact money", "Purse, bank and bits as 12.3K / 4.56M / 1.2B / 3T.", c -> c.hud.scoreboardCompactNumbers, (c, v) -> c.hud.scoreboardCompactNumbers = v),

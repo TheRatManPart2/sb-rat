@@ -64,12 +64,16 @@ public final class ChestValue {
 		}
 		int width = 0;
 		for (String l : lines) width = Math.max(width, font.width(l));
-		int x = (screen.width + 176) / 2 + 6;
-		if (x + width + 6 > screen.width) x = Math.max(2, (screen.width - 176) / 2 - width - 12);
-		int y = Math.max(4, screen.height / 2 - 100);
-		g.fill(x - 3, y - 3, x + width + 3, y + lines.size() * 10 + 1, 0xC0000000);
+		var acc = (com.sbrat.mixin.ContainerScreenAccessor) screen;
+		int left = acc.sbrat$left(), right = left + acc.sbrat$imageWidth();
+		boolean leftSide = com.sbrat.feature.item.QuickNav.onRight() || right + 8 + width + 6 > screen.width;
+		int x = leftSide ? Math.max(2, left - width - 12) : right + 8;
+		int y = acc.sbrat$top();
+		int ph = lines.size() * 10 + 6;
+		com.sbrat.core.Theme.panel(g, x - 4, y - 3, width + 8, ph, com.sbrat.core.Theme.HUD_BG);
+		com.sbrat.core.Theme.outline(g, x - 4, y - 3, width + 8, ph, 0x1CFFFFFF);
 		for (String l : lines) {
-			g.text(font, l, x, y, 0xFFFFFFFF, true);
+			g.text(font, l, x, y, 0xFFFFFFFF, false);
 			y += 10;
 		}
 	}

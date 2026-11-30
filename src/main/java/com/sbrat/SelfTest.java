@@ -2164,6 +2164,44 @@ public final class SelfTest {
 					&& q.matches() && q.group(1).equals("TRACKABLE") && com.sbrat.feature.farming.Trapper.AREAS.containsKey(q.group(2))
 					&& a.find() && a.group(1).equals("Elusive") && com.sbrat.feature.farming.Trapper.rarityColor("ELUSIVE") == 0xFF55FF;
 		});
+		check("fonts load and switch", () -> {
+			var look = SkyToolsConfig.get().look;
+			String saved = look.font;
+			var font = Minecraft.getInstance().font;
+			String text = "Hello SkyBlock 1,234 coins";
+			try {
+				look.font = "Minecraft";
+				int mcw = font.width(text);
+				look.font = "Inter";
+				int inter = font.width(text);
+				look.font = "Open Sans";
+				int open = font.width(text);
+				look.font = "Unifont";
+				int uni = font.width(text);
+				SkyTools.LOGGER.info("[selftest] font widths: minecraft {} inter {} open sans {} unifont {}", mcw, inter, open, uni);
+				return mcw > 0 && inter > 0 && open > 0 && uni > 0 && inter != mcw && open != mcw && inter != open;
+			} finally {
+				look.font = saved;
+			}
+		});
+		check("compact tab folds Hypixel's columns", () -> {
+			java.util.List<String> tab = new java.util.ArrayList<>();
+			for (int i = 0; i < 20; i++) tab.add(i < 3 ? "player" + i : " ");
+			for (int i = 0; i < 20; i++) tab.add(" ");
+			for (int i = 0; i < 20; i++) tab.add(i == 0 ? "Info" : i == 5 ? "Purse: 1M" : " ");
+			var cols = com.sbrat.feature.hud.CompactTab.columns(tab, String::isBlank);
+			return cols.size() == 2 && cols.get(0).size() == 3 && cols.get(1).equals(java.util.List.of("Info", "Purse: 1M"));
+		});
+		check("inventory tab placements", () -> {
+			int[][] below = com.sbrat.feature.item.QuickNav.layout("Below", 3, 20, 100, 50, 176, 166, 500, 400, true, false);
+			int[][] above = com.sbrat.feature.item.QuickNav.layout("Above", 3, 20, 100, 50, 176, 166, 500, 400, true, false);
+			int[][] right = com.sbrat.feature.item.QuickNav.layout("Right", 9, 20, 100, 50, 176, 166, 500, 400, true, false);
+			int[][] noRoom = com.sbrat.feature.item.QuickNav.layout("Left", 3, 20, 5, 50, 176, 166, 500, 400, true, false);
+			boolean b = below[0][1] == 50 + 166 + 3 && below[0][0] + 3 * 22 - 2 + below[0][0] == 2 * 100 + 176;
+			boolean a = above[0][1] == 50 - 3 - 20 - 18; // above the search bar
+			boolean r = right[0][0] == 100 + 176 + 3 && right[1][1] == 50 + 22 && right[8][0] == right[0][0] + 22; // wraps into a 2nd column
+			return b && a && r && noRoom == null;
+		});
 		check("F7 role helper", () -> {
 			var tab = java.util.List.of("Party (5)", "[42] Steve (Mage 42)", "[40] Alex (Tank XL)");
 			boolean cls = com.sbrat.feature.dungeon.F7Roles.classOf(tab, "Steve").equals("Mage")

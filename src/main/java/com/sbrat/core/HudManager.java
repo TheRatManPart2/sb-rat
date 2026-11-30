@@ -40,6 +40,8 @@ public final class HudManager {
 	private static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.gui.screen() instanceof HudEditorScreen) return;
+		// the tab list covers most of the screen while Tab is held: keep the HUD out of its way
+		if (mc.options.keyPlayerList.isDown() && com.sbrat.util.SkyblockState.onHypixel()) return;
 		Font font = mc.font;
 		List<HudWidget> shown = new ArrayList<>();
 		List<List<Component>> shownLines = new ArrayList<>();
