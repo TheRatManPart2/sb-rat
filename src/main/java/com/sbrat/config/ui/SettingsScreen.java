@@ -207,7 +207,7 @@ public final class SettingsScreen extends Screen {
 	}
 
 	private int titleHeight(String subtitle) {
-		return 20 + Math.max(1, font.split(Component.literal(subtitle), rowW()).size()) * 10 + 2;
+		return 15 + Math.max(1, font.split(Component.literal(subtitle), rowW()).size()) * 10 + 4;
 	}
 
 	/** Cuts text to a width, ending with "…" when it had to cut. */
@@ -235,18 +235,15 @@ public final class SettingsScreen extends Screen {
 		rows = buildRows();
 		targetScroll = Math.max(0, Math.min(maxScroll(), targetScroll));
 
-		// window
-		Theme.panel(g, x0 - 3, y0 - 3, w + 6, h + 6, 0x30000000);
-		Theme.panel(g, x0 - 1, y0 - 1, w + 2, h + 2, Theme.withAlpha(Theme.ACCENT, 0x40));
+		// window: flat panels, hairline borders, one soft shadow
+		Theme.panel(g, x0 - 2, y0 - 1, w + 4, h + 4, 0x40000000);
 		Theme.panel(g, x0, y0, w, h, Theme.BG);
-		// header: purple glow fading to the right, over a gradient accent bar
-		Theme.hgrad(g, x0 + 1, y0 + 1, w - 2, HEADER - 2, 0xFF1C1530, 0xFF111118);
-		Theme.hgrad(g, x0 + 1, y0, w - 2, 2, Theme.ACCENT, Theme.TEAL);
-		g.fill(x0, y0 + HEADER, x0 + SIDEBAR, y0 + h - 1, Theme.BG_SIDE);
-		g.fill(x0, y0 + HEADER - 1, x0 + w, y0 + HEADER, Theme.withAlpha(Theme.ACCENT, 0x55));
+		g.fill(x0 + 1, y0 + 1, x0 + w - 1, y0 + HEADER - 1, Theme.BG_SIDE);
+		g.fill(x0 + 1, y0 + HEADER, x0 + SIDEBAR, y0 + h - 1, Theme.BG_SIDE);
+		g.fill(x0, y0 + HEADER - 1, x0 + w, y0 + HEADER, Theme.LINE);
 		g.fill(x0 + SIDEBAR, y0 + HEADER, x0 + SIDEBAR + 1, y0 + h - 1, Theme.LINE);
 		g.fill(x0 + SIDEBAR + 1, y0 + h - FOOTER, x0 + w - 1, y0 + h - FOOTER + 1, Theme.LINE);
-		Theme.outline(g, x0, y0, w, h, Theme.withAlpha(Theme.ACCENT, 0x66));
+		Theme.outline(g, x0, y0, w, h, 0x30FFFFFF);
 
 		drawHeader(g, mx, my);
 		drawSidebar(g, mx, my);
@@ -257,26 +254,23 @@ public final class SettingsScreen extends Screen {
 	}
 
 	private void drawHeader(GuiGraphicsExtractor g, int mx, int my) {
-		int ty = y0 + 8;
-		Component logo = Component.literal("SB").withStyle(s -> s.withColor(Theme.ACCENT & 0xFFFFFF).withBold(true))
-				.append(Component.literal("-Rat").withStyle(s -> s.withColor(0xFFFFFF).withBold(true)));
-		g.pose().pushMatrix();
-		g.pose().translate(x0 + 10, ty - 1);
-		g.pose().scale(1.25f, 1.25f);
-		g.text(font, logo, 0, 0, 0xFFFFFFFF, true);
-		g.pose().popMatrix();
-		g.text(font, "Settings", x0 + 10 + (int) (font.width(logo) * 1.25f) + 8, ty + 1, Theme.MUTED, true);
+		int ty = y0 + (HEADER - 8) / 2;
+		Component logo = Component.literal("SB-Rat").withStyle(s -> s.withBold(true));
+		g.text(font, logo, x0 + 12, ty, Theme.TEXT, false);
+		int sepX = x0 + 12 + font.width(logo) + 7;
+		g.fill(sepX, ty - 1, sepX + 1, ty + 9, Theme.LINE);
+		g.text(font, "Settings", sepX + 7, ty, Theme.MUTED, false);
 
 		int[] sr = searchRect();
 		boolean focused = search.isFocused();
-		Theme.panel(g, sr[0], sr[1], sr[2], sr[3], focused ? 0xFF1E1E2C : 0xFF17171F);
-		Theme.outline(g, sr[0], sr[1], sr[2], sr[3], focused ? Theme.withAlpha(Theme.ACCENT, 0xCC) : 0x22FFFFFF);
+		Theme.panel(g, sr[0], sr[1], sr[2], sr[3], Theme.ROW);
+		Theme.outline(g, sr[0], sr[1], sr[2], sr[3], focused ? Theme.withAlpha(Theme.ACCENT, 0xAA) : 0x1AFFFFFF);
 		g.text(font, "⌕", sr[0] + 4, sr[1] + 4, focused ? Theme.ACCENT : Theme.FAINT, false);
 
 		int[] cr = closeRect();
 		boolean hc = in(cr, mx, my);
-		if (hc) Theme.panel(g, cr[0], cr[1], cr[2], cr[3], 0x40FF6B6B);
-		g.text(font, "✕", cr[0] + (cr[2] - font.width("✕")) / 2, cr[1] + 4, hc ? Theme.BAD : Theme.MUTED, false);
+		if (hc) Theme.panel(g, cr[0], cr[1], cr[2], cr[3], Theme.ROW_HOVER);
+		g.text(font, "✕", cr[0] + (cr[2] - font.width("✕")) / 2, cr[1] + 4, hc ? Theme.TEXT : Theme.FAINT, false);
 	}
 
 	private void drawSidebar(GuiGraphicsExtractor g, int mx, int my) {
@@ -288,22 +282,20 @@ public final class SettingsScreen extends Screen {
 			boolean sel = i == category && !searching;
 			boolean hov = in(r, mx, my);
 			if (sel) {
-				Theme.panel(g, r[0], r[1], r[2], r[3], Theme.ROW);
-				Theme.hgrad(g, r[0] + 1, r[1] + 1, r[2] - 2, r[3] - 2, Theme.withAlpha(Theme.ACCENT, 0x55), Theme.withAlpha(Theme.ACCENT, 0x08));
-				Theme.vgrad(g, r[0], r[1] + 2, 3, r[3] - 4, Theme.ACCENT, Theme.TEAL);
+				Theme.panel(g, r[0], r[1], r[2], r[3], Theme.ROW_HOVER);
+				g.fill(r[0], r[1] + 3, r[0] + 2, r[1] + r[3] - 3, Theme.ACCENT);
 			} else if (hov) {
-				Theme.panel(g, r[0], r[1], r[2], r[3], 0xFF16161F);
+				Theme.panel(g, r[0], r[1], r[2], r[3], Theme.ROW);
 			}
-			int color = sel ? 0xFFFFFFFF : hov ? 0xFFD0D0DC : Theme.MUTED;
+			int color = sel ? Theme.TEXT : hov ? 0xFFC8C8D4 : Theme.MUTED;
 			int ty = r[1] + Math.max(1, (r[3] - 8) / 2 + 1);
-			g.text(font, c.icon(), r[0] + 8, ty, sel ? Theme.TEAL : color, sel);
-			g.text(font, sel ? Component.literal(c.name()).withStyle(s -> s.withBold(true)) : Component.literal(c.name()),
-					r[0] + 22, ty, color, sel);
+			g.text(font, c.icon(), r[0] + 9, ty, sel ? Theme.ACCENT : Theme.FAINT, false);
+			g.text(font, c.name(), r[0] + 23, ty, color, false);
 			y += catH();
 		}
 		int by = y0 + h - 22;
-		g.text(font, "v" + version, x0 + 10, by, Theme.FAINT, false);
-		g.text(font, "by TheRatManPart2", x0 + 10, by + 10, 0xFF44445A, false);
+		g.text(font, "v" + version, x0 + 12, by, Theme.FAINT, false);
+		g.text(font, "by TheRatManPart2", x0 + 12, by + 10, 0xFF4A4A5C, false);
 	}
 
 	private void drawContent(GuiGraphicsExtractor g, int mx, int my) {
@@ -318,13 +310,8 @@ public final class SettingsScreen extends Screen {
 			if (ry + r.height() < cy || ry > cy + ch) continue;
 			switch (r.kind()) {
 				case TITLE -> {
-					g.pose().pushMatrix();
-					g.pose().translate(rx, ry + 2);
-					g.pose().scale(1.5f, 1.5f);
-					g.text(font, Component.literal(r.title()).withStyle(s -> s.withBold(true)), 0, 0, 0xFFFFFFFF, true);
-					g.pose().popMatrix();
-					Theme.hgrad(g, rx, ry + 15, Math.min(rw, 120), 2, Theme.ACCENT, Theme.withAlpha(Theme.TEAL, 0));
-					int sy = ry + 20;
+					g.text(font, Component.literal(r.title()).withStyle(s -> s.withBold(true)), rx, ry + 2, Theme.TEXT, false);
+					int sy = ry + 15;
 					for (FormattedCharSequence line : font.split(Component.literal(r.subtitle()), rw)) {
 						g.text(font, line, rx, sy, Theme.MUTED, false);
 						sy += 10;
@@ -332,16 +319,14 @@ public final class SettingsScreen extends Screen {
 				}
 				case SECTION -> {
 					String t = r.title().toUpperCase(Locale.ROOT);
-					Component tc = Component.literal(t).withStyle(s -> s.withBold(true));
-					g.fill(rx - 5, ry + 4, rx - 3, ry + 13, Theme.TEAL);
-					g.text(font, tc, rx, ry + 5, 0xFFB7A6FF, true);
-					int after = rx + font.width(tc) + 6;
+					g.text(font, t, rx, ry + 6, Theme.MUTED, false);
+					int after = rx + font.width(t) + 6;
 					if (!r.subtitle().isEmpty()) {
 						String d = fit(r.subtitle(), Math.max(0, rx + rw - after - 10));
 						g.text(font, d, after, ry + 6, Theme.FAINT, false);
 						after += font.width(d) + 6;
 					}
-					if (after < rx + rw) Theme.hgrad(g, after, ry + 9, rx + rw - after, 1, Theme.withAlpha(Theme.ACCENT, 0x88), Theme.withAlpha(Theme.ACCENT, 0x10));
+					if (after < rx + rw) g.fill(after, ry + 10, rx + rw, ry + 11, Theme.LINE);
 				}
 				case SETTING -> {
 					boolean hov = mouseIn && my >= ry && my < ry + r.height();
@@ -357,7 +342,7 @@ public final class SettingsScreen extends Screen {
 		if (max > 0) {
 			int barH = Math.max(18, ch * ch / Math.max(1, contentHeight));
 			int barY = cy + 2 + (int) ((ch - 4 - barH) * (scroll / max));
-			Theme.panel(g, cx + cw - 5, barY, 3, barH, 0x50FFFFFF);
+			Theme.panel(g, cx + cw - 4, barY, 2, barH, 0x40FFFFFF);
 		}
 	}
 
@@ -391,11 +376,11 @@ public final class SettingsScreen extends Screen {
 			a += (target - a) * 0.35f;
 			if (Math.abs(target - a) < 0.02f) a = target;
 			anim.put(t, a);
-			int sw = 22, sh = 11, sx = right - sw, sy = ry + (rh - sh) / 2;
-			int track = Theme.mix(0xFF34344A, faded ? Theme.ACCENT_DIM : Theme.ACCENT, a);
+			int sw = 20, sh = 10, sx = right - sw, sy = ry + (rh - sh) / 2;
+			int track = Theme.mix(0xFF2C2C38, faded ? Theme.ACCENT_DIM : Theme.ACCENT, a);
 			Theme.panel(g, sx, sy, sw, sh, track);
-			int kx = sx + 1 + Math.round(a * (sw - 11));
-			Theme.panel(g, kx, sy + 1, 9, 9, a > 0.5f ? 0xFFFFFFFF : 0xFFB4B4C4);
+			int kx = sx + 1 + Math.round(a * (sw - 10));
+			Theme.panel(g, kx, sy + 1, 8, 8, a > 0.5f ? 0xFFFFFFFF : 0xFF9A9AAA);
 		} else if (s instanceof Slider sl) {
 			int tw = sliderTrackWidth(), tx = right - tw, tyy = ry + rh / 2 - 1;
 			g.fill(tx, tyy, tx + tw, tyy + 2, 0xFF30303F);
@@ -427,7 +412,7 @@ public final class SettingsScreen extends Screen {
 	}
 
 	private int controlWidth(Setting s) {
-		if (s instanceof Toggle) return 22;
+		if (s instanceof Toggle) return 20;
 		if (s instanceof Slider sl) return sliderTrackWidth() + 6 + font.width(sl.display());
 		if (s instanceof StringList l) return font.width("Edit · " + l.get().size()) + 14;
 		if (s instanceof Action a) return Math.max(40, font.width(a.button) + 16);
@@ -440,10 +425,11 @@ public final class SettingsScreen extends Screen {
 		return 0;
 	}
 
+	/** A plain outlined button; brighter when hovered. */
 	private void pill(GuiGraphicsExtractor g, int x, int y, int pw, int ph, String label, boolean hover) {
-		Theme.panel(g, x, y, pw, ph, hover ? Theme.ACCENT : 0xFF262636);
-		if (!hover) Theme.outline(g, x, y, pw, ph, 0x30FFFFFF);
-		g.text(font, label, x + (pw - font.width(label)) / 2, y + (ph - 8) / 2, hover ? 0xFF0E0E14 : Theme.TEXT, false);
+		Theme.panel(g, x, y, pw, ph, hover ? Theme.ROW_HOVER : Theme.ROW);
+		Theme.outline(g, x, y, pw, ph, hover ? Theme.withAlpha(Theme.ACCENT, 0xAA) : 0x22FFFFFF);
+		g.text(font, label, x + (pw - font.width(label)) / 2, y + (ph - 8) / 2, hover ? Theme.TEXT : 0xFFC8C8D4, false);
 	}
 
 	private void drawFooter(GuiGraphicsExtractor g, int mx, int my) {
@@ -465,8 +451,8 @@ public final class SettingsScreen extends Screen {
 		pill(g, hud[0], hud[1], hud[2], hud[3], "HUD layout", in(hud, mx, my));
 		int[] done = doneRect();
 		boolean hd = in(done, mx, my);
-		Theme.panel(g, done[0], done[1], done[2], done[3], hd ? 0xFFA48CFF : Theme.ACCENT);
-		g.text(font, "Done", done[0] + (done[2] - font.width("Done")) / 2, done[1] + 4, 0xFF0E0E14, false);
+		Theme.panel(g, done[0], done[1], done[2], done[3], hd ? Theme.mix(Theme.ACCENT, 0xFFFFFFFF, 0.15f) : Theme.ACCENT);
+		g.text(font, "Done", done[0] + (done[2] - font.width("Done")) / 2, done[1] + 4, 0xFFFFFFFF, false);
 	}
 
 	// ---------------------------------------------------------------- input

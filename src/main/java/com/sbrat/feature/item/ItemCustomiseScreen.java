@@ -145,7 +145,7 @@ public final class ItemCustomiseScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		int x = left(), y = top();
 		Theme.panel(g, x, y, W, 204, Theme.BG);
-		g.fill(x + 1, y, x + W - 1, y + 1, Theme.withAlpha(Theme.ACCENT, 0xAA));
+		Theme.outline(g, x, y, W, 204, 0x30FFFFFF);
 		g.text(font, "Customise items", x + 10, y + 8, Theme.TEXT, false);
 		g.text(font, "Only you see this", x + W - 10 - font.width("Only you see this"), y + 8, Theme.FAINT, false);
 		for (int i = 0; i < items.size(); i++) {

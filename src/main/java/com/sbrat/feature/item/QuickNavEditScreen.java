@@ -132,7 +132,7 @@ public final class QuickNavEditScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		int x = left(), y = top();
 		Theme.panel(g, x, y, W, 182, Theme.BG);
-		g.fill(x + 1, y, x + W - 1, y + 1, Theme.withAlpha(Theme.ACCENT, 0xAA));
+		Theme.outline(g, x, y, W, 182, 0x30FFFFFF);
 		g.text(font, "Inventory tabs", x + 10, y + 8, Theme.TEXT, false);
 		g.text(font, "Click a tab to edit it", x + W - 10 - font.width("Click a tab to edit it"), y + 8, Theme.FAINT, false);
 		for (int i = 0; i < slots(); i++) {

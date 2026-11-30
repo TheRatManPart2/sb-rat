@@ -84,7 +84,7 @@ public final class ListEditScreen extends Screen {
 		int x = panelX();
 		int w = panelW();
 		Theme.panel(g, x - 8, 8, w + 16, height - 12, Theme.BG);
-		g.fill(x - 7, 8, x + w + 7, 9, Theme.withAlpha(Theme.ACCENT, 0xAA));
+		Theme.outline(g, x - 8, 8, w + 16, height - 12, 0x30FFFFFF);
 		g.text(font, setting.name, x, 16, Theme.TEXT, false);
 		int y = 28;
 		for (FormattedCharSequence line : font.split(Component.literal(setting.description), w)) {

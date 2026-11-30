@@ -2,6 +2,13 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.15.2
+
+### Changed
+- **Cleaner, more professional settings menu:** a flat window with hairline borders instead of the purple glow and
+  gradients, a plain "SB-Rat | Settings" header, normal-size page titles, quiet grey section labels, a simple
+  sidebar highlight, outlined buttons (only Done is filled) and flatter toggles. The tab, item and list editors match.
+
 ## 0.15.1
 
 ### Changed
