@@ -38,8 +38,11 @@ import java.util.Map;
 public final class SettingsScreen extends Screen {
 	private static final int HEADER = 26;
 	private static final int FOOTER = 28;
-	private static final int SIDEBAR = 104;
+	private static final int SIDEBAR = 112;
 	private static final int ROW = 18;
+	/** A row with its description underneath. */
+	private static final int ROW_DESC = 28;
+	private static final int DESC_COLOR = 0xFF8C8CA4;
 	private static final int SECTION = 18;
 	private static final int PAD = 10;
 	private static final int CAT_H_MAX = 19;
@@ -80,8 +83,8 @@ public final class SettingsScreen extends Screen {
 
 	@Override
 	protected void init() {
-		w = Math.min(width - 16, 470);
-		h = Math.min(height - 16, 310);
+		w = Math.min(width - 16, 560);
+		h = Math.min(height - 16, 360);
 		x0 = (width - w) / 2;
 		y0 = (height - h) / 2;
 		category = Math.max(0, Math.min(categories.size() - 1, category));
@@ -154,7 +157,7 @@ public final class SettingsScreen extends Screen {
 				out.add(new Row(Kind.SECTION, null, sec.title(), sec.description(), y, SECTION));
 				y += SECTION;
 				for (Setting s : sec.settings()) {
-					int rh = s instanceof Info ? infoHeight((Info) s) : ROW;
+					int rh = s instanceof Info ? infoHeight((Info) s) : rowHeight(s);
 					out.add(new Row(Kind.SETTING, s, null, null, y, rh));
 					y += rh;
 				}
@@ -178,8 +181,9 @@ public final class SettingsScreen extends Screen {
 					results.add(new Row(Kind.SECTION, null, c.name() + " › " + sec.title(), "", ry, SECTION));
 					ry += SECTION;
 					for (Setting s : hits) {
-						results.add(new Row(Kind.SETTING, s, null, null, ry, ROW));
-						ry += ROW;
+						int rh = rowHeight(s);
+						results.add(new Row(Kind.SETTING, s, null, null, ry, rh));
+						ry += rh;
 						found++;
 					}
 					ry += 6;
@@ -192,6 +196,10 @@ public final class SettingsScreen extends Screen {
 		}
 		contentHeight = y;
 		return out;
+	}
+
+	private static int rowHeight(Setting s) {
+		return s.description.isEmpty() ? ROW : ROW_DESC;
 	}
 
 	private int infoHeight(Info info) {
@@ -363,14 +371,18 @@ public final class SettingsScreen extends Screen {
 			return;
 		}
 		if (hov) Theme.panel(g, rx - 5, ry, rw + 10, rh - 1, Theme.ROW_HOVER);
+		else g.fill(rx + 6, ry + rh - 1, rx + rw, ry + rh, 0x0CFFFFFF); // a faint line between rows
 		boolean faded = s.faded();
 		int textColor = faded ? Theme.FAINT : Theme.TEXT;
-		int ty = ry + (rh - 8) / 2;
+		boolean twoLines = !s.description.isEmpty() && rh >= ROW_DESC;
+		int ty = twoLines ? ry + 5 : ry + (rh - 8) / 2;
 		if (s.modified()) Theme.panel(g, rx - 1, ty + 2, 3, 3, Theme.ACCENT);
 		int controlW = controlWidth(s);
 		String name = s.name;
 		name = fit(name, rw - controlW - 14);
 		g.text(font, name, rx + 6, ty, textColor, false);
+		if (twoLines) g.text(font, fit(s.description, rw - controlW - 16), rx + 6, ty + 11, faded ? Theme.FAINT : DESC_COLOR, false);
+		int py = ry + (rh - 16) / 2; // buttons stay 16 high whatever the row height
 
 		int right = rx + rw;
 		if (s instanceof Toggle t) {
@@ -392,20 +404,20 @@ public final class SettingsScreen extends Screen {
 			boolean active = dragging == sl;
 			Theme.panel(g, fx - 2, tyy - 4, 5, 10, active || hov ? 0xFFFFFFFF : 0xFFD8D8E4);
 			String v = sl.display();
-			g.text(font, v, tx - 6 - font.width(v), ty, hov || active ? Theme.TEXT : Theme.MUTED, false);
+			g.text(font, v, tx - 6 - font.width(v), ry + (rh - 8) / 2, hov || active ? Theme.TEXT : Theme.MUTED, false);
 		} else if (s instanceof StringList l) {
 			String label = "Edit · " + l.get().size();
-			pill(g, right - controlW, ry + 2, controlW, rh - 4, label, hov && mx >= right - controlW);
+			pill(g, right - controlW, py, controlW, 16, label, hov && mx >= right - controlW);
 		} else if (s instanceof Action act) {
-			pill(g, right - controlW, ry + 2, controlW, rh - 4, act.button, hov && mx >= right - controlW);
+			pill(g, right - controlW, py, controlW, 16, act.button, hov && mx >= right - controlW);
 		} else if (s instanceof Setting.Choice ch) {
-			pill(g, right - controlW, ry + 2, controlW, rh - 4, ch.get(), hov && mx >= right - controlW);
+			pill(g, right - controlW, py, controlW, 16, ch.get(), hov && mx >= right - controlW);
 		} else if (s instanceof Setting.Color col) {
 			int sw = 22, sh = 11, sx = right - sw, sy = ry + (rh - sh) / 2;
 			g.fill(sx, sy, sx + sw, sy + sh, 0xFF000000 | col.get());
 			Theme.outline(g, sx, sy, sw, sh, hov ? 0xCCFFFFFF : 0x50FFFFFF);
 			String hex = String.format("#%06X", col.get());
-			g.text(font, hex, sx - 6 - font.width(hex), ty, hov ? Theme.TEXT : Theme.MUTED, false);
+			g.text(font, hex, sx - 6 - font.width(hex), ry + (rh - 8) / 2, hov ? Theme.TEXT : Theme.MUTED, false);
 		}
 		if (faded) g.fill(rx - 5, ry, rx + rw + 5, ry + rh - 1, 0x40111118);
 	}
@@ -447,7 +459,7 @@ public final class SettingsScreen extends Screen {
 				y += 10;
 			}
 		} else {
-			String hint = fit("Right-click resets · type to search", maxW);
+			String hint = fit("Right-click a row to reset it", maxW);
 			g.text(font, hint, fx, fy + 5, Theme.FAINT, false);
 		}
 		pill(g, hud[0], hud[1], hud[2], hud[3], "HUD layout", in(hud, mx, my));

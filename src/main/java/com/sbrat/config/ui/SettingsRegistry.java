@@ -76,8 +76,7 @@ public final class SettingsRegistry {
 
 		out.add(cat("General", "⌂", "Welcome to SB-Rat. Quick switches for the most-used features.",
 				sec("Get started", "",
-						new Info("Turn features on and off here. Hover a row to see what it does; right-click to reset it."),
-						new Info("Type anywhere to search. Your screens and lists are under Tools."),
+						new Info("Type to search. Right-click a row to reset it. Screens and lists are under Tools."),
 						new Setting.Choice("Theme", "SB-Rat's colors for its screens and HUD boxes. Original is the classic look.", com.sbrat.core.Theme.names(),
 								c -> c.look.theme, (c, v) -> {
 									c.look.theme = v;

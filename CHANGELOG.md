@@ -2,6 +2,13 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.15.1
+
+### Changed
+- **Easier-to-read settings menu:** every option shows what it does right under its name (the full text is in the
+  footer when you hover), faint lines separate the rows, and the window is bigger on large screens. Buttons keep
+  their size, the footer hint and the author credit no longer get cut off, and the General page's intro is one line.
+
 ## 0.15.0
 
 ### New
