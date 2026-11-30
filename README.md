@@ -208,7 +208,8 @@ Responses are cached in `config/sbrat/cache/`. All requests live in `data/Http.j
 
 ## Building
 
-Needs Java 25. `./gradlew build` → `build/libs/sbrat-<version>.jar`.
+Needs Java 25. `./gradlew build` → `build/libs/sbrat-<version>.jar`. Setting up a new PC, releasing and the
+project's ground rules are in [DEVELOPMENT.md](DEVELOPMENT.md).
 `./gradlew runClient -Pselftest` runs the built-in self-test (sample Hypixel chat, item data, every settings page,
 live price downloads, a real release verification) and writes `run/sbrat-selftest.txt`.
 
