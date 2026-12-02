@@ -22,7 +22,6 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -581,22 +580,22 @@ public final class SettingsScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (event.key() == GLFW.GLFW_KEY_F && event.hasControlDown()) {
+		if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_F && event.hasControlDown()) {
 			setFocused(search);
 			search.setFocused(true);
 			return true;
 		}
-		if (event.key() == GLFW.GLFW_KEY_ESCAPE && search.isFocused() && !search.getValue().isEmpty()) {
+		if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE && search.isFocused() && !search.getValue().isEmpty()) {
 			search.setValue("");
 			return true;
 		}
 		if (!search.isFocused()) {
-			if (event.key() == GLFW.GLFW_KEY_DOWN || event.key() == GLFW.GLFW_KEY_PAGE_DOWN) {
-				targetScroll = Math.min(maxScroll(), targetScroll + (event.key() == GLFW.GLFW_KEY_DOWN ? 28 : contentH() - 20));
+			if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_DOWN || event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_PAGEDOWN) {
+				targetScroll = Math.min(maxScroll(), targetScroll + (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_DOWN ? 28 : contentH() - 20));
 				return true;
 			}
-			if (event.key() == GLFW.GLFW_KEY_UP || event.key() == GLFW.GLFW_KEY_PAGE_UP) {
-				targetScroll = Math.max(0, targetScroll - (event.key() == GLFW.GLFW_KEY_UP ? 28 : contentH() - 20));
+			if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_UP || event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_PAGEUP) {
+				targetScroll = Math.max(0, targetScroll - (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_UP ? 28 : contentH() - 20));
 				return true;
 			}
 		}

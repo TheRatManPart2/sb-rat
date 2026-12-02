@@ -134,11 +134,11 @@ public final class RecipeBrowserScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
+		if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE) {
 			onClose();
 			return true;
 		}
-		if (event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_BACKSPACE && (search == null || !search.isFocused())) {
+		if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_BACKSPACE && (search == null || !search.isFocused())) {
 			back();
 			return true;
 		}

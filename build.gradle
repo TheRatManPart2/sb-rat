@@ -27,6 +27,9 @@ if (!targetFile.isFile()) throw new GradleException("No targets/${mc}.properties
 def target = new Properties()
 targetFile.withInputStream { target.load(it) }
 
+// The few calls that differ between Minecraft versions live in src/mc<version>/java (com.sbrat.compat.Compat).
+sourceSets { main { java { srcDir "src/mc${mc}/java" } } }
+
 // Jars are named for the Minecraft version they run on: sbrat-0.17.0-mc26.2.jar
 tasks.withType(AbstractArchiveTask).configureEach { archiveVersion = "${project.version}-mc${mc}" }
 

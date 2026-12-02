@@ -36,7 +36,7 @@ public final class ItemHotkeys {
 		String name = id.isEmpty() ? SkyblockItems.name(stack) : ItemRepo.displayName(id);
 		if (name.isBlank()) return;
 		String url = wikiUrl(name);
-		ConfirmLinkScreen.confirmLinkNow(screen, url);
+		ConfirmLinkScreen.confirmLinkNow(screen, java.net.URI.create(url));
 	}
 
 	public static String wikiUrl(String term) {

@@ -1,6 +1,7 @@
 package com.sbrat.mixin;
 
 import com.sbrat.feature.events.Burrows;
+import com.sbrat.compat.Compat;
 import com.sbrat.feature.mining.WishingCompass;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -18,10 +19,11 @@ public abstract class ParticleMixin {
 	@Inject(method = "handleParticleEvent", at = @At("HEAD"))
 	private void sbrat$particle(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
 		if (!Minecraft.getInstance().isSameThread()) return; // the handler runs again on the game thread
-		ParticleType<?> type = packet.getParticle().getType();
-		WishingCompass.onParticle(type == ParticleTypes.HAPPY_VILLAGER, packet.getX(), packet.getY(), packet.getZ());
+		Compat.Particle p = Compat.particle(packet);
+		ParticleType<?> type = p.type();
+		WishingCompass.onParticle(type == ParticleTypes.HAPPY_VILLAGER, p.x(), p.y(), p.z());
 		int burrowKind = type == ParticleTypes.CRIT ? Burrows.CRIT : type == ParticleTypes.ENCHANT ? Burrows.ENCHANT
-				: type == ParticleTypes.DUST ? Burrows.DUST : type == ParticleTypes.DRIPPING_LAVA && packet.getCount() == 2 ? Burrows.ECHO : 0;
-		if (burrowKind != 0) Burrows.onParticle(burrowKind, packet.getX(), packet.getY(), packet.getZ());
+				: type == ParticleTypes.DUST ? Burrows.DUST : type == ParticleTypes.DRIPPING_LAVA && p.count() == 2 ? Burrows.ECHO : 0;
+		if (burrowKind != 0) Burrows.onParticle(burrowKind, p.x(), p.y(), p.z());
 	}
 }

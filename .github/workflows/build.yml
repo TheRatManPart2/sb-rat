@@ -29,21 +29,12 @@ jobs:
           java-version: '25'
       - name: Build
         run: ./gradlew build --no-daemon -Pmc=${{ matrix.mc }}
-      # TEMPORARY: dumps 26.2/26.3 API signatures so the port can be written. Removed before merge.
-      - name: API probe (temporary)
-        if: always()
+      # Mixins are only checked when the game starts, so check their targets against this Minecraft version now.
+      - name: Check mixin targets
+        if: ${{ !cancelled() }}
         run: |
-          set +e
-          J=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged-deobf-${{ matrix.mc }}.jar" | head -1)
-          echo "USING $J"
-          CP="$J:$(find ~/.gradle/caches/modules-2 -name '*.jar' | grep -v sources | tr '\n' ':')"
-          for c in com.mojang.blaze3d.platform.InputConstants 'com.mojang.blaze3d.platform.InputConstants$Type' 'com.mojang.blaze3d.platform.InputConstants$Key' net.minecraft.client.input.KeyEvent net.minecraft.client.input.InputWithModifiers net.minecraft.client.KeyMapping net.minecraft.client.gui.screens.ConfirmLinkScreen 'net.minecraft.util.Util$OS'; do echo "== $c"; javap -cp "$CP" "$c" 2>&1 | grep -v -E 'static final int (KEY|KEYCODE)_(F[0-9]+|NUMPAD[0-9]|[0-9A-Z]);' | head -120; done
-          echo "== KEY constants"; javap -constants -cp "$CP" com.mojang.blaze3d.platform.InputConstants | grep -E ' (KEY|KEYCODE)_(ESCAPE|RETURN|ENTER|F|R|Z|P|J|V|F4|DOWN|UP|PAGEDOWN|PAGEUP|PAGE_DOWN|PAGE_UP|LALT|RALT|LEFT_ALT|DELETE|BACKSPACE|NUMPADENTER|KP_ENTER|UNKNOWN)\b'
-          echo "== ConfirmLinkScreen code"; javap -c -p -cp "$CP" net.minecraft.client.gui.screens.ConfirmLinkScreen | grep -E 'invoke' | grep -i -E 'uri|open|url|Util' | sort -u
-          echo "== ClientPacketListener particle"; javap -p -cp "$CP" net.minecraft.client.multiplayer.ClientPacketListener | grep -i particle
-          echo "== who opens URIs"; for cls in net.minecraft.util.Util 'net.minecraft.util.Util$OS' net.minecraft.client.Minecraft com.mojang.blaze3d.platform.Window; do javap -p -cp "$CP" "$cls" 2>/dev/null | grep -E 'java.net.URI|openUri|openUrl|open\(' ; done
-          echo "== classes with openUri"; unzip -Z1 "$J" | grep '\.class$' | sed 's/\.class$//;s#/#.#g' | grep -E '^(net.minecraft.(util|client)|com.mojang.blaze3d.platform)\.[A-Za-z$]*$' > cls.txt; javap -cp "$CP" $(cat cls.txt) 2>/dev/null | grep -E '^(public|final|class|abstract).*(class|interface|enum|record) |openUri|openFile|openPath' | grep -B1 -E 'openUri|openFile|openPath' | head -40
-          echo "== isKeyDown callers"; javap -cp "$CP" com.mojang.blaze3d.platform.InputConstants | grep -E 'isKeyDown|getKey|UNKNOWN'
+          JAR=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged-deobf-${{ matrix.mc }}.jar" | head -1)
+          python3 -I tools/check_mixins.py src/main/java/com/sbrat/mixin "$JAR"
       - name: Checksums
         run: cd build/libs && sha256sum *.jar > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Upload jar

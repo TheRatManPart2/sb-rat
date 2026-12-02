@@ -1390,7 +1390,7 @@ public final class SelfTest {
 		});
 		check("keys: R opens settings, P skips social menu", () -> {
 			var mc = Minecraft.getInstance();
-			boolean rDefault = com.sbrat.core.Keybinds.openConfig.getDefaultKey().getValue() == org.lwjgl.glfw.GLFW.GLFW_KEY_R;
+			boolean rDefault = com.sbrat.core.Keybinds.openConfig.getDefaultKey().getValue() == com.mojang.blaze3d.platform.InputConstants.KEY_R;
 			var social = mc.options.keySocialInteractions;
 			if (!social.same(com.sbrat.core.Keybinds.partyPanel)) return rDefault;
 			while (social.consumeClick()) { }

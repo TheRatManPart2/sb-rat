@@ -1,0 +1,68 @@
+"""Checks that every mixin in src/main/java/com/sbrat/mixin points at classes, methods and fields that exist in
+the Minecraft jar we build against. Mixins are only checked by Minecraft at startup (and SB-Rat's are required,
+so a missing target crashes the game), so this catches a Minecraft update breaking one at build time instead.
+
+Usage: python -I tools/check_mixins.py <mixin source dir> <classpath>
+"""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+
+def javap(cp, cls, cache={}):
+    if cls not in cache:
+        r = subprocess.run(["javap", "-p", "-cp", cp, cls], capture_output=True, text=True)
+        cache[cls] = r.stdout if r.returncode == 0 else None
+    return cache[cls]
+
+
+def has_member(listing, name, field):
+    # methods: " name(" ; fields: " name;" (constructors use the class name, "<init>" is never targeted here)
+    return re.search(r"[ .]" + re.escape(name) + (r";" if field else r"\("), listing) is not None
+
+
+def main():
+    src, cp = Path(sys.argv[1]), sys.argv[2]
+    problems = []
+    for f in sorted(src.glob("*.java")):
+        text = f.read_text(encoding="utf-8")
+        imports = dict((m.group(2), m.group(1) + m.group(2)) for m in re.finditer(r"^import ([\w.]+\.)(\w+);", text, re.M))
+        targets = []
+        m = re.search(r"@Mixin\(\s*targets\s*=\s*\"([^\"]+)\"", text)
+        if m:
+            targets.append(m.group(1).replace("/", "."))
+        for cls in re.findall(r"@Mixin\(\s*(?:value\s*=\s*)?\{?\s*([\w.,\s]+?)\.class", text):
+            targets.append(imports.get(cls, cls))
+        if not targets:
+            continue
+        listings = {}
+        for t in targets:
+            listing = javap(cp, t)
+            if listing is None:
+                problems.append(f"{f.name}: class {t} not found")
+            listings[t] = listing or ""
+        combined = "\n".join(listings.values())
+
+        def need(name, field, what):
+            if not has_member(combined, name, field):
+                problems.append(f"{f.name}: {what} '{name}' not found in {', '.join(targets)}")
+
+        for group in re.findall(r"method\s*=\s*(\"[^\"]*\"|\{[^}]*\})", text):
+            for name in re.findall(r"\"([^\"(]+)", group):
+                need(name, False, "method")
+        for name in re.findall(r"@Accessor\(\s*\"(\w+)\"", text):
+            need(name, True, "field")
+        for name in re.findall(r"@Invoker\(\s*\"(\w+)\"", text):
+            need(name, False, "method")
+        for owner, name in re.findall(r"target\s*=\s*\"L([\w/$]+);(\w+)[(:]", text):
+            listing = javap(cp, owner.replace("/", "."))
+            if listing is None or not has_member(listing, name, False) and not has_member(listing, name, True):
+                problems.append(f"{f.name}: call target {owner}.{name} not found")
+    for p in problems:
+        print("MIXIN TARGET MISSING:", p)
+    print(f"Checked mixins in {src}: {len(problems)} problem(s)")
+    sys.exit(1 if problems else 0)
+
+
+main()

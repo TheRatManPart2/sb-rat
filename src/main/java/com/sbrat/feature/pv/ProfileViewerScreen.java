@@ -110,7 +110,7 @@ public class ProfileViewerScreen extends Screen {
 		addRenderableWidget(Button.builder(Component.literal("SkyCrypt ↗"), b -> {
 			String url = "https://sky.shiiyu.moe/stats/" + displayName()
 					+ (profile() != null ? "/" + profile().cuteName : "");
-			ConfirmLinkScreen.confirmLinkNow(this, url);
+			ConfirmLinkScreen.confirmLinkNow(this, java.net.URI.create(url));
 		}).bounds(left + W - 68, top + 4, 64, 14).build());
 
 		ProfileData p = profile();

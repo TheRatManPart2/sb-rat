@@ -23,7 +23,6 @@ import com.sbrat.util.Numbers;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -293,9 +292,10 @@ public final class Commands {
 
 	private static void wiki(String term) {
 		String url = ItemHotkeys.wikiSearchUrl(term);
-		openLater(parent -> new ConfirmLinkScreen(open -> {
-			if (open) net.minecraft.util.Util.getPlatform().openUri(url);
+		java.net.URI uri = java.net.URI.create(url);
+		openLater(parent -> com.sbrat.compat.Compat.confirmLinkScreen(open -> {
+			if (open) com.sbrat.compat.Compat.openUri(uri);
 			Minecraft.getInstance().setScreenAndShow(null);
-		}, url, true));
+		}, uri));
 	}
 }

@@ -11,7 +11,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.Set;
 
@@ -31,7 +30,7 @@ public final class DropProtection {
 		SkyToolsConfig.Misc c = SkyToolsConfig.get().misc;
 		if (!c.dropProtection || stack == null || stack.isEmpty() || !SkyblockState.inSkyblock()) return false;
 		Minecraft mc = Minecraft.getInstance();
-		if (InputConstants.isKeyDown(mc.getWindow(), GLFW.GLFW_KEY_LEFT_ALT) || InputConstants.isKeyDown(mc.getWindow(), GLFW.GLFW_KEY_RIGHT_ALT)) return false;
+		if (com.sbrat.compat.Compat.isKeyDown(InputConstants.KEY_LALT) || com.sbrat.compat.Compat.isKeyDown(InputConstants.KEY_RALT)) return false;
 		String id = SkyblockItems.priceId(stack);
 		if (id.isEmpty()) return false; // not a SkyBlock item (menu items, vanilla blocks)
 		double each = Prices.value(id);
