@@ -26,7 +26,8 @@ npx wrangler deploy
 ```
 
 `wrangler deploy` prints a URL like `https://sb-rat-backend.<you>.workers.dev`.
-Put that URL in the mod before you build the public jar — see the root `RELEASE.md`.
+Put that URL in `Backend.DEFAULT_URL` (`src/main/java/com/sbrat/feature/pv/Backend.java`) before you build the
+public jar. While testing you can skip the rebuild and run `/sbrat pvbackend <url>` in game instead.
 
 ## Local test
 
@@ -37,4 +38,4 @@ npx wrangler dev
 curl "http://localhost:8787/v1/profiles?uuid=069a79f444e94726a5befca90e38aaf5"
 ```
 
-Never commit `.dev.vars` — it holds your key and is gitignored.
+Never commit `.dev.vars`: it holds your key and is gitignored.

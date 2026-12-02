@@ -1,26 +1,24 @@
+# Build output
 .gradle/
 build/
 out/
+bin/
 run/
+
+# IDEs
 .idea/
 *.iml
 .vscode/
-bin/
 
-# never commit secrets
-**/.dev.vars
+# Secrets: never commit these
 **/hypixel-api-key.txt
-*.env
-# backend build artifacts
-backend/node_modules/
-backend/.wrangler/
-
-# wrangler files
-.wrangler
 .dev.vars*
 !.dev.vars.example
 .env*
 !.env.example
 
-# stray root wrangler scaffold (real config is backend/wrangler.toml)
-wrangler.jsonc
+# Backend (Cloudflare Worker)
+backend/node_modules/
+.wrangler/
+# The real Worker config is backend/wrangler.toml
+/wrangler.jsonc

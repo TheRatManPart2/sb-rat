@@ -6,7 +6,7 @@ import com.sbrat.config.SkyToolsConfig;
  * Where the profile viewer gets its data.
  *
  * For a PUBLIC release, set {@link #DEFAULT_URL} to your deployed Cloudflare Worker URL
- * (see RELEASE.md and backend/README.md) before building the jar. Players then need nothing:
+ * (see backend/README.md) before building the jar. Players then need nothing:
  * the mod asks your server, which holds the one API key. Hypixel's policy forbids shipping a key
  * in the mod, so this is how a published build must work.
  *
