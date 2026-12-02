@@ -29,6 +29,20 @@ jobs:
           java-version: '25'
       - name: Build
         run: ./gradlew build --no-daemon -Pmc=${{ matrix.mc }}
+      # TEMPORARY: dumps 26.3 API signatures so the port can be written. Removed before merge.
+      - name: API probe (temporary)
+        if: always() && matrix.mc == '26.3'
+        run: |
+          set +e
+          JAR=$(find ~/.gradle/caches .gradle -name 'minecraft-*client*26.3*.jar' -o -name 'minecraft-merged*26.3*.jar' -o -name '*minecraft*26.3*.jar' 2>/dev/null | grep -v sources | head -20)
+          echo "JARS: $JAR"
+          J=$(echo "$JAR" | xargs -n1 ls -s 2>/dev/null | sort -n | tail -1 | awk '{print $2}')
+          echo "USING $J"
+          unzip -l "$J" | grep -i -E 'lwjgl|sdl|glfw' | head -20
+          echo "== libs"; find ~/.gradle/caches/modules-2 -name '*.jar' | grep -i -E 'lwjgl|sdl' | head -40
+          for c in net.minecraft.client.gui.screens.ConfirmLinkScreen net.minecraft.util.Util 'net.minecraft.util.Util$OS' net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket com.mojang.blaze3d.platform.InputConstants 'com.mojang.blaze3d.platform.InputConstants$Type' net.minecraft.client.input.KeyEvent; do echo "== $c"; javap -cp "$J" "$c" 2>&1 | head -150; done
+          echo "== ClientPacketListener particle"; javap -p -cp "$J" net.minecraft.client.multiplayer.ClientPacketListener | grep -i -E 'particle|Packet\)' | head -20
+          echo "== classes with key constants"; unzip -l "$J" | awk '{print $4}' | grep -i -E 'key|input' | grep -v -E 'assets|data/' | head -60
       - name: Checksums
         run: cd build/libs && sha256sum *.jar > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Upload jar
