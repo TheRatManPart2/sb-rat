@@ -45,7 +45,9 @@ is on.
 To add a Minecraft version: copy a `targets/` file, fill in the versions (Modrinth lists each bundled mod's version
 ID and SHA-512), add it to the matrix in `.github/workflows/build.yml`, and build and self-test it with `-Pmc=`.
 Drop one by deleting its file. Almost all code is shared. The few Minecraft calls that differ (keyboard input, opening links, particle
-packets) go through `com.sbrat.compat.Compat`, which has one copy per version in `src/mc<version>/java`. Key
+packets) go through `com.sbrat.compat.Compat`, which has one copy per version in `src/mc<version>/java`; a mixin
+whose target changed (like `DropProtectionMixin`) lives there too. CI checks every mixin target against each
+Minecraft version (`tools/check_mixins.py`). Key
 codes are `InputConstants.KEY_*`, never GLFW's, because 26.3 moved keyboard input to SDL.
 
 ## Releasing a version

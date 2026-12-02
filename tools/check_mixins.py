@@ -2,7 +2,7 @@
 the Minecraft jar we build against. Mixins are only checked by Minecraft at startup (and SB-Rat's are required,
 so a missing target crashes the game), so this catches a Minecraft update breaking one at build time instead.
 
-Usage: python -I tools/check_mixins.py <mixin source dir> <classpath>
+Usage: python -I tools/check_mixins.py <minecraft jar> <mixin source dir>...
 """
 import re
 import subprocess
@@ -23,9 +23,9 @@ def has_member(listing, name, field):
 
 
 def main():
-    src, cp = Path(sys.argv[1]), sys.argv[2]
+    cp, dirs = sys.argv[1], [Path(d) for d in sys.argv[2:]]
     problems = []
-    for f in sorted(src.glob("*.java")):
+    for f in sorted(f for d in dirs if d.is_dir() for f in d.glob("*.java")):
         text = f.read_text(encoding="utf-8")
         imports = dict((m.group(2), m.group(1) + m.group(2)) for m in re.finditer(r"^import ([\w.]+\.)(\w+);", text, re.M))
         targets = []
@@ -63,7 +63,7 @@ def main():
                 problems.append(f"{f.name}: call target {owner}.{name} not found")
     for p in problems:
         print("MIXIN TARGET MISSING:", p)
-    print(f"Checked mixins in {src}: {len(problems)} problem(s)")
+    print(f"Checked mixins in {", ".join(map(str, dirs))}: {len(problems)} problem(s)")
     sys.exit(1 if problems else 0)
 
 
