@@ -4,12 +4,12 @@
 
 # SB-Rat
 
-**Hypixel SkyBlock quality-of-life for Fabric, Minecraft 26.2**
+**Hypixel SkyBlock quality-of-life for Fabric, Minecraft 26.2 and 26.3**
 
 [![Latest release](https://img.shields.io/github/v/release/itsme235again/sb-rat?label=download&color=8c6cff)](https://github.com/itsme235again/sb-rat/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/itsme235again/sb-rat/total?color=4fd1c5)](https://github.com/itsme235again/sb-rat/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-![Minecraft 26.2](https://img.shields.io/badge/Minecraft-26.2-brightgreen)
+![Minecraft 26.2 | 26.3](https://img.shields.io/badge/Minecraft-26.2%20%7C%2026.3-brightgreen)
 ![Fabric](https://img.shields.io/badge/loader-Fabric-c29d61)
 [![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?logo=discord&logoColor=white)](https://discord.gg/PCD9daTxdC)
 
@@ -28,13 +28,14 @@ It's inspired by SkyHanni, Skyblocker, SkyOcean, Coflnet and Autotip, but every 
 
 ## Quick start
 
-1. Install [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1+ for Minecraft **26.2**.
-2. Put [Fabric API](https://modrinth.com/mod/fabric-api) (26.2) in your `mods` folder.
-3. [**Download the latest SB-Rat jar**](https://github.com/itsme235again/sb-rat/releases/latest) and drop it in `mods`.
+1. Install [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1+ for Minecraft **26.2** or **26.3**.
+2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for that version in your `mods` folder.
+3. [**Download the latest SB-Rat jar**](https://github.com/itsme235again/sb-rat/releases/latest) for your Minecraft version
+   (`-mc26.2` or `-mc26.3` in the name) and drop it in `mods`.
 4. Join SkyBlock and press **R** (or type `/sbr`) for settings, `/sbr hud` to arrange the HUD, or press **P**
    for the party panel.
 
-After that, SB-Rat keeps itself up to date (see [Safety](#safety)).
+After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date (see [Safety](#safety)).
 
 **Questions, ideas or bugs?** Come say hi on our Discord: **[discord.gg/PCD9daTxdC](https://discord.gg/PCD9daTxdC)**, or
 [open an issue](https://github.com/itsme235again/sb-rat/issues).

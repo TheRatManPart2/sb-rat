@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SB-Rat: a Hypixel SkyBlock mod for Fabric 26.2</title>
+<title>SB-Rat: a Hypixel SkyBlock mod for Fabric 26.2 and 26.3</title>
 <meta name="description" content="SB-Rat: a free Fabric quality-of-life mod for Hypixel SkyBlock. Prices and item values, a movable HUD, party panel, dungeon and Crystal Hollows maps, mining and Jerry's Workshop helpers, fairy souls, and safe auto-updates.">
 <link rel="icon" href="icon.png">
 <meta property="og:type" content="website">
@@ -91,9 +91,9 @@
   <div class="wrap">
     <img class="logo" src="icon.png" alt="SB-Rat rat mascot">
     <h1>SB<span>-</span>Rat</h1>
-    <p class="tag">A free quality-of-life mod for <strong>Hypixel SkyBlock</strong> on Minecraft 26.2 (Fabric). Prices and item values, a movable HUD, a party panel, solvers for experiments, dungeon puzzles and terminals, slayer, fishing and farming helpers, dungeon and Crystal Hollows maps. And it keeps itself safely up to date.</p>
+    <p class="tag">A free quality-of-life mod for <strong>Hypixel SkyBlock</strong> on Minecraft 26.2 and 26.3 (Fabric). Prices and item values, a movable HUD, a party panel, solvers for experiments, dungeon puzzles and terminals, slayer, fishing and farming helpers, dungeon and Crystal Hollows maps. And it keeps itself safely up to date.</p>
     <div>
-      <span class="badge">Fabric · MC 26.2</span>
+      <span class="badge">Fabric · MC 26.2 &amp; 26.3</span>
       <span class="badge">Client-side</span>
       <span class="badge">MIT licensed</span>
       <span class="badge">Not affiliated with Hypixel</span>
@@ -199,12 +199,12 @@
     <h2>Install</h2>
     <p class="sub">About two minutes.</p>
     <ol class="steps">
-      <li>Install <a href="https://fabricmc.net/use/installer/">Fabric Loader</a> for Minecraft <strong>26.2</strong>.</li>
-      <li>Put <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> (26.2) in your <code>mods</code> folder.</li>
-      <li>Download <strong>sbrat-x.y.z.jar</strong> from the <a href="https://github.com/itsme235again/sb-rat/releases/latest">latest release</a> and drop it in <code>mods</code>. Only download it from that page.</li>
+      <li>Install <a href="https://fabricmc.net/use/installer/">Fabric Loader</a> for Minecraft <strong>26.2</strong> or <strong>26.3</strong>.</li>
+      <li>Put <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> for that version in your <code>mods</code> folder.</li>
+      <li>Download the jar for your Minecraft version (<strong>sbrat-x.y.z-mc26.2.jar</strong> or <strong>-mc26.3.jar</strong>) from the <a href="https://github.com/itsme235again/sb-rat/releases/latest">latest release</a> and drop it in <code>mods</code>. Only download it from that page.</li>
       <li>Join SkyBlock and type <code>/sbr</code> for settings, <code>/sbr hud</code> to arrange the HUD, or press <strong>P</strong> for the party panel.</li>
     </ol>
-    <p class="note" style="margin-top:16px">From then on SB-Rat updates itself: new versions are checked and installed when you close the game. Questions, ideas or a bug? Come say hi in our <a href="https://discord.gg/PCD9daTxdC">Discord</a>, or <a href="https://github.com/itsme235again/sb-rat/issues">report it on GitHub</a>.</p>
+    <p class="note" style="margin-top:16px">From then on SB-Rat keeps itself, Fabric API and its bundled libraries up to date, installing updates when you close the game. Questions, ideas or a bug? Come say hi in our <a href="https://discord.gg/PCD9daTxdC">Discord</a>, or <a href="https://github.com/itsme235again/sb-rat/issues">report it on GitHub</a>.</p>
   </div>
 </section>
 
@@ -235,7 +235,7 @@
       <div class="note safe"><strong>What SB-Rat never does</strong><br>It never reads or sends your Microsoft/Minecraft session, access token, Discord or any private data. It only downloads public price and game data. The full list of websites it talks to is in the <a href="https://github.com/itsme235again/sb-rat#network-use">README</a>.</div>
       <div class="note safe"><strong>Only one real download</strong><br>The official jar comes only from <a href="https://github.com/itsme235again/sb-rat/releases">this repository's Releases page</a>, built by GitHub itself from the public code. A copy from anywhere else may not be the real thing.</div>
       <div class="note safe"><strong>Check a jar yourself</strong><br>Compare its SHA-256 with <code>SHA256SUMS.txt</code> on the release, or run <code>gh attestation verify &lt;jar&gt; --repo itsme235again/sb-rat</code> to confirm GitHub built it.</div>
-      <div class="note safe"><strong>Careful auto-updates</strong><br>An update is only installed if it's at least 12 hours old, comes from this repo over HTTPS, matches its checksum, has GitHub's build record and really is SB-Rat. You can turn it off in settings.</div>
+      <div class="note safe"><strong>Careful auto-updates</strong><br>An update is only installed if it's at least 12 hours old, comes from this repo over HTTPS, matches its checksum, has GitHub's build record and really is SB-Rat. Fabric API and library updates come from Modrinth and are checked against Modrinth's SHA-512. You can turn either off in settings.</div>
     </div>
   </div>
 </section>
