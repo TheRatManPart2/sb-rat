@@ -442,6 +442,8 @@ public final class SkyToolsConfig {
 		public boolean checkUpdates = true;
 		/** Download, verify and install new releases automatically (applied when the game closes). */
 		public boolean autoUpdate = true;
+		/** Keep Fabric API and the bundled libraries (Kotlin, Catharsis) up to date from Modrinth, for this Minecraft version. */
+		public boolean autoUpdateLibraries = true;
 		/** The version that ran last time, to say "Updated to X" once after an update. */
 		public String lastVersion = "";
 		/** Zoom on V: level it starts at, scroll to adjust, smooth, slower mouse, or press to toggle. */

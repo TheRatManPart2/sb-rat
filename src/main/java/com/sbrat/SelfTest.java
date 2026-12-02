@@ -391,6 +391,108 @@ public final class SelfTest {
 		});
 	}
 
+	private static net.fabricmc.loader.api.Version ver(String v) {
+		try {
+			return net.fabricmc.loader.api.Version.parse(v);
+		} catch (net.fabricmc.loader.api.VersionParsingException e) {
+			throw new IllegalArgumentException(e);
+		}
+	}
+
+	private static com.google.gson.JsonArray modrinthListing(String... versions) {
+		com.google.gson.JsonArray out = new com.google.gson.JsonArray();
+		for (String v : versions) out.add(com.google.gson.JsonParser.parseString(v));
+		return out;
+	}
+
+	private static String modrinthVersion(String number, String type, String mc, String published, String url) {
+		return "{\"version_number\":\"" + number + "\",\"version_type\":\"" + type + "\",\"status\":\"listed\","
+				+ "\"game_versions\":[\"" + mc + "\"],\"loaders\":[\"fabric\"],\"date_published\":\"" + published + "\","
+				+ "\"files\":[{\"primary\":true,\"filename\":\"fabric-api-" + number + ".jar\",\"url\":\"" + url + "\",\"size\":1000,"
+				+ "\"hashes\":{\"sha512\":\"" + "ab".repeat(64) + "\"}}]}";
+	}
+
+	/** Library updater (Fabric API, Kotlin, Catharsis from Modrinth): picking a version, reading jars, requirements, swap. */
+	private static void libraryUpdaterTests() {
+		var api = com.sbrat.feature.misc.LibraryUpdater.LIBRARIES.get(0);
+		long now = System.currentTimeMillis();
+		String old = "2020-01-01T00:00:00Z";
+		String cdn = "https://cdn.modrinth.com/data/x/versions/y/fabric-api.jar";
+		check("modrinth host allow-list", () -> com.sbrat.data.Http.isModrinthFileHost(java.net.URI.create(cdn))
+				&& !com.sbrat.data.Http.isModrinthFileHost(java.net.URI.create("http://cdn.modrinth.com/x.jar"))
+				&& !com.sbrat.data.Http.isModrinthFileHost(java.net.URI.create("https://cdn.modrinth.com.evil.example/x.jar"))
+				&& !com.sbrat.data.Http.isModrinthFileHost(java.net.URI.create("https://github.com/x.jar")));
+		check("library update picks newest release for this Minecraft version", () -> {
+			var c = com.sbrat.feature.misc.LibraryUpdater.pick(api, modrinthListing(
+					modrinthVersion("0.162.0+26.2", "release", "26.2", old, cdn),
+					modrinthVersion("0.163.0+26.2", "release", "26.2", old, cdn),
+					modrinthVersion("0.170.0+26.3", "release", "26.3", old, cdn),
+					modrinthVersion("0.164.0+26.2", "beta", "26.2", old, cdn)), ver("0.161.0+26.2"), "26.2", now);
+			return c != null && c.versionNumber().equals("0.163.0+26.2") && c.fileName().equals("fabric-api-0.163.0+26.2.jar");
+		});
+		check("library update matches the running Minecraft version", () -> {
+			var c = com.sbrat.feature.misc.LibraryUpdater.pick(api, modrinthListing(
+					modrinthVersion("0.162.0+26.2", "release", "26.2", old, cdn),
+					modrinthVersion("0.170.0+26.3", "release", "26.3", old, cdn)), ver("0.165.0+26.3"), "26.3", now);
+			return c != null && c.versionNumber().equals("0.170.0+26.3");
+		});
+		check("library update refuses bad versions", () -> {
+			var lib = api;
+			return com.sbrat.feature.misc.LibraryUpdater.pick(lib, modrinthListing(
+							modrinthVersion("0.160.0+26.2", "release", "26.2", old, cdn)), ver("0.161.0+26.2"), "26.2", now) == null
+					&& com.sbrat.feature.misc.LibraryUpdater.pick(lib, modrinthListing(
+							modrinthVersion("0.162.0+26.2", "release", "26.2", java.time.Instant.ofEpochMilli(now - 3_600_000).toString(), cdn)),
+					ver("0.161.0+26.2"), "26.2", now) == null
+					&& com.sbrat.feature.misc.LibraryUpdater.pick(lib, modrinthListing(
+							modrinthVersion("0.162.0+26.2", "release", "26.2", old, "https://evil.example/fabric-api.jar")),
+					ver("0.161.0+26.2"), "26.2", now) == null
+					&& com.sbrat.feature.misc.LibraryUpdater.pick(lib, modrinthListing(
+							modrinthVersion("0.162.0+26.2", "alpha", "26.2", old, cdn)), ver("0.161.0+26.2"), "26.2", now) == null;
+		});
+		check("library update allows betas only when already on a beta", () -> {
+			var cath = com.sbrat.feature.misc.LibraryUpdater.LIBRARIES.get(2);
+			var c = com.sbrat.feature.misc.LibraryUpdater.pick(cath, modrinthListing(
+					modrinthVersion("1.0.0-beta.24", "beta", "26.2", old, cdn)), ver("1.0.0-beta.23"), "26.2", now);
+			return c != null && c.versionNumber().equals("1.0.0-beta.24");
+		});
+		check("library jar requirements", () -> {
+			var info = com.sbrat.feature.misc.LibraryUpdater.readJar(zipWith(
+					"{\"id\":\"catharsis\",\"version\":\"1.0.0-beta.24\",\"depends\":{\"minecraft\":\"~26.2\","
+							+ "\"fabric-language-kotlin\":\">=1.14.0\",\"bundled-thing\":\"*\"}}"));
+			java.util.Map<String, net.fabricmc.loader.api.Version> game = new java.util.HashMap<>(java.util.Map.of(
+					"minecraft", ver("26.2"), "fabric-language-kotlin", ver("1.14.2+kotlin.2.4.21")));
+			boolean ok = com.sbrat.feature.misc.LibraryUpdater.requirementsMet(info,
+					id -> java.util.Optional.ofNullable(game.get(id)).or(() -> id.equals("bundled-thing") ? java.util.Optional.of(ver("1.0.0")) : java.util.Optional.empty()));
+			game.put("minecraft", ver("26.3"));
+			boolean wrongMc = !com.sbrat.feature.misc.LibraryUpdater.requirementsMet(info,
+					id -> java.util.Optional.ofNullable(game.get(id)).or(() -> java.util.Optional.of(ver("1.0.0"))));
+			game.put("minecraft", ver("26.2"));
+			game.remove("fabric-language-kotlin");
+			boolean missing = !com.sbrat.feature.misc.LibraryUpdater.requirementsMet(info, id -> java.util.Optional.ofNullable(game.get(id)));
+			return ok && wrongMc && missing && info.id().equals("catharsis");
+		});
+		check("library swap on disk", () -> {
+			try {
+				java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("sbrat-lib-test");
+				java.nio.file.Path oldJar = dir.resolve("fabric-api-0.161.0+26.2.jar");
+				java.nio.file.Path fin = dir.resolve("fabric-api-0.162.0+26.2.jar");
+				java.nio.file.Path pending = dir.resolve(fin.getFileName() + com.sbrat.update.FinishUpdate.PENDING_SUFFIX);
+				java.nio.file.Files.writeString(oldJar, "old");
+				java.nio.file.Files.writeString(pending, "new");
+				boolean refusesSbrat = !com.sbrat.update.FinishUpdate.safeLibrary(dir.resolve("sbrat-0.2.0.jar"), pending, fin);
+				boolean refusesOutside = !com.sbrat.update.FinishUpdate.safeLibrary(oldJar, pending, dir.getParent().resolve(fin.getFileName()));
+				boolean ok = com.sbrat.update.FinishUpdate.apply(oldJar, pending, fin, 1);
+				boolean result = ok && refusesSbrat && refusesOutside && !java.nio.file.Files.exists(oldJar)
+						&& java.nio.file.Files.readString(fin).equals("new");
+				java.nio.file.Files.deleteIfExists(fin);
+				java.nio.file.Files.deleteIfExists(dir);
+				return result;
+			} catch (java.io.IOException e) {
+				return false;
+			}
+		});
+	}
+
 	private static boolean swapTest() throws java.io.IOException {
 		java.nio.file.Path dir = java.nio.file.Files.createTempDirectory("sbrat-update-test");
 		java.nio.file.Path old = dir.resolve("sbrat-0.2.0.jar");
@@ -611,6 +713,7 @@ public final class SelfTest {
 				return false;
 			}
 		});
+		libraryUpdaterTests();
 		check("settings registry", () -> {
 			var cats = com.sbrat.config.ui.SettingsRegistry.categories();
 			int settings = 0;

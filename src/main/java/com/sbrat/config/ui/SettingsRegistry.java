@@ -480,6 +480,8 @@ public final class SettingsRegistry {
 						t("Check for updates", "Tell me when a newer SB-Rat release is on GitHub.", c -> c.misc.checkUpdates, (c, v) -> c.misc.checkUpdates = v),
 						t("Install updates automatically", "Downloads new releases from GitHub, checks them (checksums + GitHub build proof, 12 h after release) and installs them when you close Minecraft.",
 								c -> c.misc.autoUpdate, (c, v) -> c.misc.autoUpdate = v),
+						t("Update Fabric API and libraries", "Keeps Fabric API, Fabric Language Kotlin and Catharsis up to date for your Minecraft version (from Modrinth, hash-checked, 12 h after release). Takes effect next start.",
+								c -> c.misc.autoUpdateLibraries, (c, v) -> c.misc.autoUpdateLibraries = v),
 						t("/wiki command", "Registers /wiki <term> (after restart).", c -> c.misc.wikiCommand, (c, v) -> c.misc.wikiCommand = v),
 						t("/bz and /ahs autofill", "Start typing an item after /bz or /ahs and press Tab for matching names.",
 								c -> c.misc.marketAutofill, (c, v) -> c.misc.marketAutofill = v),
