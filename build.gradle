@@ -27,8 +27,11 @@ if (!targetFile.isFile()) throw new GradleException("No targets/${mc}.properties
 def target = new Properties()
 targetFile.withInputStream { target.load(it) }
 
-// The few calls that differ between Minecraft versions live in src/mc<version>/java (com.sbrat.compat.Compat).
-sourceSets { main { java { srcDir "src/mc${mc}/java" } } }
+// The few calls that differ between Minecraft versions live in src/mc<version>/java (com.sbrat.compat.Compat and
+// any mixin whose target changed). A version whose API didn't change reuses an older one's with "code=26.3".
+def code = (target.code ?: mc).toString()
+if (!file("src/mc${code}/java").isDirectory()) throw new GradleException("No src/mc${code}/java for Minecraft ${mc} (set code= in targets/${mc}.properties)")
+sourceSets { main { java { srcDir "src/mc${code}/java" } } }
 
 // Jars are named for the Minecraft version they run on: sbrat-0.17.0-mc26.2.jar
 tasks.withType(AbstractArchiveTask).configureEach { archiveVersion = "${project.version}-mc${mc}" }

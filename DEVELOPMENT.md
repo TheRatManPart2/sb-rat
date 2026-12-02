@@ -42,13 +42,30 @@ SB-Rat is built separately for each Minecraft version it supports. Each one has 
 lists them, e.g. "SB-Rat v0.17.0 (MC 26.2, 26.3)". Auto-update picks the jar for the Minecraft version the player
 is on.
 
-To add a Minecraft version: copy a `targets/` file, fill in the versions (Modrinth lists each bundled mod's version
-ID and SHA-512), add it to the matrix in `.github/workflows/build.yml`, and build and self-test it with `-Pmc=`.
-Drop one by deleting its file. Almost all code is shared. The few Minecraft calls that differ (keyboard input, opening links, particle
-packets) go through `com.sbrat.compat.Compat`, which has one copy per version in `src/mc<version>/java`; a mixin
-whose target changed (like `DropProtectionMixin`) lives there too. CI checks every mixin target against each
-Minecraft version (`tools/check_mixins.py`). Key
-codes are `InputConstants.KEY_*`, never GLFW's, because 26.3 moved keyboard input to SDL.
+Almost all code is shared. The few Minecraft calls that differ (keyboard input, opening links, particle packets)
+go through `com.sbrat.compat.Compat`, which has a copy in `src/mc<version>/java`; a mixin whose target changed
+(like `DropProtectionMixin`) lives there too. `code=` in a targets file says which of those folders a version uses,
+so a Minecraft update that didn't change those APIs can share the previous version's. Key codes are
+`InputConstants.KEY_*`, never GLFW's (26.3 moved keyboard input to SDL).
+
+**Adding a Minecraft version** (say 26.4):
+
+1. `python -I tools/new_target.py 26.4` writes `targets/26.4.properties` from Modrinth: the newest Fabric API,
+   Mod Menu, Catharsis and Fabric Language Kotlin for 26.4, with the hashes pinned, reusing the newest version's
+   code. It stops if a mod has no 26.4 build yet.
+2. `.\gradlew.bat build -Pmc=26.4`. If it doesn't compile, copy `src/mc26.3` to `src/mc26.4`, set `code=26.4`,
+   and fix the differences there (keep every copy of `Compat` with the same methods).
+3. Push. CI builds every file in `targets/` automatically and checks every mixin target against each version
+   (`tools/check_mixins.py`), so a mixin broken by the update fails the build instead of crashing the game.
+4. Self-test it: `.\gradlew.bat runClient -Pselftest -Pmc=26.4`, and add the bundled versions to
+   `THIRD_PARTY_NOTICES.md`.
+
+Nothing else changes: release titles, jar names, the "Which jar?" note and auto-update all follow `targets/`.
+
+**Dropping a Minecraft version:** delete its `targets/` file (and its `src/mc<version>` folder if nothing else
+uses it). Players still on it keep their current SB-Rat; when they check for updates, it tells them the new
+version isn't built for their Minecraft. (The release workflow also uploads the 26.2 jar under its old name for
+players on SB-Rat 0.16.0 or older; that stops by itself once 26.2 is dropped.)
 
 ## Releasing a version
 

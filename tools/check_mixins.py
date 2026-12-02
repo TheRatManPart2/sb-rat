@@ -2,7 +2,8 @@
 the Minecraft jar we build against. Mixins are only checked by Minecraft at startup (and SB-Rat's are required,
 so a missing target crashes the game), so this catches a Minecraft update breaking one at build time instead.
 
-Usage: python -I tools/check_mixins.py <minecraft jar> <mixin source dir>...
+Usage: python -I tools/check_mixins.py <minecraft jar> <minecraft version>
+(checks src/main/java/com/sbrat/mixin plus the version's own src/mc<code>/java/com/sbrat/mixin)
 """
 import re
 import subprocess
@@ -23,7 +24,12 @@ def has_member(listing, name, field):
 
 
 def main():
-    cp, dirs = sys.argv[1], [Path(d) for d in sys.argv[2:]]
+    cp, mc = sys.argv[1], sys.argv[2]
+    code = mc
+    for line in Path(f"targets/{mc}.properties").read_text(encoding="utf-8").splitlines():
+        if line.strip().startswith("code="):
+            code = line.split("=", 1)[1].strip()
+    dirs = [Path("src/main/java/com/sbrat/mixin"), Path(f"src/mc{code}/java/com/sbrat/mixin")]
     problems = []
     for f in sorted(f for d in dirs if d.is_dir() for f in d.glob("*.java")):
         text = f.read_text(encoding="utf-8")

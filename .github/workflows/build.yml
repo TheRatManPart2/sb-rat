@@ -12,13 +12,26 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  # Every file in targets/ is a Minecraft version to build; adding one there is all CI needs.
+  versions:
     runs-on: ubuntu-latest
-    # One build per Minecraft version (a file in targets/).
+    outputs:
+      mc: ${{ steps.list.outputs.mc }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: new_target.py smoke test (temporary)
+        continue-on-error: true
+        run: python3 -I tools/new_target.py 26.3 --stdout && python3 -I tools/new_target.py 26.2 --stdout
+      - id: list
+        run: echo "mc=$(ls targets/*.properties | xargs -n1 basename | sed 's/\.properties$//' | sort -V | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: versions
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        mc: [ '26.2', '26.3' ]
+        mc: ${{ fromJSON(needs.versions.outputs.mc) }}
     name: build (MC ${{ matrix.mc }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -34,7 +47,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           JAR=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged-deobf-${{ matrix.mc }}.jar" | head -1)
-          python3 -I tools/check_mixins.py "$JAR" src/main/java/com/sbrat/mixin src/mc${{ matrix.mc }}/java/com/sbrat/mixin
+          python3 -I tools/check_mixins.py "$JAR" "${{ matrix.mc }}"
       - name: Checksums
         run: cd build/libs && sha256sum *.jar > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Upload jar

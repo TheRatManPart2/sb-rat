@@ -36,12 +36,16 @@ jobs:
         id: build
         run: |
           MCS=$(ls targets/*.properties | xargs -n1 basename | sed 's/\.properties$//' | sort -V)
-          for MC in $MCS; do ./gradlew build --no-daemon -Pmc="$MC"; done
+          for MC in $MCS; do
+            ./gradlew build --no-daemon -Pmc="$MC"
+            # Mixins are only checked when the game starts, so check their targets against this version now.
+            python3 -I tools/check_mixins.py "$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged-deobf-$MC.jar" | head -1)" "$MC"
+          done
           echo "mcs=$(echo $MCS | sed 's/ /, /g')" >> "$GITHUB_OUTPUT"
           # Older SB-Rat versions (0.16.0 and before) only know how to auto-update to "sbrat-X.Y.Z.jar", and they
           # all run on 26.2, so give them the 26.2 jar under that name.
           VERSION=${GITHUB_REF_NAME#v}
-          cp "build/libs/sbrat-$VERSION-mc26.2.jar" "build/libs/sbrat-$VERSION.jar"
+          if [ -f "build/libs/sbrat-$VERSION-mc26.2.jar" ]; then cp "build/libs/sbrat-$VERSION-mc26.2.jar" "build/libs/sbrat-$VERSION.jar"; fi
           ls -l build/libs
       - name: Checksums
         run: cd build/libs && sha256sum sbrat-*.jar > SHA256SUMS.txt && cat SHA256SUMS.txt
@@ -53,7 +57,10 @@ jobs:
         run: |
           awk -v v="## ${GITHUB_REF_NAME#v}" '$0 ~ "^## " { if (p) exit; if (index($0, v) == 1) { p = 1; next } } p' CHANGELOG.md > notes.md
           echo "" >> notes.md
-          echo "**Which jar?** Pick the one for your Minecraft version: \`sbrat-${GITHUB_REF_NAME#v}-mc<version>.jar\` (for example \`-mc26.3\` for Minecraft 26.3). \`sbrat-${GITHUB_REF_NAME#v}.jar\` is the 26.2 jar under its old name, kept so older SB-Rat versions can still update themselves." >> notes.md
+          echo "**Which jar?** Pick the one for your Minecraft version: \`sbrat-${GITHUB_REF_NAME#v}-mc<version>.jar\` (for example \`-mc26.3\` for Minecraft 26.3)." >> notes.md
+          if [ -f "build/libs/sbrat-${GITHUB_REF_NAME#v}.jar" ]; then
+            echo "\`sbrat-${GITHUB_REF_NAME#v}.jar\` is the 26.2 jar under its old name, kept so older SB-Rat versions can still update themselves." >> notes.md
+          fi
           echo "" >> notes.md
           echo "**Verify your download:** compare the jar's SHA-256 with \`SHA256SUMS.txt\`, or run \`gh attestation verify <jar> --repo $GITHUB_REPOSITORY\`." >> notes.md
       - name: Publish release

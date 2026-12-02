@@ -70,10 +70,17 @@ public final class AutoUpdater {
 	/** Why an update was not installed. {@code tooNew} = fine, just not old enough yet. */
 	public static final class Refused extends RuntimeException {
 		public final boolean tooNew;
+		/** The release has no jar for the Minecraft version this copy runs on (support for it was dropped). */
+		public final boolean noJarForMinecraft;
 
 		Refused(String message, boolean tooNew) {
+			this(message, tooNew, false);
+		}
+
+		Refused(String message, boolean tooNew, boolean noJarForMinecraft) {
 			super(message);
 			this.tooNew = tooNew;
+			this.noJarForMinecraft = noJarForMinecraft;
 		}
 	}
 
@@ -120,6 +127,11 @@ public final class AutoUpdater {
 			busy.set(false);
 			if (r.tooNew) {
 				Notify.chatLater(Component.literal("It will install automatically " + r.getMessage() + ".").withStyle(ChatFormatting.GRAY));
+			} else if (r.noJarForMinecraft) {
+				Notify.chatLater(Component.literal("This SB-Rat update isn't built for Minecraft " + targetMinecraft()
+								+ ", so it can't install itself. Update Minecraft to keep getting SB-Rat updates. ").withStyle(ChatFormatting.GOLD)
+						.append(Component.literal("[Releases]").withStyle(s -> s.withColor(ChatFormatting.AQUA)
+								.withClickEvent(new ClickEvent.OpenUrl(URI.create("https://github.com/" + REPO + "/releases"))))));
 			} else {
 				SkyTools.LOGGER.warn("Auto-update skipped: {}", r.getMessage());
 			}
@@ -194,9 +206,8 @@ public final class AutoUpdater {
 		URI sumsUrl = URI.create(base + "SHA256SUMS.txt");
 		JsonObject jarAsset = asset(release, jarName);
 		JsonObject sumsAsset = asset(release, "SHA256SUMS.txt");
-		if (jarAsset == null || sumsAsset == null) {
-			throw new Refused("release has no jar for Minecraft " + (mc == null ? "(unknown)" : mc) + " or no checksums", false);
-		}
+		if (sumsAsset == null) throw new Refused("release is missing its checksums", false);
+		if (jarAsset == null) throw new Refused("release has no jar for Minecraft " + (mc == null ? "(unknown)" : mc), false, mc != null);
 		if (!jarUrl.toString().equals(str(jarAsset, "browser_download_url"))
 				|| !sumsUrl.toString().equals(str(sumsAsset, "browser_download_url"))) {
 			throw new Refused("unexpected download location", false);

@@ -420,6 +420,15 @@ public final class SelfTest {
 		return com.google.gson.JsonParser.parseString(json).getAsJsonObject();
 	}
 
+	private static boolean refusedNoJar(Runnable r) {
+		try {
+			r.run();
+			return false;
+		} catch (com.sbrat.feature.misc.AutoUpdater.Refused e) {
+			return e.noJarForMinecraft && !e.tooNew;
+		}
+	}
+
 	private static boolean refused(Runnable r, boolean expectTooNew) {
 		try {
 			r.run();
@@ -554,8 +563,8 @@ public final class SelfTest {
 			var p = com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v9.9.9", "2020-01-01T00:00:00Z",
 					dl + "sbrat-9.9.9-mc26.3.jar", "sbrat-9.9.9-mc26.3.jar"), "0.2.0", "26.3", System.currentTimeMillis(), false);
 			return p.jarName().equals("sbrat-9.9.9-mc26.3.jar")
-					// a 26.2 install must not take a release that only has a 26.3 jar
-					&& refused(() -> com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v9.9.9", "2020-01-01T00:00:00Z",
+					// a 26.2 install must not take a release that only has a 26.3 jar, and says why
+					&& refusedNoJar(() -> com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v9.9.9", "2020-01-01T00:00:00Z",
 							dl + "sbrat-9.9.9-mc26.3.jar", "sbrat-9.9.9-mc26.3.jar"), "0.2.0", "26.2", System.currentTimeMillis(), false), false)
 					&& refused(() -> com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v9.9.9", "2020-01-01T00:00:00Z",
 							dl + "sbrat-9.9.9-mc../x.jar", "sbrat-9.9.9-mc../x.jar"), "0.2.0", "../x", System.currentTimeMillis(), false), false);
