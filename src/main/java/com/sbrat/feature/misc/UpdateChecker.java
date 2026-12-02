@@ -18,7 +18,8 @@ import java.util.Locale;
 /**
  * Checks GitHub for a newer release once per session and, if there is one, says so in chat with a
  * clickable download link, then hands it to {@link AutoUpdater} (which verifies it before installing, and
- * can be turned off in settings). Only talks to the public GitHub API.
+ * can be turned off in settings). Only talks to the public GitHub API. Library updates (Fabric API, Kotlin,
+ * Catharsis) are checked separately by {@link LibraryUpdater}, against Modrinth.
  */
 public final class UpdateChecker {
 	private static final URI LATEST = URI.create("https://api.github.com/repos/itsme235again/sb-rat/releases/latest");
@@ -33,6 +34,7 @@ public final class UpdateChecker {
 		if (checkedThisSession) return;
 		checkedThisSession = true;
 		announceIfJustUpdated();
+		LibraryUpdater.check(false);
 		if (!SkyToolsConfig.get().misc.checkUpdates) return;
 		run(false);
 	}
@@ -62,6 +64,7 @@ public final class UpdateChecker {
 	public static void manualCheck() {
 		Notify.chat("Checking for updates...");
 		run(true);
+		LibraryUpdater.check(true);
 	}
 
 	private static void run(boolean announceUpToDate) {

@@ -79,17 +79,23 @@ public final class AutoUpdater {
 	private static final AtomicBoolean busy = new AtomicBoolean();
 	private static volatile boolean staged;
 	private static volatile Path helperDir;
-	private static volatile Path[] swap; // old, pending, final
+	/** Jars to swap in when the game closes: {old, pending, final} each (SB-Rat and/or libraries). */
+	private static final List<Path[]> swaps = new java.util.concurrent.CopyOnWriteArrayList<>();
 
 	private AutoUpdater() {}
 
-	/** At startup: remove half-finished downloads from an earlier session (they're re-downloaded and re-checked). */
+	/**
+	 * At startup: remove half-finished downloads from an earlier session, of SB-Rat or of a library (they're
+	 * re-downloaded and re-checked).
+	 */
 	public static void init() {
 		ownJar().ifPresent(jar -> {
-			try (DirectoryStream<Path> ds = Files.newDirectoryStream(jar.getParent(), "sbrat-*" + FinishUpdate.PENDING_SUFFIX)) {
-				for (Path p : ds) Files.deleteIfExists(p);
-			} catch (IOException e) {
-				SkyTools.LOGGER.debug("Could not clean old update files: {}", e.toString());
+			for (String glob : new String[]{"*" + FinishUpdate.PENDING_SUFFIX, "*" + FinishUpdate.PENDING_SUFFIX + ".part"}) {
+				try (DirectoryStream<Path> ds = Files.newDirectoryStream(jar.getParent(), glob)) {
+					for (Path p : ds) Files.deleteIfExists(p);
+				} catch (IOException e) {
+					SkyTools.LOGGER.debug("Could not clean old update files: {}", e.toString());
+				}
 			}
 		});
 	}
@@ -258,16 +264,12 @@ public final class AutoUpdater {
 			Path tmp = dir.resolve(plan.jarName() + FinishUpdate.PENDING_SUFFIX + ".part");
 			Files.write(tmp, jar);
 			Files.move(tmp, pending, StandardCopyOption.REPLACE_EXISTING);
-			helperDir = extractHelper();
+			queueSwap(oldJar, pending, finalJar);
 		} catch (IOException e) {
 			SkyTools.LOGGER.warn("Auto-update: could not save the update: {}", e.toString());
 			return;
 		}
-		swap = new Path[]{oldJar, pending, finalJar};
-		if (!staged) {
-			staged = true;
-			Runtime.getRuntime().addShutdownHook(new Thread(AutoUpdater::finishOnExit, "SB-Rat updater"));
-		}
+		staged = true;
 		Notify.chatLater(Component.literal("SB-Rat " + plan.version() + " is downloaded and verified. ").withStyle(ChatFormatting.GREEN)
 				.append(Component.literal("It installs when you close Minecraft.").withStyle(ChatFormatting.GRAY)));
 	}
@@ -284,16 +286,34 @@ public final class AutoUpdater {
 		return dir;
 	}
 
+	/**
+	 * Arranges for {@code pending} to replace {@code oldJar} as {@code finalJar} once the game closes. The
+	 * pending file must already be saved and verified. Also used by {@link LibraryUpdater}.
+	 */
+	static synchronized void queueSwap(Path oldJar, Path pending, Path finalJar) throws IOException {
+		if (helperDir == null) helperDir = extractHelper();
+		boolean first = swaps.isEmpty();
+		swaps.add(new Path[]{oldJar, pending, finalJar});
+		if (first) Runtime.getRuntime().addShutdownHook(new Thread(AutoUpdater::finishOnExit, "SB-Rat updater"));
+	}
+
 	private static void finishOnExit() {
-		Path[] s = swap;
-		if (s == null) return;
 		boolean windows = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
-		if (!windows && FinishUpdate.apply(s[0], s[1], s[2], 3)) return; // other systems can swap right away
+		List<String> args = new java.util.ArrayList<>();
+		for (Path[] s : swaps) {
+			if (!windows && FinishUpdate.apply(s[0], s[1], s[2], 3)) continue; // other systems can swap right away
+			args.add(s[0].toString());
+			args.add(s[1].toString());
+			args.add(s[2].toString());
+		}
+		if (args.isEmpty()) return;
 		try {
 			String java = ProcessHandle.current().info().command()
 					.orElse(Path.of(System.getProperty("java.home"), "bin", windows ? "javaw.exe" : "java").toString());
-			new ProcessBuilder(java, "-cp", helperDir.toString(), FinishUpdate.class.getName(),
-					Long.toString(ProcessHandle.current().pid()), s[0].toString(), s[1].toString(), s[2].toString())
+			List<String> cmd = new java.util.ArrayList<>(List.of(java, "-cp", helperDir.toString(), FinishUpdate.class.getName(),
+					Long.toString(ProcessHandle.current().pid())));
+			cmd.addAll(args);
+			new ProcessBuilder(cmd)
 					.redirectErrorStream(true)
 					.redirectOutput(helperDir.resolve("last-update.log").toFile())
 					.start();

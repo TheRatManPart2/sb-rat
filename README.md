@@ -178,6 +178,11 @@ Interactions), **F4** wiki lookup on the hovered item; the HUD editor and price 
   GitHub releases over HTTPS, matches its SHA-256 checksum, has GitHub's build-provenance record (built by this
   repo's release workflow, not uploaded by hand), and really is SB-Rat. It's swapped in after you close the game.
   Turn it off in Settings › Misc › Commands & updates.
+- **Library updates:** Fabric API and the bundled libraries (Fabric Language Kotlin, Catharsis) are kept up to date
+  for the Minecraft version you're running. A library update is only installed if Modrinth lists it for your exact
+  Minecraft version, it's 12+ hours old, it comes from `cdn.modrinth.com` over HTTPS, it matches Modrinth's SHA-512,
+  it really is that mod, and everything it needs (Minecraft, Fabric Loader, other mods) is there. It takes effect the
+  next time you start the game. Turn it off with "Update Fabric API and libraries" in the same place.
 - **Verify a download yourself:** compare the jar's SHA-256 with `SHA256SUMS.txt` on the release, or run
   `gh attestation verify <jar> --repo itsme235again/sb-rat`.
 - **Scam warnings** flag links and "free coins" bait from other players. They only warn; nothing gets blocked.
@@ -202,6 +207,7 @@ SB-Rat only downloads public data. Downloads start once you're on SkyBlock:
 | `api.mojang.com/users/profiles/minecraft/<name>` | Player name → UUID for `/pv` | when you open `/pv` |
 | SB-Rat's profile backend (Cloudflare Worker) | SkyBlock profiles for `/pv` | when you open `/pv` (cached) |
 | `api.github.com` / `github.com` (this repo) | Update check, and the verified jar for auto-update | once per session / when updating |
+| `api.modrinth.com` / `cdn.modrinth.com` | Library update check (Fabric API, Fabric Language Kotlin, Catharsis), and the verified jar | once per session / when updating |
 
 Hypixel's `/locraw` is run once per server (reply hidden) so SB-Rat knows which island you're on.
 Responses are cached in `config/sbrat/cache/`. All requests live in `data/Http.java`.
