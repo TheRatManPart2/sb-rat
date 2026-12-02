@@ -221,7 +221,7 @@ public class ProfileViewerScreen extends Screen {
 					"§7API key ever ships inside the mod (Hypixel's rules).",
 					"",
 					"§fMod owner:",
-					"§7 • deploy the backend in §8backend/§7 (see RELEASE.md), then",
+					"§7 • deploy the backend in §8backend/§7 (see its README), then",
 					"§7 • bake its URL into §8Backend.DEFAULT_URL§7 before building, or",
 					"§7 • run §f/sbrat pvbackend <url>§7 to test it now.",
 					"",

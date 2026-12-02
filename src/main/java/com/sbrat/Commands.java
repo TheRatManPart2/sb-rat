@@ -254,7 +254,7 @@ public final class Commands {
 	private static void pvBackendStatus() {
 		String url = com.sbrat.feature.pv.Backend.url();
 		if (url.isEmpty()) {
-			Notify.chat("No profile backend set. Deploy backend/ and run /sbrat pvbackend <url>, or bake it into the build (see RELEASE.md).");
+			Notify.chat("No profile backend set. Deploy backend/ and run /sbrat pvbackend <url>, or bake it into the build (see backend/README.md).");
 		} else {
 			Notify.chat("Profile backend: " + url + (com.sbrat.feature.pv.Backend.DEFAULT_URL.equals(url) ? " (build default)" : " (override)"));
 		}
