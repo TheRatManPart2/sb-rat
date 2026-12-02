@@ -6,6 +6,12 @@
 <title>SB-Rat: a Hypixel SkyBlock mod for Fabric 26.2</title>
 <meta name="description" content="SB-Rat: a free Fabric quality-of-life mod for Hypixel SkyBlock. Prices and item values, a movable HUD, party panel, dungeon and Crystal Hollows maps, mining and Jerry's Workshop helpers, fairy souls, and safe auto-updates.">
 <link rel="icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SB-Rat">
+<meta property="og:description" content="A free Fabric quality-of-life mod for Hypixel SkyBlock: prices, a movable HUD, dungeon and mining helpers, solvers, and safe auto-updates.">
+<meta property="og:image" content="https://itsme235again.github.io/sb-rat/icon.png">
+<meta property="og:url" content="https://itsme235again.github.io/sb-rat/">
+<meta name="theme-color" content="#8c6cff">
 <style>
   :root{
     --bg:#0f1016; --panel:#171925; --panel2:#1e2130; --line:#2a2e42;
@@ -57,6 +63,7 @@
   th{background:var(--panel2);font-size:13px;color:var(--dim);font-weight:600}
   tr:last-child td{border-bottom:0}
   td:first-child{white-space:nowrap}
+  @media(max-width:640px){td:first-child{white-space:normal} code{white-space:normal} th,td{padding:9px 10px}}
   .note{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:14px 16px;color:var(--dim);font-size:14.5px}
   .safe{border-left-color:var(--accent2)}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -106,89 +113,83 @@
     <div class="grid">
       <div class="card"><h3><span class="e">💰</span>Prices &amp; items</h3><ul>
         <li>Bazaar, lowest BIN and NPC prices in tooltips</li>
-        <li>Estimated item value (enchants, recomb, gems, stars…)</li>
-        <li>Auction &amp; bazaar details, flip profit after tax</li>
-        <li>Hold Shift for missing enchants (tooltips say when there's more)</li>
-        <li>Search &amp; calculator bar on every chest</li>
+        <li>Estimated item value (enchants, recombs, gems, stars…)</li>
+        <li>Auction and bazaar details, flip profit after tax</li>
+        <li>Missing enchants and craft cost on Shift</li>
+        <li>Search and calculator bar on every chest</li>
+        <li>Bazaar order and auction highlights, coins per Bit / Copper</li>
+        <li>Chest, backpack and sack value</li>
+      </ul></div>
+      <div class="card"><h3><span class="e">🎒</span>Inventory &amp; storage</h3><ul>
+        <li>Storage overlay: every backpack and ender chest page on one screen</li>
+        <li>Recipe browser with ingredient costs</li>
+        <li>Accessory, museum and anvil helpers</li>
+        <li>Inventory tabs you can move, resize and edit</li>
         <li>Item customisation: names, looks, dyes, trims, glint (only you see it)</li>
         <li>Builder's Wand / Ruler placement preview</li>
+        <li>Sign calculator and drop protection</li>
       </ul></div>
-      <div class="card"><h3><span class="e">🖥️</span>Movable HUD</h3><ul>
+      <div class="card"><h3><span class="e">🖥️</span>HUD &amp; look</h3><ul>
         <li>Custom scoreboard with K / M / B / T money</li>
         <li>Cooldowns, commissions, skills, pet, events…</li>
         <li>Drag, resize, or Delete+click to hide</li>
         <li>Themes, and your own colors for highlights</li>
+        <li>Fonts: Inter, Open Sans or Unifont</li>
+        <li>Compact tab list</li>
         <li>Zoom on V, scroll to adjust</li>
-        <li>Fonts: Inter, Open Sans or Unifont · compact tab list</li>
-        <li>Boxes stay put when they change size</li>
+        <li>SkyBlock calendar and event reminders</li>
+        <li>Catharsis built in, so texture packs just work</li>
       </ul></div>
-      <div class="card"><h3><span class="e">🎉</span>Chat &amp; party</h3><ul>
+      <div class="card"><h3><span class="e">💬</span>Chat, party &amp; profiles</h3><ul>
         <li>Party Panel on <strong>P</strong>: transfer, kick, warp, invite</li>
         <li>Channel buttons and colored channel tags</li>
         <li>Spam filters and your own chat rules</li>
         <li><code>!pt</code> / <code>!w</code> party commands, <code>/bz</code> autofill</li>
+        <li>Chat coordinates become waypoints, plus your own saved ones</li>
+        <li>Profile viewer: <code>/pv &lt;player&gt;</code></li>
+        <li>Scam warnings and auto tip, timed to booster waves</li>
+      </ul></div>
+      <div class="card"><h3><span class="e">💀</span>Dungeons</h3><ul>
+        <li>Secret waypoints: every room recognised, its secrets boxed</li>
+        <li>Every puzzle solved, from Three Weirdos to Water Board</li>
+        <li>Every F7 terminal, plus Simon Says, Lights On, Arrow Align</li>
+        <li>F7 / M7 role helper: your job now and next, phase timer</li>
+        <li>Dungeon map on your HUD, starred mob outlines, door highlights</li>
+        <li>Blood alerts, Livid finder, live score estimate</li>
+        <li>Croesus and end-of-run chest profit</li>
       </ul></div>
       <div class="card"><h3><span class="e">⛏️</span>Mining</h3><ul>
         <li>Commission tracker (% or 157/350)</li>
         <li>Dwarven Mines waypoints, Emissaries on the NPC</li>
         <li>Crystal Hollows mini-map with your finds</li>
-        <li>Pickaxe ability cooldown</li>
+        <li>Powder tracker, titanium glow, mineshaft corpses</li>
+        <li>Metal detector, wishing compass and Fossil Excavator solvers</li>
+        <li>Puzzler and Fetchur</li>
       </ul></div>
-      <div class="card"><h3><span class="e">💀</span>Dungeons</h3><ul>
-        <li>Secret waypoints: every room recognised, its secrets boxed</li>
-        <li>F7 / M7 role helper: your job now and next, phase timer</li>
-        <li>Dungeon map always on your HUD</li>
-        <li>Starred mob outlines</li>
-        <li>Wither / blood door highlights</li>
-        <li>Blood alerts, Livid finder, live score estimate</li>
-        <li>Etherwarp target: purple = can land</li>
-        <li>Teleport preview for AOTE / AOTV / Hyperion</li>
+      <div class="card"><h3><span class="e">⚔️</span>Slayer &amp; combat</h3><ul>
+        <li>Slayer HUD: kill times, bosses and XP per hour</li>
+        <li>Boss spawn and miniboss alerts, boss outline, mechanics</li>
+        <li>Mob highlights by name, commission mobs glow</li>
+        <li>Etherwarp target: purple where you can land</li>
+        <li>Teleport preview for AOTE / AOTV / Wither Impact</li>
       </ul></div>
-      <div class="card"><h3><span class="e">🧠</span>Solvers</h3><ul>
-        <li>Chronomatron, Ultrasequencer, Superpairs</li>
-        <li>Three Weirdos, Trivia, Blaze, Creeper Beams, Tic Tac Toe</li>
-        <li>Ice Fill, Ice Path, Boulder, Teleport Maze, Water Board</li>
-        <li>Every F7 terminal + Simon Says, Lights On, Arrow Align</li>
-        <li>Croesus chest profit, Puzzler, Fetchur</li>
-        <li>Fossil Excavator, metal detector, wishing compass</li>
-        <li>Bazaar order &amp; auction highlights, coins per Bit / Copper</li>
-        <li>Inventory tabs (right-click to edit), storage preview, sign calculator, drop protection</li>
-        <li>Storage overlay, recipe browser, craft cost</li>
-        <li>Accessory, museum and anvil helpers</li>
-        <li>They point out the answer; you still click</li>
-      </ul></div>
-      <div class="card"><h3><span class="e">⚔️</span>Slayer &amp; skills</h3><ul>
-        <li>Slayer HUD: kill times, bosses &amp; XP per hour</li>
-        <li>Boss spawn / miniboss alerts, boss outline, mechanics</li>
+      <div class="card"><h3><span class="e">🌾</span>Skills</h3><ul>
         <li>Fishing: rare creature alerts, "You caught 2× …", tracker, bait warnings</li>
         <li>Garden: BPS, crops/min, milestone ETA, pests, visitor cost</li>
         <li>Trapper: accept on J, area waypoint, animal glow, no blindness fog</li>
+        <li>Hunting: creatures glow, shard prices and tracker, lasso alert</li>
         <li>Foraging HUD</li>
-        <li>Kuudra waypoints, Crimson miniboss timers, faction quests</li>
-        <li>Every Dojo test, Carnival games + Fruit Digging solver, Thunder sparks</li>
-        <li>Rift souls &amp; effigies, chocolate factory</li>
-        <li>Hunting: creatures glow, shard prices &amp; tracker, Hunting Box value, lasso reel alert</li>
-        <li>Diana tracker, next-burrow guess, Inquisitor alert</li>
-        <li>Powder tracker, mineshaft corpses</li>
-        <li>Mob highlights by name, commission mobs glow</li>
+        <li>Experiments: Chronomatron, Ultrasequencer, Superpairs</li>
       </ul></div>
-      <div class="card"><h3><span class="e">📍</span>Waypoints &amp; souls</h3><ul>
-        <li>Chat coordinates become a managed list</li>
-        <li>Your own saved waypoints per island</li>
+      <div class="card"><h3><span class="e">🗺️</span>Islands &amp; events</h3><ul>
+        <li>Kuudra spots, Crimson miniboss timers, faction quests, every Dojo test</li>
+        <li>Diana: burrow waypoints, next-burrow guess, Inquisitor alert</li>
+        <li>Carnival games and a Fruit Digging solver</li>
+        <li>Jerry's Workshop: sea creature popup, frozen treasure, gifts</li>
+        <li>Rift Enigma Souls and effigies, chocolate factory</li>
         <li>Fairy soul finder for the island you're on</li>
-        <li>Labels you can read at any distance</li>
       </ul></div>
-      <div class="card"><h3><span class="e">❄️</span>Jerry's Workshop</h3><ul>
-        <li>Reindrake / Yeti / Nutcracker popup</li>
-        <li>Frozen treasure helper (Glacial Cave)</li>
-        <li>Gift finder</li>
-      </ul></div>
-      <div class="card"><h3><span class="e">🧩</span>And more</h3><ul>
-        <li>Profile viewer: <code>/pv &lt;player&gt;</code></li>
-        <li>Auto tip, timed to booster waves</li>
-        <li>SkyBlock calendar &amp; event reminders</li>
-        <li>Scam warnings · Catharsis built in</li>
-      </ul></div>
+      <p class="sub" style="grid-column:1/-1;margin:6px 0 0">Solvers and helpers only point things out. You still do every click yourself.</p>
     </div>
   </div>
 </section>
@@ -213,7 +214,7 @@
     <p class="sub">Only a few: everything else opens from the <strong>Tools</strong> page in <code>/sbr</code>. Every <code>/sbr</code> command also works as <code>/sbrat</code>.</p>
     <table>
       <tr><th>Command</th><th>What it does</th></tr>
-      <tr><td><code>/sbr</code></td><td>Tools (storage, recipes, waypoints, item customisation, lists) and settings</td></tr>
+      <tr><td><code>/sbr</code></td><td>Tools (storage, recipes, waypoints, inventory tabs, item customisation, lists) and settings</td></tr>
       <tr><td><code>/sbr hud</code></td><td>Move, resize or hide HUD boxes</td></tr>
       <tr><td><strong>P</strong> · <code>/sbr party</code></td><td>Party Panel</td></tr>
       <tr><td><code>/sbr price &lt;item&gt;</code> · <code>/sbr sendcoords [party]</code></td><td>Price lookup · post your coordinates</td></tr>
