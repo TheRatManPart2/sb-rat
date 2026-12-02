@@ -46,7 +46,9 @@ def main():
 
         def need(name, field, what):
             if not has_member(combined, name, field):
-                problems.append(f"{f.name}: {what} '{name}' not found in {', '.join(targets)}")
+                close = sorted({l.strip() for l in combined.splitlines() if name.lower()[:4] in l.lower()})[:8]
+                hint = ("; similar: " + " | ".join(close)) if close else ""
+                problems.append(f"{f.name}: {what} '{name}' not found in {', '.join(targets)}{hint}")
 
         for group in re.findall(r"method\s*=\s*(\"[^\"]*\"|\{[^}]*\})", text):
             for name in re.findall(r"\"([^\"(]+)", group):
