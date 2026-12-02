@@ -35,6 +35,16 @@ jobs:
         run: |
           JAR=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged-deobf-${{ matrix.mc }}.jar" | head -1)
           python3 -I tools/check_mixins.py src/main/java/com/sbrat/mixin "$JAR"
+      # TEMPORARY probe, removed before merge.
+      - name: Drop probe (temporary)
+        if: ${{ !cancelled() && matrix.mc == '26.3' }}
+        run: |
+          set +e
+          J=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged-deobf-26.3.jar" | head -1)
+          echo "== Minecraft drop calls"; javap -c -p -cp "$J" net.minecraft.client.Minecraft | grep -n -i -E 'drop|keyDrop|Method .*handleKeybinds' | head -30
+          echo "== client methods named drop"; unzip -Z1 "$J" | grep '\.class$' | grep -E '^net/minecraft/(client|world/entity/player|world/entity/LivingEntity|world/entity/Entity)' | sed 's/\.class$//;s#/#.#g' > cls.txt
+          javap -p -cp "$J" $(cat cls.txt) 2>/dev/null | grep -E '^(public |final |abstract )*(class|interface|record|enum) | drop[A-Za-z]*\(' | grep -B1 -E ' drop[A-Za-z]*\(' | head -40
+          echo "== LocalPlayer"; javap -p -cp "$J" net.minecraft.client.player.LocalPlayer | grep -i -E 'drop|boolean .*\(boolean\)'
       - name: Checksums
         run: cd build/libs && sha256sum *.jar > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Upload jar
