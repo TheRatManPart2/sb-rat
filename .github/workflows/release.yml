@@ -31,10 +31,20 @@ jobs:
           if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
             echo "Tag $GITHUB_REF_NAME does not match version=$VERSION in gradle.properties"; exit 1
           fi
-      - name: Build
-        run: ./gradlew build --no-daemon
+      # One jar per Minecraft version: every targets/<mc>.properties file gets built (sbrat-X.Y.Z-mc<mc>.jar).
+      - name: Build every Minecraft version
+        id: build
+        run: |
+          MCS=$(ls targets/*.properties | xargs -n1 basename | sed 's/\.properties$//' | sort -V)
+          for MC in $MCS; do ./gradlew build --no-daemon -Pmc="$MC"; done
+          echo "mcs=$(echo $MCS | sed 's/ /, /g')" >> "$GITHUB_OUTPUT"
+          # Older SB-Rat versions (0.16.0 and before) only know how to auto-update to "sbrat-X.Y.Z.jar", and they
+          # all run on 26.2, so give them the 26.2 jar under that name.
+          VERSION=${GITHUB_REF_NAME#v}
+          cp "build/libs/sbrat-$VERSION-mc26.2.jar" "build/libs/sbrat-$VERSION.jar"
+          ls -l build/libs
       - name: Checksums
-        run: cd build/libs && sha256sum *.jar > SHA256SUMS.txt && cat SHA256SUMS.txt
+        run: cd build/libs && sha256sum sbrat-*.jar > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
@@ -43,11 +53,13 @@ jobs:
         run: |
           awk -v v="## ${GITHUB_REF_NAME#v}" '$0 ~ "^## " { if (p) exit; if (index($0, v) == 1) { p = 1; next } } p' CHANGELOG.md > notes.md
           echo "" >> notes.md
+          echo "**Which jar?** Pick the one for your Minecraft version: \`sbrat-${GITHUB_REF_NAME#v}-mc<version>.jar\` (for example \`-mc26.3\` for Minecraft 26.3). \`sbrat-${GITHUB_REF_NAME#v}.jar\` is the 26.2 jar under its old name, kept so older SB-Rat versions can still update themselves." >> notes.md
+          echo "" >> notes.md
           echo "**Verify your download:** compare the jar's SHA-256 with \`SHA256SUMS.txt\`, or run \`gh attestation verify <jar> --repo $GITHUB_REPOSITORY\`." >> notes.md
       - name: Publish release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
-          name: SB-Rat ${{ github.ref_name }}
+          name: SB-Rat ${{ github.ref_name }} (MC ${{ steps.build.outputs.mcs }})
           body_path: notes.md
           files: |
             build/libs/sbrat-*.jar

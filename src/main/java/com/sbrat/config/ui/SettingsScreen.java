@@ -63,6 +63,7 @@ public final class SettingsScreen extends Screen {
 	private final Map<Toggle, Float> anim = new HashMap<>();
 	private final String version = FabricLoader.getInstance().getModContainer("sbrat")
 			.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("dev");
+	private static final String MINECRAFT = com.sbrat.feature.misc.AutoUpdater.targetMinecraft();
 
 	private int category = lastCategory;
 	private EditBox search;
@@ -294,7 +295,7 @@ public final class SettingsScreen extends Screen {
 			y += catH();
 		}
 		int by = y0 + h - 22;
-		g.text(font, "v" + version, x0 + 12, by, Theme.FAINT, false);
+		g.text(font, "v" + version + (MINECRAFT == null ? "" : " · MC " + MINECRAFT), x0 + 12, by, Theme.FAINT, false);
 		g.text(font, "by TheRatManPart2", x0 + 12, by + 10, 0xFF4A4A5C, false);
 	}
 

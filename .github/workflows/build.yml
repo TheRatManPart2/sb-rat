@@ -14,6 +14,12 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # One build per Minecraft version (a file in targets/).
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: [ '26.2', '26.3' ]
+    name: build (MC ${{ matrix.mc }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up JDK 25
@@ -22,13 +28,13 @@ jobs:
           distribution: temurin
           java-version: '25'
       - name: Build
-        run: ./gradlew build --no-daemon
+        run: ./gradlew build --no-daemon -Pmc=${{ matrix.mc }}
       - name: Checksums
         run: cd build/libs && sha256sum *.jar > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Upload jar
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: sb-rat-jar
+          name: sb-rat-jar-mc${{ matrix.mc }}
           path: |
             build/libs/*.jar
             build/libs/SHA256SUMS.txt

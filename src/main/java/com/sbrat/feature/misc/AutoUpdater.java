@@ -62,6 +62,7 @@ public final class AutoUpdater {
 	private static final int MAX_SUMS_BYTES = 8 * 1024;
 	private static final Pattern VERSION = Pattern.compile("^\\d{1,4}\\.\\d{1,4}\\.\\d{1,4}$");
 	private static final Pattern HEX64 = Pattern.compile("^[0-9a-f]{64}$");
+	private static final Pattern MC_VERSION = Pattern.compile("^\\d{1,3}(\\.\\d{1,3}){1,2}$");
 
 	/** Everything needed to fetch one release, after the release JSON has been checked. */
 	public record Plan(String version, String jarName, URI jarUrl, URI sumsUrl, String githubDigest, long publishedAt) {}
@@ -114,7 +115,7 @@ public final class AutoUpdater {
 		if (!SkyToolsConfig.get().misc.autoUpdate || staged || !supported() || !busy.compareAndSet(false, true)) return;
 		Plan plan;
 		try {
-			plan = plan(release, currentVersion, System.currentTimeMillis(), false);
+			plan = plan(release, currentVersion, targetMinecraft(), System.currentTimeMillis(), false);
 		} catch (Refused r) {
 			busy.set(false);
 			if (r.tooNew) {
@@ -139,8 +140,35 @@ public final class AutoUpdater {
 				.whenComplete((a, b) -> busy.set(false));
 	}
 
-	/** Checks the release JSON and works out what to download. Public for the self-test. */
+	/**
+	 * The Minecraft version this jar was built for (fabric.mod.json "sbrat:minecraft", e.g. "26.2"), or null for
+	 * jars from before releases had one jar per Minecraft version.
+	 */
+	public static String targetMinecraft() {
+		return FabricLoader.getInstance().getModContainer(SkyTools.MOD_ID)
+				.map(m -> m.getMetadata().getCustomValue("sbrat:minecraft"))
+				.filter(v -> v.getType() == net.fabricmc.loader.api.metadata.CustomValue.CvType.STRING)
+				.map(v -> v.getAsString())
+				.filter(v -> MC_VERSION.matcher(v).matches())
+				.orElse(null);
+	}
+
+	/** The release file for this version and Minecraft version: "sbrat-0.17.0-mc26.2.jar" (or "sbrat-0.17.0.jar" if mc is null). */
+	public static String jarName(String version, String mc) {
+		return mc == null ? "sbrat-" + version + ".jar" : "sbrat-" + version + "-mc" + mc + ".jar";
+	}
+
+	/** {@link #plan(JsonObject, String, String, long, boolean)} for an old single-jar release. Public for the self-test. */
 	public static Plan plan(JsonObject release, String currentVersion, long now, boolean ignoreVersionAndAge) {
+		return plan(release, currentVersion, null, now, ignoreVersionAndAge);
+	}
+
+	/**
+	 * Checks the release JSON and works out what to download: the jar for {@code mc}, the Minecraft version
+	 * this copy of SB-Rat runs on, so a 26.2 install never picks up a 26.3 jar. Public for the self-test.
+	 */
+	public static Plan plan(JsonObject release, String currentVersion, String mc, long now, boolean ignoreVersionAndAge) {
+		if (mc != null && !MC_VERSION.matcher(mc).matches()) throw new Refused("unexpected Minecraft version " + mc, false);
 		if (bool(release, "draft") || bool(release, "prerelease")) throw new Refused("not a full release", false);
 		String tag = str(release, "tag_name");
 		if (tag == null || !tag.startsWith("v") || !VERSION.matcher(tag.substring(1)).matches()) {
@@ -160,13 +188,15 @@ public final class AutoUpdater {
 			throw new Refused("in about " + hours + " hour" + (hours == 1 ? "" : "s"), true);
 		}
 
-		String jarName = "sbrat-" + version + ".jar";
+		String jarName = jarName(version, mc);
 		String base = "https://github.com/" + REPO + "/releases/download/" + tag + "/";
 		URI jarUrl = URI.create(base + jarName);
 		URI sumsUrl = URI.create(base + "SHA256SUMS.txt");
 		JsonObject jarAsset = asset(release, jarName);
 		JsonObject sumsAsset = asset(release, "SHA256SUMS.txt");
-		if (jarAsset == null || sumsAsset == null) throw new Refused("release is missing its jar or checksums", false);
+		if (jarAsset == null || sumsAsset == null) {
+			throw new Refused("release has no jar for Minecraft " + (mc == null ? "(unknown)" : mc) + " or no checksums", false);
+		}
 		if (!jarUrl.toString().equals(str(jarAsset, "browser_download_url"))
 				|| !sumsUrl.toString().equals(str(sumsAsset, "browser_download_url"))) {
 			throw new Refused("unexpected download location", false);

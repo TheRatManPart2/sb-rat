@@ -2,6 +2,12 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+- **Minecraft 26.3:** every release now has a jar for Minecraft 26.2 and one for 26.3. Jars and release titles
+  say which Minecraft version they're for (`sbrat-X.Y.Z-mc26.3.jar`), and auto-update installs the jar for the
+  Minecraft version you're playing on.
+
 ## 0.16.0
 
 ### New

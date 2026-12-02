@@ -20,25 +20,33 @@ configurations {
 	bundledCheck { canBeResolved = true; canBeConsumed = false; transitive = false }
 }
 
+// The Minecraft version this build is for (-Pmc=26.3), and everything that goes with it from targets/<mc>.properties.
+def mc = project.property('mc').toString()
+def targetFile = file("targets/${mc}.properties")
+if (!targetFile.isFile()) throw new GradleException("No targets/${mc}.properties: SB-Rat isn't set up for Minecraft ${mc}")
+def target = new Properties()
+targetFile.withInputStream { target.load(it) }
+
+// Jars are named for the Minecraft version they run on: sbrat-0.17.0-mc26.2.jar
+tasks.withType(AbstractArchiveTask).configureEach { archiveVersion = "${project.version}-mc${mc}" }
+
 // Bundled third-party mods, pinned to exact Modrinth version IDs and checked against the SHA-512 Modrinth
 // publishes for each file — the build fails if a download doesn't match (see verifyBundledMods).
 def bundled = [
-		// Catharsis 1.0.0-beta.23 for 26.2 (MIT): lets resource packs retexture SkyBlock items.
-		[id: 'catharsis', version: '9tkI9gF4',
-		 sha512: 'c8be6e8426ed6b87354710212c831308c23ddea26b37f0405c642323919f2ddec699ce22cb8a1221e3a791601423352054a5cbd7b68a20e19fa93d70e9345f6d'],
-		// Fabric Language Kotlin 1.14.2+kotlin.2.4.21 (Apache-2.0): Catharsis needs it.
-		[id: 'fabric-language-kotlin', version: 'SKW1BTL3',
-		 sha512: '7fb475c4a7e7bdf8d0aca4b5798a58a354c51443d5b1fbde3e8cf34dfbf7191ef4238b5f07d08ec9490ec180b371624523326c3ad45d4ed2b2be541de9407e5d'],
+		// Catharsis (MIT): lets resource packs retexture SkyBlock items.
+		[id: 'catharsis', version: target.catharsis_version, sha512: target.catharsis_sha512],
+		// Fabric Language Kotlin (Apache-2.0): Catharsis needs it.
+		[id: 'fabric-language-kotlin', version: target.kotlin_version, sha512: target.kotlin_sha512],
 ]
 
 dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	minecraft "com.mojang:minecraft:${mc}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${target.fabric_api_version}"
 
 
 	// Mod Menu integration (optional at runtime: only used if Mod Menu is installed).
-	compileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive = false }
+	compileOnly("com.terraformersmc:modmenu:${target.modmenu_version}") { transitive = false }
 
 	// Catharsis + Fabric Language Kotlin, bundled inside our jar so SkyBlock texture packs just work.
 	// Also on the dev runtime so the self-test runs with them loaded.
@@ -72,9 +80,10 @@ tasks.named('jar') { dependsOn 'verifyBundledMods' }
 processResources {
 	def version = project.version
 	inputs.property "version", version
+	inputs.property "mc", mc
 
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		expand "version": version, "mc": mc
 	}
 }
 
@@ -86,6 +95,7 @@ jar {
 		attributes(
 				'Implementation-Title': 'SB-Rat',
 				'Implementation-Version': project.version,
+				'Minecraft-Version': mc,
 				'Implementation-Vendor': 'TheRatManPart2'
 		)
 	}
