@@ -5,8 +5,7 @@ Everything you need to pick the project up on a new computer and keep going.
 ## Set up a new PC
 
 1. Install **Java 25** (any JDK 25 build), **Git**, and the **GitHub CLI** (`gh`, then `gh auth login`).
-2. Get the code: `git clone https://github.com/itsme235again/sb-rat.git SBRAT` (or clone the bundle from the
-   transfer zip, then `git remote set-url origin https://github.com/itsme235again/sb-rat.git`).
+2. Get the code: `git clone https://github.com/itsme235again/sb-rat.git`.
 3. Set your commit name and the GitHub no-reply email for this repo, so your personal email never ends up in
    public commits:
 
@@ -70,8 +69,8 @@ players on SB-Rat 0.16.0 or older; that stops by itself once 26.2 is dropped.)
 ## Releasing a version
 
 1. Bump `version` in `gradle.properties` and add a section at the top of `CHANGELOG.md`.
-2. Update `README.md`, `ROADMAP.md`, `FEATURES.md` and `docs/index.html` (the website) if features changed.
-3. Run the self-test for every Minecraft version (`-Pmc=26.2` and `-Pmc=26.3`), commit, and push to `main`.
+2. Update `README.md`, `ROADMAP.md` and `docs/index.html` (the website) if features changed.
+3. Run the self-test for every Minecraft version (`-Pmc=26.2`, `-Pmc=26.3`, ...), commit, and push to `main`.
 4. Wait for the **Build** check on GitHub to pass. If it fails with "429 Too Many Requests", that's Maven Central
    rate-limiting the runner: re-run the job (`gh run rerun <id> --failed`).
 5. Tag and push: `git tag vX.Y.Z` then `git push origin vX.Y.Z`. The release workflow builds a jar per Minecraft
@@ -105,6 +104,7 @@ players on SB-Rat 0.16.0 or older; that stops by itself once 26.2 is dropped.)
 | `SelfTest.java` | The self-test |
 | `resources/assets/sbrat/data/` | Bundled data (see `THIRD_PARTY_NOTICES.md`) |
 | `backend/` | The Cloudflare Worker behind `/pv` |
+| `docs/` | The website (GitHub Pages, published from `main`) |
 | `tools/` | Helper scripts (e.g. regenerating the dungeon room index) |
 
 ## Dungeon room data
