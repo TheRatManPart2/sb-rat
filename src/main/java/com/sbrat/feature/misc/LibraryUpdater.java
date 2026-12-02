@@ -98,6 +98,16 @@ public final class LibraryUpdater {
 
 	/** Once per session (and from the manual update check): look for, verify and stage library updates. */
 	public static void check(boolean announce) {
+		try {
+			start(announce);
+		} catch (RuntimeException e) {
+			// Runs from the tick loop: never let a surprise here take the game down.
+			busy.set(false);
+			SkyTools.LOGGER.warn("Library update check failed: {}", e.toString());
+		}
+	}
+
+	private static void start(boolean announce) {
 		if (!SkyToolsConfig.get().misc.autoUpdateLibraries || !AutoUpdater.supported()) {
 			if (announce && !SkyToolsConfig.get().misc.autoUpdateLibraries) {
 				Notify.chatLater(Component.literal("Library updates are turned off in settings.").withStyle(ChatFormatting.GRAY));
