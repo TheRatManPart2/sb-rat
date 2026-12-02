@@ -13,7 +13,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -442,7 +441,7 @@ public final class WaypointsScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (tab == 1 && (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER)
+		if (tab == 1 && (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_RETURN || event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_NUMPADENTER)
 				&& (name.isFocused() || bx.isFocused() || by.isFocused() || bz.isFocused())) {
 			addSaved();
 			return true;

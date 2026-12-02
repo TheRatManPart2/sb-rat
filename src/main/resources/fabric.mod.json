@@ -12,6 +12,7 @@
 		"discord": "https://discord.gg/PCD9daTxdC"
 	},
 	"custom": {
+		"sbrat:minecraft": "${mc}",
 		"modmenu": {
 			"links": {
 				"modmenu.discord": "https://discord.gg/PCD9daTxdC"
@@ -34,7 +35,7 @@
 	],
 	"depends": {
 		"fabricloader": ">=0.20.1",
-		"minecraft": "~26.2",
+		"minecraft": "~${mc}",
 		"java": ">=25",
 		"fabric-api": "*"
 	},

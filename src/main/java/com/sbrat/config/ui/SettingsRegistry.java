@@ -68,9 +68,9 @@ public final class SettingsRegistry {
 						chat("Check for updates", "Look for a newer release on GitHub now.", "Check", com.sbrat.feature.misc.UpdateChecker::manualCheck),
 						chat("Refresh data", "Download prices, item data and the mayor again.", "Refresh", com.sbrat.Commands::refresh),
 						new Action("Website & help", "Guide, changelog and downloads on GitHub.", "Open",
-								s -> ConfirmLinkScreen.confirmLinkNow(s, REPO_URL)),
+								s -> ConfirmLinkScreen.confirmLinkNow(s, java.net.URI.create(REPO_URL))),
 						new Action("Discord", "Join our Discord for help, ideas and update news.", "Join",
-								s -> ConfirmLinkScreen.confirmLinkNow(s, DISCORD_URL)),
+								s -> ConfirmLinkScreen.confirmLinkNow(s, java.net.URI.create(DISCORD_URL))),
 						chat("Forget museum", "Clear what SB-Rat remembers about your museum.", "Forget", com.sbrat.feature.item.Museum::reset),
 						chat("Forget accessories", "Clear what SB-Rat remembers about your Accessory Bag.", "Forget", com.sbrat.feature.item.Accessories::reset))));
 

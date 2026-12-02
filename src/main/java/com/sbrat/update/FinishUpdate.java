@@ -48,7 +48,7 @@ public final class FinishUpdate {
 		String p = pending.getFileName().toString();
 		String f = finalJar.getFileName().toString();
 		return dir.equals(pending.toAbsolutePath().getParent()) && dir.equals(finalJar.toAbsolutePath().getParent())
-				&& o.endsWith(".jar") && f.matches("sbrat-\\d{1,4}\\.\\d{1,4}\\.\\d{1,4}\\.jar") && p.equals(f + PENDING_SUFFIX)
+				&& o.endsWith(".jar") && f.matches("sbrat-\\d{1,4}\\.\\d{1,4}\\.\\d{1,4}(-mc\\d{1,3}(\\.\\d{1,3}){1,2})?\\.jar") && p.equals(f + PENDING_SUFFIX)
 				&& !o.equals(f);
 	}
 

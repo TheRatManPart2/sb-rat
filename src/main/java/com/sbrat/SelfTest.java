@@ -511,11 +511,24 @@ public final class SelfTest {
 
 	private static com.google.gson.JsonObject fakeRelease(String tag, String published, String jarUrl) {
 		String v = tag.startsWith("v") ? tag.substring(1) : tag;
+		return fakeRelease(tag, published, jarUrl, "sbrat-" + v + ".jar");
+	}
+
+	private static com.google.gson.JsonObject fakeRelease(String tag, String published, String jarUrl, String jarName) {
 		String json = "{\"tag_name\":\"" + tag + "\",\"draft\":false,\"prerelease\":false,\"published_at\":\"" + published + "\","
-				+ "\"assets\":[{\"name\":\"sbrat-" + v + ".jar\",\"size\":1000,\"browser_download_url\":\"" + jarUrl + "\"},"
+				+ "\"assets\":[{\"name\":\"" + jarName + "\",\"size\":1000,\"browser_download_url\":\"" + jarUrl + "\"},"
 				+ "{\"name\":\"SHA256SUMS.txt\",\"size\":80,\"browser_download_url\":\"https://github.com/itsme235again/sb-rat/releases/download/"
 				+ tag + "/SHA256SUMS.txt\"}]}";
 		return com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+	}
+
+	private static boolean refusedNoJar(Runnable r) {
+		try {
+			r.run();
+			return false;
+		} catch (com.sbrat.feature.misc.AutoUpdater.Refused e) {
+			return e.noJarForMinecraft && !e.tooNew;
+		}
 	}
 
 	private static boolean refused(Runnable r, boolean expectTooNew) {
@@ -646,6 +659,17 @@ public final class SelfTest {
 			var p = com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v9.9.9", "2020-01-01T00:00:00Z",
 					"https://github.com/itsme235again/sb-rat/releases/download/v9.9.9/sbrat-9.9.9.jar"), "0.2.0", System.currentTimeMillis(), false);
 			return p.version().equals("9.9.9") && p.jarName().equals("sbrat-9.9.9.jar");
+		});
+		check("update plan picks the jar for this Minecraft version", () -> {
+			String dl = "https://github.com/itsme235again/sb-rat/releases/download/v9.9.9/";
+			var p = com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v9.9.9", "2020-01-01T00:00:00Z",
+					dl + "sbrat-9.9.9-mc26.3.jar", "sbrat-9.9.9-mc26.3.jar"), "0.2.0", "26.3", System.currentTimeMillis(), false);
+			return p.jarName().equals("sbrat-9.9.9-mc26.3.jar")
+					// a 26.2 install must not take a release that only has a 26.3 jar, and says why
+					&& refusedNoJar(() -> com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v9.9.9", "2020-01-01T00:00:00Z",
+							dl + "sbrat-9.9.9-mc26.3.jar", "sbrat-9.9.9-mc26.3.jar"), "0.2.0", "26.2", System.currentTimeMillis(), false))
+					&& refused(() -> com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v9.9.9", "2020-01-01T00:00:00Z",
+							dl + "sbrat-9.9.9-mc../x.jar", "sbrat-9.9.9-mc../x.jar"), "0.2.0", "../x", System.currentTimeMillis(), false), false);
 		});
 		check("update plan refuses bad releases", () -> {
 			long now = System.currentTimeMillis();
@@ -1478,7 +1502,7 @@ public final class SelfTest {
 		});
 		check("keys: R opens settings, P skips social menu", () -> {
 			var mc = Minecraft.getInstance();
-			boolean rDefault = com.sbrat.core.Keybinds.openConfig.getDefaultKey().getValue() == org.lwjgl.glfw.GLFW.GLFW_KEY_R;
+			boolean rDefault = com.sbrat.core.Keybinds.openConfig.getDefaultKey().getValue() == com.mojang.blaze3d.platform.InputConstants.KEY_R;
 			var social = mc.options.keySocialInteractions;
 			if (!social.same(com.sbrat.core.Keybinds.partyPanel)) return rDefault;
 			while (social.consumeClick()) { }

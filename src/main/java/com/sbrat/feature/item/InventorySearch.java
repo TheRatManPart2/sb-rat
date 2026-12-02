@@ -17,7 +17,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.Locale;
 import java.util.regex.Pattern;
@@ -50,18 +49,18 @@ public final class InventorySearch {
 			Screens.getWidgets(screen).add(bar);
 
 			ScreenKeyboardEvents.allowKeyPress(screen).register((s, event) -> {
-				if (event.key() == GLFW.GLFW_KEY_F && event.hasControlDown()) {
+				if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_F && event.hasControlDown()) {
 					s.setFocused(bar);
 					bar.setFocused(true);
 					return false;
 				}
 				if (!bar.isFocused()) return true;
-				if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+				if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE) {
 					bar.setFocused(false);
 					s.setFocused(null);
 					return false;
 				}
-				if (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER) {
+				if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_RETURN || event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_NUMPADENTER) {
 					Double v = calculate(bar.getValue());
 					if (v != null) mc.keyboardHandler.setClipboard(plainNumber(v));
 					return false;

@@ -2,9 +2,14 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## Unreleased
+## 0.17.0
 
 ### New
+- **Minecraft 26.3:** SB-Rat now has a jar for Minecraft 26.3 as well as 26.2. The 26.3 build is new, so
+  please report anything that doesn't work on it.
+- **Every jar and release says its Minecraft version:** `sbrat-0.17.0-mc26.2.jar` and `sbrat-0.17.0-mc26.3.jar`,
+  release titles like "SB-Rat v0.17.0 (MC 26.2, 26.3)", and the version at the bottom of the settings menu. Auto-update
+  installs the jar for the Minecraft version you're playing on, and tells you if a release isn't built for it.
 - **Library updates:** the auto-updater now also keeps Fabric API, Fabric Language Kotlin and Catharsis up to date,
   matched to the Minecraft version you're running. Updates come from Modrinth and are only installed once they're
   12 hours old, match Modrinth's SHA-512, are the right mod, and fit your game. They take effect next start.

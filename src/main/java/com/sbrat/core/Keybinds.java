@@ -5,7 +5,6 @@ import com.sbrat.SkyTools;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 /** All SkyTools key bindings (changeable in Options → Controls → Key Binds → SkyTools). */
 public final class Keybinds {
@@ -28,21 +27,21 @@ public final class Keybinds {
 
 	public static void register() {
 		openConfig = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.sbrat.config", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY));
+				"key.sbrat.config", InputConstants.KEY_R, CATEGORY));
 		openHudEditor = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.sbrat.hud", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
+				"key.sbrat.hud", InputConstants.UNKNOWN.getValue(), CATEGORY));
 		wikiLookup = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.sbrat.wiki", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F4, CATEGORY));
+				"key.sbrat.wiki", InputConstants.KEY_F4, CATEGORY));
 		priceLookup = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.sbrat.price", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
+				"key.sbrat.price", InputConstants.UNKNOWN.getValue(), CATEGORY));
 		partyPanel = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.sbrat.party", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_P, CATEGORY));
+				"key.sbrat.party", InputConstants.KEY_P, CATEGORY));
 		chatPeek = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.sbrat.chatpeek", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY));
+				"key.sbrat.chatpeek", InputConstants.KEY_Z, CATEGORY));
 		trapperAccept = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.sbrat.trapper", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, CATEGORY));
+				"key.sbrat.trapper", InputConstants.KEY_J, CATEGORY));
 		zoom = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.sbrat.zoom", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY));
+				"key.sbrat.zoom", InputConstants.KEY_V, CATEGORY));
 	}
 
 	/**
@@ -54,7 +53,7 @@ public final class Keybinds {
 		if (misc.settingsKeyDefaulted || openConfig == null || mc.options == null) return;
 		misc.settingsKeyDefaulted = true;
 		if (openConfig.isUnbound()) {
-			openConfig.setKey(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_R));
+			openConfig.setKey(openConfig.getDefaultKey());
 			KeyMapping.resetMapping();
 			mc.options.save();
 		}

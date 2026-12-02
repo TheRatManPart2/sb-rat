@@ -22,7 +22,6 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -63,6 +62,7 @@ public final class SettingsScreen extends Screen {
 	private final Map<Toggle, Float> anim = new HashMap<>();
 	private final String version = FabricLoader.getInstance().getModContainer("sbrat")
 			.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("dev");
+	private static final String MINECRAFT = com.sbrat.feature.misc.AutoUpdater.targetMinecraft();
 
 	private int category = lastCategory;
 	private EditBox search;
@@ -294,7 +294,7 @@ public final class SettingsScreen extends Screen {
 			y += catH();
 		}
 		int by = y0 + h - 22;
-		g.text(font, "v" + version, x0 + 12, by, Theme.FAINT, false);
+		g.text(font, "v" + version + (MINECRAFT == null ? "" : " · MC " + MINECRAFT), x0 + 12, by, Theme.FAINT, false);
 		g.text(font, "by TheRatManPart2", x0 + 12, by + 10, 0xFF4A4A5C, false);
 	}
 
@@ -580,22 +580,22 @@ public final class SettingsScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (event.key() == GLFW.GLFW_KEY_F && event.hasControlDown()) {
+		if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_F && event.hasControlDown()) {
 			setFocused(search);
 			search.setFocused(true);
 			return true;
 		}
-		if (event.key() == GLFW.GLFW_KEY_ESCAPE && search.isFocused() && !search.getValue().isEmpty()) {
+		if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE && search.isFocused() && !search.getValue().isEmpty()) {
 			search.setValue("");
 			return true;
 		}
 		if (!search.isFocused()) {
-			if (event.key() == GLFW.GLFW_KEY_DOWN || event.key() == GLFW.GLFW_KEY_PAGE_DOWN) {
-				targetScroll = Math.min(maxScroll(), targetScroll + (event.key() == GLFW.GLFW_KEY_DOWN ? 28 : contentH() - 20));
+			if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_DOWN || event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_PAGEDOWN) {
+				targetScroll = Math.min(maxScroll(), targetScroll + (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_DOWN ? 28 : contentH() - 20));
 				return true;
 			}
-			if (event.key() == GLFW.GLFW_KEY_UP || event.key() == GLFW.GLFW_KEY_PAGE_UP) {
-				targetScroll = Math.max(0, targetScroll - (event.key() == GLFW.GLFW_KEY_UP ? 28 : contentH() - 20));
+			if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_UP || event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_PAGEUP) {
+				targetScroll = Math.max(0, targetScroll - (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_UP ? 28 : contentH() - 20));
 				return true;
 			}
 		}

@@ -7,7 +7,7 @@ them installed, Fabric uses yours instead. SB-Rat's library updater may add a ne
 
 | Component | Version | License | Source |
 |---|---|---|---|
-| Catharsis (Meowdding) | 1.0.0-beta.23 for 26.2 | MIT | https://github.com/meowdding/catharsis |
+| Catharsis (Meowdding) | 1.0.0-beta.23 for 26.2, 1.0.0-beta.22 for 26.3 | MIT | https://github.com/meowdding/catharsis |
 | Fabric Language Kotlin (FabricMC) | 1.14.2+kotlin.2.4.21 | Apache-2.0 | https://github.com/FabricMC/fabric-language-kotlin |
 
 The bundled Catharsis and Fabric Language Kotlin jars are the exact files published on Modrinth; the
