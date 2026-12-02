@@ -2,7 +2,8 @@
 
 SB-Rat's jar contains these other mods, unmodified, as nested ("jar-in-jar") mods. Each keeps its own
 license, and each nested jar carries its own license file. If you already have a newer version of one of
-them installed, Fabric uses yours instead.
+them installed, Fabric uses yours instead. SB-Rat's library updater may add a newer copy from Modrinth to your mods folder
+(Settings › Misc › Commands & updates).
 
 | Component | Version | License | Source |
 |---|---|---|---|

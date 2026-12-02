@@ -108,11 +108,28 @@ public final class Http {
 			.followRedirects(HttpClient.Redirect.NEVER)
 			.build();
 
+	/** The only host a library update (Fabric API, Kotlin, Catharsis) may come from: Modrinth's file CDN. */
+	private static final java.util.Set<String> MODRINTH_HOSTS = java.util.Set.of("cdn.modrinth.com");
+
 	/** True if a release file may be downloaded from this URL. Public for the self-test. */
 	public static boolean isReleaseHost(URI uri) {
+		return isHttpsTo(uri, RELEASE_HOSTS);
+	}
+
+	/** True if a library file may be downloaded from this URL. Public for the self-test. */
+	public static boolean isModrinthFileHost(URI uri) {
+		return isHttpsTo(uri, MODRINTH_HOSTS);
+	}
+
+	private static boolean isHttpsTo(URI uri, java.util.Set<String> hosts) {
 		return uri != null && "https".equals(uri.getScheme()) && uri.getHost() != null
-				&& RELEASE_HOSTS.contains(uri.getHost().toLowerCase(java.util.Locale.ROOT)) && uri.getUserInfo() == null
+				&& hosts.contains(uri.getHost().toLowerCase(java.util.Locale.ROOT)) && uri.getUserInfo() == null
 				&& (uri.getPort() == -1 || uri.getPort() == 443);
+	}
+
+	/** Downloads a library jar from Modrinth's CDN, with the same per-redirect checks as {@link #downloadRelease}. */
+	public static CompletableFuture<byte[]> downloadModrinthFile(URI uri, int maxBytes) {
+		return download(uri, maxBytes, MODRINTH_HOSTS);
 	}
 
 	/**
@@ -120,11 +137,15 @@ public final class Http {
 	 * must be HTTPS to a GitHub release host, and the body may not exceed {@code maxBytes}.
 	 */
 	public static CompletableFuture<byte[]> downloadRelease(URI uri, int maxBytes) {
+		return download(uri, maxBytes, RELEASE_HOSTS);
+	}
+
+	private static CompletableFuture<byte[]> download(URI uri, int maxBytes, java.util.Set<String> hosts) {
 		return CompletableFuture.supplyAsync(() -> {
 			URI current = uri;
 			try {
 				for (int hop = 0; hop < 5; hop++) {
-					if (!isReleaseHost(current)) throw new IllegalStateException("Refusing to download from " + current.getHost());
+					if (!isHttpsTo(current, hosts)) throw new IllegalStateException("Refusing to download from " + current.getHost());
 					HttpRequest request = HttpRequest.newBuilder(current)
 							.timeout(Duration.ofSeconds(60))
 							.header("User-Agent", "SB-Rat")

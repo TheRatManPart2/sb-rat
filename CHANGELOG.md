@@ -2,6 +2,14 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### New
+- **Library updates:** the auto-updater now also keeps Fabric API, Fabric Language Kotlin and Catharsis up to date,
+  matched to the Minecraft version you're running. Updates come from Modrinth and are only installed once they're
+  12 hours old, match Modrinth's SHA-512, are the right mod, and fit your game. They take effect next start.
+  Turn it off in Settings › Misc › Commands & updates › Update Fabric API and libraries.
+
 ## 0.16.0
 
 ### New
