@@ -55,7 +55,7 @@ import java.util.zip.ZipInputStream;
  * swapped in by {@link FinishUpdate} after the game closes. Players can turn this off in settings.
  */
 public final class AutoUpdater {
-	private static final String REPO = "itsme235again/sb-rat";
+	private static final String REPO = "TheRatManPart2/sb-rat";
 	public static final long MIN_RELEASE_AGE_MS = 12 * 60 * 60 * 1000L;
 	/** SB-Rat bundles Catharsis + Kotlin (~17 MB together), so allow room to grow. */
 	private static final int MAX_JAR_BYTES = 48 * 1024 * 1024;

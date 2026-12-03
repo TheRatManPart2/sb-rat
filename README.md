@@ -6,14 +6,14 @@
 
 **Hypixel SkyBlock quality-of-life for Fabric, Minecraft 26.2 and 26.3**
 
-[![Latest release](https://img.shields.io/github/v/release/itsme235again/sb-rat?label=download&color=8c6cff)](https://github.com/itsme235again/sb-rat/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/itsme235again/sb-rat/total?color=4fd1c5)](https://github.com/itsme235again/sb-rat/releases)
+[![Latest release](https://img.shields.io/github/v/release/TheRatManPart2/sb-rat?label=download&color=8c6cff)](https://github.com/TheRatManPart2/sb-rat/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/TheRatManPart2/sb-rat/total?color=4fd1c5)](https://github.com/TheRatManPart2/sb-rat/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![Minecraft 26.2 | 26.3](https://img.shields.io/badge/Minecraft-26.2%20%7C%2026.3-brightgreen)
 ![Fabric](https://img.shields.io/badge/loader-Fabric-c29d61)
 [![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?logo=discord&logoColor=white)](https://discord.gg/PCD9daTxdC)
 
-[**⬇ Download**](https://github.com/itsme235again/sb-rat/releases/latest) · [**💬 Discord**](https://discord.gg/PCD9daTxdC) · [**🌐 Website**](https://itsme235again.github.io/sb-rat/) · [**📝 Changelog**](CHANGELOG.md) · [**🐞 Report a bug**](https://github.com/itsme235again/sb-rat/issues)
+[**⬇ Download**](https://github.com/TheRatManPart2/sb-rat/releases/latest) · [**💬 Discord**](https://discord.gg/PCD9daTxdC) · [**🌐 Website**](https://theratmanpart2.github.io/sb-rat/) · [**📝 Changelog**](CHANGELOG.md) · [**🐞 Report a bug**](https://github.com/TheRatManPart2/sb-rat/issues)
 
 Made by **TheRatManPart2** 🐀
 
@@ -30,7 +30,7 @@ It's inspired by SkyHanni, Skyblocker, SkyOcean, Coflnet and Autotip, but every 
 
 1. Install [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1+ for Minecraft **26.2** or **26.3**.
 2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for that version in your `mods` folder.
-3. [**Download the latest SB-Rat jar**](https://github.com/itsme235again/sb-rat/releases/latest) for your Minecraft version
+3. [**Download the latest SB-Rat jar**](https://github.com/TheRatManPart2/sb-rat/releases/latest) for your Minecraft version
    (`-mc26.2` or `-mc26.3` in the name) and drop it in `mods`.
 4. Join SkyBlock and press **R** (or type `/sbr`) for settings, `/sbr hud` to arrange the HUD, or press **P**
    for the party panel.
@@ -38,7 +38,7 @@ It's inspired by SkyHanni, Skyblocker, SkyOcean, Coflnet and Autotip, but every 
 After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date (see [Safety](#safety)).
 
 **Questions, ideas or bugs?** Come say hi on our Discord: **[discord.gg/PCD9daTxdC](https://discord.gg/PCD9daTxdC)**, or
-[open an issue](https://github.com/itsme235again/sb-rat/issues).
+[open an issue](https://github.com/TheRatManPart2/sb-rat/issues).
 
 ## What's in it
 
@@ -185,7 +185,7 @@ Interactions), **F4** wiki lookup on the hovered item; the HUD editor and price 
   it really is that mod, and everything it needs (Minecraft, Fabric Loader, other mods) is there. It takes effect the
   next time you start the game. Turn it off with "Update Fabric API and libraries" in the same place.
 - **Verify a download yourself:** compare the jar's SHA-256 with `SHA256SUMS.txt` on the release, or run
-  `gh attestation verify <jar> --repo itsme235again/sb-rat`.
+  `gh attestation verify <jar> --repo TheRatManPart2/sb-rat`.
 - **Scam warnings** flag links and "free coins" bait from other players. They only warn; nothing gets blocked.
 - The Water Board lever timings come from Skyblocker (LGPL-3.0). The dungeon room data is downloaded from
   Skyblocker at runtime, not bundled (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).

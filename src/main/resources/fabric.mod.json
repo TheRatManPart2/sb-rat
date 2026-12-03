@@ -6,9 +6,9 @@
 	"description": "Hypixel SkyBlock quality-of-life: price, auction and bazaar info, a custom scoreboard, commission tracker, mining waypoints, cooldowns, chat channel buttons, a profile viewer, scam warnings and more. Not affiliated with Hypixel.",
 	"authors": ["TheRatManPart2"],
 	"contact": {
-		"homepage": "https://itsme235again.github.io/sb-rat/",
-		"sources": "https://github.com/itsme235again/sb-rat",
-		"issues": "https://github.com/itsme235again/sb-rat/issues",
+		"homepage": "https://theratmanpart2.github.io/sb-rat/",
+		"sources": "https://github.com/TheRatManPart2/sb-rat",
+		"issues": "https://github.com/TheRatManPart2/sb-rat/issues",
 		"discord": "https://discord.gg/PCD9daTxdC"
 	},
 	"custom": {

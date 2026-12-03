@@ -517,7 +517,7 @@ public final class SelfTest {
 	private static com.google.gson.JsonObject fakeRelease(String tag, String published, String jarUrl, String jarName) {
 		String json = "{\"tag_name\":\"" + tag + "\",\"draft\":false,\"prerelease\":false,\"published_at\":\"" + published + "\","
 				+ "\"assets\":[{\"name\":\"" + jarName + "\",\"size\":1000,\"browser_download_url\":\"" + jarUrl + "\"},"
-				+ "{\"name\":\"SHA256SUMS.txt\",\"size\":80,\"browser_download_url\":\"https://github.com/itsme235again/sb-rat/releases/download/"
+				+ "{\"name\":\"SHA256SUMS.txt\",\"size\":80,\"browser_download_url\":\"https://github.com/TheRatManPart2/sb-rat/releases/download/"
 				+ tag + "/SHA256SUMS.txt\"}]}";
 		return com.google.gson.JsonParser.parseString(json).getAsJsonObject();
 	}
@@ -657,11 +657,11 @@ public final class SelfTest {
 				&& !com.sbrat.data.Http.isReleaseHost(java.net.URI.create("https://evil@github.com/x")));
 		check("update plan accepts a proper release", () -> {
 			var p = com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v9.9.9", "2020-01-01T00:00:00Z",
-					"https://github.com/itsme235again/sb-rat/releases/download/v9.9.9/sbrat-9.9.9.jar"), "0.2.0", System.currentTimeMillis(), false);
+					"https://github.com/TheRatManPart2/sb-rat/releases/download/v9.9.9/sbrat-9.9.9.jar"), "0.2.0", System.currentTimeMillis(), false);
 			return p.version().equals("9.9.9") && p.jarName().equals("sbrat-9.9.9.jar");
 		});
 		check("update plan picks the jar for this Minecraft version", () -> {
-			String dl = "https://github.com/itsme235again/sb-rat/releases/download/v9.9.9/";
+			String dl = "https://github.com/TheRatManPart2/sb-rat/releases/download/v9.9.9/";
 			var p = com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v9.9.9", "2020-01-01T00:00:00Z",
 					dl + "sbrat-9.9.9-mc26.3.jar", "sbrat-9.9.9-mc26.3.jar"), "0.2.0", "26.3", System.currentTimeMillis(), false);
 			return p.jarName().equals("sbrat-9.9.9-mc26.3.jar")
@@ -673,12 +673,12 @@ public final class SelfTest {
 		});
 		check("update plan refuses bad releases", () -> {
 			long now = System.currentTimeMillis();
-			String good = "https://github.com/itsme235again/sb-rat/releases/download/v9.9.9/sbrat-9.9.9.jar";
+			String good = "https://github.com/TheRatManPart2/sb-rat/releases/download/v9.9.9/sbrat-9.9.9.jar";
 			return refused(() -> com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v9.9.9", "2020-01-01T00:00:00Z",
 							"https://evil.example/sbrat-9.9.9.jar"), "0.2.0", now, false), false)
 					&& refused(() -> com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v9.9.9/../x", "2020-01-01T00:00:00Z", good), "0.2.0", now, false), false)
 					&& refused(() -> com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v0.1.0", "2020-01-01T00:00:00Z",
-							"https://github.com/itsme235again/sb-rat/releases/download/v0.1.0/sbrat-0.1.0.jar"), "0.2.0", now, false), false)
+							"https://github.com/TheRatManPart2/sb-rat/releases/download/v0.1.0/sbrat-0.1.0.jar"), "0.2.0", now, false), false)
 					&& refused(() -> com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v9.9.9",
 							java.time.Instant.ofEpochMilli(now - 3_600_000).toString(), good), "0.2.0", now, false), true);
 		});
@@ -1740,7 +1740,7 @@ public final class SelfTest {
 	/** Live check against the real published v0.2.0 release: every updater check must pass, and a tampered digest must fail. */
 	private static void updaterNetworkTests() {
 		try {
-			String body = Http.get(java.net.URI.create("https://api.github.com/repos/itsme235again/sb-rat/releases/tags/v0.2.0"))
+			String body = Http.get(java.net.URI.create("https://api.github.com/repos/TheRatManPart2/sb-rat/releases/tags/v0.2.0"))
 					.get(30, java.util.concurrent.TimeUnit.SECONDS);
 			var release = com.google.gson.JsonParser.parseString(body).getAsJsonObject();
 			var plan = com.sbrat.feature.misc.AutoUpdater.plan(release, "0.0.0", System.currentTimeMillis(), true);

@@ -22,8 +22,8 @@ import java.util.Locale;
  * Catharsis) are checked separately by {@link LibraryUpdater}, against Modrinth.
  */
 public final class UpdateChecker {
-	private static final URI LATEST = URI.create("https://api.github.com/repos/itsme235again/sb-rat/releases/latest");
-	private static final String RELEASES_PAGE = "https://github.com/itsme235again/sb-rat/releases";
+	private static final URI LATEST = URI.create("https://api.github.com/repos/TheRatManPart2/sb-rat/releases/latest");
+	private static final String RELEASES_PAGE = "https://github.com/TheRatManPart2/sb-rat/releases";
 
 	private static boolean checkedThisSession;
 
