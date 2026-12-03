@@ -56,18 +56,18 @@ public final class Http {
 		if (!"https".equals(uri.getScheme()) && !localhost) {
 			return CompletableFuture.failedFuture(new IllegalArgumentException("The profile backend URL must start with https://"));
 		}
+		if (uri.getUserInfo() != null) {
+			return CompletableFuture.failedFuture(new IllegalArgumentException("The profile backend URL can't contain a user name or password"));
+		}
 		HttpRequest request = HttpRequest.newBuilder(uri)
 				.timeout(Duration.ofSeconds(30))
 				.header("User-Agent", "SB-Rat-Mod")
 				.header("Accept", "application/json")
 				.GET()
 				.build();
-		return CLIENT.sendAsync(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
-				.thenApply(response -> {
-					if (response.statusCode() != 200) throw new HttpError(response.statusCode(), host, response.body());
-					if (response.body().length() > MAX_BACKEND_BYTES) throw new IllegalStateException("Backend response too large");
-					return response.body();
-				});
+		// No redirects: the backend answers directly, and a redirect elsewhere would be unexpected.
+		return NO_REDIRECTS.sendAsync(request, HttpResponse.BodyHandlers.ofInputStream())
+				.thenApply(response -> readText(response, host, MAX_BACKEND_BYTES));
 	}
 
 	/** Thrown for non-200 responses so callers can show a useful message. */
@@ -82,20 +82,40 @@ public final class Http {
 		}
 	}
 
+	/** Largest normal API/data response we'll accept (the full item list and bazaar are a few MB). */
+	private static final int MAX_RESPONSE_BYTES = 32 * 1024 * 1024;
+
 	private static CompletableFuture<String> send(URI uri, String hypixelKey) {
+		if (uri == null || !"https".equals(uri.getScheme()) || uri.getHost() == null || uri.getUserInfo() != null) {
+			return CompletableFuture.failedFuture(new IllegalArgumentException("Only plain https:// URLs are allowed"));
+		}
 		HttpRequest.Builder builder = HttpRequest.newBuilder(uri)
 				.timeout(Duration.ofSeconds(30))
 				.header("User-Agent", "SB-Rat")
 				.header("Accept", "application/json")
 				.GET();
 		if (hypixelKey != null) builder.header("API-Key", hypixelKey);
-		return CLIENT.sendAsync(builder.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8))
-				.thenApply(response -> {
-					if (response.statusCode() != 200) {
-						throw new HttpError(response.statusCode(), uri.getHost(), response.body());
-					}
-					return response.body();
-				});
+		// A request carrying the player's API key never follows redirects, so the key can't be forwarded
+		// to another host. Other requests use the normal client (which never downgrades HTTPS to HTTP).
+		HttpClient client = hypixelKey != null ? NO_REDIRECTS : CLIENT;
+		return client.sendAsync(builder.build(), HttpResponse.BodyHandlers.ofInputStream())
+				.thenApply(response -> readText(response, uri.getHost(), MAX_RESPONSE_BYTES));
+	}
+
+	/** Reads a response as UTF-8 text, stopping (not buffering) once it passes {@code maxBytes}. */
+	private static String readText(HttpResponse<java.io.InputStream> response, String host, int maxBytes) {
+		try (java.io.InputStream in = response.body()) {
+			if (response.headers().firstValueAsLong("content-length").orElse(-1) > maxBytes) {
+				throw new IllegalStateException("Response from " + host + " too large");
+			}
+			byte[] data = in.readNBytes(maxBytes + 1);
+			if (data.length > maxBytes) throw new IllegalStateException("Response from " + host + " too large");
+			String body = new String(data, StandardCharsets.UTF_8);
+			if (response.statusCode() != 200) throw new HttpError(response.statusCode(), host, body);
+			return body;
+		} catch (IOException e) {
+			throw new java.util.concurrent.CompletionException(e);
+		}
 	}
 
 	// ---- release downloads (auto-updater) ----

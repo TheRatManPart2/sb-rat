@@ -186,6 +186,8 @@ Interactions), **F4** wiki lookup on the hovered item; the HUD editor and price 
   next time you start the game. Turn it off with "Update Fabric API and libraries" in the same place.
 - **Verify a download yourself:** compare the jar's SHA-256 with `SHA256SUMS.txt` on the release, or run
   `gh attestation verify <jar> --repo TheRatManPart2/sb-rat`.
+- **Locked-down networking:** every request is HTTPS only and size-limited, and anything carrying an API key never
+  follows a redirect. Found a security problem? See [SECURITY.md](SECURITY.md) to report it privately.
 - **Scam warnings** flag links and "free coins" bait from other players. They only warn; nothing gets blocked.
 - The Water Board lever timings come from Skyblocker (LGPL-3.0). The dungeon room data is downloaded from
   Skyblocker at runtime, not bundled (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).

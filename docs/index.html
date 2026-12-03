@@ -34,7 +34,7 @@
   nav .links a{color:var(--dim)}
   @media(max-width:640px){nav .links{display:none}}
   header{padding:56px 0 40px;text-align:center;background:radial-gradient(1200px 420px at 50% -140px,rgba(140,108,255,.28),transparent)}
-  header img.logo{width:108px;height:108px;border-radius:26px;box-shadow:0 12px 40px rgba(140,108,255,.35)}
+  header img.logo{width:120px;height:120px;filter:drop-shadow(0 12px 28px rgba(140,108,255,.35))}
   h1{font-size:46px;margin:14px 0 6px;letter-spacing:-.5px}
   h1 span{color:var(--accent)}
   .tag{color:var(--dim);font-size:19px;margin:0 auto 12px;max-width:660px}
@@ -237,6 +237,7 @@
       <div class="note safe"><strong>Check a jar yourself</strong><br>Compare its SHA-256 with <code>SHA256SUMS.txt</code> on the release, or run <code>gh attestation verify &lt;jar&gt; --repo TheRatManPart2/sb-rat</code> to confirm GitHub built it.</div>
       <div class="note safe"><strong>Careful auto-updates</strong><br>An update is only installed if it's at least 12 hours old, comes from this repo over HTTPS, matches its checksum, has GitHub's build record and really is SB-Rat. Fabric API and library updates come from Modrinth and are checked against Modrinth's SHA-512. You can turn either off in settings.</div>
     </div>
+    <p class="sub">Found a security problem? Please report it privately, as explained in our <a href="https://github.com/TheRatManPart2/sb-rat/blob/main/SECURITY.md">security policy</a>.</p>
   </div>
 </section>
 
