@@ -238,27 +238,31 @@ public final class Http {
 	/** Saves a response so the next game start has data before the first refresh finishes. */
 	public static void writeCache(String name, String body) {
 		try {
-			Files.createDirectories(CACHE_DIR);
-			Files.writeString(CACHE_DIR.resolve(name), body, StandardCharsets.UTF_8);
-		} catch (IOException e) {
+			Path file = cacheFile(name);
+			Files.createDirectories(file.getParent());
+			// Write to a temp file and move it into place, so a crash never leaves half a cache file.
+			Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+			Files.writeString(tmp, body, StandardCharsets.UTF_8);
+			Files.move(tmp, file, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+		} catch (IOException | IllegalArgumentException e) {
 			SkyTools.LOGGER.warn("Could not write cache {}: {}", name, e.toString());
 		}
 	}
 
 	public static Optional<String> readCache(String name) {
-		Path file = CACHE_DIR.resolve(name);
-		if (!Files.exists(file)) return Optional.empty();
 		try {
+			Path file = cacheFile(name);
+			if (!Files.isRegularFile(file) || Files.size(file) > MAX_RESPONSE_BYTES) return Optional.empty();
 			return Optional.of(Files.readString(file, StandardCharsets.UTF_8));
-		} catch (IOException e) {
+		} catch (IOException | IllegalArgumentException e) {
 			return Optional.empty();
 		}
 	}
 
 	public static long cacheAgeMillis(String name) {
 		try {
-			return System.currentTimeMillis() - Files.getLastModifiedTime(CACHE_DIR.resolve(name)).toMillis();
-		} catch (IOException e) {
+			return System.currentTimeMillis() - Files.getLastModifiedTime(cacheFile(name)).toMillis();
+		} catch (IOException | IllegalArgumentException e) {
 			return Long.MAX_VALUE;
 		}
 	}

@@ -34,9 +34,14 @@ ask not to be.
 - Releases are built on GitHub's servers, with SHA-256 checksums and a signed build-provenance attestation.
   Check a jar yourself with `gh attestation verify <jar> --repo TheRatManPart2/sb-rat`.
 - The auto-updater only installs a release that is 12+ hours old, comes over HTTPS from GitHub (every redirect
-  checked), matches both checksums, has an attestation from this repository, and really is SB-Rat.
+  checked), matches both checksums, has a provenance record saying it was built by this repository's
+  `release.yml` from a version tag, and really is SB-Rat (exactly one `fabric.mod.json`, right id and version).
 - Library updates only come from `cdn.modrinth.com` over HTTPS and must match Modrinth's SHA-512.
 - All web requests go through `src/main/java/com/sbrat/data/Http.java`: HTTPS only, size-limited, and a request
   carrying an API key never follows redirects.
-- GitHub Actions are pinned to exact commits, the Gradle wrapper is validated on every build, and Dependabot
-  watches the Actions, Gradle and backend dependencies.
+- The Hypixel API key file is owner-only, and cache files can't be written outside `config/sbrat/cache/`.
+- The profile backend serves one endpoint, sends no CORS headers, never follows upstream redirects, and never
+  puts its key in a response.
+- GitHub Actions are pinned to exact commits and keep no git credentials, the Gradle wrapper is validated on
+  every build, CodeQL scans the code, pull requests get a dependency review, and Dependabot watches the
+  Actions, Gradle and backend dependencies.

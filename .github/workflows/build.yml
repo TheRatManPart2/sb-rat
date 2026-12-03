@@ -19,6 +19,8 @@ jobs:
       mc: ${{ steps.list.outputs.mc }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false   # later steps never need git credentials
       - id: list
         run: echo "mc=$(ls targets/*.properties | xargs -n1 basename | sed 's/\.properties$//' | sort -V | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
 
@@ -32,6 +34,8 @@ jobs:
     name: build (MC ${{ matrix.mc }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false   # later steps never need git credentials
       # Make sure gradle-wrapper.jar is an official Gradle release, not a tampered binary.
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
@@ -41,13 +45,17 @@ jobs:
           distribution: temurin
           java-version: '25'
       - name: Build
-        run: ./gradlew build --no-daemon -Pmc=${{ matrix.mc }}
+        env:
+          MC: ${{ matrix.mc }}
+        run: ./gradlew build --no-daemon -Pmc="$MC"
       # Mixins are only checked when the game starts, so check their targets against this Minecraft version now.
       - name: Check mixin targets
         if: ${{ !cancelled() }}
+        env:
+          MC: ${{ matrix.mc }}
         run: |
-          JAR=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged-deobf-${{ matrix.mc }}.jar" | head -1)
-          python3 -I tools/check_mixins.py "$JAR" "${{ matrix.mc }}"
+          JAR=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged-deobf-$MC.jar" | head -1)
+          python3 -I tools/check_mixins.py "$JAR" "$MC"
       - name: Checksums
         run: cd build/libs && sha256sum *.jar > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Upload jar
