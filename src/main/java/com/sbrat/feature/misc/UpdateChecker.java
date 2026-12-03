@@ -83,9 +83,9 @@ public final class UpdateChecker {
 		JsonObject o = JsonParser.parseString(body).getAsJsonObject();
 		if (!o.has("tag_name")) return;
 		String latest = o.get("tag_name").getAsString();
-		String url = o.has("html_url") && o.get("html_url").isJsonPrimitive() ? o.get("html_url").getAsString() : RELEASES_PAGE;
+		String rawUrl = o.has("html_url") && o.get("html_url").isJsonPrimitive() ? o.get("html_url").getAsString() : RELEASES_PAGE;
 		// Only ever link to this repository's releases page, whatever the response says.
-		if (!url.startsWith(RELEASES_PAGE + "/") || !url.matches("[A-Za-z0-9:/._-]+")) url = RELEASES_PAGE;
+		String url = rawUrl.startsWith(RELEASES_PAGE + "/") && rawUrl.matches("[A-Za-z0-9:/._-]+") ? rawUrl : RELEASES_PAGE;
 		String current = currentVersion();
 
 		if (isNewer(latest, current)) {
