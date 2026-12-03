@@ -5,13 +5,13 @@ Everything you need to pick the project up on a new computer and keep going.
 ## Set up a new PC
 
 1. Install **Java 25** (any JDK 25 build), **Git**, and the **GitHub CLI** (`gh`, then `gh auth login`).
-2. Get the code: `git clone https://github.com/itsme235again/sb-rat.git`.
+2. Get the code: `git clone https://github.com/TheRatManPart2/sb-rat.git`.
 3. Set your commit name and the GitHub no-reply email for this repo, so your personal email never ends up in
    public commits:
 
    ```powershell
    git config user.name "TheRatManPart2"
-   git config user.email "336297221+itsme235again@users.noreply.github.com"
+   git config user.email "336297221+TheRatManPart2@users.noreply.github.com"
    ```
 
 4. Build once: `.\gradlew.bat build`. The first run downloads Minecraft and the Fabric tools, so give it a while.
@@ -77,7 +77,7 @@ players on SB-Rat 0.16.0 or older; that stops by itself once 26.2 is dropped.)
    version, publishes them with `SHA256SUMS.txt` and build attestations, titles the release with the Minecraft
    versions, and marks it as latest.
 6. Check it: the release jar's SHA-256 matches your local `build/libs` jar, and
-   `gh attestation verify <jar> --repo itsme235again/sb-rat` passes.
+   `gh attestation verify <jar> --repo TheRatManPart2/sb-rat` passes.
 
 ## Ground rules for features
 

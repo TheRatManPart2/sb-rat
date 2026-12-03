@@ -24,7 +24,7 @@ import java.util.function.ToIntFunction;
 
 /** Every option in the settings screen, grouped into categories and sections. */
 public final class SettingsRegistry {
-	public static final String REPO_URL = "https://github.com/itsme235again/sb-rat";
+	public static final String REPO_URL = "https://github.com/TheRatManPart2/sb-rat";
 	/** Our guild Discord (the SB-Rat community server). */
 	public static final String DISCORD_URL = "https://discord.gg/PCD9daTxdC";
 
