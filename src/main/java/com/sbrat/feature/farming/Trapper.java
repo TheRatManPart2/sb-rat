@@ -78,9 +78,11 @@ public final class Trapper {
 	/** The command behind the [YES] in Trevor's prompt, or null. Public for the self-test. */
 	public static String yesCommand(Component message) {
 		for (Component part : message.toFlatList()) {
-			if (part.getStyle().getClickEvent() instanceof ClickEvent.RunCommand run && run.command().contains("YES")) {
+			if (part.getStyle().getClickEvent() instanceof ClickEvent.RunCommand run) {
+				// Only Hypixel's "/chatprompt <id> YES" is ever sent, never any other command a message carries.
 				String c = run.command().trim();
-				return c.startsWith("/") ? c.substring(1) : c;
+				if (c.startsWith("/")) c = c.substring(1);
+				if (c.matches("chatprompt [A-Za-z0-9-]{1,64} YES")) return c;
 			}
 		}
 		return null;

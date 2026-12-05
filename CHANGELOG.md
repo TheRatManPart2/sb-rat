@@ -2,6 +2,27 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Security
+- **Your Hypixel API key can't leak through a redirect:** requests that carry it no longer follow redirects
+  (before, a redirect from api.hypixel.net would have sent the key along to the new address).
+- **Every download is HTTPS only and size-limited** while it downloads, not after.
+- **Auto-update checks the build record itself:** a release is only installed if GitHub's signed record says it
+  was built by this repository's release workflow from a version tag, for that exact file.
+- **Jars with two `fabric.mod.json` files are refused** by the auto-updater and library updater.
+- **Trapper hotkey** only ever sends Hypixel's `/chatprompt ... YES`, nothing else a chat message carries.
+- The update message only links to this repository's releases page.
+- Cache files can't be written outside `config/sbrat/cache/`, and are written safely (no half-written files).
+- The API key file is readable only by you (macOS and Linux).
+- Profile backend: no CORS (websites can't use it), refuses extra parameters, upstream redirects and huge
+  replies, and sends strict security headers. Its tooling dependencies are patched.
+- GitHub: CodeQL code scanning, dependency review on pull requests, Gradle wrapper validation, and
+  Dependabot for Gradle and npm. Workflows no longer keep git credentials around.
+
+### Changed
+- The blocky rat-head logo is back.
+
 ## 0.17.0
 
 ### New

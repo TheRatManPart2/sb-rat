@@ -32,7 +32,8 @@ public final class ApiKey {
 	public static String get() {
 		if (cached == null) {
 			try {
-				cached = Files.exists(FILE) ? Files.readString(FILE, StandardCharsets.UTF_8).trim() : "";
+				cached = Files.isRegularFile(FILE) && Files.size(FILE) < 1024 ? Files.readString(FILE, StandardCharsets.UTF_8).trim() : "";
+				if (!cached.isEmpty()) restrictToOwner(FILE);
 			} catch (IOException e) {
 				cached = "";
 			}
@@ -49,9 +50,21 @@ public final class ApiKey {
 		try {
 			Files.createDirectories(FILE.getParent());
 			if (cached.isEmpty()) Files.deleteIfExists(FILE);
-			else Files.writeString(FILE, cached, StandardCharsets.UTF_8);
+			else {
+				Files.writeString(FILE, cached, StandardCharsets.UTF_8);
+				restrictToOwner(FILE);
+			}
 		} catch (IOException e) {
 			SkyTools.LOGGER.error("Could not save the API key file: {}", e.toString());
+		}
+	}
+
+	/** Makes the key file readable only by you, where the file system supports it (macOS, Linux). */
+	private static void restrictToOwner(Path file) {
+		try {
+			Files.setPosixFilePermissions(file, java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"));
+		} catch (UnsupportedOperationException | IOException e) {
+			// Windows: files in your user folder are already private to your account.
 		}
 	}
 

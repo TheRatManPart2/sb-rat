@@ -251,11 +251,62 @@ public final class AutoUpdater {
 	/** Asks GitHub whether this repository's workflow attested (built) a file with this SHA-256. */
 	private static CompletableFuture<Boolean> attested(String sha256) {
 		URI uri = URI.create("https://api.github.com/repos/" + REPO + "/attestations/sha256:" + sha256);
-		return Http.get(uri).thenApply(body -> {
-			JsonObject o = JsonParser.parseString(body).getAsJsonObject();
-			JsonArray list = o.has("attestations") && o.get("attestations").isJsonArray() ? o.getAsJsonArray("attestations") : null;
-			return list != null && !list.isEmpty();
-		}).exceptionally(e -> false);
+		return Http.get(uri).thenApply(body -> attestedBy(JsonParser.parseString(body).getAsJsonObject(), sha256))
+				.exceptionally(e -> false);
+	}
+
+	/** The release workflow: the only one allowed to have built an auto-installed jar. */
+	private static final String RELEASE_WORKFLOW = ".github/workflows/release.yml";
+
+	/**
+	 * True if the attestation listing vouches for this file. Where GitHub includes the signed provenance
+	 * statement (it normally does), at least one must say the file was built by this repository's
+	 * release workflow from a version tag, for exactly this SHA-256. Public for the self-test.
+	 */
+	public static boolean attestedBy(JsonObject listing, String sha256) {
+		JsonArray list = listing.has("attestations") && listing.get("attestations").isJsonArray() ? listing.getAsJsonArray("attestations") : null;
+		if (list == null || list.isEmpty()) return false;
+		boolean sawStatement = false;
+		for (JsonElement a : list) {
+			JsonObject statement = statement(a);
+			if (statement == null) continue;
+			sawStatement = true;
+			if (provenanceMatches(statement, sha256)) return true;
+		}
+		// Only if GitHub sent no statements at all do we rely on the listing itself (it is per repository).
+		if (!sawStatement) SkyTools.LOGGER.warn("Auto-update: attestation listing had no provenance statements to check");
+		return !sawStatement;
+	}
+
+	/** The in-toto statement inside one attestation's DSSE envelope, or null. */
+	private static JsonObject statement(JsonElement attestation) {
+		try {
+			JsonObject env = attestation.getAsJsonObject().getAsJsonObject("bundle").getAsJsonObject("dsseEnvelope");
+			byte[] payload = java.util.Base64.getDecoder().decode(env.get("payload").getAsString());
+			return JsonParser.parseString(new String(payload, StandardCharsets.UTF_8)).getAsJsonObject();
+		} catch (RuntimeException e) {
+			return null;
+		}
+	}
+
+	/** Checks a SLSA provenance statement names this file and this repository's release workflow on a tag. Public for the self-test. */
+	public static boolean provenanceMatches(JsonObject statement, String sha256) {
+		try {
+			boolean subject = false;
+			for (JsonElement s : statement.getAsJsonArray("subject")) {
+				JsonObject digest = s.getAsJsonObject().getAsJsonObject("digest");
+				if (digest != null && sha256.equalsIgnoreCase(str(digest, "sha256"))) subject = true;
+			}
+			JsonObject workflow = statement.getAsJsonObject("predicate").getAsJsonObject("buildDefinition")
+					.getAsJsonObject("externalParameters").getAsJsonObject("workflow");
+			String repo = str(workflow, "repository");
+			String path = str(workflow, "path");
+			String ref = str(workflow, "ref");
+			return subject && repo != null && repo.equalsIgnoreCase("https://github.com/" + REPO)
+					&& RELEASE_WORKFLOW.equals(path) && ref != null && ref.startsWith("refs/tags/v");
+		} catch (RuntimeException e) {
+			return false;
+		}
 	}
 
 	/** The hash listed for {@code fileName} in a sha256sum-style file, or null. Public for the self-test. */
@@ -272,21 +323,23 @@ public final class AutoUpdater {
 
 	/** Throws unless the bytes are a jar whose fabric.mod.json says id "sbrat" and this version. Public for the self-test. */
 	public static void checkJar(byte[] jar, String version) {
+		JsonObject meta = null;
 		try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(jar))) {
 			ZipEntry e;
 			while ((e = zip.getNextEntry()) != null) {
 				if (!e.getName().equals("fabric.mod.json")) continue;
+				// Two copies could make us check one and Fabric load the other: refuse.
+				if (meta != null) throw new IllegalStateException("jar has two fabric.mod.json files");
 				byte[] json = zip.readNBytes(256 * 1024);
-				JsonObject meta = JsonParser.parseString(new String(json, StandardCharsets.UTF_8)).getAsJsonObject();
-				if (!SkyTools.MOD_ID.equals(str(meta, "id"))) throw new IllegalStateException("not an SB-Rat jar");
-				if (!version.equals(str(meta, "version"))) throw new IllegalStateException("jar version doesn't match the release");
-				return;
+				meta = JsonParser.parseString(new String(json, StandardCharsets.UTF_8)).getAsJsonObject();
 			}
 		} catch (IOException | RuntimeException ex) {
 			if (ex instanceof IllegalStateException ise) throw ise;
 			throw new IllegalStateException("not a valid jar");
 		}
-		throw new IllegalStateException("not a mod jar");
+		if (meta == null) throw new IllegalStateException("not a mod jar");
+		if (!SkyTools.MOD_ID.equals(str(meta, "id"))) throw new IllegalStateException("not an SB-Rat jar");
+		if (!version.equals(str(meta, "version"))) throw new IllegalStateException("jar version doesn't match the release");
 	}
 
 	/** Saves the verified jar as a pending update and arranges for it to be swapped in when the game closes. */

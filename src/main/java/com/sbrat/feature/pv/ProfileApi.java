@@ -21,6 +21,7 @@ import java.util.regex.Pattern;
 public final class ProfileApi {
 	private static final long CACHE_MS = 10 * 60_000L;
 	private static final Pattern NAME = Pattern.compile("^\\w{1,16}$");
+	private static final Pattern UUID_HEX = Pattern.compile("^[0-9a-f]{32}$");
 
 	public record Result(String name, String uuid, List<ProfileData> profiles) {}
 
@@ -78,7 +79,11 @@ public final class ProfileApi {
 		return Http.get(Http.Endpoints.mojangProfile(name)).thenApply(body -> {
 			JsonObject o = JsonParser.parseString(body).getAsJsonObject();
 			if (!o.has("id")) throw new IllegalStateException("No Minecraft account called " + name + ".");
-			return new String[]{o.get("id").getAsString(), o.has("name") ? o.get("name").getAsString() : name};
+			String id = o.get("id").getAsString().toLowerCase(java.util.Locale.ROOT);
+			// The id goes into the next request's URL, so only accept a real 32-hex-digit UUID.
+			if (!UUID_HEX.matcher(id).matches()) throw new IllegalStateException("Mojang returned an unexpected id for " + name + ".");
+			String found = o.has("name") ? o.get("name").getAsString() : name;
+			return new String[]{id, NAME.matcher(found).matches() ? found : name};
 		});
 	}
 

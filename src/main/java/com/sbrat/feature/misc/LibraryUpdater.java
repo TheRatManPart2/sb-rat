@@ -398,16 +398,18 @@ public final class LibraryUpdater {
 	}
 
 	private static JsonObject modJson(byte[] jar) {
+		JsonObject meta = null;
 		try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(jar))) {
 			ZipEntry e;
 			while ((e = zip.getNextEntry()) != null) {
 				if (!e.getName().equals("fabric.mod.json")) continue;
-				return JsonParser.parseString(new String(zip.readNBytes(256 * 1024), StandardCharsets.UTF_8)).getAsJsonObject();
+				if (meta != null) return null; // two copies: we might check one while Fabric loads the other
+				meta = JsonParser.parseString(new String(zip.readNBytes(256 * 1024), StandardCharsets.UTF_8)).getAsJsonObject();
 			}
 		} catch (IOException | RuntimeException ignored) {
-			// fall through
+			return null;
 		}
-		return null;
+		return meta;
 	}
 
 	private static JsonObject primaryFile(JsonObject version) {
