@@ -159,7 +159,7 @@ public final class Commands {
 				"/sbr price <item> · /sbr sendcoords [party]", "/sbr reload · /sbr debug",
 				"/pv [player] - profile viewer · /wiki <term>",
 				"/bz <item> · /ahs <item> - with Tab item autofill · /pd - party disband",
-				"Shortcuts: /f1-/f7, /m1-/m7 (dungeons), /t1-/t5 (Kuudra)"};
+				"Shortcuts: /f1-/f7, /m1-/m7 (dungeons), /t1-/t5 (Kuudra), /w <place> = /warp <place>"};
 		Notify.chat(Component.literal("SB-Rat commands:").withStyle(ChatFormatting.YELLOW));
 		for (String l : lines) Notify.chat(Component.literal("  " + l).withStyle(ChatFormatting.GRAY));
 		Notify.chat(Component.literal("Questions or ideas? ").withStyle(ChatFormatting.GRAY)

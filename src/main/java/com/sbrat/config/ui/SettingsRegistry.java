@@ -504,6 +504,8 @@ public final class SettingsRegistry {
 						t("Update Fabric API and libraries", "Keeps Fabric API, Fabric Language Kotlin and Catharsis up to date for your Minecraft version (from Modrinth, hash-checked, 12 h after release). Takes effect next start.",
 								c -> c.misc.autoUpdateLibraries, (c, v) -> c.misc.autoUpdateLibraries = v),
 						t("/wiki command", "Registers /wiki <term> (after restart).", c -> c.misc.wikiCommand, (c, v) -> c.misc.wikiCommand = v),
+						t("/w for /warp", "On SkyBlock, /w hub warps you to the Hub (/w <place> = /warp <place>). /w <player> <message> still sends a private message.",
+								c -> c.misc.warpShortcut, (c, v) -> c.misc.warpShortcut = v),
 						t("/bz and /ahs autofill", "Start typing an item after /bz or /ahs and press Tab for matching names.",
 								c -> c.misc.marketAutofill, (c, v) -> c.misc.marketAutofill = v),
 						l("Command aliases", "One per line: alias = command (no slashes). Example: pt = party transfer",

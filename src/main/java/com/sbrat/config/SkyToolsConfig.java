@@ -466,6 +466,8 @@ public final class SkyToolsConfig {
 		/** Waypoint label size in percent (50-200). Labels also shrink as you get close. */
 		public int waypointTextScale = 100;
 		public boolean wikiCommand = true;
+		/** On SkyBlock, /w hub = /warp hub (a /w with a player and a message still whispers). */
+		public boolean warpShortcut = true;
 		public double bazaarTaxPercent = 1.25;
 		/** Warn in chat about links and common scam phrases from other players. */
 		public boolean scamWarnings = true;

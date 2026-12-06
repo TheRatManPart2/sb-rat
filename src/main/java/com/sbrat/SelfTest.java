@@ -2570,6 +2570,13 @@ public final class SelfTest {
 				return false;
 			}
 		});
+		check("/w warps, /w with a message whispers", () -> "warp hub".equals(com.sbrat.feature.misc.CommandAliases.warpShortcut("w hub"))
+				&& "warp".equals(com.sbrat.feature.misc.CommandAliases.warpShortcut("w"))
+				&& "warp dungeon_hub".equals(com.sbrat.feature.misc.CommandAliases.warpShortcut("W  dungeon_hub "))
+				&& com.sbrat.feature.misc.CommandAliases.warpShortcut("w Steve hi there") == null
+				&& com.sbrat.feature.misc.CommandAliases.warpShortcut("w Steve hi") == null
+				&& com.sbrat.feature.misc.CommandAliases.warpShortcut("warp hub") == null
+				&& com.sbrat.feature.misc.CommandAliases.warpShortcut("wiki hub") == null);
 		check("glacial cave stays on along its edges", () -> {
 			var cells = new java.util.HashSet<Long>();
 			cells.add(com.sbrat.feature.winter.JerryWorkshop.caveCell(new BlockPos(100, 60, -40)));

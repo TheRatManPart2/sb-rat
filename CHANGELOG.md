@@ -2,6 +2,13 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.20.5
+
+### Added
+- **/w for /warp:** on SkyBlock, `/w hub` warps you to the Hub (`/w <place>` = `/warp <place>`). A `/w` with a
+  player and a message (`/w Steve hi`) is still Hypixel's private message. Your own `w = …` command alias wins
+  if you have one. Setting: Misc › Commands & updates › /w for /warp.
+
 ## 0.20.4
 
 ### Changed
