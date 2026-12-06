@@ -2,6 +2,16 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.19.0
+
+### Added
+- **Storage memory:** backpacks and ender chest pages are now remembered for each profile, even after you restart
+  the game (saved in `config/sbrat/storage.json`, only on your computer). Hover a page in /storage or open the
+  storage overview (Tools) to see what's inside without opening it. A page you've emptied is remembered as empty.
+- **More events in /calendar:** beside Hypixel's calendar, a panel lists the Dark Auction, Jacob's Farming Contest
+  and the Cult of the Fallen Star with how long until each and the time it starts. In a month's view, the days
+  the Cult meets say so in their tooltip. Setting: Misc › Commands & updates › More events in /calendar.
+
 ## 0.18.6
 
 ### Fixed

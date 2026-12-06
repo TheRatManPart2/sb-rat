@@ -73,7 +73,8 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 - Item autofill for `/bz` (bazaar items) and `/ahs` (any item). It only suggests items, never player names.
 
 **Items & storage**
-- **Storage overlay:** every backpack and ender chest page you've opened, on one screen, with search (Tools).
+- **Storage memory:** every backpack and ender chest page you open is remembered per profile, even after a restart.
+  Hover a page in /storage to peek inside, or see them all on one screen with search (Tools › Storage).
 - **Craft cost** on Shift: what the ingredients cost, and whether crafting beats buying.
 - **Accessory helper:** the cheapest accessories you're still missing (Tools).
 - **Recipe browser:** search any item, see its recipe and what it costs, click through ingredients (Tools).
@@ -153,7 +154,7 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
   hidden White Gifts (#/20) that hides each one once you right-click it and resets every SkyBlock year.
 
 **Also**
-- **Zoom** on V (scroll to adjust), auto tip (every 15 minutes, lined up with booster waves), fire sale and event reminders, a SkyBlock calendar,
+- **Zoom** on V (scroll to adjust), auto tip (every 15 minutes, lined up with booster waves), fire sale and event reminders, a SkyBlock calendar (plus Dark Auction, Jacob's and Star Cult times beside Hypixel's /calendar),
   a profile viewer (`/pv`), scam warnings, and **Catharsis built in** so SkyBlock texture packs just work.
 - **Century Cakes** on your island: green when you can eat one for its buff, red with the time left while it's on.
 

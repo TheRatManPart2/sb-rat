@@ -14,7 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Every backpack and ender chest page you've opened this session on one screen (/sbr storage), with a search
+ * Every backpack and ender chest page you've opened (remembered per profile) on one screen, with a search
  * box that dims everything that doesn't match. Read-only: open the page in game to move items.
  */
 public final class StorageOverlayScreen extends Screen {

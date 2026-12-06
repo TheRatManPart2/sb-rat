@@ -2456,6 +2456,33 @@ public final class SelfTest {
 				&& com.sbrat.feature.winter.JerryWorkshop.newGiftYear(412, 413)
 				&& !com.sbrat.feature.winter.JerryWorkshop.newGiftYear(413, 413)
 				&& !com.sbrat.feature.winter.JerryWorkshop.newGiftYear(0, 413));
+		check("profile name from chat and tab", () ->
+				com.sbrat.util.Profile.fromChat("You are playing on profile: Apple (Co-op)").equals("Apple")
+						&& com.sbrat.util.Profile.fromChat("You are playing on profile: Pomegranate").equals("Pomegranate")
+						&& com.sbrat.util.Profile.fromChat("[MVP+] Steve: You are playing on profile: Kiwi").isEmpty()
+						&& com.sbrat.util.Profile.fromTab(" Profile: Banana ♲").equals("Banana")
+						&& com.sbrat.util.Profile.fromTab("Area: Hub").isEmpty());
+		check("storage memory saves and loads pages", () -> {
+			// Real items need a world (item data isn't bound on the title screen): check empty slots and bad entries.
+			var registries = net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(net.minecraft.core.registries.BuiltInRegistries.REGISTRY);
+			var json = com.sbrat.feature.item.StoragePreview.encodePage(java.util.List.of(net.minecraft.world.item.ItemStack.EMPTY,
+					net.minecraft.world.item.ItemStack.EMPTY), registries);
+			var bad = com.google.gson.JsonParser.parseString("[null, {\"id\": \"minecraft:not_an_item\"}, \"junk\"]").getAsJsonArray();
+			var back = com.sbrat.feature.item.StoragePreview.decodePage(bad, registries);
+			return json.size() == 2 && json.get(0).isJsonNull() && back.size() == 3 && back.stream().allMatch(net.minecraft.world.item.ItemStack::isEmpty);
+		});
+		check("calendar extras", () -> {
+			long now = java.time.Instant.parse("2026-12-06T10:20:00Z").toEpochMilli();
+			var extras = com.sbrat.feature.calendar.CalendarMenuExtras.extras(now);
+			boolean sorted = true;
+			for (int i = 1; i < extras.size(); i++) sorted &= extras.get(i - 1).atRealMs() <= extras.get(i).atRealMs();
+			return extras.size() == 3 && sorted
+					&& extras.stream().anyMatch(u -> u.name().equals("Dark Auction") && u.atRealMs() == java.time.Instant.parse("2026-12-06T10:55:00Z").toEpochMilli())
+					&& com.sbrat.feature.calendar.CalendarMenuExtras.dayLine(14, java.util.List.of("All day: Traveling Zoo")) != null
+					&& com.sbrat.feature.calendar.CalendarMenuExtras.dayLine(14, java.util.List.of("12:00 am-6:00 am: Cult of the Fallen Star")) == null
+					&& com.sbrat.feature.calendar.CalendarMenuExtras.dayLine(15, java.util.List.of()) == null
+					&& com.sbrat.feature.calendar.CalendarMenuExtras.dayLine(35, java.util.List.of()) == null;
+		});
 		check("placed gifts aren't hidden White Gifts", () -> {
 			// Saved spots from a real run: hidden gifts far apart, plus a cluster of gifts players placed.
 			java.util.List<String> saved = java.util.List.of("-34,76,81", "-18,79,33", "-9,76,81", "-10,76,81",

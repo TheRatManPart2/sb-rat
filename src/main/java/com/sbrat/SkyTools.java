@@ -63,6 +63,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.party.Party.init();
 		com.sbrat.util.Locraw.init();
 		SkyblockState.init();
+		com.sbrat.util.Profile.init();
 		com.sbrat.feature.winter.JerryWorkshop.init();
 		com.sbrat.feature.misc.CenturyCakes.init();
 		com.sbrat.feature.misc.FairySouls.init();
@@ -89,6 +90,7 @@ public class SkyTools implements ClientModInitializer {
 		SkillTracker.init();
 		FishingHelper.init();
 		com.sbrat.feature.calendar.CalendarEvents.init();
+		com.sbrat.feature.calendar.CalendarMenuExtras.init();
 		com.sbrat.feature.calendar.EventsHud.init();
 
 		com.sbrat.feature.dungeon.DungeonMap.init();
@@ -189,6 +191,7 @@ public class SkyTools implements ClientModInitializer {
 		FireSales.tick();
 		Alerts.tick();
 		com.sbrat.feature.calendar.CalendarEvents.tick();
+		tickSafely("storage memory", () -> com.sbrat.feature.item.StoragePreview.tick(mc));
 		AutoTip.tick(mc);
 		FishingHelper.tick(mc);
 		tickSafely("solvers", () -> com.sbrat.feature.solver.ContainerSolvers.tick(mc));

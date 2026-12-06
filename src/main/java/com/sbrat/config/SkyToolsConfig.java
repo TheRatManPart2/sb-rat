@@ -508,6 +508,8 @@ public final class SkyToolsConfig {
 		public boolean settingsKeyDefaulted = false;
 		/** Remind you a few minutes before a SkyBlock event starts. */
 		public boolean eventReminders = true;
+		/** Beside Hypixel's /calendar: the hourly and recurring events it leaves out (Dark Auction, Jacob's, Star Cult). */
+		public boolean calendarExtras = true;
 		/** Century Cakes on a private island: green when you can eat it for its buff, red while the buff is on. */
 		public boolean centuryCakes = true;
 		/** Stat ("defense") -> when that cake's buff ends (epoch ms). */

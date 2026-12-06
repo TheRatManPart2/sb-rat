@@ -161,7 +161,7 @@ public final class SettingsRegistry {
 						t("Anvil helper", "With one item in the anvil, the items in your inventory it combines with light up. Two books that won't combine mark the result red.", c -> c.items.anvilHelper, (c, v) -> c.items.anvilHelper = v),
 						t("Museum helper", "Look through your museum's pages once: items you haven't donated get a 'Not in your museum yet' line, and Tools › Museum donations lists the cheapest.", c -> c.items.museumTooltip, (c, v) -> c.items.museumTooltip = v),
 						t("Bazaar sell hint", "On a bazaar product page: how many you carry and how much more a sell offer gets than selling now (after tax).", c -> c.items.bazaarSellHint, (c, v) -> c.items.bazaarSellHint = v),
-						t("Storage preview", "In /storage, hover a backpack or ender chest page to see what's in it (each page you've opened this session).", c -> c.items.storagePreview, (c, v) -> c.items.storagePreview = v),
+						t("Storage preview", "In /storage, hover a backpack or ender chest page to see what's in it. Every page you open is remembered for each profile, even after a restart (saved only on your computer).", c -> c.items.storagePreview, (c, v) -> c.items.storagePreview = v),
 						t("Sign calculator", "Type maths on a sign (custom bazaar amount, auction price, bank…) and see the answer above it.", c -> c.items.signCalculator, (c, v) -> c.items.signCalculator = v),
 						t("Official wiki", "Wiki lookup (F4 / /wiki) uses wiki.hypixel.net. Off: the fandom wiki.", c -> c.items.wikiOfficial, (c, v) -> c.items.wikiOfficial = v))));
 
@@ -494,6 +494,8 @@ public final class SettingsRegistry {
 						t("Fire sale notifications", "Chat message when a fire sale starts.", c -> c.misc.fireSaleNotify, (c, v) -> c.misc.fireSaleNotify = v)),
 				sec("Commands & updates", "",
 						t("Event reminders", "Chat + sound a few minutes before a SkyBlock event (Tools › Calendar).", c -> c.misc.eventReminders, (c, v) -> c.misc.eventReminders = v),
+						t("More events in /calendar", "Beside Hypixel's calendar: Dark Auction, Jacob's Farming Contest and the Cult of the Fallen Star, with how long until each and the time it starts. The Cult's days also say so in the month view.",
+								c -> c.misc.calendarExtras, (c, v) -> c.misc.calendarExtras = v),
 						t("Check for updates", "Tell me when a newer SB-Rat release is on GitHub.", c -> c.misc.checkUpdates, (c, v) -> c.misc.checkUpdates = v),
 						t("Install updates automatically", "Downloads new releases from GitHub, checks them (checksums + GitHub build proof, 12 h after release) and installs them when you close Minecraft.",
 								c -> c.misc.autoUpdate, (c, v) -> c.misc.autoUpdate = v),
