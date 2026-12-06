@@ -2,6 +2,13 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.20.8
+
+### Added
+- **Value list points at the items:** hover an item's line in the chest / backpack / sack value list and the
+  slots it's in light up green. Lines also show how many there are when it's more than one
+  ("Enchanted Diamond x5 1.2M").
+
 ## 0.20.7
 
 ### Added

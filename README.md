@@ -43,7 +43,8 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 ## What's in it
 
 **Prices & items**
-- Bazaar, lowest BIN and NPC prices in tooltips; value of open chests, backpacks, vaults and sacks. A
+- Bazaar, lowest BIN and NPC prices in tooltips; value of open chests, backpacks, vaults and sacks
+  (hover an item in the list to light up its slots). A
   "Press Shift for more info" line shows when Shift has more for that item.
 - **Estimated item value** that counts what's on the item (enchants, Recombobulator, potato books, gemstones,
   master stars, scrolls). Hold **Shift** for the breakdown.

@@ -115,7 +115,7 @@ public final class SettingsRegistry {
 								v -> String.format(Locale.ROOT, "%.2f%%", v / 100.0),
 								c -> (int) Math.round(c.misc.bazaarTaxPercent * 100), (c, v) -> c.misc.bazaarTaxPercent = v / 100.0)),
 				sec("Inventory value", "Totals over open chests, backpacks and sacks.",
-						t("Chest / sack value", "What the items in an open chest, backpack, ender chest or sack are worth.", c -> c.items.chestValue, (c, v) -> c.items.chestValue = v),
+						t("Chest / sack value", "What the items in an open chest, backpack, ender chest or sack are worth, with how many when there's more than one. Hover a line to light up those items' slots.", c -> c.items.chestValue, (c, v) -> c.items.chestValue = v),
 						s("Top items listed", "How many of the most valuable items to list.", 0, 15, 1, Integer::toString,
 								c -> c.items.chestValueTopItems, (c, v) -> c.items.chestValueTopItems = v))));
 

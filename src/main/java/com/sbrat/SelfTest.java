@@ -2672,6 +2672,9 @@ public final class SelfTest {
 					&& cult > now && cult - now <= 10 * com.sbrat.feature.calendar.SkyblockTime.DAY_MS
 					&& cultDay % 7 == 0;
 		});
+		check("value list shows amounts above 1", () -> com.sbrat.feature.item.ChestValue.line("Enchanted Diamond", 5, 1200).startsWith("§7Enchanted Diamond §8x5 §6")
+				&& com.sbrat.feature.item.ChestValue.line("Hyperion", 1, 1e9).equals("§7Hyperion §6" + com.sbrat.util.Numbers.coins(1e9))
+				&& com.sbrat.feature.item.ChestValue.line("Wheat", 12345, 50000).contains("§8x12,345 "));
 		check("minion value counts only its storage", () -> com.sbrat.feature.item.ChestValue.minionStorage(21)
 				&& com.sbrat.feature.item.ChestValue.minionStorage(43) && !com.sbrat.feature.item.ChestValue.minionStorage(19)
 				&& !com.sbrat.feature.item.ChestValue.minionStorage(4) && !com.sbrat.feature.item.ChestValue.minionStorage(48));

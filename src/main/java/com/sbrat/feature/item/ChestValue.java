@@ -29,9 +29,17 @@ public final class ChestValue {
 	private static final Pattern STORAGE_TITLE = Pattern.compile("(?i)(chest|backpack|vault|minion|sack|storage|hunting box)");
 	private static final Pattern SACK_STORED = Pattern.compile("^Stored: ([\\d,.]+[kKmM]?)");
 
-	private record Entry(String name, double value) {}
+	/** One line of the list: everything with this name, how many there are, and which slots they're in. */
+	private record Entry(String name, double value, double amount, List<Integer> slots) {}
+
+	private static final class Group {
+		double value, amount;
+		final List<Integer> slots = new ArrayList<>();
+	}
 
 	private static List<Entry> cached = List.of();
+	/** The menu the list was worked out for, so a newly opened chest never shows the last one's list. */
+	private static java.lang.ref.WeakReference<Object> cachedMenu = new java.lang.ref.WeakReference<>(null);
 	private static double cachedTotal;
 	/** In a dungeon reward chest: what opening it costs (NaN anywhere else). */
 	private static double cachedCost = Double.NaN;
@@ -44,16 +52,17 @@ public final class ChestValue {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (!(screen instanceof AbstractContainerScreen<?> container) || screen instanceof InventoryScreen) return;
 			if (!STORAGE_TITLE.matcher(screen.getTitle().getString()).find()) return;
-			com.sbrat.core.ScreenOverlays.add(screen, (s, g, mouseX, mouseY, delta) -> draw(container, g));
+			com.sbrat.core.ScreenOverlays.add(screen, (s, g, mouseX, mouseY, delta) -> draw(container, g, mouseX, mouseY));
 		});
 	}
 
-	private static void draw(AbstractContainerScreen<?> screen, GuiGraphicsExtractor g) {
+	private static void draw(AbstractContainerScreen<?> screen, GuiGraphicsExtractor g, int mouseX, int mouseY) {
 		SkyToolsConfig.Items c = SkyToolsConfig.get().items;
 		if (!c.chestValue || !SkyblockState.inSkyblock()) return;
 
 		long now = System.currentTimeMillis();
-		if (now - cachedAt > 500) {
+		if (now - cachedAt > 500 || cachedMenu.get() != screen.getMenu()) {
+			cachedMenu = new java.lang.ref.WeakReference<>(screen.getMenu());
 			compute(screen);
 			cachedAt = now;
 		}
@@ -67,10 +76,9 @@ public final class ChestValue {
 			lines.add("§7Cost: §f" + Numbers.coins(cachedCost));
 			lines.add((profit >= 0 ? "§aProfit: +" : "§cLoss: -") + Numbers.coins(Math.abs(profit)));
 		}
-		for (int i = 0; i < Math.min(c.chestValueTopItems, cached.size()); i++) {
-			Entry e = cached.get(i);
-			lines.add("§7" + e.name() + " §6" + Numbers.coins(e.value()));
-		}
+		int firstItem = lines.size();
+		List<Entry> shown = cached.subList(0, Math.min(c.chestValueTopItems, cached.size()));
+		for (Entry e : shown) lines.add(line(e.name(), e.amount(), e.value()));
 		int width = 0;
 		for (String l : lines) width = Math.max(width, font.width(l));
 		var acc = (com.sbrat.mixin.ContainerScreenAccessor) screen;
@@ -81,9 +89,33 @@ public final class ChestValue {
 		int ph = lines.size() * 10 + 6;
 		com.sbrat.core.Theme.panel(g, x - 4, y - 3, width + 8, ph, com.sbrat.core.Theme.HUD_BG);
 		com.sbrat.core.Theme.outline(g, x - 4, y - 3, width + 8, ph, 0x1CFFFFFF);
+		// Hovering an item's line lights up the slots it's in.
+		int row = mouseX >= x - 4 && mouseX < x + width + 4 && mouseY >= y - 1 ? (mouseY - (y - 1)) / 10 : -1;
+		if (row >= firstItem && row < lines.size()) {
+			int rowY = y + row * 10;
+			g.fill(x - 3, rowY - 1, x + width + 3, rowY + 9, 0x30FFFFFF);
+			highlight(screen, g, acc, shown.get(row - firstItem).slots());
+		}
 		for (String l : lines) {
 			g.text(font, l, x, y, 0xFFFFFFFF, false);
 			y += 10;
+		}
+	}
+
+	/** "Enchanted Diamond x5 1.2M": the amount only when there's more than one. Public for the self-test. */
+	public static String line(String name, double amount, double value) {
+		String count = amount > 1 ? " §8x" + (amount < 1_000_000 ? Numbers.full(amount) : Numbers.coins(amount)) : "";
+		return "§7" + name + count + " §6" + Numbers.coins(value);
+	}
+
+	private static void highlight(AbstractContainerScreen<?> screen, GuiGraphicsExtractor g, com.sbrat.mixin.ContainerScreenAccessor acc, List<Integer> slots) {
+		var all = screen.getMenu().slots;
+		for (int i : slots) {
+			if (i < 0 || i >= all.size()) continue;
+			Slot s = all.get(i);
+			int sx = acc.sbrat$left() + s.x, sy = acc.sbrat$top() + s.y;
+			g.fill(sx, sy, sx + 16, sy + 16, 0x6055FF55);
+			com.sbrat.core.Theme.outline(g, sx - 1, sy - 1, 18, 18, 0xFF55FF55);
 		}
 	}
 
@@ -97,9 +129,11 @@ public final class ChestValue {
 		boolean reward = REWARD_CHEST.matcher(title.trim()).matches();
 		cachedCost = Double.NaN;
 		if (huntingBox && !SkyToolsConfig.get().hunting.shardPrices) return;
-		Map<String, Double> byName = new HashMap<>();
+		Map<String, Group> byName = new HashMap<>();
 		double total = 0;
-		for (Slot slot : screen.getMenu().slots) {
+		List<Slot> menuSlots = screen.getMenu().slots;
+		for (int index = 0; index < menuSlots.size(); index++) {
+			Slot slot = menuSlots.get(index);
 			if (slot.container == mc.player.getInventory()) continue;
 			if (minion && !minionStorage(slot.index)) continue; // only what the minion made, not its upgrades or fuel
 			ItemStack stack = slot.getItem();
@@ -115,7 +149,7 @@ public final class ChestValue {
 				double v = id.isEmpty() ? com.sbrat.feature.solver.DungeonChests.lineValue(name) : Prices.value(id) * stack.getCount();
 				if (Double.isNaN(v) || v <= 0) continue;
 				total += v;
-				byName.merge(name, v, Double::sum);
+				add(byName, name, v, stack.getCount(), index);
 				continue;
 			}
 
@@ -143,13 +177,20 @@ public final class ChestValue {
 				value += com.sbrat.data.ItemValue.estimate(SkyblockItems.customData(stack), priceId).extras();
 			}
 			total += value;
-			byName.merge(SkyblockItems.name(stack), value, Double::sum);
+			add(byName, SkyblockItems.name(stack), value, amount, index);
 		}
 		List<Entry> entries = new ArrayList<>();
-		byName.forEach((n, v) -> entries.add(new Entry(n, v)));
+		byName.forEach((n, gr) -> entries.add(new Entry(n, gr.value, gr.amount, List.copyOf(gr.slots))));
 		entries.sort((a, b) -> Double.compare(b.value(), a.value()));
 		cached = entries;
 		cachedTotal = total;
+	}
+
+	private static void add(Map<String, Group> byName, String name, double value, double amount, int slot) {
+		Group gr = byName.computeIfAbsent(name, n -> new Group());
+		gr.value += value;
+		gr.amount += amount;
+		gr.slots.add(slot);
 	}
 
 	/** "Snow Minion XI", "Cobblestone Minion IV"… */
