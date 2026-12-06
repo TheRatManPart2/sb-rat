@@ -512,9 +512,6 @@ public final class SkyToolsConfig {
 		public boolean centuryCakes = true;
 		/** Stat ("defense") -> when that cake's buff ends (epoch ms). */
 		public Map<String, Long> cakeBuffs = new HashMap<>();
-		/** Head textures and spots of cakes you've eaten, in case a cake isn't recognised by its texture. */
-		public Map<String, String> cakeTextures = new HashMap<>();
-		public Map<String, String> cakeSpots = new HashMap<>();
 	}
 
 	public static final class ProfileViewer {
@@ -650,8 +647,6 @@ public final class SkyToolsConfig {
 		if (winter.whiteGiftsFound == null) winter.whiteGiftsFound = new java.util.ArrayList<>();
 		if (winter.whiteGiftsSeen == null) winter.whiteGiftsSeen = new java.util.ArrayList<>();
 		if (misc.cakeBuffs == null) misc.cakeBuffs = new HashMap<>();
-		if (misc.cakeTextures == null) misc.cakeTextures = new HashMap<>();
-		if (misc.cakeSpots == null) misc.cakeSpots = new HashMap<>();
 		if (look.theme == null) look.theme = "Original";
 		if (look.font == null || !com.sbrat.core.Fonts.NAMES.contains(look.font)) look.font = "Minecraft";
 		if (fairySouls.found == null) fairySouls.found = new HashMap<>();

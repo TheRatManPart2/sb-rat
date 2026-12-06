@@ -2504,5 +2504,18 @@ public final class SelfTest {
 					&& com.sbrat.feature.misc.CenturyCakes.timeLeft(31 * 3_600_000L + 5).equals("31h")
 					&& com.sbrat.feature.misc.CenturyCakes.timeLeft(42 * 60_000L).equals("42m");
 		});
+		check("century cake boxed as its 1x2 block column", () -> {
+			// Real heads from a cake row: a big stand's head and a small stand's head in the same block,
+			// for two neighbouring cakes (the side stand holding the head in its hand isn't a part).
+			java.util.List<com.sbrat.feature.misc.CenturyCakes.Part> parts = java.util.List.of(
+					new com.sbrat.feature.misc.CenturyCakes.Part("pet", new net.minecraft.world.phys.Vec3(-0.56, 98.57 + 1.75, 3.44)),
+					new com.sbrat.feature.misc.CenturyCakes.Part("pet", new net.minecraft.world.phys.Vec3(-0.56, 99.87 + 0.875, 3.44)),
+					new com.sbrat.feature.misc.CenturyCakes.Part("old", new net.minecraft.world.phys.Vec3(0.44, 98.57 + 1.75, 3.47)),
+					new com.sbrat.feature.misc.CenturyCakes.Part("old", new net.minecraft.world.phys.Vec3(0.44, 99.87 + 0.875, 3.47)));
+			var cols = com.sbrat.feature.misc.CenturyCakes.columns(parts);
+			return cols.size() == 2
+					&& cols.get(0).box().equals(new net.minecraft.world.phys.AABB(-1, 100, 3, 0, 102, 4))
+					&& cols.get(1).box().equals(new net.minecraft.world.phys.AABB(0, 100, 3, 1, 102, 4));
+		});
 	}
 }

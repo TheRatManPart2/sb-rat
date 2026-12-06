@@ -119,6 +119,16 @@ public final class Waypoints {
 		label(mc, label, box.getCenter(), box.maxY, labelRgb);
 	}
 
+	/**
+	 * Like {@link #drawBox} but the label is just the text, without the distance, raised by {@code row} lines
+	 * (for rows of things side by side: alternate 0 and 1 so neighbours' labels don't overlap).
+	 */
+	public static void drawBoxNoDistance(Minecraft mc, String label, AABB box, int boxRgb, int labelRgb, int row) {
+		var g = Gizmos.cuboid(box, GizmoStyle.strokeAndFill(0xFF000000 | boxRgb, 3.0f, 0x70000000 | boxRgb));
+		if (SkyToolsConfig.get().misc.waypointsThroughWalls) g.setAlwaysOnTop();
+		labelText(mc, label, box.getCenter(), box.maxY, labelRgb, row);
+	}
+
 	/** Just a dot (no label), for far-away or less important spots. */
 	public static void drawDot(Vec3 at, int rgb) {
 		var dot = Gizmos.point(at, 0xFF000000 | rgb, 6.0f);
@@ -140,11 +150,15 @@ public final class Waypoints {
 	 */
 	private static void label(Minecraft mc, String text, Vec3 at, double topY, int rgb) {
 		if (mc.player == null) return;
+		labelText(mc, text + " (" + (int) mc.player.position().distanceTo(at) + "m)", at, topY, rgb, 0);
+	}
+
+	private static void labelText(Minecraft mc, String text, Vec3 at, double topY, int rgb, int row) {
+		if (mc.player == null) return;
 		double dist = mc.player.position().distanceTo(at);
 		float scale = labelScale(dist, SkyToolsConfig.get().misc.waypointTextScale);
-		Vec3 anchor = new Vec3(at.x, labelAnchorY(topY, scale), at.z);
-		var gizmo = Gizmos.billboardText(text + " (" + (int) dist + "m)", anchor,
-				TextGizmo.Style.forColorAndCentered(0xFF000000 | rgb).withScale(scale));
+		Vec3 anchor = new Vec3(at.x, labelAnchorY(topY, scale) + row * 11.0 * scale / 16.0, at.z);
+		var gizmo = Gizmos.billboardText(text, anchor, TextGizmo.Style.forColorAndCentered(0xFF000000 | rgb).withScale(scale));
 		if (SkyToolsConfig.get().misc.waypointsThroughWalls) gizmo.setAlwaysOnTop();
 	}
 

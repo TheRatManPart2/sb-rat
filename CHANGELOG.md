@@ -2,6 +2,17 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.18.4
+
+### Fixed
+- **Century Cake boxes were all over the place:** Hypixel builds each cake from three invisible armor stands, and
+  SB-Rat boxed every one of them, so boxes floated above and in front of the cakes. Each cake now gets one box over
+  the 1×2 blocks it stands in, with its name (and time left) above it. Labels of neighbouring cakes alternate
+  heights so a row of cakes stays readable.
+- **Wrong cake names:** SB-Rat no longer tries to "learn" cakes from what you click, which could tag your own
+  helmet or the cake next to the one you ate. The item list already knows every cake, and the bad entries are
+  dropped from your settings.
+
 ## 0.18.3
 
 ### Fixed

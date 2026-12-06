@@ -229,6 +229,8 @@ public final class Commands {
 		for (String l : lines) Notify.chat(Component.literal("  | " + l).withStyle(ChatFormatting.GRAY));
 		java.util.List<String> comm = com.sbrat.util.TabList.widget("Commissions");
 		if (!comm.isEmpty()) Notify.chat("Commissions: " + String.join(" / ", comm));
+		int parts = com.sbrat.feature.misc.CenturyCakes.dumpParts(net.minecraft.client.Minecraft.getInstance());
+		if (parts > 0) Notify.chat("Wrote " + parts + " nearby head parts to the log.");
 	}
 
 	public static void printCalendar() {

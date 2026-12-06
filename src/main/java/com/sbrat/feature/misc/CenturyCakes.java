@@ -7,11 +7,7 @@ import com.sbrat.data.ItemRepo;
 import com.sbrat.util.Locraw;
 import com.sbrat.util.SkyblockItems;
 import com.sbrat.util.SkyblockState;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -22,13 +18,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -36,19 +30,19 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Century Cakes placed on a private island. A green box means its buff isn't running, so eat it; red means
- * the buff is still on, with the time left. Each cake's buff lasts 48 hours (offline time counts too).
+ * Century Cakes placed on a private island. Each cake gets one box over the 1×2 blocks it stands in: green
+ * means its buff isn't running, so eat it; red means the buff is still on, with the time left. Each buff
+ * lasts 48 hours (offline time counts too).
  * <p>
- * Cakes are recognised by their head texture (from the item list), whether Hypixel shows them on an armor
- * stand, an item display, an item frame or as a placed head. If one isn't, the cake you just ate (what you
- * right-clicked, or are looking at, when the "Yum!" message arrives) is remembered from then on.
+ * Hypixel builds a cake from a few invisible armor stands wearing (or holding) the cake's head. Cakes are
+ * recognised by that head's texture, from the item list. Only heads that are worn count for the position:
+ * a held head is drawn off to the side of its stand, so that stand isn't where the cake is.
  */
 public final class CenturyCakes {
 	/** "Yum! You gain +3❈ Defense for 48 hours!" and "Big Yum! You refresh +3❈ Defense for 48 hours!" */
 	public static final Pattern EATEN = Pattern.compile(
 			"(?i)Yum! You (?:gain(?:ed)?|refresh(?:ed)?) \\+?([\\d.,]+)\\S*\\s*(.+?) for (\\d+) hours?");
 	private static final int READY = 0x55FF55, ACTIVE = 0xFF5555;
-	private static final long CLICK_WINDOW_MS = 3000;
 
 	/** A word or two from each cake's name, and the stat it gives. */
 	private static final String[][] CAKES = {
@@ -61,13 +55,17 @@ public final class CenturyCakes {
 			{"long-expired", "Sweep"}, {"hephaestus", "Tracking"},
 	};
 
-	private record Cake(AABB box, String stat) {}
+	/** One piece of a cake: its head texture and where the head is drawn. */
+	public record Part(String texture, Vec3 at) {}
+
+	/** A whole cake: its texture and the 1×2 block column it stands in. */
+	public record Column(String texture, AABB box) {}
+
+	private record Cake(AABB box, String stat, int row) {}
 
 	private static List<Cake> cakes = List.of();
 	private static Map<String, String> textures = Map.of();
 	private static int texturesFrom = -1;
-	private static Vec3 lastClick;
-	private static long lastClickAt;
 
 	private CenturyCakes() {}
 
@@ -86,19 +84,6 @@ public final class CenturyCakes {
 			Matcher m = EATEN.matcher(plain);
 			if (m.find() && !plain.contains(": ")) onEaten(statKey(m.group(2)), Integer.parseInt(m.group(3)));
 		});
-		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-			if (level.isClientSide()) clicked(hit != null ? hit.getLocation() : centre(entity));
-			return InteractionResult.PASS;
-		});
-		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
-			if (level.isClientSide()) clicked(Vec3.atCenterOf(hit.getBlockPos()));
-			return InteractionResult.PASS;
-		});
-	}
-
-	private static void clicked(Vec3 at) {
-		lastClick = at;
-		lastClickAt = System.currentTimeMillis();
 	}
 
 	/** "❈ Defense" -> "defense". Public for the self-test. */
@@ -115,77 +100,27 @@ public final class CenturyCakes {
 	}
 
 	private static void onEaten(String stat, int hours) {
-		SkyToolsConfig.Misc cfg = SkyToolsConfig.get().misc;
-		cfg.cakeBuffs.put(stat, System.currentTimeMillis() + hours * 3_600_000L);
-		learn(stat);
+		SkyToolsConfig.get().misc.cakeBuffs.put(stat, System.currentTimeMillis() + hours * 3_600_000L);
 		SkyToolsConfig.save();
 	}
 
-	/** Remembers the cake you just ate (what you clicked, or are looking at), in case it wasn't recognised. */
-	private static void learn(String stat) {
-		Minecraft mc = Minecraft.getInstance();
-		if (mc.level == null || mc.player == null || !here()) return;
-		Vec3 at = System.currentTimeMillis() - lastClickAt < CLICK_WINDOW_MS ? lastClick : null;
-		if (at == null) {
-			HitResult hit = mc.hitResult;
-			if (hit instanceof EntityHitResult e) at = centre(e.getEntity());
-			else if (hit instanceof BlockHitResult b && hit.getType() == HitResult.Type.BLOCK) at = Vec3.atCenterOf(b.getBlockPos());
-		}
-		if (at == null || at.distanceToSqr(mc.player.position()) > 8 * 8) return;
-		SkyToolsConfig.Misc cfg = SkyToolsConfig.get().misc;
-		String tex = nearestTexture(mc, at);
-		if (!tex.isEmpty()) {
-			if (!stat.equals(knownTextures().get(tex))) cfg.cakeTextures.put(tex, stat);
-		} else {
-			cfg.cakeSpots.put(key(BlockPos.containing(at)), stat);
-		}
-	}
-
-	/** The head texture shown closest to a spot (within 1.75 blocks), or "". */
-	private static String nearestTexture(Minecraft mc, Vec3 at) {
-		String best = "";
-		double bestD = 1.75 * 1.75;
-		for (Entity e : mc.level.getEntities((Entity) null, AABB.ofSize(at, 5, 5, 5), e -> true)) {
-			String tex = SkyblockItems.headTexture(shownItem(e));
-			double d = centre(e).distanceToSqr(at);
-			if (!tex.isEmpty() && d < bestD) {
-				best = tex;
-				bestD = d;
-			}
-		}
-		BlockPos p = BlockPos.containing(at);
-		for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 1, 1))) {
-			if (mc.level.getBlockEntity(q) instanceof SkullBlockEntity skull) {
-				String tex = SkyblockItems.profileTexture(skull.getOwnerProfile());
-				double d = Vec3.atCenterOf(q).distanceToSqr(at);
-				if (!tex.isEmpty() && d < bestD) {
-					best = tex;
-					bestD = d;
-				}
-			}
-		}
-		return best;
-	}
-
-	/** A player head an entity wears, holds, displays or frames, or EMPTY. */
-	private static ItemStack shownItem(Entity e) {
+	/**
+	 * The player head an entity shows as part of a cake, or EMPTY. Armor stands and mobs only count when they
+	 * wear it: a head held in a hand is drawn away from the stand.
+	 */
+	private static ItemStack wornHead(Entity e) {
 		if (e instanceof Display.ItemDisplay d) return d.getItemStack();
 		if (e instanceof ItemFrame f) return f.getItem();
 		if (e instanceof LivingEntity l) {
-			for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
-				ItemStack s = l.getItemBySlot(slot);
-				if (s.is(Items.PLAYER_HEAD)) return s;
-			}
+			ItemStack s = l.getItemBySlot(EquipmentSlot.HEAD);
+			if (s.is(Items.PLAYER_HEAD)) return s;
 		}
 		return ItemStack.EMPTY;
 	}
 
-	/** Where an entity's head item is drawn: an armor stand's head, a mob's eyes, a display or frame's middle. */
-	private static Vec3 centre(Entity e) {
-		if (e instanceof ArmorStand stand) {
-			double y = stand.isMarker() ? stand.getY() + (stand.isSmall() ? 0.89 : 1.78) : stand.getEyeY();
-			return new Vec3(stand.getX(), y, stand.getZ());
-		}
+	/** Where an entity's worn head is drawn: an armor stand's head (half as high on a small one), a mob's eyes. */
+	private static Vec3 headCentre(Entity e) {
+		if (e instanceof ArmorStand stand) return new Vec3(stand.getX(), stand.getY() + (stand.isSmall() ? 0.875 : 1.75), stand.getZ());
 		if (e instanceof LivingEntity l) return l.getEyePosition();
 		return e.getBoundingBox().getCenter();
 	}
@@ -207,9 +142,33 @@ public final class CenturyCakes {
 	}
 
 	private static String statFor(String texture) {
-		if (texture.isEmpty()) return null;
-		String learned = SkyToolsConfig.get().misc.cakeTextures.get(texture);
-		return learned != null ? learned : knownTextures().get(texture);
+		return texture.isEmpty() ? null : knownTextures().get(texture);
+	}
+
+	/**
+	 * Puts a cake's pieces together: one cake per texture per block column, boxed from its lowest piece's block
+	 * up, two blocks tall. Public for the self-test.
+	 */
+	public static List<Column> columns(List<Part> parts) {
+		Map<String, int[]> found = new LinkedHashMap<>();
+		Map<String, String> textureOf = new HashMap<>();
+		for (Part p : parts) {
+			int x = (int) Math.floor(p.at().x), y = (int) Math.floor(p.at().y), z = (int) Math.floor(p.at().z);
+			String key = p.texture() + "|" + x + "|" + z;
+			int[] c = found.get(key);
+			if (c == null) {
+				found.put(key, new int[]{x, y, z});
+				textureOf.put(key, p.texture());
+			} else {
+				c[1] = Math.min(c[1], y);
+			}
+		}
+		List<Column> out = new ArrayList<>(found.size());
+		for (Map.Entry<String, int[]> e : found.entrySet()) {
+			int[] c = e.getValue();
+			out.add(new Column(textureOf.get(e.getKey()), new AABB(c[0], c[1], c[2], c[0] + 1, c[1] + 2, c[2] + 1)));
+		}
+		return out;
 	}
 
 	/** Finds the cakes around you, once a second. */
@@ -219,11 +178,11 @@ public final class CenturyCakes {
 			cakes = List.of();
 			return;
 		}
-		List<Cake> out = new ArrayList<>();
+		List<Part> parts = new ArrayList<>();
 		AABB area = mc.player.getBoundingBox().inflate(64, 32, 64);
 		for (Entity e : mc.level.getEntities((Entity) null, area, e -> !(e instanceof net.minecraft.world.entity.player.Player))) {
-			String stat = statFor(SkyblockItems.headTexture(shownItem(e)));
-			if (stat != null) add(out, new Cake(AABB.ofSize(centre(e), 0.65, 0.65, 0.65), stat));
+			String tex = SkyblockItems.headTexture(wornHead(e));
+			if (statFor(tex) != null) parts.add(new Part(tex, headCentre(e)));
 		}
 		int cx = mc.player.getBlockX() >> 4, cz = mc.player.getBlockZ() >> 4;
 		for (int dx = -5; dx <= 5; dx++) {
@@ -232,23 +191,18 @@ public final class CenturyCakes {
 				if (chunk == null) continue;
 				for (var be : chunk.getBlockEntities().values()) {
 					if (!(be instanceof SkullBlockEntity skull)) continue;
-					String stat = statFor(SkyblockItems.profileTexture(skull.getOwnerProfile()));
-					if (stat != null) add(out, new Cake(new AABB(be.getBlockPos()).deflate(0.2), stat));
+					String tex = SkyblockItems.profileTexture(skull.getOwnerProfile());
+					if (statFor(tex) != null) parts.add(new Part(tex, Vec3.atCenterOf(be.getBlockPos())));
 				}
 			}
 		}
-		for (Map.Entry<String, String> spot : SkyToolsConfig.get().misc.cakeSpots.entrySet()) {
-			BlockPos p = parse(spot.getKey());
-			if (p == null || p.distToCenterSqr(mc.player.position()) > 96 * 96) continue;
-			add(out, new Cake(AABB.ofSize(Vec3.atCenterOf(p), 0.8, 0.8, 0.8), spot.getValue()));
+		List<Cake> out = new ArrayList<>();
+		for (Column c : columns(parts)) {
+			// Cakes usually stand in a row: alternate label heights so neighbours' labels don't overlap.
+			int row = Math.floorMod((int) c.box().minX + (int) c.box().minZ, 2);
+			out.add(new Cake(c.box(), statFor(c.texture()), row));
 		}
 		cakes = List.copyOf(out);
-	}
-
-	/** Adds a cake unless one is already boxed right there (a cake can be several entities). */
-	private static void add(List<Cake> out, Cake cake) {
-		Vec3 c = cake.box().getCenter();
-		if (out.stream().noneMatch(k -> k.box().getCenter().distanceToSqr(c) < 1.0)) out.add(cake);
 	}
 
 	/** Called every frame from {@link com.sbrat.core.WorldOverlays}. */
@@ -259,9 +213,26 @@ public final class CenturyCakes {
 		for (Cake cake : cakes) {
 			long left = buffs.getOrDefault(cake.stat(), 0L) - now;
 			String name = title(cake.stat());
-			if (left > 0) Waypoints.drawBox(mc, name + " · " + timeLeft(left), cake.box(), ACTIVE, ACTIVE);
-			else Waypoints.drawBox(mc, name, cake.box(), READY, READY);
+			if (left > 0) Waypoints.drawBoxNoDistance(mc, name + " " + timeLeft(left), cake.box(), ACTIVE, ACTIVE, cake.row());
+			else Waypoints.drawBoxNoDistance(mc, name, cake.box(), READY, READY, cake.row());
 		}
+	}
+
+	/** Writes the cake heads near you to the log, for /sbr debug. Returns how many. */
+	public static int dumpParts(Minecraft mc) {
+		if (mc.level == null || mc.player == null) return 0;
+		int n = 0;
+		for (Entity e : mc.level.getEntities((Entity) null, mc.player.getBoundingBox().inflate(8), e -> e != mc.player)) {
+			String tex = SkyblockItems.headTexture(wornHead(e));
+			if (tex.isEmpty()) continue;
+			Vec3 at = headCentre(e);
+			com.sbrat.SkyTools.LOGGER.info("[cake dump] {} pos={} head={} tex={} stat={}", e.getClass().getSimpleName(),
+					String.format(Locale.ROOT, "%.2f,%.2f,%.2f", e.getX(), e.getY(), e.getZ()),
+					String.format(Locale.ROOT, "%.2f,%.2f,%.2f", at.x, at.y, at.z),
+					tex.substring(0, Math.min(12, tex.length())), statFor(tex));
+			n++;
+		}
+		return n;
 	}
 
 	/** "31h", "42m". Public for the self-test. */
@@ -278,19 +249,5 @@ public final class CenturyCakes {
 			b.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
 		}
 		return b.toString();
-	}
-
-	private static String key(BlockPos p) {
-		return p.getX() + "," + p.getY() + "," + p.getZ();
-	}
-
-	private static BlockPos parse(String key) {
-		String[] parts = key.split(",");
-		if (parts.length != 3) return null;
-		try {
-			return new BlockPos(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
-		} catch (NumberFormatException e) {
-			return null;
-		}
 	}
 }
