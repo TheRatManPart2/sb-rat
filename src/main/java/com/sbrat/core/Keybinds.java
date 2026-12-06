@@ -22,6 +22,7 @@ public final class Keybinds {
 	public static KeyMapping chatPeek;
 	public static KeyMapping trapperAccept;
 	public static KeyMapping zoom;
+	public static KeyMapping itemLock;
 
 	private Keybinds() {}
 
@@ -42,6 +43,8 @@ public final class Keybinds {
 				"key.sbrat.trapper", InputConstants.KEY_J, CATEGORY));
 		zoom = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.sbrat.zoom", InputConstants.KEY_V, CATEGORY));
+		itemLock = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.sbrat.itemlock", InputConstants.KEY_L, CATEGORY));
 	}
 
 	/**

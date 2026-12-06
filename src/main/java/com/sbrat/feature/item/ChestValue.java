@@ -12,6 +12,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -32,6 +33,9 @@ public final class ChestValue {
 
 	private static List<Entry> cached = List.of();
 	private static double cachedTotal;
+	/** In a dungeon reward chest: what opening it costs (NaN anywhere else). */
+	private static double cachedCost = Double.NaN;
+	private static final Pattern REWARD_CHEST = Pattern.compile("^(wood|gold|diamond|emerald|obsidian|bedrock) chest$");
 	private static long cachedAt;
 
 	private ChestValue() {}
@@ -58,6 +62,11 @@ public final class ChestValue {
 		Font font = Minecraft.getInstance().font;
 		List<String> lines = new ArrayList<>();
 		lines.add("§6Value: §e" + Numbers.coins(cachedTotal));
+		if (!Double.isNaN(cachedCost)) { // a dungeon reward chest: what it costs to open, and what's left
+			double profit = cachedTotal - cachedCost;
+			lines.add("§7Cost: §f" + Numbers.coins(cachedCost));
+			lines.add((profit >= 0 ? "§aProfit: +" : "§cLoss: -") + Numbers.coins(Math.abs(profit)));
+		}
 		for (int i = 0; i < Math.min(c.chestValueTopItems, cached.size()); i++) {
 			Entry e = cached.get(i);
 			lines.add("§7" + e.name() + " §6" + Numbers.coins(e.value()));
@@ -84,13 +93,31 @@ public final class ChestValue {
 		String title = screen.getTitle().getString().toLowerCase(Locale.ROOT);
 		boolean sack = title.contains("sack");
 		boolean huntingBox = title.contains("hunting box");
+		boolean minion = MINION_TITLE.matcher(title).find();
+		boolean reward = REWARD_CHEST.matcher(title.trim()).matches();
+		cachedCost = Double.NaN;
 		if (huntingBox && !SkyToolsConfig.get().hunting.shardPrices) return;
 		Map<String, Double> byName = new HashMap<>();
 		double total = 0;
 		for (Slot slot : screen.getMenu().slots) {
 			if (slot.container == mc.player.getInventory()) continue;
+			if (minion && !minionStorage(slot.index)) continue; // only what the minion made, not its upgrades or fuel
 			ItemStack stack = slot.getItem();
 			if (stack.isEmpty()) continue;
+			if (reward) { // dungeon reward chest: essence and books are shown as plain lines, the button holds the cost
+				String name = SkyblockItems.name(stack).trim();
+				if (name.equals("Open Reward Chest")) {
+					cachedCost = com.sbrat.feature.solver.DungeonChests.cost(SkyblockItems.lore(stack));
+					continue;
+				}
+				if (name.equals("Close") || name.equals("Go Back") || BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().endsWith("stained_glass_pane")) continue;
+				String id = SkyblockItems.priceId(stack);
+				double v = id.isEmpty() ? com.sbrat.feature.solver.DungeonChests.lineValue(name) : Prices.value(id) * stack.getCount();
+				if (Double.isNaN(v) || v <= 0) continue;
+				total += v;
+				byName.merge(name, v, Double::sum);
+				continue;
+			}
 
 			String priceId = SkyblockItems.priceId(stack);
 			double amount = stack.getCount();
@@ -111,6 +138,10 @@ public final class ChestValue {
 			double each = Prices.value(priceId);
 			if (Double.isNaN(each) || each <= 0) continue;
 			double value = each * amount;
+			// unique gear: add what its applied upgrades are worth (enchants, stars, gems, scrolls…)
+			if (!huntingBox && !sack && !SkyblockItems.uuid(stack).isEmpty() && SkyToolsConfig.get().items.estimatedValue) {
+				value += com.sbrat.data.ItemValue.estimate(SkyblockItems.customData(stack), priceId).extras();
+			}
 			total += value;
 			byName.merge(SkyblockItems.name(stack), value, Double::sum);
 		}
@@ -119,6 +150,15 @@ public final class ChestValue {
 		entries.sort((a, b) -> Double.compare(b.value(), a.value()));
 		cached = entries;
 		cachedTotal = total;
+	}
+
+	/** "Snow Minion XI", "Cobblestone Minion IV"… */
+	private static final Pattern MINION_TITLE = Pattern.compile("minion [ivx]+$");
+
+	/** A minion's storage: the 5-wide block on the right of its menu (skin, fuel and upgrades are on the left). Public for the self-test. */
+	public static boolean minionStorage(int slot) {
+		int row = slot / 9, col = slot % 9;
+		return row >= 1 && row <= 4 && col >= 3 && col <= 7;
 	}
 
 	private static double storedAmount(ItemStack stack) {

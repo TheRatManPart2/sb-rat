@@ -37,18 +37,20 @@ public final class MarketCommands {
 	private static List<String> bazaarNames = List.of();
 	private static List<String> auctionNames = List.of();
 	private static int builtFromBazaar = -1, builtFromItems = -1;
+	/** SB-Rat's own argument nodes for /bz and /ahs, re-attached if the server's command tree loses them. */
+	private static final Map<String, CommandNode<FabricClientCommandSource>> OURS = new java.util.HashMap<>();
 
 	private MarketCommands() {}
 
 	public static void register(CommandDispatcher<FabricClientCommandSource> d) {
-		d.register(literal("bz")
-				.executes(c -> forward("bz"))
-				.then(argument(ARG, StringArgumentType.greedyString()).suggests(suggest(true))
-						.executes(c -> forward("bz " + StringArgumentType.getString(c, ARG)))));
-		d.register(literal("ahs")
-				.executes(c -> forward("ahs"))
-				.then(argument(ARG, StringArgumentType.greedyString()).suggests(suggest(false))
-						.executes(c -> forward("ahs " + StringArgumentType.getString(c, ARG)))));
+		var bz = argument(ARG, StringArgumentType.greedyString()).suggests(suggest(true))
+				.executes(c -> forward("bz " + StringArgumentType.getString(c, ARG))).build();
+		var ahs = argument(ARG, StringArgumentType.greedyString()).suggests(suggest(false))
+				.executes(c -> forward("ahs " + StringArgumentType.getString(c, ARG))).build();
+		OURS.put("bz", bz);
+		OURS.put("ahs", ahs);
+		d.register(literal("bz").executes(c -> forward("bz")).then(bz));
+		d.register(literal("ahs").executes(c -> forward("ahs")).then(ahs));
 	}
 
 	/**
@@ -62,8 +64,31 @@ public final class MarketCommands {
 		CommandNode<?> root = mc.getConnection().getCommands().getRoot();
 		for (String name : new String[]{"bz", "ahs"}) {
 			CommandNode<?> node = root.getChild(name);
-			if (node != null && node.getChildren().size() > 1) keepOnly(node, ARG);
+			if (node == null) continue;
+			// Hypixel's /bz may be a redirect to /bazaar, whose Tab list is player names: Tab would follow it
+			if (node.getRedirect() != null) clearRedirect(node);
+			if (node.getChild(ARG) == null && OURS.containsKey(name)) addChild(node, OURS.get(name));
+			if (node.getChildren().size() > 1) keepOnly(node, ARG);
 		}
+	}
+
+	/** Makes a command node stop redirecting elsewhere (so Tab uses its own arguments). Public for the self-test. */
+	public static void clearRedirect(CommandNode<?> node) {
+		try {
+			Field f = CommandNode.class.getDeclaredField("redirect");
+			f.setAccessible(true);
+			f.set(node, null);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			if (!warned) {
+				warned = true;
+				SkyTools.LOGGER.warn("Could not tidy /bz and /ahs suggestions: {}", e.toString());
+			}
+		}
+	}
+
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static void addChild(CommandNode node, CommandNode child) {
+		node.addChild(child);
 	}
 
 	/** Removes every child of {@code node} except the one called {@code keep} (if it's there). Public for the self-test. */

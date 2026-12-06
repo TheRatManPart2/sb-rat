@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
-/** Fishing hotspots: each one nearby gets a ring on the water and its buff ("+15☯ Sea Creature Chance"). */
+/** Fishing hotspots: each one nearby gets a glowing circle on the water and its buff ("+15☯ Sea Creature Chance"). */
 public final class Hotspots {
 	public enum Type {
 		SEA_CREATURE("Sea Creature Chance", 0x00AAAA, "\\+\\d+. Sea Creature Chance"),
@@ -80,7 +80,10 @@ public final class Hotspots {
 	public static void render(Minecraft mc) {
 		if (nearby.isEmpty() || mc.player == null) return;
 		for (Hotspot h : nearby) {
-			Waypoints.outline(new AABB(h.pos().x - 3, h.pos().y - 0.05, h.pos().z - 3, h.pos().x + 3, h.pos().y + 0.05, h.pos().z + 3), h.type().color, true);
+			// one thin ring on the water with a soft glow inside it
+			int c = h.type().color & 0xFFFFFF;
+			net.minecraft.gizmos.Gizmos.circle(h.pos().add(0, 0.05, 0), 3.0f,
+					net.minecraft.gizmos.GizmoStyle.strokeAndFill(0xFF000000 | c, 1.5f, 0x33000000 | c)).setAlwaysOnTop();
 			Waypoints.text(mc, h.text(), h.pos().add(0, 1.2, 0), h.type().color);
 		}
 	}

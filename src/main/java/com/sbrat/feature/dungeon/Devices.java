@@ -56,6 +56,7 @@ public final class Devices {
 			} else if (plain.equals("[BOSS] The Watcher: You have proven yourself. You may pass.")) {
 				Notify.title(Component.literal("Blood done!").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD), null, 40);
 				Notify.ping();
+				DungeonScore.tellParty(net.minecraft.client.Minecraft.getInstance(), SkyToolsConfig.get().dungeons.bloodPartyMessage, "Blood done");
 			}
 		});
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {

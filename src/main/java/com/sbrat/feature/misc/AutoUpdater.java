@@ -252,7 +252,10 @@ public final class AutoUpdater {
 	private static CompletableFuture<Boolean> attested(String sha256) {
 		URI uri = URI.create("https://api.github.com/repos/" + REPO + "/attestations/sha256:" + sha256);
 		return Http.get(uri).thenApply(body -> attestedBy(JsonParser.parseString(body).getAsJsonObject(), sha256))
-				.exceptionally(e -> false);
+				.exceptionally(e -> {
+					SkyTools.LOGGER.warn("Auto-update: could not check the build attestation: {}", e.toString());
+					return false;
+				});
 	}
 
 	/** The release workflow: the only one allowed to have built an auto-installed jar. */

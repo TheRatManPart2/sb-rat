@@ -26,6 +26,7 @@ public final class WorldOverlays {
 			run("placement preview", () -> com.sbrat.feature.item.PlacementPreview.render(mc));
 			run("teleport preview", () -> com.sbrat.feature.item.TeleportPreview.render(mc));
 			run("jerry's workshop", () -> com.sbrat.feature.winter.JerryWorkshop.render(mc));
+			run("century cakes", () -> com.sbrat.feature.misc.CenturyCakes.render(mc));
 			run("fairy souls", () -> com.sbrat.feature.misc.FairySouls.render(mc));
 			run("dungeon puzzles", () -> com.sbrat.feature.dungeon.Puzzles.render(mc));
 			run("room puzzles", () -> com.sbrat.feature.dungeon.RoomPuzzles.render(mc));

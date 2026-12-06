@@ -53,7 +53,7 @@ public final class Prices {
 	 */
 	public static double value(String id) {
 		Bazaar bz = bazaar.get(id);
-		if (bz != null && bz.instaSell() > 0) return bz.instaSell();
+		if (bz != null && bz.instaSell() > 0) return Math.max(bz.instaSell(), npc(id)); // an NPC always pays at least its price
 		double bin = lowestBin(id);
 		if (!Double.isNaN(bin)) return bin;
 		double npc = npc(id);

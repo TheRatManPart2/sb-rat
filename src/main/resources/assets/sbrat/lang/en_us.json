@@ -7,5 +7,6 @@
   "key.sbrat.party": "Party Panel",
   "key.sbrat.chatpeek": "Peek at chat (hold)",
   "key.sbrat.trapper": "Accept trapper quest",
-  "key.sbrat.zoom": "Zoom (hold, scroll to adjust)"
+  "key.sbrat.zoom": "Zoom (hold, scroll to adjust)",
+  "key.sbrat.itemlock": "Lock / unlock hovered item"
 }

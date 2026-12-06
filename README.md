@@ -84,10 +84,12 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
   one to change, add or reorder them.
 - **Placement preview** for the Builder's Wand, Builder's Ruler and Infinidirt Wand on your island and Garden.
 - **Anvil helper:** items in your inventory that combine with the one in the anvil light up.
+- **Item lock (L):** a locked item can't be dropped, sold, salvaged, auctioned, put on the bazaar or traded.
 
 **Waypoints & maps**
 - Chat coordinates become a list you manage (`/sbr waypoints`): pick which chats count, keywords, hide / keep /
-  delete; plus your own saved waypoints. Labels stay readable at any distance.
+  delete; plus your own saved waypoints. Labels stay readable at any distance, and an optional beacon beam
+  (its own color for chat and for your waypoints) shows them from far away.
 - **Fairy soul finder** for the island you're on (off by default; Settings › Islands).
 
 **Mining**
@@ -114,7 +116,9 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
   them. Each one goes away once you've found it.
 - Hypixel's **dungeon map** always on your HUD, **starred mob** outlines, and **door highlights** (wither = black,
   blood = red, green when you have the key, gone once opened).
-- Blood room alerts, a **Livid finder** (F5/M5) and a live **score estimate** with S / S+ alerts.
+- Blood room alerts, a **Livid finder** (F5/M5) and a live **score estimate** with S / S+ alerts (and, if you
+  want, "270 score" / "Blood done" in party chat).
+- A **dungeon spam** filter (rare mob drops, Mort, buff pickups, ability lines) and no rare drop titles mid-run.
 - **F7 / M7 role helper:** what your class does now and next with the standard (ADG) roles, with a phase timer.
 
 **Slayer, fishing, farming, foraging**
@@ -145,11 +149,13 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 - Burrow waypoints, a **next-burrow guess** from your spade's echo and the dust trail, tracker and Inquisitor alert.
 
 **Jerry's Workshop**
-- Reindrake / Yeti / Nutcracker popup, frozen treasure helper for the Glacial Cave, gift finder.
+- Reindrake / Yeti / Nutcracker popup, frozen treasure helper for the Glacial Cave, and a finder for the 20
+  hidden White Gifts (#/20).
 
 **Also**
 - **Zoom** on V (scroll to adjust), auto tip (every 15 minutes, lined up with booster waves), fire sale and event reminders, a SkyBlock calendar,
   a profile viewer (`/pv`), scam warnings, and **Catharsis built in** so SkyBlock texture packs just work.
+- **Century Cakes** on your island: green when you can eat one for its buff, red with the time left while it's on.
 
 ## Commands
 

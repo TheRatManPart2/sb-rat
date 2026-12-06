@@ -15,6 +15,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Hud.class)
 public abstract class HudSidebarMixin {
+	/** With SB-Rat's scoreboard off, "Hide www.hypixel.net" still drops that line from the normal sidebar. */
+	@com.llamalad7.mixinextras.injector.ModifyExpressionValue(method = "displayScoreboardSidebar", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/scores/Scoreboard;listPlayerScores(Lnet/minecraft/world/scores/Objective;)Ljava/util/Collection;"))
+	private java.util.Collection<net.minecraft.world.scores.PlayerScoreEntry> sbrat$noFooter(
+			java.util.Collection<net.minecraft.world.scores.PlayerScoreEntry> entries, GuiGraphicsExtractor graphics, Objective objective) {
+		try {
+			return ScoreboardHud.withoutFooter(objective.getScoreboard(), entries);
+		} catch (Throwable ignored) {
+			return entries;
+		}
+	}
+
 	@Inject(method = "displayScoreboardSidebar", at = @At("HEAD"), cancellable = true)
 	private void sbrat$hideVanillaSidebar(GuiGraphicsExtractor graphics, Objective objective, CallbackInfo ci) {
 		try {

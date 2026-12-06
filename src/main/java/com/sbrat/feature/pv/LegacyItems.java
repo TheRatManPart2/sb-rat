@@ -178,7 +178,16 @@ public final class LegacyItems {
 		legacy.put("tag", tag);
 		try {
 			ItemStack s = toStack(legacy);
-			return s.isEmpty() ? new ItemStack(Items.PAPER) : s;
+			if (s.isEmpty()) s = new ItemStack(Items.PAPER);
+			// heads and other look-alikes would otherwise be called "Head": give the icon the item's real name
+			String name = com.sbrat.data.ItemRepo.displayName(id);
+			if (!name.isEmpty() && !name.equals(id)) {
+				var info = com.sbrat.data.ItemRepo.get(id);
+				int color = com.sbrat.util.SkyblockItems.rarityColor(info == null ? "COMMON" : info.tier());
+				s.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+						Component.literal(name).withStyle(st -> st.withItalic(false).withColor(color)));
+			}
+			return s;
 		} catch (RuntimeException e) {
 			return new ItemStack(Items.PAPER); // e.g. before a world has loaded
 		}

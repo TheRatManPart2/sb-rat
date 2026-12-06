@@ -2,7 +2,51 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## Unreleased
+## 0.18.0
+
+### New
+- **Item lock:** hover an item in any inventory and press **L**. A locked item can't be dropped or thrown out of a
+  menu, and you can't click it into sell, salvage, auction, bazaar, shop, trade or museum menus (NPC shops too).
+  A small padlock marks it. Press L again to unlock (Settings › Items).
+- **Century Cakes:** on a private island, a green box around each Century Cake you can eat for its buff, and a red
+  box with the time left while its 48-hour buff is still running (Settings › Misc › Buffs).
+- **Waypoint beacon beams:** an optional beam over your own waypoints and another over chat waypoints, each with its
+  own color (Settings › Misc › Waypoints).
+- **More calendar events:** Dark Auction, Jacob's Farming Contest, Cult of the Fallen Star, Spooky Festival, Season
+  of Jerry and the Mayor election now show in the calendar.
+- **Dungeon reward chests:** the chest value box now also works in the end-of-run chests: what the contents are
+  worth, what the chest costs to open and your profit or loss.
+- **Dungeon chat:** a "Dungeon spam" filter (Settings › Chat › Spam filter) hides mob rare drops, Mort, buff
+  pickups, "has obtained Superboom TNT", class ability and milestone lines, essence finds and searched chests, only
+  while you're in a dungeon. Rare drop titles no longer pop up in dungeons (turn "Rare drop title in dungeons" back
+  on in Settings › Chat).
+- **Score and blood in party chat:** optionally say "270 score", "300 score" and "Blood done" in party chat when
+  you're in a party (off by default, Settings › Dungeons › Alerts).
+
+### Changed
+- **Loadouts** is now the default inventory tab instead of Wardrobe (unless you had changed that tab).
+- **Fishing hotspots** are a flat, glowing filled circle on the water.
+- **Minion value** only counts the items the minion has made, not its upgrades, fuel or skin.
+- **More accurate item values:** applied upgrades (enchantments, recombobulator, potato books, Art of War,
+  Farming for Dummies, Jalapeño Book, Wood Singularity, Mana Disintegrators, Tuned Transmissions, dyes, power
+  scrolls) count at roughly what they add when you sell, and nothing is valued below its NPC sell price. Unique
+  gear in chests now includes its upgrades.
+- **White Gift finder** only shows the 20 hidden White Gifts, with how many you've found (#/20), and hides each one
+  once you've opened it.
+- The blocky rat-head logo is back.
+
+### Fixed
+- **Dungeon features didn't work** (in solo runs too): Hypixel's new scoreboard icons hid where you were. Dungeons
+  are now also recognised from /locraw and the "entered The Catacombs" message, which brings back the door
+  highlights, mini-map, score, blood alerts, puzzle helpers and secret waypoints. The same fix covers the Carnival,
+  Metal Detector, Titanium highlight and Crystal Hollows map.
+- **Minecraft 26.3 crashed** with SB-Rat 0.17.0: a container-click hook matched a method 26.3 added. The build now
+  checks for this.
+- **/bz and /ahs autofill** suggested player names instead of items.
+- **Recipe browser** showed "Head" instead of the item's name.
+- **Hide www.hypixel.net** now also works on Hypixel's own sidebar, not just SB-Rat's.
+- **Teleport preview** no longer flickers when you walk up a slab or stairs.
+- **Dungeon mini-map** finds the map even if you moved it out of the last hotbar slot.
 
 ### Security
 - **Your Hypixel API key can't leak through a redirect:** requests that carry it no longer follow redirects
@@ -19,9 +63,6 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   replies, and sends strict security headers. Its tooling dependencies are patched.
 - GitHub: CodeQL code scanning, dependency review on pull requests, Gradle wrapper validation, and
   Dependabot for Gradle and npm. Workflows no longer keep git credentials around.
-
-### Changed
-- The blocky rat-head logo is back.
 
 ## 0.17.0
 

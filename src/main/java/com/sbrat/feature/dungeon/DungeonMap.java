@@ -48,11 +48,14 @@ public final class DungeonMap extends HudWidget {
 		return new int[]{screenW - width - 2, 2};
 	}
 
-	/** The map item Hypixel puts in the last hotbar slot during a dungeon, or EMPTY. */
+	/** The map item Hypixel puts in the last hotbar slot during a dungeon (or wherever you moved it), or EMPTY. */
 	static ItemStack mapStack(Minecraft mc) {
 		if (mc.player == null) return ItemStack.EMPTY;
-		ItemStack s = mc.player.getInventory().getItem(8);
-		return s.has(DataComponents.MAP_ID) ? s : ItemStack.EMPTY;
+		for (int slot = 8; slot >= 0; slot--) {
+			ItemStack s = mc.player.getInventory().getItem(slot);
+			if (s.has(DataComponents.MAP_ID)) return s;
+		}
+		return ItemStack.EMPTY;
 	}
 
 	@Override

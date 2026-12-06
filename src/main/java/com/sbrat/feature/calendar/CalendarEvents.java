@@ -36,7 +36,12 @@ public final class CalendarEvents {
 			new Fixed("New Year Celebration", 11, 29),
 			new Fixed("Traveling Zoo", 3, 1),
 			new Fixed("Traveling Zoo", 9, 1),
-			new Fixed("Hoppity's Hunt", 0, 1));
+			new Fixed("Hoppity's Hunt", 0, 1),
+			new Fixed("Spooky Festival", 8, 29),
+			new Fixed("Season of Jerry", 11, 24),
+			new Fixed("Mayor election", 2, 27));
+	/** Hourly events (real time): these show in the calendar but don't send reminders (they'd come every hour). */
+	public static final java.util.Set<String> HOURLY = java.util.Set.of("Dark Auction", "Jacob's Farming Contest");
 
 	private static final Pattern DURATION = Pattern.compile("(?:(\\d+)\\s*d)?\\s*(?:(\\d+)\\s*h)?\\s*(?:(\\d+)\\s*m)?");
 
@@ -102,6 +107,9 @@ public final class CalendarEvents {
 			if (t <= now) t = SkyblockTime.realMillisOf(year + 1, f.month(), f.day());
 			all.merge(f.name(), t, Math::min);
 		}
+		all.merge("Dark Auction", nextAtMinute(now, 55), Math::min);
+		all.merge("Jacob's Farming Contest", nextAtMinute(now, 15), Math::min);
+		all.merge("Cult of the Fallen Star", nextStarCult(now), Math::min);
 		for (Map.Entry<String, Long> e : fromMenu.entrySet()) {
 			if (e.getValue() > now) all.put(e.getKey(), e.getValue());
 		}
@@ -109,6 +117,27 @@ public final class CalendarEvents {
 		all.forEach((n, t) -> out.add(new Upcoming(n, t)));
 		out.sort((a, b) -> Long.compare(a.atRealMs(), b.atRealMs()));
 		return out.size() > limit ? out.subList(0, limit) : out;
+	}
+
+	/** The next real time the clock shows this minute past the hour (Dark Auction :55, Jacob's :15). Public for the self-test. */
+	public static long nextAtMinute(long now, int minute) {
+		java.time.ZonedDateTime t = java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneOffset.UTC)
+				.withMinute(minute).withSecond(0).withNano(0);
+		if (!t.toInstant().isAfter(java.time.Instant.ofEpochMilli(now))) t = t.plusHours(1);
+		return t.toInstant().toEpochMilli();
+	}
+
+	/** The Cult of the Fallen Star meets on the 7th, 14th, 21st and 28th of every SkyBlock month. Public for the self-test. */
+	public static long nextStarCult(long now) {
+		SkyblockTime.Date d = SkyblockTime.at(now);
+		for (int m = 0; m < 2; m++) {
+			int month = (d.month() + m) % 12, year = d.year() + (d.month() + m) / 12;
+			for (int day : new int[]{7, 14, 21, 28}) {
+				long t = SkyblockTime.realMillisOf(year, month, day);
+				if (t > now) return t;
+			}
+		}
+		return now + SkyblockTime.MONTH_MS;
 	}
 
 	public static boolean hasMenuData() {
@@ -121,7 +150,7 @@ public final class CalendarEvents {
 		long window = 5 * 60_000L;
 		for (Upcoming u : upcoming(12)) {
 			long in = u.atRealMs() - now;
-			if (in <= 0 || in > window) continue;
+			if (in <= 0 || in > window || HOURLY.contains(u.name())) continue;
 			if (reminded.add(u.name() + "@" + (u.atRealMs() / 60_000L))) {
 				Notify.chat(Component.literal(u.name()).withStyle(ChatFormatting.AQUA)
 						.append(Component.literal(" starts in " + SkyblockTime.durationShort(in)).withStyle(ChatFormatting.YELLOW)));

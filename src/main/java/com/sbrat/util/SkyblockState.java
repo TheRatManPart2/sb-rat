@@ -29,6 +29,11 @@ public final class SkyblockState {
 	private static final Pattern CLOSING = Pattern.compile("^Server closing: (\\d+:\\d+)");
 	private static final Pattern DUNGEON_FLOOR = Pattern.compile("The Catacombs \\(([FM]\\d|E)\\)");
 
+	/** "Steve entered The Catacombs, Floor V!" / "... entered MM The Catacombs, Floor II!" / "... Entrance!" */
+	public static final Pattern ENTERED = Pattern.compile("entered (MM )?The Catacombs, (?:Floor ([IVX]+)|(Entrance))!");
+	/** The floor from the "entered The Catacombs" chat line, for when the scoreboard doesn't show it. */
+	private static volatile String chatFloor = "";
+
 	private static boolean onHypixel;
 	private static boolean inSkyblock;
 	private static String area = "";
@@ -52,8 +57,31 @@ public final class SkyblockState {
 	public static String area() { return area; }
 	public static String serverId() { return serverId; }
 	/** "F7", "M3", "E" while in a dungeon, otherwise empty. */
-	public static String dungeonFloor() { return dungeonFloor; }
-	public static boolean inDungeon() { return !dungeonFloor.isEmpty(); }
+	/** "F1".."F7", "M1".."M7", "E", or "" outside dungeons (or before the floor is known). */
+	public static String dungeonFloor() {
+		if (!dungeonFloor.isEmpty()) return dungeonFloor;
+		return Locraw.mode().equals("dungeon") ? chatFloor : "";
+	}
+
+	/** In a dungeon run: the scoreboard shows the floor, or Hypixel's /locraw says "dungeon". */
+	public static boolean inDungeon() {
+		return !dungeonFloor.isEmpty() || inSkyblock && Locraw.mode().equals("dungeon");
+	}
+
+	/** Reads the floor from the "entered The Catacombs" chat line. Public for the self-test. */
+	public static String floorFromChat(String plain) {
+		Matcher m = ENTERED.matcher(plain);
+		if (!m.find()) return "";
+		if (m.group(3) != null) return "E";
+		return (m.group(1) != null ? "M" : "F") + Numbers.roman(m.group(2));
+	}
+
+	public static void init() {
+		com.sbrat.core.ChatBus.onChat((message, plain) -> {
+			String f = floorFromChat(plain);
+			if (!f.isEmpty()) chatFloor = f;
+		});
+	}
 	/** "01:30" when the scoreboard says the server is closing, otherwise empty. */
 	public static String closingIn() { return closingIn; }
 	/** The sidebar's "⏣ ..." line: the exact spot you're in ("Jungle Temple", "Lava Springs"). Empty if none. */
@@ -81,6 +109,11 @@ public final class SkyblockState {
 		onHypixel = true;
 		inSkyblock = true;
 		area = testArea;
+	}
+
+	/** Only used by the self-test: pretend to be in a dungeon on this floor ("" = not in one). */
+	public static void dungeonForSelfTest(String floor) {
+		dungeonFloor = floor;
 	}
 
 	public static void tick(Minecraft mc) {
@@ -121,6 +154,7 @@ public final class SkyblockState {
 
 	private static void clearSkyblock() {
 		inSkyblock = false;
+		chatFloor = "";
 		area = "";
 		serverId = "";
 		dungeonFloor = "";
@@ -191,7 +225,7 @@ public final class SkyblockState {
 		location = "";
 		for (String line : sidebar) {
 			Matcher m;
-			if (location.isEmpty() && (line.startsWith("⏣") || line.startsWith("ф"))) location = line.substring(1).trim();
+			if (location.isEmpty() && isLocationLine(line)) location = line.substring(Character.charCount(line.codePointAt(0))).trim();
 			if ((m = PURSE.matcher(line)).find()) purse = Numbers.parse(m.group(1));
 			else if ((m = BITS.matcher(line)).find()) bits = Numbers.parse(m.group(1));
 			else if ((m = CLOSING.matcher(line)).find()) closingIn = m.group(1);
@@ -206,8 +240,20 @@ public final class SkyblockState {
 			if (line.startsWith("Dungeon: ")) return line.substring(9).trim();
 		}
 		for (String line : sidebar) {
-			if (line.startsWith("⏣") || line.startsWith("ф")) return line.substring(1).trim();
+			if (isLocationLine(line)) return line.substring(Character.charCount(line.codePointAt(0))).trim();
 		}
 		return "";
+	}
+
+	/**
+	 * The sidebar's location line starts with an icon: "⏣" or "ф" (Rift), or on newer Hypixel scoreboards
+	 * a private-use symbol drawn by Hypixel's resource pack. Public for the self-test.
+	 */
+	public static boolean isLocationLine(String line) {
+		if (line.isEmpty()) return false;
+		int cp = line.codePointAt(0);
+		boolean icon = cp == '⏣' || cp == 'ф' || cp >= 0xE000 && cp <= 0xF8FF;
+		int next = Character.charCount(cp);
+		return icon && line.length() > next + 1 && Character.isWhitespace(line.charAt(next));
 	}
 }

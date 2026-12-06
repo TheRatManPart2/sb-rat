@@ -57,6 +57,16 @@ public final class SkyblockItems {
 		return "";
 	}
 
+	/** The skin hash of a player-head profile (a placed head), or "". */
+	public static String profileTexture(net.minecraft.world.item.component.ResolvableProfile p) {
+		if (p == null) return "";
+		for (com.mojang.authlib.properties.Property prop : p.partialProfile().properties().get("textures")) {
+			String hash = textureHash(prop.value());
+			if (!hash.isEmpty()) return hash;
+		}
+		return "";
+	}
+
 	/** The skin hash inside a base64 "textures" value, or "". Public for the self-test. */
 	public static String textureHash(String base64) {
 		try {

@@ -1577,9 +1577,10 @@ public final class SelfTest {
 					"RECOMBOBULATOR_3000", 6e6, "HOT_POTATO_BOOK", 80e3, "FUMING_POTATO_BOOK", 1e6, "FINE_JASPER_GEM", 100e3,
 					"PERFECT_SAPPHIRE_GEM", 5e6, "FIRST_MASTER_STAR", 10e6, "SECOND_MASTER_STAR", 20e6, "IMPLOSION_SCROLL", 300e6);
 			var est = com.sbrat.data.ItemValue.estimate(d, "HYPERION", id -> p.getOrDefault(id, 0.0), 700e6);
-			// 12M enchants + 6M recomb + 5.8M potato books + 30M master stars + 5.1M gems + 300M scroll = 358.9M
-			check("estimated item value adds up upgrades", Math.abs(est.extras() - 358.9e6) < 1
-					&& Math.abs(est.total() - 1058.9e6) < 1 && est.parts().size() == 6, "extras " + est.extras() + " parts " + est.parts());
+			// applied worth: 12M enchants x0.85 + 6M recomb x0.8 + (0.8M hot + 5M fuming x0.6) books + 30M stars + 5.1M gems + 300M scroll
+			// = 10.2 + 4.8 + 3.8 + 30 + 5.1 + 300 = 353.9M
+			check("estimated item value adds up upgrades", Math.abs(est.extras() - 353.9e6) < 1
+					&& Math.abs(est.total() - 1053.9e6) < 1 && est.parts().size() == 6, "extras " + est.extras() + " parts " + est.parts());
 		}
 	}
 
@@ -1593,6 +1594,21 @@ public final class SelfTest {
 		check("filter: blocks in the way hidden", () -> chat("§cThere are blocks in the way!") == null);
 		check("filter: ability damage hidden", () -> chat("§7Your Implosion hit §c3 §7enemies for §c1,234,567 §7damage.") == null);
 		check("filter: player chat kept", () -> chat("[287] [MVP+] Steve: hello") != null);
+		check("dungeon spam hidden only in dungeons", () -> {
+			boolean was = c.chat.hideDungeonSpam;
+			c.chat.hideDungeonSpam = true;
+			boolean outside = chat("RARE DROP! Ancient Rose (+120% ✯ Magic Find)") != null;
+			SkyblockState.dungeonForSelfTest("F7");
+			boolean inside = chat("RARE DROP! Ancient Rose (+120% ✯ Magic Find)") == null
+					&& chat("[NPC] Mort: Here, I found this map when I first entered the dungeon.") == null
+					&& chat("Your Archer stats are doubled because you are the only player using this class!") == null
+					&& chat("Bob has obtained Superboom TNT!") == null
+					&& chat("Bob has obtained Wither Key!") != null
+					&& chat("[287] Bob: RARE DROP! lol") != null;
+			SkyblockState.dungeonForSelfTest("");
+			c.chat.hideDungeonSpam = was;
+			return outside && inside;
+		});
 		check("party list read with online dots", () -> {
 			com.sbrat.feature.party.Party.resetForTest();
 			chat("§9§m-----------------------------------------------------");
@@ -1737,10 +1753,10 @@ public final class SelfTest {
 		c.hud.hideActionBarStats = oldHide;
 	}
 
-	/** Live check against the real published v0.2.0 release: every updater check must pass, and a tampered digest must fail. */
+	/** Live check against the real published v0.17.0 release (the first built after the repository moved to TheRatManPart2): every updater check must pass, and a tampered digest must fail. */
 	private static void updaterNetworkTests() {
 		try {
-			String body = Http.get(java.net.URI.create("https://api.github.com/repos/TheRatManPart2/sb-rat/releases/tags/v0.2.0"))
+			String body = Http.get(java.net.URI.create("https://api.github.com/repos/TheRatManPart2/sb-rat/releases/tags/v0.17.0"))
 					.get(30, java.util.concurrent.TimeUnit.SECONDS);
 			var release = com.google.gson.JsonParser.parseString(body).getAsJsonObject();
 			var plan = com.sbrat.feature.misc.AutoUpdater.plan(release, "0.0.0", System.currentTimeMillis(), true);
@@ -2411,6 +2427,62 @@ public final class SelfTest {
 			};
 			var placed = com.sbrat.feature.item.PlacementPreview.wand(level, new net.minecraft.core.BlockPos(0, 64, 0), net.minecraft.core.Direction.UP);
 			return placed.size() == 8 && placed.stream().allMatch(b -> b.getY() == 65) && !placed.contains(new net.minecraft.core.BlockPos(2, 65, 2));
+		});
+		check("dungeon floor from chat and new location icons", () ->
+				"F7".equals(SkyblockState.floorFromChat("Bob entered The Catacombs, Floor VII!"))
+						&& "M3".equals(SkyblockState.floorFromChat("[MVP+] Bob entered MM The Catacombs, Floor III!"))
+						&& "E".equals(SkyblockState.floorFromChat("Bob entered The Catacombs, Entrance!"))
+						&& "".equals(SkyblockState.floorFromChat("Bob joined the lobby!"))
+						&& SkyblockState.isLocationLine("⏣ Hub") && SkyblockState.isLocationLine("ф Wyld Woods")
+						&& SkyblockState.isLocationLine("\ue007 The Catacombs (F7)")
+						&& !SkyblockState.isLocationLine("Purse: 1,234") && !SkyblockState.isLocationLine("⏣"));
+		check("white gift count", () -> com.sbrat.feature.winter.JerryWorkshop.giftsFound("You found a White Gift! (5/20)") == 5
+				&& com.sbrat.feature.winter.JerryWorkshop.giftsFound("Purse (5/20)") == -1);
+		check("item lock menus", () -> {
+			return com.sbrat.feature.item.ItemLock.dangerousTitle("Salvage Items")
+					&& com.sbrat.feature.item.ItemLock.dangerousTitle("Create BIN Auction")
+					&& com.sbrat.feature.item.ItemLock.dangerousTitle("Trades")
+					&& com.sbrat.feature.item.ItemLock.dangerousTitle("Bazaar ➜ Farming")
+					&& !com.sbrat.feature.item.ItemLock.dangerousTitle("Wardrobe (1/2)")
+					&& !com.sbrat.feature.item.ItemLock.dangerousTitle("Large Chest")
+					&& com.sbrat.feature.item.ItemLock.key(net.minecraft.world.item.ItemStack.EMPTY).isEmpty();
+		});
+		check("recurring calendar events", () -> {
+			long now = java.time.Instant.parse("2026-12-05T10:20:00Z").toEpochMilli();
+			long da = com.sbrat.feature.calendar.CalendarEvents.nextAtMinute(now, 55);
+			long jacob = com.sbrat.feature.calendar.CalendarEvents.nextAtMinute(now, 15);
+			long cult = com.sbrat.feature.calendar.CalendarEvents.nextStarCult(now);
+			int cultDay = com.sbrat.feature.calendar.SkyblockTime.at(cult + 1000).day();
+			return da == java.time.Instant.parse("2026-12-05T10:55:00Z").toEpochMilli()
+					&& jacob == java.time.Instant.parse("2026-12-05T11:15:00Z").toEpochMilli()
+					&& cult > now && cult - now <= 10 * com.sbrat.feature.calendar.SkyblockTime.DAY_MS
+					&& cultDay % 7 == 0;
+		});
+		check("minion value counts only its storage", () -> com.sbrat.feature.item.ChestValue.minionStorage(21)
+				&& com.sbrat.feature.item.ChestValue.minionStorage(43) && !com.sbrat.feature.item.ChestValue.minionStorage(19)
+				&& !com.sbrat.feature.item.ChestValue.minionStorage(4) && !com.sbrat.feature.item.ChestValue.minionStorage(48));
+		check("/bz suggestions use item names", () -> {
+			var dispatcher = new com.mojang.brigadier.CommandDispatcher<Object>();
+			var target = dispatcher.register(com.mojang.brigadier.builder.LiteralArgumentBuilder.<Object>literal("bazaar"));
+			var bz = dispatcher.register(com.mojang.brigadier.builder.LiteralArgumentBuilder.<Object>literal("bz").redirect(target));
+			boolean before = bz.getRedirect() != null;
+			com.sbrat.feature.misc.MarketCommands.clearRedirect(bz);
+			return before && bz.getRedirect() == null;
+		});
+		check("Loadouts is the default tab", () -> com.sbrat.feature.item.QuickNav.DEFAULTS.stream().anyMatch(t -> t.startsWith("Loadouts |"))
+				&& com.sbrat.feature.item.QuickNav.DEFAULTS.stream().noneMatch(t -> t.startsWith("Wardrobe |")));
+		check("century cakes", () -> {
+			var m = com.sbrat.feature.misc.CenturyCakes.EATEN.matcher("Yum! You gain +3❈ Defense for 48 hours!");
+			var big = com.sbrat.feature.misc.CenturyCakes.EATEN.matcher("Big Yum! You refresh +5 ✎ Intelligence for 48 hours!");
+			return m.find() && com.sbrat.feature.misc.CenturyCakes.statKey(m.group(1)).equals("defense") && m.group(2).equals("48")
+					&& big.find() && com.sbrat.feature.misc.CenturyCakes.statKey(big.group(1)).equals("intelligence")
+					&& "Defense".equals(com.sbrat.feature.misc.CenturyCakes.statForName("Pet Rock Century Cake"))
+					&& "Magic Find".equals(com.sbrat.feature.misc.CenturyCakes.statForName("Century Cake of the Next Dungeon Floor"))
+					&& "Rift Time".equals(com.sbrat.feature.misc.CenturyCakes.statForName("ekaC yrutneC tfiR"))
+					&& "Tracking".equals(com.sbrat.feature.misc.CenturyCakes.statForName("Hephaestus' Century Cake"))
+					&& com.sbrat.feature.misc.CenturyCakes.statForName("Potato Talisman") == null
+					&& com.sbrat.feature.misc.CenturyCakes.timeLeft(31 * 3_600_000L + 5).equals("31h")
+					&& com.sbrat.feature.misc.CenturyCakes.timeLeft(42 * 60_000L).equals("42m");
 		});
 	}
 }

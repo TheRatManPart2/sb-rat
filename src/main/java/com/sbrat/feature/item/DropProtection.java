@@ -28,6 +28,10 @@ public final class DropProtection {
 	/** Whether dropping this stack should be stopped right now (and says so). Called from the drop mixins. */
 	public static boolean blocks(ItemStack stack) {
 		SkyToolsConfig.Misc c = SkyToolsConfig.get().misc;
+		if (SkyToolsConfig.get().items.itemLock && SkyblockState.inSkyblock() && ItemLock.isLocked(stack)) {
+			ItemLock.warn(stack, "dropped"); // locked: no Alt way round it
+			return true;
+		}
 		if (!c.dropProtection || stack == null || stack.isEmpty() || !SkyblockState.inSkyblock()) return false;
 		Minecraft mc = Minecraft.getInstance();
 		if (com.sbrat.compat.Compat.isKeyDown(InputConstants.KEY_LALT) || com.sbrat.compat.Compat.isKeyDown(InputConstants.KEY_RALT)) return false;

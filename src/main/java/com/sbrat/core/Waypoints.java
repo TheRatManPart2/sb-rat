@@ -77,9 +77,20 @@ public final class Waypoints {
 		if (mc.player == null || !SkyToolsConfig.get().misc.waypoints) return;
 		ChatWaypoints.tick(mc);
 		if (!SkyblockState.inSkyblock()) return;
+		var look = SkyToolsConfig.get().look;
 		for (SkyToolsConfig.Waypoint w : forCurrentIsland()) {
-			draw(mc, w.name, new BlockPos(w.x, w.y, w.z), w.color);
+			BlockPos pos = new BlockPos(w.x, w.y, w.z);
+			draw(mc, w.name, pos, w.color);
+			if (SkyToolsConfig.get().misc.waypointBeacons) beam(pos, look.beaconSaved);
 		}
+	}
+
+	/** A beacon-style beam going up from a waypoint, so it's easy to spot from far away. */
+	public static void beam(BlockPos pos, int rgb) {
+		double cx = pos.getX() + 0.5, cz = pos.getZ() + 0.5;
+		AABB column = new AABB(cx - 0.2, pos.getY() + 1, cz - 0.2, cx + 0.2, Math.max(pos.getY() + 2, 319), cz + 0.2);
+		var g = Gizmos.cuboid(column, GizmoStyle.fill(0x55000000 | (rgb & 0xFFFFFF)));
+		if (SkyToolsConfig.get().misc.waypointsThroughWalls) g.setAlwaysOnTop();
 	}
 
 	/** Draws a highlighted block with a name and distance label sitting just above it. */

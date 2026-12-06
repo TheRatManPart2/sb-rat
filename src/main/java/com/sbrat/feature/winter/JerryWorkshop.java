@@ -27,12 +27,18 @@ import java.util.Set;
  *   <li><b>Sea creature popup</b> — a big title + sound when a Reindrake, Yeti or Nutcracker appears;</li>
  *   <li><b>Frozen treasures</b> — the items frozen in the ice of the Glacial Cave are outlined with their
  *       name, so you know which ice to break (and they vanish once taken);</li>
- *   <li><b>Gift finder</b> — gifts lying around (dropped or placed) are outlined.</li>
+ *   <li><b>White Gift finder</b> — the 20 hidden White Gifts, with how many you've found (#/20).</li>
  * </ul>
  */
 public final class JerryWorkshop {
 	private static final int TREASURE = 0x55FFFF;
-	private static final int GIFT = 0xFF5577;
+	private static final int GIFT = 0xFFFFFF;
+	/** The White Gift's head texture (from the NotEnoughUpdates item data). */
+	public static final String WHITE_GIFT = "10f5398510b1a05afc5b201ead8bfc583e57d7202f5193b0b761fcbd0ae2";
+	/** "... (5/20)" in the chat line you get for opening a hidden White Gift. */
+	public static final java.util.regex.Pattern GIFT_COUNT = java.util.regex.Pattern.compile("\\((\\d+)/20\\)");
+	private static java.util.List<BlockPos> gifts = java.util.List.of();
+	private static int giftsFound = -1;
 	private static final Set<String> ICE = Set.of("ice", "packed_ice", "blue_ice");
 
 	/** Catch message -> creature name and color. */
@@ -50,6 +56,7 @@ public final class JerryWorkshop {
 
 	public static void init() {
 		ChatBus.onChat((message, plain) -> {
+			if (onIsland()) onGiftChat(plain);
 			if (!SkyToolsConfig.get().winter.seaCreatureAlert) return;
 			String creature = creatureFor(plain);
 			if (creature == null) return;
@@ -72,6 +79,67 @@ public final class JerryWorkshop {
 		return null;
 	}
 
+	/** How many hidden White Gifts a chat line says you've found ("... (5/20)"), or -1. Public for the self-test. */
+	public static int giftsFound(String plain) {
+		if (!plain.toLowerCase(Locale.ROOT).contains("gift")) return -1;
+		java.util.regex.Matcher m = GIFT_COUNT.matcher(plain);
+		return m.find() ? Integer.parseInt(m.group(1)) : -1;
+	}
+
+	/** You opened a White Gift: count it, and hide the gift right next to you from now on. */
+	private static void onGiftChat(String plain) {
+		int n = giftsFound(plain);
+		if (n < 0) return;
+		var found = SkyToolsConfig.get().winter.whiteGiftsFound;
+		if (n <= 1 && found.size() > 1) found.clear(); // a new SkyBlock year: they're all back
+		giftsFound = n;
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) return;
+		BlockPos nearest = null;
+		double best = 8 * 8;
+		for (BlockPos p : gifts) {
+			double d = p.distToCenterSqr(mc.player.position());
+			if (d < best) {
+				best = d;
+				nearest = p;
+			}
+		}
+		if (nearest != null) found.add(nearest.getX() + "," + nearest.getY() + "," + nearest.getZ());
+		SkyToolsConfig.save();
+	}
+
+	/** Looks for White Gifts nearby, once a second: worn by armor stands, or placed as heads. */
+	public static void tick(Minecraft mc) {
+		if (mc.level == null || mc.player == null || mc.player.tickCount % 20 != 0) return;
+		if (!onIsland() || !SkyToolsConfig.get().winter.giftFinder) {
+			gifts = java.util.List.of();
+			return;
+		}
+		java.util.List<BlockPos> out = new java.util.ArrayList<>();
+		AABB area = mc.player.getBoundingBox().inflate(96, 48, 96);
+		for (ArmorStand stand : mc.level.getEntitiesOfClass(ArmorStand.class, area, JerryWorkshop::wearsWhiteGift)) {
+			out.add(BlockPos.containing(stand.getX(), stand.getEyeY(), stand.getZ()));
+		}
+		int cx = mc.player.getBlockX() >> 4, cz = mc.player.getBlockZ() >> 4;
+		for (int dx = -6; dx <= 6; dx++) {
+			for (int dz = -6; dz <= 6; dz++) {
+				var chunk = mc.level.getChunkSource().getChunk(cx + dx, cz + dz, net.minecraft.world.level.chunk.status.ChunkStatus.FULL, false);
+				if (chunk == null) continue;
+				for (var be : chunk.getBlockEntities().values()) {
+					if (be instanceof net.minecraft.world.level.block.entity.SkullBlockEntity skull
+							&& WHITE_GIFT.equals(com.sbrat.util.SkyblockItems.profileTexture(skull.getOwnerProfile()))) out.add(be.getBlockPos());
+				}
+			}
+		}
+		gifts = java.util.List.copyOf(out);
+	}
+
+	private static boolean wearsWhiteGift(ArmorStand stand) {
+		ItemStack head = stand.getItemBySlot(EquipmentSlot.HEAD);
+		return !head.isEmpty() && (WHITE_GIFT.equals(com.sbrat.util.SkyblockItems.headTexture(head))
+				|| Text.strip(head.getHoverName()).equals("White Gift"));
+	}
+
 	/** Called every frame from {@link com.sbrat.core.WorldOverlays}. */
 	public static void render(Minecraft mc) {
 		if (!onIsland() || mc.level == null || mc.player == null) return;
@@ -87,12 +155,10 @@ public final class JerryWorkshop {
 			}
 		}
 		if (cfg.giftFinder) {
-			for (ItemEntity drop : mc.level.getEntitiesOfClass(ItemEntity.class, area, e -> isGiftName(Text.strip(e.getItem().getHoverName())))) {
-				Waypoints.drawMarker(mc, Text.strip(drop.getItem().getHoverName()), drop.position().add(0, 0.3, 0), GIFT);
-			}
-			for (ArmorStand stand : mc.level.getEntitiesOfClass(ArmorStand.class, area,
-					a -> a.hasCustomName() && isGiftName(Text.strip(a.getCustomName())))) {
-				Waypoints.drawMarker(mc, Text.strip(stand.getCustomName()), stand.position().add(0, 0.5, 0), GIFT);
+			String label = "White Gift" + (giftsFound >= 0 ? " (" + giftsFound + "/20)" : "");
+			for (BlockPos p : gifts) {
+				if (cfg.whiteGiftsFound.contains(p.getX() + "," + p.getY() + "," + p.getZ())) continue;
+				Waypoints.draw(mc, label, p, GIFT);
 			}
 		}
 	}

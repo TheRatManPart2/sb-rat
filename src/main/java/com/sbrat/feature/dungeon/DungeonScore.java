@@ -127,11 +127,18 @@ public final class DungeonScore extends HudWidget {
 		if (s >= 270 && !said270) {
 			said270 = true;
 			Notify.title(Component.literal("270 score").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), Component.literal("S reached").withStyle(ChatFormatting.GRAY), 30);
+			tellParty(mc, SkyToolsConfig.get().dungeons.scorePartyMessage, "270 score reached (S)");
 		}
 		if (s >= 300 && !said300) {
 			said300 = true;
 			Notify.title(Component.literal("300 score").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), Component.literal("S+ reached").withStyle(ChatFormatting.GRAY), 30);
+			tellParty(mc, SkyToolsConfig.get().dungeons.scorePartyMessage, "300 score reached (S+)");
 		}
+	}
+
+	/** One line in party chat, only if that setting is on and you're in a party. */
+	static void tellParty(net.minecraft.client.Minecraft mc, boolean enabled, String text) {
+		if (enabled && com.sbrat.feature.party.Party.inParty() && mc.getConnection() != null) mc.getConnection().sendCommand("pc " + text);
 	}
 
 	@Override

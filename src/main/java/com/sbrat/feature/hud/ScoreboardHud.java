@@ -105,6 +105,19 @@ public final class ScoreboardHud extends HudWidget {
 	 * True for Hypixel's "www.hypixel.net" footer however it's written: colour codes, an animated highlight
 	 * split over several pieces, small-caps or full-width letters, odd dots or spacing. Public for the self-test.
 	 */
+	/** The sidebar's lines without the www.hypixel.net footer (when that's turned on, on SkyBlock). */
+	public static java.util.Collection<net.minecraft.world.scores.PlayerScoreEntry> withoutFooter(
+			net.minecraft.world.scores.Scoreboard scoreboard, java.util.Collection<net.minecraft.world.scores.PlayerScoreEntry> entries) {
+		if (!SkyToolsConfig.get().hud.scoreboardHideFooter || !SkyblockState.inSkyblock()) return entries;
+		java.util.List<net.minecraft.world.scores.PlayerScoreEntry> out = new ArrayList<>(entries.size());
+		for (var e : entries) {
+			Component text = e.display() != null ? e.display()
+					: net.minecraft.world.scores.PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(e.owner()), Component.literal(e.owner()));
+			if (!isFooter(text.getString())) out.add(e);
+		}
+		return out;
+	}
+
 	public static boolean isFooter(String line) {
 		if (line == null || line.isEmpty()) return false;
 		String s = java.text.Normalizer.normalize(com.sbrat.util.Text.strip(line), java.text.Normalizer.Form.NFKC)

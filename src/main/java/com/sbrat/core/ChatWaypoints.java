@@ -233,6 +233,7 @@ public final class ChatWaypoints {
 				continue;
 			}
 			Waypoints.draw(mc, e.label(), e.pos, e.source.color);
+			if (cfg.misc.chatWaypointBeacons) Waypoints.beam(e.pos, cfg.look.beaconChat);
 		}
 	}
 }

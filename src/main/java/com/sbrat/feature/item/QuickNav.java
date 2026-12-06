@@ -28,7 +28,7 @@ import java.util.Locale;
 public final class QuickNav {
 	public static final List<String> DEFAULTS = List.of(
 			"SkyBlock Menu | sbmenu | nether_star", "Bazaar | bz | emerald", "Auction House | ah | gold_ingot",
-			"Storage | storage | chest", "Pets | pets | bone", "Wardrobe | wardrobe | leather_chestplate",
+			"Storage | storage | chest", "Pets | pets | bone", "Loadouts | loadout | armor_stand",
 			"Sacks | sacks | bundle", "Skills | skills | diamond_sword", "Collections | collection | painting");
 	public static final int MAX = 12;
 

@@ -62,7 +62,9 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.chat.PartyCommands.init();
 		com.sbrat.feature.party.Party.init();
 		com.sbrat.util.Locraw.init();
+		SkyblockState.init();
 		com.sbrat.feature.winter.JerryWorkshop.init();
+		com.sbrat.feature.misc.CenturyCakes.init();
 		com.sbrat.feature.misc.FairySouls.init();
 		Alerts.init();
 		CommandAliases.init();
@@ -116,6 +118,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.item.BazaarSellHint.init();
 		com.sbrat.feature.item.CraftCost.init();
 		com.sbrat.feature.item.Accessories.init();
+		com.sbrat.feature.item.ItemLock.init();
 		com.sbrat.feature.crimson.Minibosses.init();
 		com.sbrat.feature.crimson.FactionQuests.init();
 		com.sbrat.feature.crimson.Dojo.init();
@@ -197,6 +200,8 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("fishing", () -> com.sbrat.feature.fishing.Fishing.tick(mc));
 		tickSafely("garden", () -> com.sbrat.feature.farming.Garden.tick(mc));
 		tickSafely("trapper", () -> com.sbrat.feature.farming.Trapper.tick(mc));
+		tickSafely("white gifts", () -> com.sbrat.feature.winter.JerryWorkshop.tick(mc));
+		tickSafely("century cakes", () -> com.sbrat.feature.misc.CenturyCakes.tick(mc));
 		tickSafely("zoom", () -> com.sbrat.feature.misc.Zoom.tick(mc));
 		tickSafely("hunting", () -> com.sbrat.feature.hunting.Hunting.tick(mc));
 		tickSafely("market autofill", () -> com.sbrat.feature.misc.MarketCommands.tick(mc));

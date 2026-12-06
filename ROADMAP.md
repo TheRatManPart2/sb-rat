@@ -20,7 +20,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Craft cost on Shift + `/sbr recipe <item>` + recipe browser (`/sbr recipes`; recipes from the NEU repo)
 - [x] Accessory helper (`/sbr accessories`: the cheapest accessories you're missing)
 - [x] Museum helper (not-donated tooltips, finished categories, `/sbr museum`) · anvil combine helper
-- [x] Drop protection (valuable items need Alt)
+- [x] Drop protection (valuable items need Alt) · item lock (L: no drop, sell, salvage, auction, bazaar, trade)
 
 ## HUD & general
 - [x] Movable HUD, custom scoreboard, stat bars, skill tracker (+ level-up ETA), calendar, mayor
@@ -28,7 +28,8 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Zoom (hold V, scroll to adjust, smooth, slower mouse)
 - [x] Font picker (Inter, Open Sans, Unifont) · compact tab list · inventory tab position and size
 - [x] Party panel, chat channel buttons + tags, chat waypoints, spam filters
-- [x] Quiver low warning · Booster Cookie warning
+- [x] Waypoint beacon beams (own color for chat and saved waypoints)
+- [x] Quiver low warning · Booster Cookie warning · Century Cake buff boxes
 - [x] Mob highlights by name (Zealots, Special Zealots, Arachne's Keepers, Corleone… plus your own)
 - [x] Chat filters for boss dialogue, fire sale reminders, other players' deaths
 - [x] Chat peek key · damage number hider · recently visited server note
@@ -36,7 +37,8 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 ## Dungeons
 - [x] Map, doors, starred mobs, every puzzle, terminals, devices, Livid, blood alerts, chest profit
 - [x] Secret waypoints (room recognition from blocks, every rotation; found secrets disappear)
-- [x] Score estimate with 270 / 300 alerts · death counter
+- [x] Score estimate with 270 / 300 alerts (optional party chat) · death counter
+- [x] Dungeon spam filter · no rare drop titles mid-run · reward chest profit
 - [x] F7 / M7 role helper (standard ADG roles per class and phase, phase timer)
 
 ## Slayer
@@ -56,14 +58,15 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 
 ## Fishing
 - [x] Rare sea creature alerts, double hook, "You caught …", tracker, trophy counts, bite alert, bobber timer
-- [x] Sea creatures alive nearby (cap) · hotspot rings · bait change / no bait warnings · Thunder sparks
+- [x] Sea creatures alive nearby (cap) · hotspot circles · bait change / no bait warnings · Thunder sparks
 
 ## Foraging & hunting
 - [x] Foraging HUD, hunted creature glow, hunting HUD, lasso alert, /sbr hunting guide · shard tracker
 - [x] Shard prices in the Hunting Box and Attribute Menu (worth, next level, max level)
 
 ## Events & islands
-- [x] Jerry's Workshop (sea creature popup, frozen treasure, gifts), fairy souls, experiments
+- [x] Jerry's Workshop (sea creature popup, frozen treasure, White Gifts #/20), fairy souls, experiments
+- [x] Calendar: Dark Auction, Jacob's, Cult of the Fallen Star, Spooky Festival, Season of Jerry, elections
 - [x] Diana tracker, Inquisitor alert, Griffin burrow waypoints + next-burrow guess
 - [x] Chocolate factory best upgrade + stray rabbits · Rift Enigma Souls + effigies
 - [x] Kuudra waypoints + danger warning · Crimson miniboss timers · faction quests HUD

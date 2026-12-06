@@ -27,7 +27,7 @@ public final class Alerts {
 			SkyToolsConfig.Chat c = SkyToolsConfig.get().chat;
 
 			Matcher drop = RARE_DROP.matcher(plain);
-			if (c.rareDropAlert && drop.find()) {
+			if (c.rareDropAlert && drop.find() && (c.rareDropInDungeons || !SkyblockState.inDungeon())) {
 				ChatFormatting color = switch (drop.group(1)) {
 					case "RARE DROP!" -> ChatFormatting.BLUE;
 					case "VERY RARE DROP!" -> ChatFormatting.DARK_PURPLE;

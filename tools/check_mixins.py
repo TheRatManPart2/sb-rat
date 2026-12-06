@@ -57,8 +57,14 @@ def main():
                 problems.append(f"{f.name}: {what} '{name}' not found in {', '.join(targets)}{hint}")
 
         for group in re.findall(r"method\s*=\s*(\"[^\"]*\"|\{[^}]*\})", text):
-            for name in re.findall(r"\"([^\"(]+)", group):
+            for selector in re.findall(r"\"([^\"]+)\"", group):
+                name = selector.split("(", 1)[0]
                 need(name, False, "method")
+                # A bare name only ever matches the first method of that name, so with overloads it can pick
+                # the wrong one (26.3 added a second slotClicked): those need the full signature.
+                overloads = len(re.findall(r"[ .]" + re.escape(name) + r"\(", combined))
+                if "(" not in selector and not name.endswith("*") and overloads > 1:
+                    problems.append(f"{f.name}: method '{name}' has {overloads} overloads in {', '.join(targets)}; give its full signature")
         for name in re.findall(r"@Accessor\(\s*\"(\w+)\"", text):
             need(name, True, "field")
         for name in re.findall(r"@Invoker\(\s*\"(\w+)\"", text):

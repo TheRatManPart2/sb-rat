@@ -74,14 +74,28 @@ public final class TeleportPreview {
 
 		float pt = Waypoints.partialTick();
 		Vec3 look = p.getViewVector(pt);
-		Vec3 start = p.getPosition(pt);
-		AABB box = p.getBoundingBox().move(start.subtract(p.position()));
-		Vec3 end = landing(start, look, distance, at -> mc.level.noCollision(p, box.move(at.subtract(start))));
-		if (end.distanceToSqr(start) < 0.25) return; // blocked right away
+		// collide from where you really are this tick (not a point mid-step up a slab), lifted by the step height
+		// if you're partway into a slab or stair right now
+		Vec3 here = p.position();
+		AABB box = p.getBoundingBox();
+		Vec3 start = here;
+		for (double lift = 0; lift <= 0.6; lift += 0.125) {
+			Vec3 at = here.add(0, lift, 0);
+			if (mc.level.noCollision(p, box.move(0, lift, 0))) {
+				start = at;
+				break;
+			}
+		}
+		Vec3 from = start;
+		Vec3 end = landing(from, look, distance, at -> mc.level.noCollision(p, box.move(at.subtract(here))));
+		if (end.distanceToSqr(from) < 0.25) return; // blocked right away
 
 		int color = cfg.look.teleportMatchItem ? SkyblockItems.rarityColor(SkyblockItems.rarity(held)) : cfg.look.teleport;
 		Vec3 eye = p.getEyePosition(pt);
 		Gizmos.line(eye.add(look.scale(0.6)).add(0, -0.15, 0), end.add(0, 0.5, 0), 0xCC000000 | color, 1.0f).setAlwaysOnTop();
-		Gizmos.cuboid(new AABB(BlockPos.containing(end)), GizmoStyle.strokeAndFill(0xFF000000 | color, 1.5f, 0x40000000 | color)).setAlwaysOnTop();
+		// the block you'd stand in, at the height you'd stand at (so on a slab it sits on top, not over it)
+		BlockPos foot = BlockPos.containing(end);
+		AABB spot = new AABB(foot.getX(), end.y, foot.getZ(), foot.getX() + 1, end.y + 1, foot.getZ() + 1);
+		Gizmos.cuboid(spot, GizmoStyle.strokeAndFill(0xFF000000 | color, 1.5f, 0x40000000 | color)).setAlwaysOnTop();
 	}
 }

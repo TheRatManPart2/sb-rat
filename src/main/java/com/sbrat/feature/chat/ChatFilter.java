@@ -66,7 +66,24 @@ public final class ChatFilter {
 			cat(c -> c.hideFireSaleReminder,
 					"^(?:♨ )?(?:A )?Fire Sale .*(?:ending|starting|reminder|in \\d).*$"),
 			cat(c -> c.hideOtherDeaths,
-					"^ ?☠ (?!You )\\w{1,16} .*$")
+					"^ ?☠ (?!You )\\w{1,16} .*$"),
+			cat(c -> c.hideDungeonSpam && SkyblockState.inDungeon(),
+					"^(?:RARE DROP!|VERY RARE DROP!) .*$",
+					"^\\[NPC] Mort: .*$",
+					"^Starting in \\d+ seconds?\\.$",
+					"^Your \\w+ stats are doubled because you are the only player using this class!$",
+					"^DUNGEON BUFF! .*$",
+					"^\\s+(?:Also )?[Gg]ranted you .*$",
+					"^\\w{1,16} has obtained (?:Superboom TNT|Revive Stone|Premium Flesh|Beating Heart|Vitamin Death|Optical Lens|Decoy|Inflatable Jerry|Spirit Leap|Trap|Training Weights|Healing Potion[\\w ]*)(?: x\\d+)?!$",
+					"^\\w+ Milestone .: .*$",
+					"^Your [\\w' ]+ is now available!$",
+					"^Your [\\w' ]+ is ready to use! Press DROP to activate it!$",
+					"^Used [\\w' ]+!$",
+					"^.{1,40} found an? (?:Wither|Undead) Essence! .*$",
+					"^This chest has already been searched!$",
+					"^That chest is locked!$",
+					"^Your bone plating reduced the damage you took by .*$",
+					"^This creature is immune to this kind of magic!$")
 	);
 
 	private static List<Pattern> custom = List.of();

@@ -24,7 +24,7 @@ public final class SkyToolsConfig {
 	private static SkyToolsConfig instance = new SkyToolsConfig();
 	private static final List<Runnable> reloadListeners = new ArrayList<>();
 
-	public int configVersion = 4;
+	public int configVersion = 5;
 	public Chat chat = new Chat();
 	public Items items = new Items();
 	public Hud hud = new Hud();
@@ -72,6 +72,8 @@ public final class SkyToolsConfig {
 		public boolean hideFireSaleReminder = false;
 		/** Other players' death messages (yours still show). */
 		public boolean hideOtherDeaths = false;
+		/** In dungeons: mob rare drops, Mort, buff pickups, class ability and milestone lines, essence finds... */
+		public boolean hideDungeonSpam = false;
 		/** Extra regexes (matched against the plain message) to hide. */
 		public List<String> customFilters = new ArrayList<>();
 		/** "regex => action" rules, see ChatRules. */
@@ -80,6 +82,8 @@ public final class SkyToolsConfig {
 		public boolean hideSkyblockLevel = false;
 		public boolean rareDropAlert = true;
 		public boolean rareDropSound = true;
+		/** Off: no rare drop title or sound while you're in a dungeon. */
+		public boolean rareDropInDungeons = false;
 		public boolean serverRestartAlert = true;
 		/** Coordinates posted in chat become waypoints (listed in Tools › Waypoints). */
 		public boolean coordsToWaypoint = true;
@@ -137,6 +141,9 @@ public final class SkyToolsConfig {
 		public boolean customise = true;
 		/** Builder's Wand / Ruler / Infinidirt Wand: show where blocks will go (island and Garden). */
 		public boolean placementPreview = true;
+		/** Item lock (L over an item): locked items can't be dropped, sold, salvaged or auctioned. */
+		public boolean itemLock = true;
+		public List<String> lockedItems = new ArrayList<>();
 		/** "Press Shift for more info" at the bottom of tooltips that have more with Shift. */
 		public boolean shiftHint = true;
 		/** Hide the potion effects list next to inventories (SkyBlock only). */
@@ -249,8 +256,10 @@ public final class SkyToolsConfig {
 		public boolean seaCreatureAlert = true;
 		/** Outline the items frozen in the Glacial Cave's ice. */
 		public boolean frozenTreasure = true;
-		/** Outline gifts lying around Jerry's Workshop. */
+		/** Jerry's Workshop: box the 20 hidden White Gifts you haven't opened yet. */
 		public boolean giftFinder = true;
+		/** Where the White Gifts you've opened this SkyBlock year are ("x,y,z"). */
+		public java.util.List<String> whiteGiftsFound = new java.util.ArrayList<>();
 	}
 
 	public static final class FairySouls {
@@ -276,6 +285,9 @@ public final class SkyToolsConfig {
 		public boolean scoreHud = true;
 		/** Titles at 270 (S) and 300 (S+) score. */
 		public boolean scoreAlerts = true;
+		/** Also say "270 score" / "300 score" / "Blood done" in party chat (only when you're in a party). */
+		public boolean scorePartyMessage = false;
+		public boolean bloodPartyMessage = false;
 		/** Count team deaths in chat (each costs score). */
 		public boolean deathCounter = true;
 		/** Recognise each room and box its secrets (room data downloaded once from Skyblocker). */
@@ -430,6 +442,9 @@ public final class SkyToolsConfig {
 		public boolean fireSaleNotify = true;
 		public boolean waypoints = true;
 		public boolean waypointsThroughWalls = true;
+		/** A beacon beam over your own waypoints, and over waypoints from chat. */
+		public boolean waypointBeacons = true;
+		public boolean chatWaypointBeacons = true;
 		/** Waypoint label size in percent (50-200). Labels also shrink as you get close. */
 		public int waypointTextScale = 100;
 		public boolean wikiCommand = true;
@@ -489,6 +504,13 @@ public final class SkyToolsConfig {
 		public boolean settingsKeyDefaulted = false;
 		/** Remind you a few minutes before a SkyBlock event starts. */
 		public boolean eventReminders = true;
+		/** Century Cakes on a private island: green when you can eat it for its buff, red while the buff is on. */
+		public boolean centuryCakes = true;
+		/** Stat ("defense") -> when that cake's buff ends (epoch ms). */
+		public Map<String, Long> cakeBuffs = new HashMap<>();
+		/** Head textures and spots of cakes you've eaten, in case a cake isn't recognised by its texture. */
+		public Map<String, String> cakeTextures = new HashMap<>();
+		public Map<String, String> cakeSpots = new HashMap<>();
 	}
 
 	public static final class ProfileViewer {
@@ -527,6 +549,9 @@ public final class SkyToolsConfig {
 		public int slayerBoss = 0xFF3355;
 		public int placement = 0x55FFFF;
 		public int teleport = 0xB04DFF;
+		/** Beacon beams over waypoints: your own, and ones from chat. */
+		public int beaconSaved = 0x55FF55;
+		public int beaconChat = 0x55FFFF;
 		/** Teleport preview in the held item's rarity color instead. */
 		public boolean teleportMatchItem = false;
 	}
@@ -613,10 +638,15 @@ public final class SkyToolsConfig {
 		if (rift.foundEnigma == null) rift.foundEnigma = new ArrayList<>();
 		if (items.museumMissing == null) items.museumMissing = new ArrayList<>();
 		if (items.looks == null) items.looks = new java.util.HashMap<>();
+		if (items.lockedItems == null) items.lockedItems = new ArrayList<>();
 		if (items.quickNavPlacement == null || !com.sbrat.feature.item.QuickNav.PLACES.contains(items.quickNavPlacement)) items.quickNavPlacement = "Below";
 		if (items.quickNavSize == null || !com.sbrat.feature.item.QuickNav.SIZES.contains(items.quickNavSize)) items.quickNavSize = "Normal";
 		if (fairySouls == null) fairySouls = d.fairySouls;
 		if (look == null) look = d.look;
+		if (winter.whiteGiftsFound == null) winter.whiteGiftsFound = new java.util.ArrayList<>();
+		if (misc.cakeBuffs == null) misc.cakeBuffs = new HashMap<>();
+		if (misc.cakeTextures == null) misc.cakeTextures = new HashMap<>();
+		if (misc.cakeSpots == null) misc.cakeSpots = new HashMap<>();
 		if (look.theme == null) look.theme = "Original";
 		if (look.font == null || !com.sbrat.core.Fonts.NAMES.contains(look.font)) look.font = "Minecraft";
 		if (fairySouls.found == null) fairySouls.found = new HashMap<>();
@@ -645,6 +675,11 @@ public final class SkyToolsConfig {
 			// 0.8.0: the fairy soul finder is now off by default (turn it on in Settings › Islands or Settings › Islands).
 			fairySouls.enabled = false;
 			configVersion = 4;
+		}
+		if (configVersion < 5) {
+			// 0.18.0: the default Wardrobe tab became Loadouts (tabs you edited yourself are left alone)
+			items.quickNavTabs.replaceAll(t -> t.equals("Wardrobe | wardrobe | leather_chestplate") ? "Loadouts | loadout | armor_stand" : t);
+			configVersion = 5;
 		}
 		items.priceRefreshMinutes = Math.max(1, items.priceRefreshMinutes);
 	}
