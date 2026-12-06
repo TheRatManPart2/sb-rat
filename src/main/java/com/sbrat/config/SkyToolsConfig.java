@@ -300,6 +300,8 @@ public final class SkyToolsConfig {
 		public boolean secretRouteSpots = true;
 		/** F7 / M7: what your class does now and next (standard roles), with a phase timer. */
 		public boolean roleHelper = true;
+		/** A sign in the Blacksmith's salvage menu that adds every common dungeon mob drop. Off: one press makes several clicks. */
+		public boolean salvageAll = false;
 	}
 
 	/** Puzzle and minigame helpers. They only highlight and show answers; you still click everything yourself. */

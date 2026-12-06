@@ -40,6 +40,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Score estimate with 270 / 300 alerts (optional party chat) · death counter
 - [x] Dungeon spam filter · no rare drop titles mid-run · reward chest profit
 - [x] F7 / M7 role helper (standard ADG roles per class and phase, phase timer)
+- [x] Salvage All sign in the Blacksmith's salvage menu (common mob drops only; off by default)
 
 ## Slayer
 - [x] Quest HUD, spawn / miniboss alerts, boss outline, kill times, XP/h, mechanics

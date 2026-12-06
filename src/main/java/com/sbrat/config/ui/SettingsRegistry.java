@@ -329,7 +329,10 @@ public final class SettingsRegistry {
 						t("270 / 300 score alerts", "Titles when the run reaches S (270) and S+ (300).", c -> c.dungeons.scoreAlerts, (c, v) -> c.dungeons.scoreAlerts = v),
 						t("Score in party chat", "Also say \"270 score\" and \"300 score\" in party chat when you're in a party.",
 								c -> c.dungeons.scorePartyMessage, (c, v) -> c.dungeons.scorePartyMessage = v),
-						t("Death counter", "After each death in a run: how many team deaths so far and roughly what they cost in score.", c -> c.dungeons.deathCounter, (c, v) -> c.dungeons.deathCounter = v))));
+						t("Death counter", "After each death in a run: how many team deaths so far and roughly what they cost in score.", c -> c.dungeons.deathCounter, (c, v) -> c.dungeons.deathCounter = v)),
+				sec("Salvaging", "",
+						t("Salvage All button", "A sign in the top-middle slot of the Blacksmith's Salvage Items menu. Click it to move every common dungeon mob drop from your inventory into the menu (never chest loot, starred, recombobulated, enchanted, reforged, locked or 100k+ items); you still press salvage. Off by default: one press makes several clicks, which Hypixel's rules may count as a macro. Use at your own risk.",
+								c -> c.dungeons.salvageAll, (c, v) -> c.dungeons.salvageAll = v))));
 
 		out.add(cat("Solvers", "✦", "Puzzle and minigame helpers. They point out the answer; you still do the clicking.",
 				sec("Experimentation table", "Remembers what the table shows you.",

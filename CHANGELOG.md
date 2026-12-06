@@ -2,6 +2,17 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.20.0
+
+### Added
+- **Salvage All button:** in the Blacksmith's Salvage Items menu (Dungeon Hub), a sign in the top-middle slot
+  moves every common dungeon mob drop from your inventory into the menu, one item at a time. It only takes items
+  Hypixel marks as salvageable mob drops (Zombie Soldier, Skeleton Grunt, Super Heavy and the like), never chest
+  loot, and never starred, recombobulated, enchanted, reforged, potato-booked, locked or 100k+ items. You still
+  press Hypixel's salvage button yourself. Click the sign again to stop. **Off by default:** one press makes
+  several clicks, which Hypixel's rules may count as a macro, so turn it on at your own risk
+  (Dungeons › Salvaging › Salvage All button).
+
 ## 0.19.0
 
 ### Added

@@ -1132,7 +1132,7 @@ public final class SelfTest {
 		});
 		check("recipe browser search", () -> {
 			java.util.function.BiFunction<String, String, com.sbrat.data.ItemRepo.Info> info = (id, name) ->
-					new com.sbrat.data.ItemRepo.Info(id, name, "COMMON", 0, "", "STONE", 0, "", "", "", false);
+					new com.sbrat.data.ItemRepo.Info(id, name, "COMMON", 0, "", "STONE", 0, "", "", "", false, false);
 			var found = com.sbrat.feature.item.RecipeBrowserScreen.search(java.util.List.of(info.apply("ENCHANTED_DIAMOND", "Enchanted Diamond"),
 					info.apply("DIAMOND", "Diamond"), info.apply("STONE", "Stone")), "dia");
 			return found.equals(java.util.List.of("DIAMOND", "ENCHANTED_DIAMOND"));
@@ -2482,6 +2482,43 @@ public final class SelfTest {
 					&& com.sbrat.feature.calendar.CalendarMenuExtras.dayLine(14, java.util.List.of("12:00 am-6:00 am: Cult of the Fallen Star")) == null
 					&& com.sbrat.feature.calendar.CalendarMenuExtras.dayLine(15, java.util.List.of()) == null
 					&& com.sbrat.feature.calendar.CalendarMenuExtras.dayLine(35, java.util.List.of()) == null;
+		});
+		check("salvage all keeps important items out", () -> {
+			java.util.function.Function<String, String> keep = key -> {
+				CompoundTag t = new CompoundTag();
+				t.putString("id", "ZOMBIE_SOLDIER_HELMET");
+				String name = "Zombie Soldier Helmet";
+				boolean salvageable = true, locked = false;
+				double bin = 4_000;
+				switch (key) {
+					case "stars" -> t.putInt("upgrade_level", 2);
+					case "old stars" -> t.putInt("dungeon_item_level", 1);
+					case "star name" -> name = "Zombie Soldier Helmet ✪✪";
+					case "recomb" -> t.putInt("rarity_upgrades", 1);
+					case "enchanted" -> {
+						CompoundTag e = new CompoundTag();
+						e.putInt("protection", 5);
+						t.put("enchantments", e);
+					}
+					case "reforged" -> t.putString("modifier", "ancient");
+					case "potato" -> t.putInt("hot_potato_count", 10);
+					case "chest loot" -> salvageable = false;
+					case "locked" -> locked = true;
+					case "pricey" -> bin = 2_500_000;
+					default -> {}
+				}
+				return com.sbrat.feature.dungeon.SalvageAll.keepReason("ZOMBIE_SOLDIER_HELMET", salvageable, t, name, locked, bin);
+			};
+			boolean ok = keep.apply("plain").isEmpty() && !keep.apply("stars").isEmpty() && !keep.apply("old stars").isEmpty()
+					&& !keep.apply("star name").isEmpty() && !keep.apply("recomb").isEmpty() && !keep.apply("enchanted").isEmpty()
+					&& !keep.apply("reforged").isEmpty() && !keep.apply("potato").isEmpty() && !keep.apply("chest loot").isEmpty()
+					&& !keep.apply("locked").isEmpty() && !keep.apply("pricey").isEmpty()
+					&& !com.sbrat.feature.dungeon.SalvageAll.keepReason("", true, new CompoundTag(), "Glass", false, 0).isEmpty();
+			var shadow = com.sbrat.data.ItemRepo.get("SHADOW_ASSASSIN_BOOTS");
+			var soldier = com.sbrat.data.ItemRepo.get("ZOMBIE_SOLDIER_BOOTS");
+			// The flag comes from Hypixel's item list; only check it once that's loaded.
+			boolean flags = com.sbrat.data.ItemRepo.count() == 0 || (soldier != null && soldier.salvageable() && (shadow == null || !shadow.salvageable()));
+			return ok && flags;
 		});
 		check("placed gifts aren't hidden White Gifts", () -> {
 			// Saved spots from a real run: hidden gifts far apart, plus a cluster of gifts players placed.
