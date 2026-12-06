@@ -10,28 +10,51 @@ import net.minecraft.network.chat.Component;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** "You were on this server 12 minutes ago" when you land on a SkyBlock server you visited recently. */
+/**
+ * "You were on this server 12 minutes ago" when you land on a SkyBlock server you visited recently. Not on a
+ * private island: you go back to the same one all the time, so it would say so every visit.
+ */
 public final class PreviousServers {
 	private static final long WINDOW_MS = 60 * 60_000L;
+	/** How long to wait for the tab list to say which area a new server is before deciding anyway. */
+	private static final long AREA_WAIT_MS = 5_000L;
 	private static final Map<String, Long> leftAt = new LinkedHashMap<>();
 	private static String current = "";
+	/** A server you just landed on, waiting to learn its area before saying anything. */
+	private static String pending = "";
+	private static long arrivedAt;
 
 	private PreviousServers() {}
 
 	public static void tick(Minecraft mc) {
 		if (mc.player == null || mc.player.tickCount % 20 != 0) return;
 		String id = SkyblockState.inSkyblock() ? SkyblockState.serverId() : "";
-		if (id.equals(current)) return;
 		long now = System.currentTimeMillis();
-		if (!current.isEmpty()) leftAt.put(current, now);
-		current = id;
-		if (id.isEmpty()) return;
-		String note = note(leftAt.get(id), now);
+		if (!id.equals(current)) {
+			if (!current.isEmpty()) leftAt.put(current, now);
+			current = id;
+			pending = id;
+			arrivedAt = now;
+			leftAt.entrySet().removeIf(e -> now - e.getValue() > WINDOW_MS);
+			return; // decide a second later, once the tab list shows the new server's area
+		}
+		if (pending.isEmpty()) return;
+		String area = SkyblockState.area();
+		if (area.isEmpty() && now - arrivedAt < AREA_WAIT_MS) return;
+		String server = pending;
+		pending = "";
+		if (isPrivateIsland(area, com.sbrat.util.Locraw.mode())) return;
+		String note = note(leftAt.get(server), arrivedAt);
 		if (note != null && SkyToolsConfig.get().misc.previousServers) {
 			Notify.chat(Component.literal(note).withStyle(ChatFormatting.YELLOW)
-					.append(Component.literal(" (" + id + ")").withStyle(ChatFormatting.DARK_GRAY)));
+					.append(Component.literal(" (" + server + ")").withStyle(ChatFormatting.DARK_GRAY)));
 		}
-		leftAt.entrySet().removeIf(e -> now - e.getValue() > WINDOW_MS);
+	}
+
+	/** Whether you're on a private island (yours or one you're visiting). Public for the self-test. */
+	public static boolean isPrivateIsland(String area, String locrawMode) {
+		if (area != null && !area.isEmpty()) return area.equalsIgnoreCase("Private Island");
+		return "dynamic".equalsIgnoreCase(locrawMode);
 	}
 
 	/** The note for a server you left at {@code leftAt} (null = never / too long ago). Public for the self-test. */

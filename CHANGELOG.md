@@ -2,6 +2,12 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.20.3
+
+### Changed
+- **"You were on this server … ago" no longer shows on private islands:** you keep going back to the same island,
+  so it said so almost every time. It still shows everywhere else.
+
 ## 0.20.2
 
 ### Fixed

@@ -1232,7 +1232,11 @@ public final class SelfTest {
 			long now = 10_000_000L;
 			boolean servers = com.sbrat.feature.misc.PreviousServers.note(now - 12 * 60_000L, now).equals("You were on this server 12 minutes ago.")
 					&& com.sbrat.feature.misc.PreviousServers.note(null, now) == null
-					&& com.sbrat.feature.misc.PreviousServers.note(now - 2 * 3_600_000L, now) == null;
+					&& com.sbrat.feature.misc.PreviousServers.note(now - 2 * 3_600_000L, now) == null
+					&& com.sbrat.feature.misc.PreviousServers.isPrivateIsland("Private Island", "")
+					&& com.sbrat.feature.misc.PreviousServers.isPrivateIsland("", "dynamic")
+					&& !com.sbrat.feature.misc.PreviousServers.isPrivateIsland("Hub", "dynamic")
+					&& !com.sbrat.feature.misc.PreviousServers.isPrivateIsland("", "hub");
 			boolean spots = com.sbrat.feature.fishing.Hotspots.typeOf("+15☯ Sea Creature Chance") == com.sbrat.feature.fishing.Hotspots.Type.SEA_CREATURE
 					&& com.sbrat.feature.fishing.Hotspots.typeOf("Chance of Mudfish Shard") == com.sbrat.feature.fishing.Hotspots.Type.SHARD
 					&& com.sbrat.feature.fishing.Hotspots.typeOf("[Lv5] Squid") == null;

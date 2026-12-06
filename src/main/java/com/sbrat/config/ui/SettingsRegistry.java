@@ -462,7 +462,7 @@ public final class SettingsRegistry {
 						t("Century Cakes", "On a private island: a green box around cakes you can eat for their buff, red (with the time left) while the 48-hour buff is still on.",
 								c -> c.misc.centuryCakes, (c, v) -> c.misc.centuryCakes = v)),
 				sec("Servers", "",
-						t("Recently visited server note", "Tells you when you land on a SkyBlock server you were on in the last hour (handy for mineshafts and hotspots).", c -> c.misc.previousServers, (c, v) -> c.misc.previousServers = v)),
+						t("Recently visited server note", "Tells you when you land on a SkyBlock server you were on in the last hour (handy for mineshafts and hotspots). Not on private islands.", c -> c.misc.previousServers, (c, v) -> c.misc.previousServers = v)),
 				sec("Chocolate Factory", "",
 						t("Chocolate Factory helper", "Outlines the rabbit with the most chocolate per second for its cost (green if you can afford it) and stray rabbits to click.", c -> c.misc.chocolateFactory, (c, v) -> c.misc.chocolateFactory = v)),
 				sec("Crimson Isle & Kuudra", "",
