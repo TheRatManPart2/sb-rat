@@ -38,6 +38,9 @@ public final class JerryWorkshop {
 	/** "... (5/20)" in the chat line you get for opening a hidden White Gift. */
 	public static final java.util.regex.Pattern GIFT_COUNT = java.util.regex.Pattern.compile("\\((\\d+)/20\\)");
 	private static java.util.List<BlockPos> gifts = java.util.List.of();
+	/** Gifts seen in the last scan: one is only remembered once it's still there a second later. */
+	private static java.util.Set<BlockPos> lastScan = java.util.Set.of();
+	private static boolean cleanedSaved;
 	private static int giftsFound = -1;
 	private static final Set<String> ICE = Set.of("ice", "packed_ice", "blue_ice");
 
@@ -52,6 +55,11 @@ public final class JerryWorkshop {
 
 	public static boolean onIsland() {
 		return SkyblockState.inSkyblock() && SkyblockState.areaIs("Jerry's Workshop");
+	}
+
+	/** In the Glacial Cave, where the frozen treasures are (the sidebar's location line). */
+	private static boolean inGlacialCave() {
+		return onIsland() && SkyblockState.location().equalsIgnoreCase("Glacial Cave");
 	}
 
 	public static void init() {
@@ -159,10 +167,19 @@ public final class JerryWorkshop {
 			gifts = java.util.List.of();
 			return;
 		}
+		if (!cleanedSaved) {
+			// Older versions also remembered gifts players placed for each other, a cluster of spots side by side.
+			cleanedSaved = true;
+			boolean seenChanged = cfg.whiteGiftsSeen.retainAll(dropClusters(cfg.whiteGiftsSeen));
+			boolean foundChanged = cfg.whiteGiftsFound.retainAll(dropClusters(cfg.whiteGiftsFound));
+			if (seenChanged || foundChanged) SkyToolsConfig.save();
+		}
 		java.util.List<BlockPos> out = new java.util.ArrayList<>();
 		AABB area = mc.player.getBoundingBox().inflate(96, 48, 96);
-		// White Gifts frozen in the Glacial Cave's ice are frozen treasure, not one of the 20 hidden gifts
-		for (ArmorStand stand : mc.level.getEntitiesOfClass(ArmorStand.class, area, s -> wearsWhiteGift(s) && !isFrozenTreasure(s))) {
+		// Not hidden gifts: White Gifts frozen in the Glacial Cave's ice (frozen treasure), and gifts players
+		// place for each other (they have "From:" and "To:" tags floating over them).
+		for (ArmorStand stand : mc.level.getEntitiesOfClass(ArmorStand.class, area,
+				s -> wearsWhiteGift(s) && !isFrozenTreasure(s) && !isPlacedGift(s))) {
 			out.add(BlockPos.containing(headCentre(stand)));
 		}
 		int cx = mc.player.getBlockX() >> 4, cz = mc.player.getBlockZ() >> 4;
@@ -172,16 +189,17 @@ public final class JerryWorkshop {
 				if (chunk == null) continue;
 				for (var be : chunk.getBlockEntities().values()) {
 					if (be instanceof net.minecraft.world.level.block.entity.SkullBlockEntity skull
-							&& WHITE_GIFT.equals(com.sbrat.util.SkyblockItems.profileTexture(skull.getOwnerProfile()))
-							&& !touchesIce(mc.level, be.getBlockPos())) out.add(be.getBlockPos());
+							&& WHITE_GIFT.equals(com.sbrat.util.SkyblockItems.profileTexture(skull.getOwnerProfile()))) out.add(be.getBlockPos());
 				}
 			}
 		}
 		// Far-away gifts aren't sent to you, so keep showing the ones you've already come across this year.
 		boolean changed = false;
+		java.util.Set<BlockPos> previous = lastScan;
+		lastScan = java.util.Set.copyOf(out);
 		for (BlockPos p : out) {
 			String key = p.getX() + "," + p.getY() + "," + p.getZ();
-			if (!cfg.whiteGiftsSeen.contains(key) && cfg.whiteGiftsSeen.size() < 60) {
+			if (previous.contains(p) && !cfg.whiteGiftsSeen.contains(key) && cfg.whiteGiftsSeen.size() < 60) {
 				cfg.whiteGiftsSeen.add(key);
 				changed = true;
 			}
@@ -204,11 +222,40 @@ public final class JerryWorkshop {
 		}
 	}
 
-	private static boolean touchesIce(net.minecraft.world.level.Level level, BlockPos pos) {
-		for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
-			if (isIce(level, pos.relative(d))) return true;
+	/**
+	 * Saved gift spots without the ones that sit within 2 blocks of another: the 20 hidden gifts are far apart,
+	 * so a cluster is gifts players placed for each other. Public for the self-test.
+	 */
+	public static java.util.List<String> dropClusters(java.util.List<String> keys) {
+		java.util.List<BlockPos> spots = new java.util.ArrayList<>();
+		for (String k : keys) spots.add(parse(k));
+		java.util.List<String> out = new java.util.ArrayList<>();
+		for (int i = 0; i < keys.size(); i++) {
+			BlockPos p = spots.get(i);
+			if (p == null) continue;
+			boolean clustered = false;
+			for (int j = 0; j < spots.size() && !clustered; j++) {
+				BlockPos q = spots.get(j);
+				clustered = j != i && q != null && !q.equals(p) && Math.abs(q.getX() - p.getX()) <= 2
+						&& Math.abs(q.getY() - p.getY()) <= 2 && Math.abs(q.getZ() - p.getZ()) <= 2;
+			}
+			if (!clustered) out.add(keys.get(i));
 		}
-		return false;
+		return out;
+	}
+
+	/** "From: [MVP+] Steve" / "To: Alex": the tags over a gift a player placed. Public for the self-test. */
+	public static boolean isPlacedGiftTag(String name) {
+		String t = name.trim();
+		return t.startsWith("From:") || t.startsWith("To:");
+	}
+
+	/** A gift some player placed for another: its "From:" / "To:" tags float just above it. */
+	private static boolean isPlacedGift(ArmorStand gift) {
+		if (gift.hasCustomName() && isPlacedGiftTag(Text.strip(gift.getCustomName()))) return true;
+		AABB around = gift.getBoundingBox().inflate(1.5, 3, 1.5);
+		return !gift.level().getEntitiesOfClass(ArmorStand.class, around,
+				s -> s != gift && s.hasCustomName() && isPlacedGiftTag(Text.strip(s.getCustomName()))).isEmpty();
 	}
 
 	private static boolean isIce(net.minecraft.world.level.Level level, BlockPos pos) {
@@ -233,7 +280,7 @@ public final class JerryWorkshop {
 		SkyToolsConfig.Winter cfg = SkyToolsConfig.get().winter;
 		AABB area = mc.player.getBoundingBox().inflate(64, 32, 64);
 
-		if (cfg.frozenTreasure) {
+		if (cfg.frozenTreasure && inGlacialCave()) {
 			for (ArmorStand stand : mc.level.getEntitiesOfClass(ArmorStand.class, area, JerryWorkshop::isFrozenTreasure)) {
 				ItemStack item = treasureItem(stand);
 				com.sbrat.data.ItemRepo.Info info = com.sbrat.data.ItemRepo.get(treasureId(item));
@@ -241,7 +288,8 @@ public final class JerryWorkshop {
 				if (name.isBlank() || name.equals("Player Head") || name.equals("Head")) name = "Frozen Treasure";
 				int rarity = info != null && info.tier() != null ? com.sbrat.util.SkyblockItems.rarityColor(info.tier()) : -1;
 				int color = rarity >= 0 ? rarity : TREASURE;
-				Waypoints.drawBox(mc, name, new AABB(iceBlock(mc.level, headCentre(stand))), color, color);
+				BlockPos ice = isIce(mc.level, treasureBlock(stand)) ? treasureBlock(stand) : iceBlock(mc.level, headCentre(stand));
+				Waypoints.drawBox(mc, name, new AABB(ice), color, color);
 			}
 		}
 		if (cfg.giftFinder) {
@@ -253,16 +301,20 @@ public final class JerryWorkshop {
 		}
 	}
 
-	/** An invisible armor stand wearing an item, sitting in ice: a frozen treasure. */
+	/**
+	 * An invisible armor stand showing an item frozen in ice: the item is in the block two above the stand's
+	 * feet (or wherever its head is). Only that block counts, so a hidden gift merely sitting on or next to
+	 * ice isn't taken for treasure.
+	 */
 	private static boolean isFrozenTreasure(ArmorStand stand) {
 		if (treasureItem(stand).isEmpty() || !stand.isInvisible()) return false;
 		var level = stand.level();
-		BlockPos head = BlockPos.containing(headCentre(stand));
-		if (isIce(level, head) || isIce(level, head.below()) || isIce(level, head.above())) return true;
-		for (double dy : new double[]{0, 1}) {
-			if (isIce(level, BlockPos.containing(stand.getX(), stand.getY() + dy, stand.getZ()))) return true;
-		}
-		return false;
+		return isIce(level, treasureBlock(stand)) || isIce(level, BlockPos.containing(headCentre(stand)));
+	}
+
+	/** The block a frozen treasure's item sits in: two above its stand's feet. */
+	private static BlockPos treasureBlock(ArmorStand stand) {
+		return stand.blockPosition().above(2);
 	}
 
 	/** What a frozen-treasure stand shows: usually on its head, sometimes in its hand. */

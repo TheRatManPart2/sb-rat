@@ -2456,6 +2456,16 @@ public final class SelfTest {
 				&& com.sbrat.feature.winter.JerryWorkshop.newGiftYear(412, 413)
 				&& !com.sbrat.feature.winter.JerryWorkshop.newGiftYear(413, 413)
 				&& !com.sbrat.feature.winter.JerryWorkshop.newGiftYear(0, 413));
+		check("placed gifts aren't hidden White Gifts", () -> {
+			// Saved spots from a real run: hidden gifts far apart, plus a cluster of gifts players placed.
+			java.util.List<String> saved = java.util.List.of("-34,76,81", "-18,79,33", "-9,76,81", "-10,76,81",
+					"-11,76,82", "-10,76,83", "9,77,9");
+			java.util.List<String> kept = com.sbrat.feature.winter.JerryWorkshop.dropClusters(saved);
+			return kept.equals(java.util.List.of("-34,76,81", "-18,79,33", "9,77,9"))
+					&& com.sbrat.feature.winter.JerryWorkshop.isPlacedGiftTag("From: [MVP+] Steve")
+					&& com.sbrat.feature.winter.JerryWorkshop.isPlacedGiftTag(" To: Alex")
+					&& !com.sbrat.feature.winter.JerryWorkshop.isPlacedGiftTag("White Gift");
+		});
 		check("item lock menus", () -> {
 			return com.sbrat.feature.item.ItemLock.dangerousTitle("Salvage Items")
 					&& com.sbrat.feature.item.ItemLock.dangerousTitle("Create BIN Auction")

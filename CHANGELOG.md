@@ -2,6 +2,18 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.18.6
+
+### Fixed
+- **Some White Gifts were never boxed:** any gift with ice next to it was taken for frozen treasure, and Jerry's
+  Workshop is full of ice. Frozen treasure is now recognised exactly (the item sits inside the ice block two
+  above its stand), so gifts on or beside ice show up again.
+- **Gifts placed by players broke the White Gift finder:** a gift someone places for another player looks like a
+  hidden White Gift and was remembered for the whole year (and counted, so you could reach "33 found").
+  Placed gifts, recognised by their "From:" / "To:" tags, are skipped, and the ones already saved are cleared.
+  A gift is now only remembered once it's still there a second later.
+- **Frozen treasure boxes stayed after leaving the Glacial Cave:** they're now only shown while you're in it.
+
 ## 0.18.5
 
 ### Changed
