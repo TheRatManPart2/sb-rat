@@ -29,6 +29,10 @@ import java.util.Set;
  *       name, so you know which ice to break (and they vanish once taken);</li>
  *   <li><b>White Gift finder</b> — the 20 hidden White Gifts, with how many you've found (#/20).</li>
  * </ul>
+ * Players give each other White Gifts all the time, and those look just like the hidden ones. So a gift only
+ * shows while it sits on its own (placed gifts pile up side by side and carry "From:" / "To:" tags) for a few
+ * seconds, and a spot is only remembered once Hypixel says you found a hidden gift there. The hidden gifts are
+ * in the same places every year, so remembered spots come back each new year.
  */
 public final class JerryWorkshop {
 	private static final int TREASURE = 0x55FFFF;
@@ -38,9 +42,19 @@ public final class JerryWorkshop {
 	/** "... (5/20)" in the chat line you get for opening a hidden White Gift. */
 	public static final java.util.regex.Pattern GIFT_COUNT = java.util.regex.Pattern.compile("\\((\\d+)/20\\)");
 	private static java.util.List<BlockPos> gifts = java.util.List.of();
-	/** Gifts seen in the last scan: one is only remembered once it's still there a second later. */
-	private static java.util.Set<BlockPos> lastScan = java.util.Set.of();
-	private static boolean cleanedSaved;
+	/** When each lone gift in view was first seen at its spot (ms). */
+	private static java.util.Map<BlockPos, Long> firstSeen = java.util.Map.of();
+	/** Lone gifts seen in the last few seconds (ms), to tell which one you just opened. */
+	private static final java.util.Map<BlockPos, Long> recentGifts = new java.util.HashMap<>();
+	/** A gift has to sit still this long before it's shown (opening animations and passing gifts don't). */
+	public static final long SETTLE_MS = 4_000;
+	/** Two gifts this close (blocks) are placed gifts piled up at a gifting spot, never hidden ones. */
+	public static final int PILE_GAP = 3;
+	/**
+	 * 8-block cells where the sidebar has said "Glacial Cave" this visit. Hypixel's cave area stops short of
+	 * the cave's walls, so the sidebar flips to another area along the edges; near a known cave cell still counts.
+	 */
+	private static final java.util.Set<Long> caveCells = new java.util.HashSet<>();
 	private static int giftsFound = -1;
 	private static final Set<String> ICE = Set.of("ice", "packed_ice", "blue_ice");
 
@@ -57,9 +71,31 @@ public final class JerryWorkshop {
 		return SkyblockState.inSkyblock() && SkyblockState.areaIs("Jerry's Workshop");
 	}
 
-	/** In the Glacial Cave, where the frozen treasures are (the sidebar's location line). */
-	private static boolean inGlacialCave() {
-		return onIsland() && SkyblockState.location().equalsIgnoreCase("Glacial Cave");
+	/** In the Glacial Cave, where the frozen treasures are (the sidebar, smoothed along the cave's edges). */
+	private static boolean inGlacialCave(Minecraft mc) {
+		if (!onIsland() || mc.player == null) return false;
+		BlockPos at = mc.player.blockPosition();
+		if (SkyblockState.location().equalsIgnoreCase("Glacial Cave")) {
+			caveCells.add(caveCell(at));
+			return true;
+		}
+		return nearCave(caveCells, at);
+	}
+
+	/** The 8-block cell a block is in. Public for the self-test. */
+	public static long caveCell(BlockPos p) {
+		return BlockPos.asLong(p.getX() >> 3, p.getY() >> 3, p.getZ() >> 3);
+	}
+
+	/** Whether a block is in or next to one of these cells. Public for the self-test. */
+	public static boolean nearCave(java.util.Set<Long> cells, BlockPos p) {
+		if (cells.isEmpty()) return false;
+		int cx = p.getX() >> 3, cy = p.getY() >> 3, cz = p.getZ() >> 3;
+		for (int dx = -1; dx <= 1; dx++)
+			for (int dy = -1; dy <= 1; dy++)
+				for (int dz = -1; dz <= 1; dz++)
+					if (cells.contains(BlockPos.asLong(cx + dx, cy + dy, cz + dz))) return true;
+		return false;
 	}
 
 	public static void init() {
@@ -135,29 +171,54 @@ public final class JerryWorkshop {
 		return m.find() ? Integer.parseInt(m.group(1)) : -1;
 	}
 
-	/** You opened a White Gift: count it, and hide the gift right next to you from now on. */
+	/**
+	 * Hypixel says you found a hidden White Gift: count it, remember where it is (for next year too) and hide it
+	 * for the rest of this year. It's the lone gift you were standing by, possibly gone already.
+	 */
 	private static void onGiftChat(String plain) {
 		int n = giftsFound(plain);
 		if (n < 0) return;
-		var found = SkyToolsConfig.get().winter.whiteGiftsFound;
+		SkyToolsConfig.Winter cfg = SkyToolsConfig.get().winter;
+		var found = cfg.whiteGiftsFound;
 		if (n <= 1 && found.size() > 1) found.clear(); // a new SkyBlock year: they're all back
 		giftsFound = n;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;
-		BlockPos nearest = nearestGift(mc.player.position(), 8);
-		if (nearest != null) found.add(nearest.getX() + "," + nearest.getY() + "," + nearest.getZ());
+		long now = System.currentTimeMillis();
+		BlockPos opened = null;
+		double best = 6 * 6;
+		for (var e : recentGifts.entrySet()) {
+			double d = e.getKey().distToCenterSqr(mc.player.position());
+			if (now - e.getValue() < 10_000 && d < best) {
+				best = d;
+				opened = e.getKey();
+			}
+		}
+		if (opened == null) opened = nearestGift(mc.player.position(), 8);
+		if (opened == null) {
+			SkyToolsConfig.save();
+			return;
+		}
+		String key = key(opened);
+		if (!found.contains(key)) found.add(key);
+		if (!cfg.whiteGiftSpots.contains(key) && cfg.whiteGiftSpots.size() < 30) cfg.whiteGiftSpots.add(key);
 		SkyToolsConfig.save();
+	}
+
+	private static String key(BlockPos p) {
+		return p.getX() + "," + p.getY() + "," + p.getZ();
 	}
 
 	/** Looks for White Gifts nearby, once a second: worn by armor stands, or placed as heads. */
 	public static void tick(Minecraft mc) {
-		if (mc.level == null || mc.player == null || mc.player.tickCount % 20 != 0) return;
+		if (mc.level == null || mc.player == null) return;
+		if (!onIsland()) caveCells.clear();
+		if (mc.player.tickCount % 20 != 0) return;
 		SkyToolsConfig.Winter cfg = SkyToolsConfig.get().winter;
 		int year = com.sbrat.feature.calendar.SkyblockTime.at(System.currentTimeMillis()).year();
 		if (cfg.whiteGiftsYear != year) {
 			if (newGiftYear(cfg.whiteGiftsYear, year)) {
 				cfg.whiteGiftsFound.clear();
-				cfg.whiteGiftsSeen.clear();
 				giftsFound = -1;
 			}
 			cfg.whiteGiftsYear = year;
@@ -165,22 +226,19 @@ public final class JerryWorkshop {
 		}
 		if (!onIsland() || !cfg.giftFinder) {
 			gifts = java.util.List.of();
+			firstSeen = java.util.Map.of();
+			recentGifts.clear();
 			return;
 		}
-		if (!cleanedSaved) {
-			// Older versions also remembered gifts players placed for each other, a cluster of spots side by side.
-			cleanedSaved = true;
-			boolean seenChanged = cfg.whiteGiftsSeen.retainAll(dropClusters(cfg.whiteGiftsSeen));
-			boolean foundChanged = cfg.whiteGiftsFound.retainAll(dropClusters(cfg.whiteGiftsFound));
-			if (seenChanged || foundChanged) SkyToolsConfig.save();
-		}
-		java.util.List<BlockPos> out = new java.util.ArrayList<>();
+		// Every White Gift in view (but not the ones frozen in the Glacial Cave's ice), and which of them are
+		// gifts players placed for each other ("From:" / "To:" tags float over those).
+		java.util.List<BlockPos> all = new java.util.ArrayList<>();
+		java.util.Set<BlockPos> placed = new java.util.HashSet<>();
 		AABB area = mc.player.getBoundingBox().inflate(96, 48, 96);
-		// Not hidden gifts: White Gifts frozen in the Glacial Cave's ice (frozen treasure), and gifts players
-		// place for each other (they have "From:" and "To:" tags floating over them).
-		for (ArmorStand stand : mc.level.getEntitiesOfClass(ArmorStand.class, area,
-				s -> wearsWhiteGift(s) && !isFrozenTreasure(s) && !isPlacedGift(s))) {
-			out.add(BlockPos.containing(headCentre(stand)));
+		for (ArmorStand stand : mc.level.getEntitiesOfClass(ArmorStand.class, area, s -> wearsWhiteGift(s) && !isFrozenTreasure(s))) {
+			BlockPos p = BlockPos.containing(headCentre(stand));
+			all.add(p);
+			if (isPlacedGift(stand)) placed.add(p);
 		}
 		int cx = mc.player.getBlockX() >> 4, cz = mc.player.getBlockZ() >> 4;
 		for (int dx = -6; dx <= 6; dx++) {
@@ -189,27 +247,51 @@ public final class JerryWorkshop {
 				if (chunk == null) continue;
 				for (var be : chunk.getBlockEntities().values()) {
 					if (be instanceof net.minecraft.world.level.block.entity.SkullBlockEntity skull
-							&& WHITE_GIFT.equals(com.sbrat.util.SkyblockItems.profileTexture(skull.getOwnerProfile()))) out.add(be.getBlockPos());
+							&& WHITE_GIFT.equals(com.sbrat.util.SkyblockItems.profileTexture(skull.getOwnerProfile()))) all.add(be.getBlockPos());
 				}
 			}
 		}
-		// Far-away gifts aren't sent to you, so keep showing the ones you've already come across this year.
-		boolean changed = false;
-		java.util.Set<BlockPos> previous = lastScan;
-		lastScan = java.util.Set.copyOf(out);
-		for (BlockPos p : out) {
-			String key = p.getX() + "," + p.getY() + "," + p.getZ();
-			if (previous.contains(p) && !cfg.whiteGiftsSeen.contains(key) && cfg.whiteGiftsSeen.size() < 60) {
-				cfg.whiteGiftsSeen.add(key);
-				changed = true;
-			}
+		java.util.List<BlockPos> lone = new java.util.ArrayList<>(alone(all, PILE_GAP));
+		lone.removeAll(placed);
+		long now = System.currentTimeMillis();
+		java.util.Map<BlockPos, Long> seen = new java.util.HashMap<>();
+		for (BlockPos p : lone) {
+			seen.put(p, firstSeen.getOrDefault(p, now));
+			recentGifts.put(p, now);
 		}
-		if (changed) SkyToolsConfig.save();
-		for (String key : cfg.whiteGiftsSeen) {
+		firstSeen = seen;
+		recentGifts.values().removeIf(t -> now - t > 10_000);
+		java.util.List<BlockPos> out = new java.util.ArrayList<>(settled(firstSeen, now, SETTLE_MS));
+		// Spots where Hypixel said you found a hidden gift: shown from anywhere, and again every new year.
+		for (String key : cfg.whiteGiftSpots) {
 			BlockPos p = parse(key);
 			if (p != null && !out.contains(p)) out.add(p);
 		}
 		gifts = java.util.List.copyOf(out);
+	}
+
+	/** Gifts with no other gift within {@code gap} blocks (placed gifts pile up together). Public for the self-test. */
+	public static java.util.List<BlockPos> alone(java.util.List<BlockPos> spots, int gap) {
+		java.util.List<BlockPos> out = new java.util.ArrayList<>();
+		for (BlockPos p : spots) {
+			boolean near = false;
+			for (BlockPos q : spots) {
+				if (q != p && !q.equals(p) && Math.abs(q.getX() - p.getX()) <= gap && Math.abs(q.getY() - p.getY()) <= gap
+						&& Math.abs(q.getZ() - p.getZ()) <= gap) {
+					near = true;
+					break;
+				}
+			}
+			if (!near && !out.contains(p)) out.add(p);
+		}
+		return out;
+	}
+
+	/** The spots that have stayed put for at least {@code minMs}. Public for the self-test. */
+	public static java.util.List<BlockPos> settled(java.util.Map<BlockPos, Long> firstSeen, long now, long minMs) {
+		java.util.List<BlockPos> out = new java.util.ArrayList<>();
+		for (var e : firstSeen.entrySet()) if (now - e.getValue() >= minMs) out.add(e.getKey());
+		return out;
 	}
 
 	private static BlockPos parse(String key) {
@@ -220,28 +302,6 @@ public final class JerryWorkshop {
 		} catch (NumberFormatException e) {
 			return null;
 		}
-	}
-
-	/**
-	 * Saved gift spots without the ones that sit within 2 blocks of another: the 20 hidden gifts are far apart,
-	 * so a cluster is gifts players placed for each other. Public for the self-test.
-	 */
-	public static java.util.List<String> dropClusters(java.util.List<String> keys) {
-		java.util.List<BlockPos> spots = new java.util.ArrayList<>();
-		for (String k : keys) spots.add(parse(k));
-		java.util.List<String> out = new java.util.ArrayList<>();
-		for (int i = 0; i < keys.size(); i++) {
-			BlockPos p = spots.get(i);
-			if (p == null) continue;
-			boolean clustered = false;
-			for (int j = 0; j < spots.size() && !clustered; j++) {
-				BlockPos q = spots.get(j);
-				clustered = j != i && q != null && !q.equals(p) && Math.abs(q.getX() - p.getX()) <= 2
-						&& Math.abs(q.getY() - p.getY()) <= 2 && Math.abs(q.getZ() - p.getZ()) <= 2;
-			}
-			if (!clustered) out.add(keys.get(i));
-		}
-		return out;
 	}
 
 	/** "From: [MVP+] Steve" / "To: Alex": the tags over a gift a player placed. Public for the self-test. */
@@ -280,7 +340,7 @@ public final class JerryWorkshop {
 		SkyToolsConfig.Winter cfg = SkyToolsConfig.get().winter;
 		AABB area = mc.player.getBoundingBox().inflate(64, 32, 64);
 
-		if (cfg.frozenTreasure && inGlacialCave()) {
+		if (cfg.frozenTreasure && inGlacialCave(mc)) {
 			for (ArmorStand stand : mc.level.getEntitiesOfClass(ArmorStand.class, area, JerryWorkshop::isFrozenTreasure)) {
 				ItemStack item = treasureItem(stand);
 				com.sbrat.data.ItemRepo.Info info = com.sbrat.data.ItemRepo.get(treasureId(item));

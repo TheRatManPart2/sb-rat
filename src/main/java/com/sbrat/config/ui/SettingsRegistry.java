@@ -284,7 +284,7 @@ public final class SettingsRegistry {
 								c -> c.winter.seaCreatureAlert, (c, v) -> c.winter.seaCreatureAlert = v),
 						t("Frozen treasure helper", "Boxes the exact ice block each item in the Glacial Cave is frozen in, with its name in its rarity color, so you know which ice to break.",
 								c -> c.winter.frozenTreasure, (c, v) -> c.winter.frozenTreasure = v),
-						t("White Gift finder", "Boxes the 20 hidden White Gifts in Jerry's Workshop that you haven't opened yet, with how many you've found (#/20). A gift disappears once you right-click it, and they all come back each new SkyBlock year.",
+						t("White Gift finder", "Boxes hidden White Gifts in Jerry's Workshop that you haven't opened yet, with how many you've found (#/20). Gifts players place for each other are skipped. Every gift you find is remembered, and since they're in the same places each year, those spots show up again (from anywhere on the island) when the gifts come back.",
 								c -> c.winter.giftFinder, (c, v) -> c.winter.giftFinder = v)),
 				master("Fairy souls", "Needs Misc › Waypoints on.", souls,
 						s("Labelled souls", "How many of the nearest souls get a name label; the rest are dots.", 0, 10, 1, Integer::toString,

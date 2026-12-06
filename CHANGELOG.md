@@ -2,6 +2,19 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.20.2
+
+### Fixed
+- **White Gifts showing up in random places:** gifts players give each other look just like the hidden ones, and
+  any that stayed put for a second were saved for the whole year (your list had 43 spots for 20 gifts). Now a
+  gift only shows while it sits on its own, away from piles of placed gifts and their "From:" / "To:" tags, for
+  a few seconds. The old list of seen gifts is dropped, and a spot is only saved once Hypixel says
+  "You found a White Gift!" there. The hidden gifts are in the same places every year, so the spots you've found
+  show again (from anywhere on the island) next year.
+- **Frozen treasure boxes flickering along the Glacial Cave's edges:** Hypixel's "Glacial Cave" area ends short of
+  the cave walls, so the sidebar kept switching areas as you ran along them. Anywhere near a spot the sidebar
+  called the cave now counts as the cave.
+
 ## 0.20.1
 
 ### Changed

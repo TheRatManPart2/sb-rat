@@ -261,8 +261,11 @@ public final class SkyToolsConfig {
 		public java.util.List<String> whiteGiftsFound = new java.util.ArrayList<>();
 		/** The SkyBlock year those were found in: a new year brings every gift back. */
 		public int whiteGiftsYear = 0;
-		/** Where you've seen White Gifts this year, so they still show once you've walked away. */
-		public java.util.List<String> whiteGiftsSeen = new java.util.ArrayList<>();
+		/**
+		 * Where Hypixel said you found a hidden White Gift ("x,y,z"). They're in the same places every year, so
+		 * these are kept across years and shown from anywhere on the island.
+		 */
+		public java.util.List<String> whiteGiftSpots = new java.util.ArrayList<>();
 	}
 
 	public static final class FairySouls {
@@ -648,7 +651,7 @@ public final class SkyToolsConfig {
 		if (fairySouls == null) fairySouls = d.fairySouls;
 		if (look == null) look = d.look;
 		if (winter.whiteGiftsFound == null) winter.whiteGiftsFound = new java.util.ArrayList<>();
-		if (winter.whiteGiftsSeen == null) winter.whiteGiftsSeen = new java.util.ArrayList<>();
+		if (winter.whiteGiftSpots == null) winter.whiteGiftSpots = new java.util.ArrayList<>();
 		if (misc.cakeBuffs == null) misc.cakeBuffs = new HashMap<>();
 		if (look.theme == null) look.theme = "Original";
 		if (look.font == null || !com.sbrat.core.Fonts.NAMES.contains(look.font)) look.font = "Minecraft";

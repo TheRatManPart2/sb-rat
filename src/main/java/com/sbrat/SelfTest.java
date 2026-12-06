@@ -25,6 +25,7 @@ import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 
@@ -2530,12 +2531,28 @@ public final class SelfTest {
 						&& com.sbrat.data.ItemRepo.cleanName("§6Hyperion").equals("Hyperion")
 						&& com.sbrat.data.ItemRepo.allNames().stream().noneMatch(n -> n.contains("%%"))
 						&& com.sbrat.data.FireSales.readableName("PET_SKIN_TEST_NOT_REAL").equals("Test Not Real Pet Skin"));
+		check("glacial cave stays on along its edges", () -> {
+			var cells = new java.util.HashSet<Long>();
+			cells.add(com.sbrat.feature.winter.JerryWorkshop.caveCell(new BlockPos(100, 60, -40)));
+			return com.sbrat.feature.winter.JerryWorkshop.nearCave(cells, new BlockPos(100, 60, -40))
+					&& com.sbrat.feature.winter.JerryWorkshop.nearCave(cells, new BlockPos(109, 55, -33))
+					&& !com.sbrat.feature.winter.JerryWorkshop.nearCave(cells, new BlockPos(100, 90, -40))
+					&& !com.sbrat.feature.winter.JerryWorkshop.nearCave(cells, new BlockPos(130, 60, -40))
+					&& !com.sbrat.feature.winter.JerryWorkshop.nearCave(java.util.Set.of(), new BlockPos(100, 60, -40));
+		});
 		check("placed gifts aren't hidden White Gifts", () -> {
-			// Saved spots from a real run: hidden gifts far apart, plus a cluster of gifts players placed.
-			java.util.List<String> saved = java.util.List.of("-34,76,81", "-18,79,33", "-9,76,81", "-10,76,81",
-					"-11,76,82", "-10,76,83", "9,77,9");
-			java.util.List<String> kept = com.sbrat.feature.winter.JerryWorkshop.dropClusters(saved);
-			return kept.equals(java.util.List.of("-34,76,81", "-18,79,33", "9,77,9"))
+			// Real spots: hidden gifts far apart, plus a pile of gifts players placed at a gifting spot.
+			java.util.List<BlockPos> seen = java.util.List.of(new BlockPos(-34, 76, 81), new BlockPos(-59, 82, 10),
+					new BlockPos(-58, 85, 9), new BlockPos(-58, 83, 10), new BlockPos(-60, 82, 9), new BlockPos(9, 77, 9),
+					new BlockPos(39, 78, 77), new BlockPos(43, 78, 77));
+			var lone = com.sbrat.feature.winter.JerryWorkshop.alone(seen, com.sbrat.feature.winter.JerryWorkshop.PILE_GAP);
+			// A gift has to stay put a few seconds before it's shown (opening animations don't).
+			var first = new java.util.HashMap<BlockPos, Long>();
+			first.put(new BlockPos(1, 2, 3), 0L);
+			first.put(new BlockPos(4, 5, 6), 9_000L);
+			var steady = com.sbrat.feature.winter.JerryWorkshop.settled(first, 10_000L, com.sbrat.feature.winter.JerryWorkshop.SETTLE_MS);
+			return lone.equals(java.util.List.of(new BlockPos(-34, 76, 81), new BlockPos(9, 77, 9), new BlockPos(39, 78, 77), new BlockPos(43, 78, 77)))
+					&& steady.equals(java.util.List.of(new BlockPos(1, 2, 3)))
 					&& com.sbrat.feature.winter.JerryWorkshop.isPlacedGiftTag("From: [MVP+] Steve")
 					&& com.sbrat.feature.winter.JerryWorkshop.isPlacedGiftTag(" To: Alex")
 					&& !com.sbrat.feature.winter.JerryWorkshop.isPlacedGiftTag("White Gift");
