@@ -2,6 +2,17 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.20.1
+
+### Fixed
+- **Salvage All added nothing:** dungeon mob drops come with a random reforge ("Fierce Skeleton Master
+  Chestplate"), and Salvage All kept every reforged item out. Reforges no longer count. If nothing can be added,
+  the message now says why the mob drops in your inventory were kept out (for example "2 enchanted, 1 starred").
+- **Colour placeholders in /ahs and /bz autofill:** a few items in Hypixel's item list have names like
+  "%%red%%Volcanic Rock". The placeholders are now removed everywhere SB-Rat shows item names.
+- **Fire sale messages showed raw IDs** for pet skins ("PET_SKIN_ORCHID_MANTIS_PETAL"); they now read
+  "Orchid Mantis Petal Pet Skin".
+
 ## 0.20.0
 
 ### Added

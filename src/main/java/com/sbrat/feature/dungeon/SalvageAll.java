@@ -35,8 +35,8 @@ import java.util.List;
 /**
  * A sign in the top-middle slot of the Blacksmith's "Salvage Items" menu. Clicking it moves every common dungeon
  * mob drop from your inventory into the menu, one item at a time; you still press Hypixel's salvage button yourself.
- * Only items Hypixel marks as salvageable mob drops go in: chest loot, starred, recombobulated, enchanted, reforged,
- * locked or pricey items stay where they are. Off by default (it makes several clicks from one press).
+ * Only items Hypixel marks as salvageable mob drops go in: chest loot, starred, recombobulated, enchanted, locked
+ * or pricey items stay where they are. (Reforges don't count: mob drops come with a random one.) Off by default (it makes several clicks from one press).
  */
 public final class SalvageAll {
 	public static final String TITLE = "Salvage Items";
@@ -62,7 +62,8 @@ public final class SalvageAll {
 	public static void init() {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (!(screen instanceof AbstractContainerScreen<?> container)) return;
-			if (!enabled() || !Text.strip(screen.getTitle()).trim().startsWith(TITLE)) return;
+			// "Salvage Items" (SkyHanni has also seen "Salvage Item")
+			if (!enabled() || !Text.strip(screen.getTitle()).trim().startsWith("Salvage Item")) return;
 			if (container.getMenu().slots.size() <= BUTTON_SLOT || container.getMenu().slots.get(BUTTON_SLOT).container instanceof Inventory) return;
 			if (open != container) stop(null);
 			open = container;
@@ -112,19 +113,36 @@ public final class SalvageAll {
 		if (!data.getCompoundOrEmpty("enchantments").isEmpty()) return "enchanted";
 		if (data.getIntOr("hot_potato_count", 0) > 0) return "has potato books";
 		if (data.contains("gems")) return "has gemstones";
-		if (data.contains("modifier")) return "reforged";
+		// No reforge check: mob drops come with a random reforge ("Fierce Skeleton Master Chestplate").
 		if (data.contains("dye_item") || data.contains("skin")) return "dyed or skinned";
 		if (lowestBin > MAX_VALUE) return "worth over 100k";
 		return "";
 	}
 
 	public static boolean goesIn(ItemStack stack) {
-		if (stack == null || stack.isEmpty()) return false;
+		return stack != null && !stack.isEmpty() && keepReason(stack).isEmpty();
+	}
+
+	private static String keepReason(ItemStack stack) {
 		CompoundTag data = SkyblockItems.customData(stack);
 		String id = data.getStringOr("id", "");
 		ItemRepo.Info info = id.isEmpty() ? null : ItemRepo.get(id);
 		return keepReason(id, info != null && info.salvageable(), data, stack.getHoverName().getString(),
-				ItemLock.isLocked(stack), id.isEmpty() ? 0 : Prices.lowestBin(id)).isEmpty();
+				ItemLock.isLocked(stack), id.isEmpty() ? 0 : Prices.lowestBin(id));
+	}
+
+	/** "2 enchanted, 1 starred": why the mob drops in your inventory were kept out, or "" if there are none. */
+	private static String keptOut(AbstractContainerMenu menu) {
+		java.util.Map<String, Integer> counts = new java.util.LinkedHashMap<>();
+		for (Slot slot : menu.slots) {
+			if (!(slot.container instanceof Inventory) || !slot.hasItem()) continue;
+			String reason = keepReason(slot.getItem());
+			if (reason.isEmpty() || reason.equals("not a SkyBlock item") || reason.equals("not a common mob drop")) continue;
+			counts.merge(reason, 1, Integer::sum);
+		}
+		StringBuilder sb = new StringBuilder();
+		counts.forEach((reason, n) -> sb.append(sb.isEmpty() ? "" : ", ").append(n).append(' ').append(reason));
+		return sb.toString();
 	}
 
 	/** Menu slots (your inventory part) holding items that would go in. */
@@ -150,7 +168,9 @@ public final class SalvageAll {
 		}
 		List<Integer> slots = candidates(screen.getMenu());
 		if (slots.isEmpty()) {
-			Notify.chat(Component.literal("Nothing to add: no common dungeon mob drops in your inventory.").withStyle(ChatFormatting.GRAY));
+			String kept = keptOut(screen.getMenu());
+			Notify.chat(Component.literal(kept.isEmpty() ? "Nothing to add: no common dungeon mob drops in your inventory."
+					: "Nothing to add. Mob drops kept out: " + kept + ".").withStyle(ChatFormatting.GRAY));
 			return;
 		}
 		queue.clear();
@@ -237,7 +257,7 @@ public final class SalvageAll {
 		out.add(Component.literal("Adds the common gear dungeon mobs drop").withStyle(ChatFormatting.GRAY));
 		out.add(Component.literal("from your inventory to this menu.").withStyle(ChatFormatting.GRAY));
 		out.add(Component.literal("Never adds chest loot, starred, recombobulated,").withStyle(ChatFormatting.DARK_GRAY));
-		out.add(Component.literal("enchanted, reforged, locked or 100k+ items.").withStyle(ChatFormatting.DARK_GRAY));
+		out.add(Component.literal("enchanted, locked or 100k+ items.").withStyle(ChatFormatting.DARK_GRAY));
 		out.add(Component.empty());
 		out.add(n == 0 ? Component.literal("Nothing to add right now").withStyle(ChatFormatting.RED)
 				: Component.literal("Click to add " + n + (n == 1 ? " item" : " items")).withStyle(ChatFormatting.YELLOW));

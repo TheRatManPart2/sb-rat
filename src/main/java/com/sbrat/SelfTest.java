@@ -2509,9 +2509,10 @@ public final class SelfTest {
 				}
 				return com.sbrat.feature.dungeon.SalvageAll.keepReason("ZOMBIE_SOLDIER_HELMET", salvageable, t, name, locked, bin);
 			};
+			// Mob drops come with a random reforge, so a reforge alone mustn't keep an item out.
 			boolean ok = keep.apply("plain").isEmpty() && !keep.apply("stars").isEmpty() && !keep.apply("old stars").isEmpty()
 					&& !keep.apply("star name").isEmpty() && !keep.apply("recomb").isEmpty() && !keep.apply("enchanted").isEmpty()
-					&& !keep.apply("reforged").isEmpty() && !keep.apply("potato").isEmpty() && !keep.apply("chest loot").isEmpty()
+					&& keep.apply("reforged").isEmpty() && !keep.apply("potato").isEmpty() && !keep.apply("chest loot").isEmpty()
 					&& !keep.apply("locked").isEmpty() && !keep.apply("pricey").isEmpty()
 					&& !com.sbrat.feature.dungeon.SalvageAll.keepReason("", true, new CompoundTag(), "Glass", false, 0).isEmpty();
 			var shadow = com.sbrat.data.ItemRepo.get("SHADOW_ASSASSIN_BOOTS");
@@ -2520,6 +2521,12 @@ public final class SelfTest {
 			boolean flags = com.sbrat.data.ItemRepo.count() == 0 || (soldier != null && soldier.salvageable() && (shadow == null || !shadow.salvageable()));
 			return ok && flags;
 		});
+		check("item names without colour placeholders", () ->
+				com.sbrat.data.ItemRepo.cleanName("%%red%%Volcanic Rock").equals("Volcanic Rock")
+						&& com.sbrat.data.ItemRepo.cleanName("%%green%%Axe Preview %%gray%%(Right-Click)").equals("Axe Preview (Right-Click)")
+						&& com.sbrat.data.ItemRepo.cleanName("§6Hyperion").equals("Hyperion")
+						&& com.sbrat.data.ItemRepo.allNames().stream().noneMatch(n -> n.contains("%%"))
+						&& com.sbrat.data.FireSales.readableName("PET_SKIN_TEST_NOT_REAL").equals("Test Not Real Pet Skin"));
 		check("placed gifts aren't hidden White Gifts", () -> {
 			// Saved spots from a real run: hidden gifts far apart, plus a cluster of gifts players placed.
 			java.util.List<String> saved = java.util.List.of("-34,76,81", "-18,79,33", "-9,76,81", "-10,76,81",

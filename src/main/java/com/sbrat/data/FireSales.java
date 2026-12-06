@@ -43,7 +43,7 @@ public final class FireSales {
 						long end = sale.get("end").getAsLong();
 						String key = id + "@" + start;
 						if (end < now || !announced.add(key)) continue;
-						String name = ItemRepo.displayName(id);
+						String name = readableName(id);
 						String when = start <= now
 								? "is live now, ends in " + Numbers.duration(end - now)
 								: "starts in " + Numbers.duration(start - now);
@@ -59,5 +59,34 @@ public final class FireSales {
 					return null;
 				})
 				.whenComplete((a, b) -> fetching.set(false));
+	}
+
+	/**
+	 * The item's name, or for things Hypixel's item list doesn't have (most pet skins) one made from the ID:
+	 * "PET_SKIN_ORCHID_MANTIS_PETAL" becomes "Orchid Mantis Petal Pet Skin". Public for the self-test.
+	 */
+	public static String readableName(String id) {
+		String name = ItemRepo.displayName(id);
+		if (!name.equals(id)) return name;
+		String rest = id;
+		String suffix = "";
+		for (String prefix : new String[]{"PET_SKIN_", "PET_ITEM_", "RUNE_"}) {
+			if (id.startsWith(prefix) && id.length() > prefix.length()) {
+				rest = id.substring(prefix.length());
+				suffix = switch (prefix) {
+					case "PET_SKIN_" -> " Pet Skin";
+					case "PET_ITEM_" -> "";
+					default -> " Rune";
+				};
+				break;
+			}
+		}
+		StringBuilder sb = new StringBuilder();
+		for (String w : rest.toLowerCase(java.util.Locale.ROOT).split("_")) {
+			if (w.isEmpty()) continue;
+			if (!sb.isEmpty()) sb.append(' ');
+			sb.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
+		}
+		return sb.isEmpty() ? id : sb + suffix;
 	}
 }

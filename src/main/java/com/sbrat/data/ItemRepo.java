@@ -107,7 +107,7 @@ public final class ItemRepo {
 			}
 			out.put(id, new Info(
 					id,
-					o.has("name") ? stripCodes(o.get("name").getAsString()) : id,
+					o.has("name") ? cleanName(o.get("name").getAsString()) : id,
 					o.has("tier") ? o.get("tier").getAsString() : "",
 					o.has("npc_sell_price") ? o.get("npc_sell_price").getAsDouble() : 0,
 					o.has("category") ? o.get("category").getAsString() : "",
@@ -122,8 +122,12 @@ public final class ItemRepo {
 		return Map.copyOf(out);
 	}
 
-	private static String stripCodes(String s) {
-		return s.replaceAll("§.", "");
+	/**
+	 * An item name as players see it: no colour codes, and none of the {@code %%red%%}-style colour placeholders
+	 * Hypixel leaves in a few names ("%%red%%Volcanic Rock"). Public for the self-test.
+	 */
+	public static String cleanName(String s) {
+		return s.replaceAll("§.", "").replaceAll("%%[A-Za-z_]+%%", "").replaceAll("\\s+", " ").trim();
 	}
 
 	/** Finds items whose name or ID contains the query, best matches first. */
