@@ -94,6 +94,8 @@ public final class SkyToolsConfig {
 		public boolean rareDropSound = true;
 		/** Off: no rare drop title or sound while you're in a dungeon. */
 		public boolean rareDropInDungeons = false;
+		/** Hover the item's name in a RARE DROP! line for its tooltip. */
+		public boolean dropTooltips = true;
 		public boolean serverRestartAlert = true;
 		/** Coordinates posted in chat become waypoints (listed in Tools › Waypoints). */
 		public boolean coordsToWaypoint = true;

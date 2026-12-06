@@ -74,6 +74,7 @@ public class SkyTools implements ClientModInitializer {
 
 		// Items & inventories
 		PriceTooltip.init();
+		com.sbrat.feature.chat.DropTooltips.init(); // after the price tooltip: it may swap in the real item's whole tooltip
 		ChestValue.init();
 		SlotText.init();
 		AbilityCooldowns.init();

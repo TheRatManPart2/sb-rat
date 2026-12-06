@@ -2,6 +2,14 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.20.11
+
+### Added
+- **Drop tooltips:** hover the item's name in a RARE DROP! chat line (also VERY RARE, CRAZY RARE, RNGesus, PET
+  and slayer drops in brackets, and Diana's "You dug out a …") to see the item. If it's in your inventory you get
+  its real tooltip, the newest one if you have several; otherwise its name, rarity and prices. Setting: Chat ›
+  Drop tooltips.
+
 ## 0.20.10
 
 ### Added

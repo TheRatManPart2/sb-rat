@@ -1864,6 +1864,45 @@ public final class SelfTest {
 					&& !com.sbrat.feature.misc.SearchAbbreviations.isSearchSign(new String[]{"", "", "", ""});
 			return sa != null && swap && sign;
 		});
+		check("drop lines: item name found, hover only on the name", () -> {
+			var dt = com.sbrat.feature.chat.DropTooltips.class;
+			boolean names = "Enchanted Diamond".equals(com.sbrat.feature.chat.DropTooltips.dropName("RARE DROP! Enchanted Diamond (+123% ✯ Magic Find)"))
+					&& "Warden Heart".equals(com.sbrat.feature.chat.DropTooltips.dropName("CRAZY RARE DROP! (Warden Heart) (+345% ✯ Magic Find)"))
+					&& "Griffin Feather".equals(com.sbrat.feature.chat.DropTooltips.dropName("RARE DROP! You dug out a Griffin Feather!"))
+					&& "Revenant Viscera".equals(com.sbrat.feature.chat.DropTooltips.dropName("RARE DROP! 2x Revenant Viscera"))
+					&& "Shadow Assassin Chestplate".equals(com.sbrat.feature.chat.DropTooltips.dropName("VERY RARE DROP! Shadow Assassin Chestplate"))
+					&& com.sbrat.feature.chat.DropTooltips.dropName("[MVP+] Steve: RARE DROP! Hyperion") == null
+					&& com.sbrat.feature.chat.DropTooltips.dropName("You picked up a Hyperion") == null;
+			boolean id = ItemRepo.count() == 0 || "ENCHANTED_DIAMOND".equals(com.sbrat.feature.chat.DropTooltips.idFor("Enchanted Diamond"));
+			var hover = new net.minecraft.network.chat.HoverEvent.ShowText(net.minecraft.network.chat.Component.literal("x"));
+			var msg = net.minecraft.network.chat.Component.literal("RARE DROP! ").withStyle(net.minecraft.ChatFormatting.GOLD)
+					.append(net.minecraft.network.chat.Component.literal("Enchanted Diamond (+5% ✯ Magic Find)").withStyle(net.minecraft.ChatFormatting.BLUE));
+			var out = com.sbrat.util.Text.restyle(msg, 11, 28, s -> s.withHoverEvent(hover));
+			java.util.List<String> hovered = new java.util.ArrayList<>(), plain = new java.util.ArrayList<>();
+			out.visit((style, text) -> {
+				(style.getHoverEvent() != null ? hovered : plain).add(text);
+				return java.util.Optional.empty();
+			}, net.minecraft.network.chat.Style.EMPTY);
+			boolean split = out.getString().equals(msg.getString()) && hovered.equals(java.util.List.of("Enchanted Diamond"))
+					&& plain.equals(java.util.List.of("RARE DROP! ", " (+5% ✯ Magic Find)"));
+			boolean tooltip = true;
+			boolean itemsReady;
+			try {
+				itemsReady = !new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PAPER).isEmpty();
+			} catch (RuntimeException e) {
+				itemsReady = false; // no world loaded here: items can't be built, so the hover must quietly be skipped
+			}
+			if (!itemsReady) tooltip = com.sbrat.feature.chat.DropTooltips.hoverFor("ENCHANTED_DIAMOND") == null;
+			else if (ItemRepo.count() > 0) {
+				var h = com.sbrat.feature.chat.DropTooltips.hoverFor("ENCHANTED_DIAMOND");
+				var stack = h instanceof net.minecraft.network.chat.HoverEvent.ShowItem si ? si.item().create() : net.minecraft.world.item.ItemStack.EMPTY;
+				var lines = stack.isEmpty() ? java.util.List.<net.minecraft.network.chat.Component>of()
+						: stack.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.EMPTY, null, net.minecraft.world.item.TooltipFlag.NORMAL);
+				tooltip = "ENCHANTED_DIAMOND".equals(com.sbrat.util.SkyblockItems.skyblockId(stack))
+						&& !lines.isEmpty() && com.sbrat.util.Text.strip(lines.getFirst()).equals("Enchanted Diamond");
+			}
+			return dt != null && names && id && split && tooltip;
+		});
 		check("search short names point at real items", () -> {
 			if (ItemRepo.count() == 0) return true;
 			var pets = java.util.Set.of("Golden Dragon", "Ender Dragon");

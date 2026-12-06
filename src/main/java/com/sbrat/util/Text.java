@@ -87,6 +87,24 @@ public final class Text {
 		return result;
 	}
 
+	/**
+	 * Rebuilds the component with {@code change} applied to the style of the characters in [start, end) of its
+	 * raw text (§ codes included); everything else keeps its style.
+	 */
+	public static Component restyle(Component component, int start, int end, java.util.function.UnaryOperator<Style> change) {
+		MutableComponent result = Component.empty();
+		int pos = 0;
+		for (Segment seg : segments(component)) {
+			String t = seg.text();
+			int a = Math.max(0, Math.min(t.length(), start - pos)), b = Math.max(0, Math.min(t.length(), end - pos));
+			if (a > 0) result.append(Component.literal(t.substring(0, a)).setStyle(seg.style()));
+			if (b > a) result.append(Component.literal(t.substring(a, b)).setStyle(change.apply(seg.style())));
+			if (b < t.length()) result.append(Component.literal(t.substring(Math.max(a, b))).setStyle(seg.style()));
+			pos += t.length();
+		}
+		return result;
+	}
+
 	private static boolean inside(int pos, List<int[]> ranges) {
 		for (int[] r : ranges) {
 			if (pos >= r[0] && pos < r[1]) return true;
