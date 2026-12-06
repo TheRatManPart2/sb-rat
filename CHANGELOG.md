@@ -2,6 +2,15 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.20.6
+
+### Fixed
+- **Found secrets came back:** a secret's waypoint (and the route spots leading to it) now stays gone for the rest
+  of the run. Before, if SB-Rat had to recognise a room again (broken walls from stonks and superbooms can make
+  its re-check fail), every waypoint in it came back. Secrets are also caught more reliably: when Hypixel's
+  "3/7 Secrets" goes up, the secret you're at is cleared even if the click or pickup wasn't noticed (a bat
+  you shot counts from up to 24 blocks away).
+
 ## 0.20.5
 
 ### Added

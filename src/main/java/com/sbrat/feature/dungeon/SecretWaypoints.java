@@ -41,7 +41,8 @@ import java.util.regex.Pattern;
  * Dungeon secret waypoints. SB-Rat works out which room you're in from its blocks (see {@link RoomMatcher}),
  * then boxes every secret in it (chests, items, bats, wither essence, redstone keys) plus the spots that lead
  * to them (superbooms, stonks, entrances, levers…). A secret disappears once you open it, pick it up or kill
- * its bat, and every secret goes once the action bar says the room's secrets are all found.
+ * its bat, or when the action bar's secret count goes up while you're at it; every secret goes once the action
+ * bar says the room's are all found. Found secrets stay gone for the rest of the run.
  */
 public final class SecretWaypoints {
 	private static final Pattern SECRETS = Pattern.compile("(\\d+)/(\\d+) Secrets");
@@ -63,6 +64,8 @@ public final class SecretWaypoints {
 		final BlockPos pos;
 		final Set<Integer> indices;
 		boolean found;
+		/** When it was marked found by what you clicked or picked up (0 = not that way, or already counted). */
+		long uncountedSince;
 
 		Spot(String name, String category, BlockPos pos, Set<Integer> indices) {
 			this.name = name;
@@ -97,6 +100,11 @@ public final class SecretWaypoints {
 	private static final Map<Seg, Integer> failures = new HashMap<>();
 	private static final Map<Seg, Long> cooldown = new HashMap<>();
 	private static final Map<Block, Integer> ids = new IdentityHashMap<>();
+	/** Every secret found this run (block positions), so it stays gone even if its room is recognised again. */
+	private static final LongOpenHashSet foundThisRun = new LongOpenHashSet();
+	/** The room the action bar's "3/7 Secrets" last belonged to, and what it said. */
+	private static RoomState countRoom;
+	private static int countFound = -1, countTotal = -1;
 	private static ClientLevel lastLevel;
 	private static long outsideSince;
 	private static boolean failureShown;
@@ -156,6 +164,17 @@ public final class SecretWaypoints {
 		rooms.clear();
 		failures.clear();
 		cooldown.clear();
+		foundThisRun.clear();
+		countRoom = null;
+		countFound = countTotal = -1;
+	}
+
+	/** Marks a secret found for the rest of the run. {@code direct}: you clicked or picked it up just now. */
+	private static void markFound(Spot s, boolean direct) {
+		if (s.found) return;
+		s.found = true;
+		s.uncountedSince = direct ? System.currentTimeMillis() : 0;
+		foundThisRun.add(s.pos.asLong());
 	}
 
 	/**
@@ -261,7 +280,9 @@ public final class SecretWaypoints {
 		List<Spot> out = new ArrayList<>();
 		for (DungeonRoomData.Secret s : m.room().secrets()) {
 			BlockPos pos = RoomMatcher.toWorld(m.dir(), m.cornerX(), m.cornerZ(), s.x(), s.y(), s.z());
-			out.add(new Spot(s.name(), s.category(), pos, indices(s.name())));
+			Spot spot = new Spot(s.name(), s.category(), pos, indices(s.name()));
+			spot.found = foundThisRun.contains(pos.asLong());
+			out.add(spot);
 		}
 		return out;
 	}
@@ -292,7 +313,7 @@ public final class SecretWaypoints {
 		if (!enabled()) return;
 		for (RoomState r : matchedRooms()) {
 			for (Spot s : r.spots) {
-				if (CLICKED.contains(s.category) && s.pos.distSqr(pos) <= 2) s.found = true;
+				if (CLICKED.contains(s.category) && s.pos.distSqr(pos) <= 2) markFound(s, true);
 			}
 		}
 	}
@@ -318,17 +339,70 @@ public final class SecretWaypoints {
 				}
 			}
 		}
-		if (best != null) best.found = true;
+		if (best != null) markFound(best, true);
 	}
 
+	/**
+	 * The action bar's "3/7 Secrets" for the room you're in. All found: every secret in the room goes. One more
+	 * found than before: that's the secret you just got, so the closest one still showing goes (unless a click or
+	 * pickup already took it off). That catches secrets the click / pickup checks miss.
+	 */
 	private static void onActionBar(String plain) {
 		if (!enabled()) return;
 		Matcher m = SECRETS.matcher(plain);
 		if (!m.find()) return;
 		int found = Integer.parseInt(m.group(1)), total = Integer.parseInt(m.group(2));
 		RoomState room = current();
-		if (room == null || !room.matched() || total == 0 || found < total) return;
-		for (Spot s : room.spots) if (s.secret()) s.found = true;
+		if (room == null || !room.matched() || total == 0) return;
+		int newly = room == countRoom ? newlyFound(countFound, countTotal, found, total) : 0;
+		countRoom = room;
+		countFound = found;
+		countTotal = total;
+		if (found >= total) {
+			for (Spot s : room.spots) if (s.secret()) markFound(s, false);
+			return;
+		}
+		if (newly <= 0) return;
+		long now = System.currentTimeMillis();
+		// Secrets you clicked or picked up in the last few seconds are the ones Hypixel just counted.
+		for (Spot s : room.spots) {
+			if (newly > 0 && s.uncountedSince > 0 && now - s.uncountedSince < 5_000L) {
+				s.uncountedSince = 0;
+				newly--;
+			}
+		}
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) return;
+		for (; newly > 0; newly--) {
+			Spot s = closestLeft(room, mc.player.position());
+			if (s == null) break;
+			markFound(s, false);
+		}
+	}
+
+	/**
+	 * How many secrets were just found, from the last and the new "found/total" (0 when there's no earlier count,
+	 * or the total changed: that's a different room's count). Public for the self-test.
+	 */
+	public static int newlyFound(int lastFound, int lastTotal, int found, int total) {
+		if (lastFound < 0 || lastTotal != total || found <= lastFound) return 0;
+		return found - lastFound;
+	}
+
+	/** The secret still showing closest to you: within 6 blocks, or a bat within 24 (they're shot from afar). */
+	private static Spot closestLeft(RoomState room, Vec3 at) {
+		Spot best = null;
+		double bestD = Double.MAX_VALUE;
+		for (Spot s : room.spots) {
+			if (!s.secret() || s.found) continue;
+			double d = Vec3.atCenterOf(s.pos).distanceToSqr(at);
+			double max = s.category.equals("bat") ? 24 * 24 : 6 * 6;
+			if (d <= max && d < bestD) {
+				bestD = d;
+				best = s;
+			}
+		}
+		return best;
 	}
 
 	/** Whether a spot should still be drawn: secrets until found, route spots until every secret they lead to is found. */

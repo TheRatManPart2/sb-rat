@@ -2042,7 +2042,14 @@ public final class SelfTest {
 					&& !com.sbrat.feature.dungeon.SecretWaypoints.routeSpotVisible(java.util.Set.of(2, 3), secrets, java.util.Set.of(2, 3))
 					&& com.sbrat.feature.dungeon.SecretWaypoints.routeSpotVisible(java.util.Set.of(), secrets, secrets)
 					&& com.sbrat.feature.dungeon.SecretWaypoints.routeSpotVisible(java.util.Set.of(9), secrets, secrets);
-			return idx && route && w != null;
+			// The action bar's "found/total": only a rise within the same room's count means you just found some.
+			boolean counted = com.sbrat.feature.dungeon.SecretWaypoints.newlyFound(-1, -1, 2, 7) == 0
+					&& com.sbrat.feature.dungeon.SecretWaypoints.newlyFound(2, 7, 3, 7) == 1
+					&& com.sbrat.feature.dungeon.SecretWaypoints.newlyFound(2, 7, 4, 7) == 2
+					&& com.sbrat.feature.dungeon.SecretWaypoints.newlyFound(3, 5, 4, 7) == 0
+					&& com.sbrat.feature.dungeon.SecretWaypoints.newlyFound(3, 7, 3, 7) == 0
+					&& com.sbrat.feature.dungeon.SecretWaypoints.newlyFound(3, 7, 2, 7) == 0;
+			return idx && route && counted && w != null;
 		});
 		try {
 			java.util.List<com.sbrat.data.DungeonRoomData.Room> single = new java.util.ArrayList<>();
