@@ -330,7 +330,7 @@ public final class SettingsRegistry {
 								c -> c.dungeons.scorePartyMessage, (c, v) -> c.dungeons.scorePartyMessage = v),
 						t("Death counter", "After each death in a run: how many team deaths so far and roughly what they cost in score.", c -> c.dungeons.deathCounter, (c, v) -> c.dungeons.deathCounter = v)),
 				sec("Salvaging", "",
-						t("Salvage All button", "A sign in the top-middle slot of the Blacksmith's Salvage Items menu. Click it to move every common dungeon mob drop from your inventory into the menu (never chest loot, or starred, recombobulated, enchanted, locked or 100k+ items); you still press salvage. Off by default: one press makes several clicks, which Hypixel's rules may count as a macro. Use at your own risk.",
+						t("Salvage All button", "A sign in the top-middle slot of the Blacksmith's Salvage Items menu. Click it to move every dungeon mob drop from your inventory into the menu, enchants and reforges and all (never chest loot like Livid Dagger or Bonzo's Staff, non-dungeon gear, or starred, locked or bought items); it never presses salvage. Off by default: one press makes several clicks, which Hypixel's rules may count as a macro. Use at your own risk.",
 								c -> c.dungeons.salvageAll, (c, v) -> c.dungeons.salvageAll = v))));
 
 		out.add(cat("Solvers", "✦", "Puzzle and minigame helpers. They point out the answer; you still do the clicking.",

@@ -2,6 +2,22 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.20.4
+
+### Changed
+- **Salvage All adds what dungeon mobs actually drop:** drops come enchanted and reforged, so neither keeps an
+  item out any more, and the 100k price limit is gone (Zombie and Skeleton Lord drops list higher than that).
+  Still kept out: chest loot (Livid Dagger, Bonzo's Staff, Shadow Fury…), gear that isn't from dungeons (Arachne,
+  Snow Suit, Glacite…, which Hypixel also lets you salvage), starred and locked items, and items that didn't drop
+  in a run (no quality or floor tier: bought from an NPC or crafted) or that have a recombobulator, potato books,
+  gemstones, dye or a skin. It only adds items; you press salvage.
+
+### Fixed
+- **Settings could be lost in a crash:** `config/sbrat.json` (which also holds your museum, accessory and White
+  Gift data) is now saved to a temporary file first and then swapped in, so a crash or power cut mid-save can't
+  leave it half-written. Each start that reads it fine also copies it to `sbrat.json.bak`; if it ever can't be
+  read, it's kept as `sbrat.json.broken-…` and the backup is used instead of starting from scratch.
+
 ## 0.20.3
 
 ### Changed

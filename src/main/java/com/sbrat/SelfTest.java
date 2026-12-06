@@ -1133,7 +1133,7 @@ public final class SelfTest {
 		});
 		check("recipe browser search", () -> {
 			java.util.function.BiFunction<String, String, com.sbrat.data.ItemRepo.Info> info = (id, name) ->
-					new com.sbrat.data.ItemRepo.Info(id, name, "COMMON", 0, "", "STONE", 0, "", "", "", false, false);
+					new com.sbrat.data.ItemRepo.Info(id, name, "COMMON", 0, "", "STONE", 0, "", "", "", false, false, false);
 			var found = com.sbrat.feature.item.RecipeBrowserScreen.search(java.util.List.of(info.apply("ENCHANTED_DIAMOND", "Enchanted Diamond"),
 					info.apply("DIAMOND", "Diamond"), info.apply("STONE", "Stone")), "dia");
 			return found.equals(java.util.List.of("DIAMOND", "ENCHANTED_DIAMOND"));
@@ -2491,42 +2491,48 @@ public final class SelfTest {
 					&& com.sbrat.feature.calendar.CalendarMenuExtras.dayLine(15, java.util.List.of()) == null
 					&& com.sbrat.feature.calendar.CalendarMenuExtras.dayLine(35, java.util.List.of()) == null;
 		});
-		check("salvage all keeps important items out", () -> {
+		check("salvage all adds dungeon drops only", () -> {
 			java.util.function.Function<String, String> keep = key -> {
+				// A real drop from storage: enchanted and reforged, with its quality and floor tier.
 				CompoundTag t = new CompoundTag();
-				t.putString("id", "ZOMBIE_SOLDIER_HELMET");
-				String name = "Zombie Soldier Helmet";
-				boolean salvageable = true, locked = false;
-				double bin = 4_000;
+				t.putString("id", "HEAVY_CHESTPLATE");
+				t.putInt("baseStatBoostPercentage", 42);
+				t.putInt("item_tier", 1);
+				t.putString("modifier", "wise");
+				CompoundTag ench = new CompoundTag();
+				ench.putInt("protection", 5);
+				ench.putInt("thorns", 3);
+				t.put("enchantments", ench);
+				String name = "Wise Heavy Chestplate";
+				boolean salvageable = true, dungeon = true, locked = false;
 				switch (key) {
 					case "stars" -> t.putInt("upgrade_level", 2);
 					case "old stars" -> t.putInt("dungeon_item_level", 1);
-					case "star name" -> name = "Zombie Soldier Helmet ✪✪";
-					case "recomb" -> t.putInt("rarity_upgrades", 1);
-					case "enchanted" -> {
-						CompoundTag e = new CompoundTag();
-						e.putInt("protection", 5);
-						t.put("enchantments", e);
+					case "star name" -> name = "Wise Heavy Chestplate ✪✪";
+					case "bought" -> {
+						t.remove("baseStatBoostPercentage");
+						t.remove("item_tier");
 					}
-					case "reforged" -> t.putString("modifier", "ancient");
+					case "recomb" -> t.putInt("rarity_upgrades", 1);
 					case "potato" -> t.putInt("hot_potato_count", 10);
 					case "chest loot" -> salvageable = false;
+					case "not dungeon" -> dungeon = false;
 					case "locked" -> locked = true;
-					case "pricey" -> bin = 2_500_000;
 					default -> {}
 				}
-				return com.sbrat.feature.dungeon.SalvageAll.keepReason("ZOMBIE_SOLDIER_HELMET", salvageable, t, name, locked, bin);
+				return com.sbrat.feature.dungeon.SalvageAll.keepReason("HEAVY_CHESTPLATE", salvageable, dungeon, t, name, locked);
 			};
-			// Mob drops come with a random reforge, so a reforge alone mustn't keep an item out.
-			boolean ok = keep.apply("plain").isEmpty() && !keep.apply("stars").isEmpty() && !keep.apply("old stars").isEmpty()
-					&& !keep.apply("star name").isEmpty() && !keep.apply("recomb").isEmpty() && !keep.apply("enchanted").isEmpty()
-					&& keep.apply("reforged").isEmpty() && !keep.apply("potato").isEmpty() && !keep.apply("chest loot").isEmpty()
-					&& !keep.apply("locked").isEmpty() && !keep.apply("pricey").isEmpty()
-					&& !com.sbrat.feature.dungeon.SalvageAll.keepReason("", true, new CompoundTag(), "Glass", false, 0).isEmpty();
-			var shadow = com.sbrat.data.ItemRepo.get("SHADOW_ASSASSIN_BOOTS");
+			boolean ok = keep.apply("drop").isEmpty()
+					&& !keep.apply("stars").isEmpty() && !keep.apply("old stars").isEmpty() && !keep.apply("star name").isEmpty()
+					&& !keep.apply("bought").isEmpty() && !keep.apply("recomb").isEmpty() && !keep.apply("potato").isEmpty()
+					&& !keep.apply("chest loot").isEmpty() && !keep.apply("not dungeon").isEmpty() && !keep.apply("locked").isEmpty()
+					&& !com.sbrat.feature.dungeon.SalvageAll.keepReason("", true, true, new CompoundTag(), "Glass", false).isEmpty();
+			// The flags come from Hypixel's item list; only check them once it's loaded.
 			var soldier = com.sbrat.data.ItemRepo.get("ZOMBIE_SOLDIER_BOOTS");
-			// The flag comes from Hypixel's item list; only check it once that's loaded.
-			boolean flags = com.sbrat.data.ItemRepo.count() == 0 || (soldier != null && soldier.salvageable() && (shadow == null || !shadow.salvageable()));
+			var livid = com.sbrat.data.ItemRepo.get("LIVID_DAGGER");
+			var arachne = com.sbrat.data.ItemRepo.get("ARACHNE_HELMET");
+			boolean flags = com.sbrat.data.ItemRepo.count() == 0 || (soldier != null && soldier.salvageable() && soldier.dungeonItem()
+					&& (livid == null || !livid.salvageable()) && (arachne == null || !arachne.dungeonItem()));
 			return ok && flags;
 		});
 		check("item names without colour placeholders", () ->
@@ -2535,6 +2541,35 @@ public final class SelfTest {
 						&& com.sbrat.data.ItemRepo.cleanName("§6Hyperion").equals("Hyperion")
 						&& com.sbrat.data.ItemRepo.allNames().stream().noneMatch(n -> n.contains("%%"))
 						&& com.sbrat.data.FireSales.readableName("PET_SKIN_TEST_NOT_REAL").equals("Test Not Real Pet Skin"));
+		check("settings file survives a crash mid-save", () -> {
+			try {
+				java.nio.file.Path dir = Files.createTempDirectory("sbrat-config-test");
+				java.nio.file.Path file = dir.resolve("sbrat.json"), backup = dir.resolve("sbrat.json.bak");
+				SkyToolsConfig c = SkyToolsConfig.defaults();
+				c.items.museumMissing.add("TEST_ITEM");
+				SkyToolsConfig.writeAtomically(file, SkyToolsConfig.toJson(c));
+				boolean noTmp = !Files.exists(dir.resolve("sbrat.json.tmp"));
+				SkyToolsConfig first = SkyToolsConfig.loadFrom(file, backup); // reads fine and makes the backup
+				boolean good = first != null && first.items.museumMissing.contains("TEST_ITEM") && Files.exists(backup);
+				Files.writeString(file, "{\"items\": {\"museumMiss"); // what a crash mid-write used to leave
+				SkyToolsConfig restored = SkyToolsConfig.loadFrom(file, backup);
+				boolean recovered = restored != null && restored.items.museumMissing.contains("TEST_ITEM");
+				boolean keptBroken;
+				try (var ds = Files.newDirectoryStream(dir, "sbrat.json.broken-*")) {
+					keptBroken = ds.iterator().hasNext();
+				}
+				Files.writeString(file, "");
+				SkyToolsConfig fromEmpty = SkyToolsConfig.loadFrom(file, backup);
+				boolean emptyRecovered = fromEmpty != null && fromEmpty.items.museumMissing.contains("TEST_ITEM");
+				try (var ds = Files.newDirectoryStream(dir)) {
+					for (var p : ds) Files.deleteIfExists(p);
+				}
+				Files.deleteIfExists(dir);
+				return noTmp && good && recovered && keptBroken && emptyRecovered;
+			} catch (java.io.IOException e) {
+				return false;
+			}
+		});
 		check("glacial cave stays on along its edges", () -> {
 			var cells = new java.util.HashSet<Long>();
 			cells.add(com.sbrat.feature.winter.JerryWorkshop.caveCell(new BlockPos(100, 60, -40)));

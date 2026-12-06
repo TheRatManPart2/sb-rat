@@ -4,7 +4,6 @@ import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.Notify;
 import com.sbrat.core.ScreenOverlays;
 import com.sbrat.data.ItemRepo;
-import com.sbrat.data.Prices;
 import com.sbrat.feature.item.ItemLock;
 import com.sbrat.mixin.ContainerScreenAccessor;
 import com.sbrat.util.SkyblockItems;
@@ -35,15 +34,13 @@ import java.util.List;
 /**
  * A sign in the top-middle slot of the Blacksmith's "Salvage Items" menu. Clicking it moves every common dungeon
  * mob drop from your inventory into the menu, one item at a time; you still press Hypixel's salvage button yourself.
- * Only items Hypixel marks as salvageable mob drops go in: chest loot, starred, recombobulated, enchanted, locked
- * or pricey items stay where they are. (Reforges don't count: mob drops come with a random one.) Off by default (it makes several clicks from one press).
+ * Only common dungeon mob gear goes in (see {@link #keepReason}); chest loot and starred, locked or bought items
+ * stay where they are. Enchants and reforges don't matter: mob drops come with them. Off by default (it makes several clicks from one press).
  */
 public final class SalvageAll {
 	public static final String TITLE = "Salvage Items";
 	/** The top-middle slot of the menu, where the sign goes. */
 	public static final int BUTTON_SLOT = 4;
-	/** Anything whose lowest BIN is above this stays out, whatever the flags say. */
-	public static final double MAX_VALUE = 100_000;
 	private static final int GAP_TICKS = 4;
 	private static final int WAIT_TICKS = 20;
 
@@ -98,24 +95,27 @@ public final class SalvageAll {
 
 	/**
 	 * Why an item stays out of Salvage All, or "" if it goes in. Public for the self-test.
+	 * Dungeon mob drops come enchanted and reforged, so neither counts. What stays out: anything that isn't
+	 * common dungeon mob gear (chest loot such as Livid Dagger or Bonzo's Staff, and non-dungeon gear such as
+	 * Arachne or Snow Suit), starred items, locked items, and items that didn't drop in a run (no quality or
+	 * floor tier, so bought from an NPC or crafted) or that someone put coins into (recombobulator, potato books,
+	 * gemstones, dye, skin).
 	 *
-	 * @param salvageable Hypixel's flag for the common gear dungeon mobs drop
-	 * @param lowestBin   the item's lowest BIN, or 0 if unknown
+	 * @param salvageable Hypixel's flag for common mob gear the Blacksmith salvages
+	 * @param dungeonItem Hypixel's flag for dungeon items
 	 */
-	public static String keepReason(String id, boolean salvageable, CompoundTag data, String name, boolean locked, double lowestBin) {
+	public static String keepReason(String id, boolean salvageable, boolean dungeonItem, CompoundTag data, String name, boolean locked) {
 		if (id.isEmpty()) return "not a SkyBlock item";
-		if (!salvageable) return "not a common mob drop";
+		if (!salvageable || !dungeonItem) return "not a dungeon mob drop";
 		if (locked) return "locked";
 		int stars = data.getIntOr("upgrade_level", -1);
 		if (stars < 0) stars = data.getIntOr("dungeon_item_level", 0);
 		if (stars > 0 || name.indexOf('✪') >= 0 || name.matches(".*[➊➋➌➍➎].*")) return "starred";
+		if (!data.contains("item_tier") && !data.contains("baseStatBoostPercentage")) return "not from a dungeon run";
 		if (data.getIntOr("rarity_upgrades", 0) > 0) return "recombobulated";
-		if (!data.getCompoundOrEmpty("enchantments").isEmpty()) return "enchanted";
 		if (data.getIntOr("hot_potato_count", 0) > 0) return "has potato books";
 		if (data.contains("gems")) return "has gemstones";
-		// No reforge check: mob drops come with a random reforge ("Fierce Skeleton Master Chestplate").
 		if (data.contains("dye_item") || data.contains("skin")) return "dyed or skinned";
-		if (lowestBin > MAX_VALUE) return "worth over 100k";
 		return "";
 	}
 
@@ -127,8 +127,8 @@ public final class SalvageAll {
 		CompoundTag data = SkyblockItems.customData(stack);
 		String id = data.getStringOr("id", "");
 		ItemRepo.Info info = id.isEmpty() ? null : ItemRepo.get(id);
-		return keepReason(id, info != null && info.salvageable(), data, stack.getHoverName().getString(),
-				ItemLock.isLocked(stack), id.isEmpty() ? 0 : Prices.lowestBin(id));
+		return keepReason(id, info != null && info.salvageable(), info != null && info.dungeonItem(), data,
+				stack.getHoverName().getString(), ItemLock.isLocked(stack));
 	}
 
 	/** "2 enchanted, 1 starred": why the mob drops in your inventory were kept out, or "" if there are none. */
@@ -137,7 +137,7 @@ public final class SalvageAll {
 		for (Slot slot : menu.slots) {
 			if (!(slot.container instanceof Inventory) || !slot.hasItem()) continue;
 			String reason = keepReason(slot.getItem());
-			if (reason.isEmpty() || reason.equals("not a SkyBlock item") || reason.equals("not a common mob drop")) continue;
+			if (reason.isEmpty() || reason.equals("not a SkyBlock item") || reason.equals("not a dungeon mob drop")) continue;
 			counts.merge(reason, 1, Integer::sum);
 		}
 		StringBuilder sb = new StringBuilder();
@@ -254,10 +254,10 @@ public final class SalvageAll {
 			return out;
 		}
 		int n = candidates(screen.getMenu()).size();
-		out.add(Component.literal("Adds the common gear dungeon mobs drop").withStyle(ChatFormatting.GRAY));
-		out.add(Component.literal("from your inventory to this menu.").withStyle(ChatFormatting.GRAY));
-		out.add(Component.literal("Never adds chest loot, starred, recombobulated,").withStyle(ChatFormatting.DARK_GRAY));
-		out.add(Component.literal("enchanted, locked or 100k+ items.").withStyle(ChatFormatting.DARK_GRAY));
+		out.add(Component.literal("Adds the gear dungeon mobs drop from").withStyle(ChatFormatting.GRAY));
+		out.add(Component.literal("your inventory to this menu (it never salvages).").withStyle(ChatFormatting.GRAY));
+		out.add(Component.literal("Never adds chest loot, or starred, locked or").withStyle(ChatFormatting.DARK_GRAY));
+		out.add(Component.literal("bought items.").withStyle(ChatFormatting.DARK_GRAY));
 		out.add(Component.empty());
 		out.add(n == 0 ? Component.literal("Nothing to add right now").withStyle(ChatFormatting.RED)
 				: Component.literal("Click to add " + n + (n == 1 ? " item" : " items")).withStyle(ChatFormatting.YELLOW));

@@ -24,11 +24,12 @@ public final class ItemRepo {
 	 * @param skin       base64 head texture for player-head items, or empty
 	 * @param color      leather colour as "r,g,b", or empty
 	 * @param itemModel  Hypixel resource-pack model ID, or empty
-	 * @param salvageable Hypixel's "rarity_salvageable" flag: the common gear dungeon mobs drop (not chest loot)
+	 * @param salvageable Hypixel's "rarity_salvageable" flag: common mob gear the Blacksmith salvages (not chest loot)
+	 * @param dungeonItem Hypixel's "dungeon_item" flag
 	 */
 	public record Info(String id, String name, String tier, double npcSellPrice, String category,
 					   String material, int durability, String skin, String color, String itemModel, boolean glowing,
-					   boolean salvageable) {}
+					   boolean salvageable, boolean dungeonItem) {}
 
 	private static volatile Map<String, Info> items = Map.of();
 	private static volatile Map<String, String> idsByName = Map.of();
@@ -117,7 +118,8 @@ public final class ItemRepo {
 					o.has("color") ? o.get("color").getAsString() : "",
 					o.has("item_model") ? o.get("item_model").getAsString() : "",
 					o.has("glowing") && o.get("glowing").getAsBoolean(),
-					o.has("rarity_salvageable") && o.get("rarity_salvageable").getAsBoolean()));
+					o.has("rarity_salvageable") && o.get("rarity_salvageable").getAsBoolean(),
+					o.has("dungeon_item") && o.get("dungeon_item").getAsBoolean()));
 		}
 		return Map.copyOf(out);
 	}

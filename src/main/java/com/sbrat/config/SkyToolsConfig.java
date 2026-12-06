@@ -7,19 +7,29 @@ import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
 import java.io.Reader;
-import java.io.Writer;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** All user settings, stored as JSON in config/sbrat.json. Edit in-game with /sbrat. */
+/**
+ * All user settings, stored as JSON in config/sbrat.json. Edit in-game with /sbrat. It also holds data you've
+ * collected (museum, accessories, White Gifts…), so it's written safely: to a temporary file that then replaces
+ * it, never half-written. Each start that reads it fine copies it to sbrat.json.bak; if it ever can't be read,
+ * it's kept as sbrat.json.broken-… and the backup is used instead of starting from scratch.
+ */
 public final class SkyToolsConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("sbrat.json");
+	private static final Path BACKUP = FILE.resolveSibling("sbrat.json.bak");
 
 	private static SkyToolsConfig instance = new SkyToolsConfig();
 	private static final List<Runnable> reloadListeners = new ArrayList<>();
@@ -608,20 +618,59 @@ public final class SkyToolsConfig {
 	}
 
 	public static void load() {
-		if (Files.exists(FILE)) {
-			try (Reader reader = Files.newBufferedReader(FILE, StandardCharsets.UTF_8)) {
-				SkyToolsConfig loaded = GSON.fromJson(reader, SkyToolsConfig.class);
-				if (loaded != null && loaded.configVersion >= 2) {
-					instance = loaded;
-				} else if (loaded != null) {
-					SkyTools.LOGGER.info("Old config format found, starting from defaults");
-				}
-			} catch (IOException | RuntimeException e) {
-				SkyTools.LOGGER.error("Could not read {}, using defaults", FILE, e);
-			}
+		SkyToolsConfig loaded = loadFrom(FILE, BACKUP);
+		if (loaded != null && loaded.configVersion >= 2) {
+			instance = loaded;
+		} else if (loaded != null) {
+			SkyTools.LOGGER.info("Old config format found, starting from defaults");
 		}
 		instance.fillMissing();
 		save();
+	}
+
+	/**
+	 * The config in {@code file}. If it reads fine, it's also copied to {@code backup}. If it can't be read
+	 * (half-written by a crash, say), it's kept as "&lt;name&gt;.broken-&lt;time&gt;" and the backup is read instead.
+	 * Null if there's neither. Public for the self-test.
+	 */
+	public static SkyToolsConfig loadFrom(Path file, Path backup) {
+		if (!Files.exists(file)) return read(backup);
+		SkyToolsConfig loaded = read(file);
+		if (loaded != null) {
+			try {
+				Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
+			} catch (IOException e) {
+				SkyTools.LOGGER.warn("Could not back up {}: {}", file, e.toString());
+			}
+			return loaded;
+		}
+		String stamp = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+		Path broken = file.resolveSibling(file.getFileName() + ".broken-" + stamp);
+		try {
+			Files.copy(file, broken, StandardCopyOption.REPLACE_EXISTING);
+		} catch (IOException e) {
+			SkyTools.LOGGER.warn("Could not keep a copy of {}: {}", file, e.toString());
+		}
+		SkyToolsConfig fromBackup = read(backup);
+		if (fromBackup != null) SkyTools.LOGGER.warn("{} couldn't be read (kept as {}); restored it from {}", file, broken.getFileName(), backup.getFileName());
+		else SkyTools.LOGGER.error("{} couldn't be read (kept as {}) and there's no backup: starting from defaults", file, broken.getFileName());
+		return fromBackup;
+	}
+
+	/** The config in a file, or null if it's missing, empty or can't be read. */
+	private static SkyToolsConfig read(Path file) {
+		if (!Files.exists(file)) return null;
+		try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+			return GSON.fromJson(reader, SkyToolsConfig.class);
+		} catch (IOException | RuntimeException e) {
+			SkyTools.LOGGER.error("Could not read {}: {}", file, e.toString());
+			return null;
+		}
+	}
+
+	/** A config as JSON (what's saved). Public for the self-test. */
+	public static String toJson(SkyToolsConfig config) {
+		return GSON.toJson(config);
 	}
 
 	/** Gson leaves fields null when they're missing from an older file. */
@@ -692,13 +741,43 @@ public final class SkyToolsConfig {
 
 	public static void save() {
 		try {
-			Files.createDirectories(FILE.getParent());
-			try (Writer writer = Files.newBufferedWriter(FILE, StandardCharsets.UTF_8)) {
-				GSON.toJson(instance, writer);
-			}
-		} catch (IOException e) {
+			writeAtomically(FILE, GSON.toJson(instance));
+		} catch (IOException | RuntimeException e) {
 			SkyTools.LOGGER.error("Could not save {}", FILE, e);
 		}
 		for (Runnable r : reloadListeners) r.run();
+	}
+
+	/**
+	 * Writes {@code text} to a temporary file next to {@code file}, flushes it to disk, then swaps it in. A crash
+	 * or power cut mid-save leaves the old file (or the new one), never half of one. Public for the self-test.
+	 */
+	public static synchronized void writeAtomically(Path file, String text) throws IOException {
+		Files.createDirectories(file.toAbsolutePath().getParent());
+		Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
+		try (FileChannel ch = FileChannel.open(tmp, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
+			ByteBuffer buf = ByteBuffer.wrap(text.getBytes(StandardCharsets.UTF_8));
+			while (buf.hasRemaining()) ch.write(buf);
+			ch.force(true);
+		}
+		// Windows refuses the swap while something (a virus scanner, say) briefly has the file open: try again.
+		for (int attempt = 1; ; attempt++) {
+			try {
+				try {
+					Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+				} catch (AtomicMoveNotSupportedException e) {
+					Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+				}
+				return;
+			} catch (java.nio.file.FileSystemException e) {
+				if (attempt >= 3) throw e;
+				try {
+					Thread.sleep(20);
+				} catch (InterruptedException ie) {
+					Thread.currentThread().interrupt();
+					throw e;
+				}
+			}
+		}
 	}
 }

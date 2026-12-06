@@ -121,9 +121,9 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
   want, "270 score" / "Blood done" in party chat).
 - A **dungeon spam** filter (rare mob drops, Mort, buff pickups, ability lines) and no rare drop titles mid-run.
 - **F7 / M7 role helper:** what your class does now and next with the standard (ADG) roles, with a phase timer.
-- **Salvage All** (off by default): a sign in the Blacksmith's salvage menu that adds every common dungeon mob
-  drop, never chest loot or starred, recombobulated, enchanted or locked items. One press makes several
-  clicks, which Hypixel may count as a macro, so it's your call to turn it on.
+- **Salvage All** (off by default): a sign in the Blacksmith's salvage menu that adds every dungeon mob drop
+  (enchanted and reforged ones too), never chest loot, non-dungeon gear, or starred, locked or bought items. It
+  never presses salvage. One press makes several clicks, which Hypixel may count as a macro, so it's your call.
 
 **Slayer, fishing, farming, foraging**
 - **Slayer HUD:** quest, progress, kill times, bosses/XP per hour, XP to next level. Boss spawn and
