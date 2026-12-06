@@ -262,6 +262,8 @@ public final class SkyToolsConfig {
 		public java.util.List<String> whiteGiftsFound = new java.util.ArrayList<>();
 		/** The SkyBlock year those were found in: a new year brings every gift back. */
 		public int whiteGiftsYear = 0;
+		/** Where you've seen White Gifts this year, so they still show once you've walked away. */
+		public java.util.List<String> whiteGiftsSeen = new java.util.ArrayList<>();
 	}
 
 	public static final class FairySouls {
@@ -646,6 +648,7 @@ public final class SkyToolsConfig {
 		if (fairySouls == null) fairySouls = d.fairySouls;
 		if (look == null) look = d.look;
 		if (winter.whiteGiftsFound == null) winter.whiteGiftsFound = new java.util.ArrayList<>();
+		if (winter.whiteGiftsSeen == null) winter.whiteGiftsSeen = new java.util.ArrayList<>();
 		if (misc.cakeBuffs == null) misc.cakeBuffs = new HashMap<>();
 		if (misc.cakeTextures == null) misc.cakeTextures = new HashMap<>();
 		if (misc.cakeSpots == null) misc.cakeSpots = new HashMap<>();

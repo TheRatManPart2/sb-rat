@@ -1791,6 +1791,9 @@ public final class SelfTest {
 		check("bazaar loaded", Prices.bazaarCount() > 1000, Prices.bazaarCount() + " products");
 		check("lowest BIN loaded", Prices.binCount() > 1000, Prices.binCount() + " items");
 		check("item list loaded", ItemRepo.count() > 3000, ItemRepo.count() + " items");
+		check("frozen treasure named from its texture", () -> "WHITE_GIFT".equals(com.sbrat.feature.winter.JerryWorkshop.headItemId(com.sbrat.feature.winter.JerryWorkshop.WHITE_GIFT))
+				&& "RED_GIFT".equals(com.sbrat.feature.winter.JerryWorkshop.headItemId("349b2f08ac4e984ec999b5ee264854cc6a6dff23cbc97578ed10521fdcd0e832"))
+				&& com.sbrat.feature.winter.JerryWorkshop.headItemId("").isEmpty());
 		check("bazaar price", Prices.bazaar("ENCHANTED_DIAMOND") != null, "");
 		check("item search", () -> !ItemRepo.search("hyperion", 3).isEmpty()
 				&& ItemRepo.search("hyperion", 3).get(0).id().equals("HYPERION"));

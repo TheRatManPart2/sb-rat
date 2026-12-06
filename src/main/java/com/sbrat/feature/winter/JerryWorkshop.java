@@ -149,6 +149,7 @@ public final class JerryWorkshop {
 		if (cfg.whiteGiftsYear != year) {
 			if (newGiftYear(cfg.whiteGiftsYear, year)) {
 				cfg.whiteGiftsFound.clear();
+				cfg.whiteGiftsSeen.clear();
 				giftsFound = -1;
 			}
 			cfg.whiteGiftsYear = year;
@@ -160,8 +161,9 @@ public final class JerryWorkshop {
 		}
 		java.util.List<BlockPos> out = new java.util.ArrayList<>();
 		AABB area = mc.player.getBoundingBox().inflate(96, 48, 96);
-		for (ArmorStand stand : mc.level.getEntitiesOfClass(ArmorStand.class, area, JerryWorkshop::wearsWhiteGift)) {
-			out.add(BlockPos.containing(stand.getX(), stand.getEyeY(), stand.getZ()));
+		// White Gifts frozen in the Glacial Cave's ice are frozen treasure, not one of the 20 hidden gifts
+		for (ArmorStand stand : mc.level.getEntitiesOfClass(ArmorStand.class, area, s -> wearsWhiteGift(s) && !isFrozenTreasure(s))) {
+			out.add(BlockPos.containing(headCentre(stand)));
 		}
 		int cx = mc.player.getBlockX() >> 4, cz = mc.player.getBlockZ() >> 4;
 		for (int dx = -6; dx <= 6; dx++) {
@@ -170,11 +172,53 @@ public final class JerryWorkshop {
 				if (chunk == null) continue;
 				for (var be : chunk.getBlockEntities().values()) {
 					if (be instanceof net.minecraft.world.level.block.entity.SkullBlockEntity skull
-							&& WHITE_GIFT.equals(com.sbrat.util.SkyblockItems.profileTexture(skull.getOwnerProfile()))) out.add(be.getBlockPos());
+							&& WHITE_GIFT.equals(com.sbrat.util.SkyblockItems.profileTexture(skull.getOwnerProfile()))
+							&& !touchesIce(mc.level, be.getBlockPos())) out.add(be.getBlockPos());
 				}
 			}
 		}
+		// Far-away gifts aren't sent to you, so keep showing the ones you've already come across this year.
+		boolean changed = false;
+		for (BlockPos p : out) {
+			String key = p.getX() + "," + p.getY() + "," + p.getZ();
+			if (!cfg.whiteGiftsSeen.contains(key) && cfg.whiteGiftsSeen.size() < 60) {
+				cfg.whiteGiftsSeen.add(key);
+				changed = true;
+			}
+		}
+		if (changed) SkyToolsConfig.save();
+		for (String key : cfg.whiteGiftsSeen) {
+			BlockPos p = parse(key);
+			if (p != null && !out.contains(p)) out.add(p);
+		}
 		gifts = java.util.List.copyOf(out);
+	}
+
+	private static BlockPos parse(String key) {
+		String[] parts = key.split(",");
+		if (parts.length != 3) return null;
+		try {
+			return new BlockPos(Integer.parseInt(parts[0].trim()), Integer.parseInt(parts[1].trim()), Integer.parseInt(parts[2].trim()));
+		} catch (NumberFormatException e) {
+			return null;
+		}
+	}
+
+	private static boolean touchesIce(net.minecraft.world.level.Level level, BlockPos pos) {
+		for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+			if (isIce(level, pos.relative(d))) return true;
+		}
+		return false;
+	}
+
+	private static boolean isIce(net.minecraft.world.level.Level level, BlockPos pos) {
+		return ICE.contains(BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).getPath());
+	}
+
+	/** Where an armor stand's head (and what it wears) is drawn, for normal, small and marker stands. */
+	private static net.minecraft.world.phys.Vec3 headCentre(ArmorStand stand) {
+		double y = stand.isMarker() ? stand.getY() + (stand.isSmall() ? 0.89 : 1.78) : stand.getEyeY();
+		return new net.minecraft.world.phys.Vec3(stand.getX(), y, stand.getZ());
 	}
 
 	private static boolean wearsWhiteGift(ArmorStand stand) {
@@ -191,10 +235,13 @@ public final class JerryWorkshop {
 
 		if (cfg.frozenTreasure) {
 			for (ArmorStand stand : mc.level.getEntitiesOfClass(ArmorStand.class, area, JerryWorkshop::isFrozenTreasure)) {
-				ItemStack item = stand.getItemBySlot(EquipmentSlot.HEAD);
-				String name = Text.strip(item.getHoverName());
-				BlockPos at = BlockPos.containing(stand.getX(), stand.getY() + 1.5, stand.getZ());
-				Waypoints.drawBox(mc, name.isBlank() ? "Frozen Treasure" : name, new AABB(at), TREASURE, TREASURE);
+				ItemStack item = treasureItem(stand);
+				com.sbrat.data.ItemRepo.Info info = com.sbrat.data.ItemRepo.get(treasureId(item));
+				String name = info != null ? Text.strip(info.name()) : Text.strip(item.getHoverName());
+				if (name.isBlank() || name.equals("Player Head") || name.equals("Head")) name = "Frozen Treasure";
+				int rarity = info != null && info.tier() != null ? com.sbrat.util.SkyblockItems.rarityColor(info.tier()) : -1;
+				int color = rarity >= 0 ? rarity : TREASURE;
+				Waypoints.drawBox(mc, name, new AABB(iceBlock(mc.level, headCentre(stand))), color, color);
 			}
 		}
 		if (cfg.giftFinder) {
@@ -208,14 +255,62 @@ public final class JerryWorkshop {
 
 	/** An invisible armor stand wearing an item, sitting in ice: a frozen treasure. */
 	private static boolean isFrozenTreasure(ArmorStand stand) {
-		ItemStack head = stand.getItemBySlot(EquipmentSlot.HEAD);
-		if (head.isEmpty() || !stand.isInvisible()) return false;
+		if (treasureItem(stand).isEmpty() || !stand.isInvisible()) return false;
 		var level = stand.level();
-		for (double dy : new double[]{0, 1, 1.5, 2}) {
-			BlockPos p = BlockPos.containing(stand.getX(), stand.getY() + dy, stand.getZ());
-			if (ICE.contains(BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock()).getPath())) return true;
+		BlockPos head = BlockPos.containing(headCentre(stand));
+		if (isIce(level, head) || isIce(level, head.below()) || isIce(level, head.above())) return true;
+		for (double dy : new double[]{0, 1}) {
+			if (isIce(level, BlockPos.containing(stand.getX(), stand.getY() + dy, stand.getZ()))) return true;
 		}
 		return false;
+	}
+
+	/** What a frozen-treasure stand shows: usually on its head, sometimes in its hand. */
+	private static ItemStack treasureItem(ArmorStand stand) {
+		ItemStack head = stand.getItemBySlot(EquipmentSlot.HEAD);
+		return head.isEmpty() ? stand.getItemBySlot(EquipmentSlot.MAINHAND) : head;
+	}
+
+	/** The ice block the treasure sits in: the one around the item, or the closest ice next to it. */
+	private static BlockPos iceBlock(net.minecraft.world.level.Level level, net.minecraft.world.phys.Vec3 at) {
+		BlockPos p = BlockPos.containing(at);
+		if (isIce(level, p)) return p;
+		BlockPos best = p;
+		double bestD = Double.MAX_VALUE;
+		for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 1, 1))) {
+			double d = q.distToCenterSqr(at);
+			if (d < bestD && isIce(level, q)) {
+				bestD = d;
+				best = q.immutable();
+			}
+		}
+		return best;
+	}
+
+	private static java.util.Map<String, String> headIds = java.util.Map.of();
+	private static int headIdsFrom = -1;
+
+	/** The SkyBlock id of a treasure: from the item itself, or (for heads) from its texture. */
+	private static String treasureId(ItemStack item) {
+		String id = com.sbrat.util.SkyblockItems.skyblockId(item);
+		if (!id.isEmpty()) return id;
+		return headItemId(com.sbrat.util.SkyblockItems.headTexture(item));
+	}
+
+	/** The SkyBlock item whose head has this texture, or "". Public for the self-test. */
+	public static String headItemId(String tex) {
+		if (tex.isEmpty()) return "";
+		if (headIdsFrom != com.sbrat.data.ItemRepo.count()) {
+			java.util.Map<String, String> out = new java.util.HashMap<>();
+			for (com.sbrat.data.ItemRepo.Info info : com.sbrat.data.ItemRepo.all()) {
+				if (info.skin().isEmpty()) continue;
+				String hash = com.sbrat.util.SkyblockItems.textureHash(info.skin());
+				if (!hash.isEmpty()) out.putIfAbsent(hash, info.id());
+			}
+			headIds = java.util.Map.copyOf(out);
+			headIdsFrom = com.sbrat.data.ItemRepo.count();
+		}
+		return headIds.getOrDefault(tex, "");
 	}
 
 	/** "White Gift", "Green Gift", "Red Gift", "Present"... Public for the self-test. */

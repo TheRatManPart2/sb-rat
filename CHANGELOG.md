@@ -2,6 +2,18 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.18.2
+
+### Fixed
+- **White Gift finder boxed gifts in the Glacial Cave:** White Gifts frozen in the ice are frozen treasure, not one of
+  the 20 hidden gifts, so they're no longer boxed as gifts.
+- **Some White Gifts never showed:** Hypixel only sends nearby gifts, so each gift you've come across is now remembered
+  for the rest of the SkyBlock year and keeps its box after you walk away (until you open it).
+
+### Changed
+- **Frozen treasure helper is more accurate:** it boxes the exact ice block each item is frozen in, names it from the
+  item list (no more "Player Head") and colors it by rarity.
+
 ## 0.18.1
 
 ### Fixed
