@@ -2,6 +2,12 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.18.5
+
+### Changed
+- **Century Cake boxes no longer show through walls:** the boxes and their labels are hidden behind blocks, like
+  real blocks, whatever the "through walls" waypoint setting is.
+
 ## 0.18.4
 
 ### Fixed
