@@ -260,6 +260,8 @@ public final class SkyToolsConfig {
 		public boolean giftFinder = true;
 		/** Where the White Gifts you've opened this SkyBlock year are ("x,y,z"). */
 		public java.util.List<String> whiteGiftsFound = new java.util.ArrayList<>();
+		/** The SkyBlock year those were found in: a new year brings every gift back. */
+		public int whiteGiftsYear = 0;
 	}
 
 	public static final class FairySouls {

@@ -64,6 +64,47 @@ public final class JerryWorkshop {
 					Component.literal("Rare sea creature spawned").withStyle(ChatFormatting.GRAY), 60);
 			Notify.sound(SoundEvents.ENDER_DRAGON_GROWL, 1.0f);
 		});
+		// Right-clicking a White Gift opens it: hide it straight away.
+		net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+			if (level.isClientSide()) giftClicked(new net.minecraft.world.phys.Vec3(entity.getX(), entity.getEyeY(), entity.getZ()));
+			return net.minecraft.world.InteractionResult.PASS;
+		});
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (level.isClientSide()) giftClicked(net.minecraft.world.phys.Vec3.atCenterOf(hit.getBlockPos()));
+			return net.minecraft.world.InteractionResult.PASS;
+		});
+	}
+
+	/** You right-clicked something: if it's a White Gift (or right by one), it's opened, so stop showing it. */
+	private static void giftClicked(net.minecraft.world.phys.Vec3 at) {
+		if (!onIsland() || !SkyToolsConfig.get().winter.giftFinder) return;
+		BlockPos gift = nearestGift(at, 2.5);
+		if (gift == null) return;
+		var found = SkyToolsConfig.get().winter.whiteGiftsFound;
+		String key = gift.getX() + "," + gift.getY() + "," + gift.getZ();
+		if (!found.contains(key)) {
+			found.add(key);
+			SkyToolsConfig.save();
+		}
+	}
+
+	/** The White Gift closest to a spot, within {@code range} blocks, or null. */
+	private static BlockPos nearestGift(net.minecraft.world.phys.Vec3 at, double range) {
+		BlockPos nearest = null;
+		double best = range * range;
+		for (BlockPos p : gifts) {
+			double d = p.distToCenterSqr(at);
+			if (d < best) {
+				best = d;
+				nearest = p;
+			}
+		}
+		return nearest;
+	}
+
+	/** The gifts come back every SkyBlock year. Public for the self-test. */
+	public static boolean newGiftYear(int savedYear, int year) {
+		return savedYear != 0 && savedYear != year;
 	}
 
 	/**
@@ -95,15 +136,7 @@ public final class JerryWorkshop {
 		giftsFound = n;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;
-		BlockPos nearest = null;
-		double best = 8 * 8;
-		for (BlockPos p : gifts) {
-			double d = p.distToCenterSqr(mc.player.position());
-			if (d < best) {
-				best = d;
-				nearest = p;
-			}
-		}
+		BlockPos nearest = nearestGift(mc.player.position(), 8);
 		if (nearest != null) found.add(nearest.getX() + "," + nearest.getY() + "," + nearest.getZ());
 		SkyToolsConfig.save();
 	}
@@ -111,7 +144,17 @@ public final class JerryWorkshop {
 	/** Looks for White Gifts nearby, once a second: worn by armor stands, or placed as heads. */
 	public static void tick(Minecraft mc) {
 		if (mc.level == null || mc.player == null || mc.player.tickCount % 20 != 0) return;
-		if (!onIsland() || !SkyToolsConfig.get().winter.giftFinder) {
+		SkyToolsConfig.Winter cfg = SkyToolsConfig.get().winter;
+		int year = com.sbrat.feature.calendar.SkyblockTime.at(System.currentTimeMillis()).year();
+		if (cfg.whiteGiftsYear != year) {
+			if (newGiftYear(cfg.whiteGiftsYear, year)) {
+				cfg.whiteGiftsFound.clear();
+				giftsFound = -1;
+			}
+			cfg.whiteGiftsYear = year;
+			SkyToolsConfig.save();
+		}
+		if (!onIsland() || !cfg.giftFinder) {
 			gifts = java.util.List.of();
 			return;
 		}

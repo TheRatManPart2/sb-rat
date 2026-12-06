@@ -2437,7 +2437,10 @@ public final class SelfTest {
 						&& SkyblockState.isLocationLine("\ue007 The Catacombs (F7)")
 						&& !SkyblockState.isLocationLine("Purse: 1,234") && !SkyblockState.isLocationLine("⏣"));
 		check("white gift count", () -> com.sbrat.feature.winter.JerryWorkshop.giftsFound("You found a White Gift! (5/20)") == 5
-				&& com.sbrat.feature.winter.JerryWorkshop.giftsFound("Purse (5/20)") == -1);
+				&& com.sbrat.feature.winter.JerryWorkshop.giftsFound("Purse (5/20)") == -1
+				&& com.sbrat.feature.winter.JerryWorkshop.newGiftYear(412, 413)
+				&& !com.sbrat.feature.winter.JerryWorkshop.newGiftYear(413, 413)
+				&& !com.sbrat.feature.winter.JerryWorkshop.newGiftYear(0, 413));
 		check("item lock menus", () -> {
 			return com.sbrat.feature.item.ItemLock.dangerousTitle("Salvage Items")
 					&& com.sbrat.feature.item.ItemLock.dangerousTitle("Create BIN Auction")
@@ -2474,8 +2477,10 @@ public final class SelfTest {
 		check("century cakes", () -> {
 			var m = com.sbrat.feature.misc.CenturyCakes.EATEN.matcher("Yum! You gain +3❈ Defense for 48 hours!");
 			var big = com.sbrat.feature.misc.CenturyCakes.EATEN.matcher("Big Yum! You refresh +5 ✎ Intelligence for 48 hours!");
-			return m.find() && com.sbrat.feature.misc.CenturyCakes.statKey(m.group(1)).equals("defense") && m.group(2).equals("48")
-					&& big.find() && com.sbrat.feature.misc.CenturyCakes.statKey(big.group(1)).equals("intelligence")
+			var icon = com.sbrat.feature.misc.CenturyCakes.EATEN.matcher("YUM! You gain +5 [] Farming Fortune for 48 hours!");
+			return m.find() && com.sbrat.feature.misc.CenturyCakes.statKey(m.group(2)).equals("defense") && m.group(3).equals("48")
+					&& big.find() && com.sbrat.feature.misc.CenturyCakes.statKey(big.group(2)).equals("intelligence")
+					&& icon.find() && com.sbrat.feature.misc.CenturyCakes.statKey(icon.group(2)).equals("farming fortune")
 					&& "Defense".equals(com.sbrat.feature.misc.CenturyCakes.statForName("Pet Rock Century Cake"))
 					&& "Magic Find".equals(com.sbrat.feature.misc.CenturyCakes.statForName("Century Cake of the Next Dungeon Floor"))
 					&& "Rift Time".equals(com.sbrat.feature.misc.CenturyCakes.statForName("ekaC yrutneC tfiR"))

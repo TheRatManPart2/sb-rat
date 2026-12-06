@@ -150,7 +150,7 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 
 **Jerry's Workshop**
 - Reindrake / Yeti / Nutcracker popup, frozen treasure helper for the Glacial Cave, and a finder for the 20
-  hidden White Gifts (#/20).
+  hidden White Gifts (#/20) that hides each one once you right-click it and resets every SkyBlock year.
 
 **Also**
 - **Zoom** on V (scroll to adjust), auto tip (every 15 minutes, lined up with booster waves), fire sale and event reminders, a SkyBlock calendar,

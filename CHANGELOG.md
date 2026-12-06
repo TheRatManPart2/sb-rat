@@ -2,6 +2,17 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.18.1
+
+### Fixed
+- **Century Cakes weren't boxed:** cakes are now found however Hypixel shows them (on an armor stand, an item
+  display, an item frame or as a placed head), the island check no longer waits for /locraw, and the "Yum!" message
+  is read more loosely. If a cake still isn't recognised, the one you right-click and eat is remembered from then on.
+
+### Changed
+- **White Gift finder:** a gift's box disappears as soon as you right-click it, and every gift comes back at the start
+  of each new SkyBlock year.
+
 ## 0.18.0
 
 ### New

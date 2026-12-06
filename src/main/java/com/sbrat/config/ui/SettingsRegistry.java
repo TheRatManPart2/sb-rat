@@ -285,7 +285,7 @@ public final class SettingsRegistry {
 								c -> c.winter.seaCreatureAlert, (c, v) -> c.winter.seaCreatureAlert = v),
 						t("Frozen treasure helper", "Outlines the items frozen in the Glacial Cave's ice, with their name, so you know which ice to break.",
 								c -> c.winter.frozenTreasure, (c, v) -> c.winter.frozenTreasure = v),
-						t("White Gift finder", "Boxes the 20 hidden White Gifts in Jerry's Workshop that you haven't opened yet, with how many you've found (#/20).",
+						t("White Gift finder", "Boxes the 20 hidden White Gifts in Jerry's Workshop that you haven't opened yet, with how many you've found (#/20). A gift disappears once you right-click it, and they all come back each new SkyBlock year.",
 								c -> c.winter.giftFinder, (c, v) -> c.winter.giftFinder = v)),
 				master("Fairy souls", "Needs Misc › Waypoints on.", souls,
 						s("Labelled souls", "How many of the nearest souls get a name label; the rest are dots.", 0, 10, 1, Integer::toString,
