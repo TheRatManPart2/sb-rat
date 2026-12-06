@@ -1,6 +1,5 @@
 package com.sbrat.feature.item;
 
-import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.Keybinds;
 import com.sbrat.data.ItemRepo;
 import com.sbrat.feature.misc.PriceCommands;
@@ -35,22 +34,14 @@ public final class ItemHotkeys {
 		String id = SkyblockItems.skyblockId(stack);
 		String name = id.isEmpty() ? SkyblockItems.name(stack) : ItemRepo.displayName(id);
 		if (name.isBlank()) return;
-		String url = wikiUrl(name);
-		ConfirmLinkScreen.confirmLinkNow(screen, java.net.URI.create(url));
+		// A search goes straight to the item's page when one has that exact name, and lists matches otherwise.
+		ConfirmLinkScreen.confirmLinkNow(screen, java.net.URI.create(wikiSearchUrl(name)));
 	}
 
-	public static String wikiUrl(String term) {
-		String page = term.trim().replace(' ', '_');
-		String encoded = URLEncoder.encode(page, StandardCharsets.UTF_8).replace("%2F", "/");
-		return SkyToolsConfig.get().items.wikiOfficial
-				? "https://wiki.hypixel.net/" + encoded
-				: "https://hypixel-skyblock.fandom.com/wiki/" + encoded;
-	}
+	/** The Hypixel SkyBlock Wiki (moved from Fandom to minecraft.wiki; the old wikis are gone). */
+	public static final String WIKI = "https://hypixelskyblock.minecraft.wiki";
 
 	public static String wikiSearchUrl(String term) {
-		String q = URLEncoder.encode(term.trim(), StandardCharsets.UTF_8);
-		return SkyToolsConfig.get().items.wikiOfficial
-				? "https://wiki.hypixel.net/index.php?search=" + q
-				: "https://hypixel-skyblock.fandom.com/wiki/Special:Search?query=" + q;
+		return WIKI + "/w/Special:Search?search=" + URLEncoder.encode(term.trim(), StandardCharsets.UTF_8);
 	}
 }

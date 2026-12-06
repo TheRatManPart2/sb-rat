@@ -1922,7 +1922,10 @@ public final class SelfTest {
 		check("scamguard flags external link", () -> ScamGuard.reason("check out freecoinz.ml/claim for free coins") != null);
 		check("scamguard flags bait phrase", () -> ScamGuard.reason("I will double your coins just trust me") != null);
 		check("scamguard ignores normal chat", () -> ScamGuard.reason("anyone selling a hyperion cheap?") == null);
-		check("scamguard allows hypixel link", () -> ScamGuard.reason("read wiki.hypixel.net/Hyperion") == null);
+		check("scamguard allows hypixel link", () -> ScamGuard.reason("read wiki.hypixel.net/Hyperion") == null
+				&& ScamGuard.reason("see hypixelskyblock.minecraft.wiki/w/Hyperion") == null);
+		check("wiki lookup uses the new wiki", () -> com.sbrat.feature.item.ItemHotkeys.wikiSearchUrl("Wizard's Breadcrumbs")
+				.equals("https://hypixelskyblock.minecraft.wiki/w/Special:Search?search=Wizard%27s+Breadcrumbs"));
 
 		SkyToolsConfig.get().profileViewer.backendUrl = "https://sb-rat-backend.example.workers.dev/";
 		check("backend url trims slash", () -> Backend.url().equals("https://sb-rat-backend.example.workers.dev") && Backend.configured());

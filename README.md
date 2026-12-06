@@ -177,7 +177,7 @@ the rest open from the **Tools** page at the top of `/sbr`. Every `/sbr` command
 | `/pv [player]` | Profile viewer |
 | `/bz <item>` · `/ahs <item>` | Bazaar / auction search with Tab autofill |
 | `/pd` | Party disband |
-| `/wiki <term>` | Search the wiki |
+| `/wiki <term>` | Search the Hypixel SkyBlock Wiki (hypixelskyblock.minecraft.wiki) |
 
 Keys (Options → Controls → SB-Rat): **R** settings, **V** zoom (hold, scroll to adjust), **Z** peek at chat (hold), **J** accept the trapper's quest, **P** party panel (instead of Minecraft's Social
 Interactions), **F4** wiki lookup on the hovered item; the HUD editor and price lookup can be bound too.

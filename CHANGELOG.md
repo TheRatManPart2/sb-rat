@@ -4,6 +4,11 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
 ## 0.20.1
 
+### Changed
+- **Wiki lookups use the new Hypixel SkyBlock Wiki:** F4 on a hovered item and /wiki now open
+  hypixelskyblock.minecraft.wiki, since the old wikis were discontinued. The "Official wiki" setting is gone.
+  Links to the new wiki in chat aren't flagged by the scam warnings.
+
 ### Fixed
 - **Salvage All added nothing:** dungeon mob drops come with a random reforge ("Fierce Skeleton Master
   Chestplate"), and Salvage All kept every reforged item out. Reforges no longer count. If nothing can be added,

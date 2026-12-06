@@ -28,7 +28,7 @@ public final class ScamGuard {
 					+ "claim your (?:reward|prize|gift)|dupe method|coin dupe|visit .*to claim|"
 					+ "giving away|giveaway.*(?:join|click)|verify your account|log ?in to claim)");
 	/** Hosts that are safe to see in chat. */
-	private static final String[] SAFE_HOSTS = {"hypixel.net", "wiki.hypixel.net", "store.hypixel.net"};
+	private static final String[] SAFE_HOSTS = {"hypixel.net", "wiki.hypixel.net", "store.hypixel.net", "hypixelskyblock.minecraft.wiki"};
 
 	private static final Deque<String> recent = new ArrayDeque<>();
 

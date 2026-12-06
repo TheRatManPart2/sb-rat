@@ -184,7 +184,6 @@ public final class SkyToolsConfig {
 		public boolean missingEnchants = true;
 		/** While sneaking with an etherwarp item: purple box on a valid target, red if you can't land. */
 		public boolean etherwarpHighlight = true;
-		public boolean wikiOfficial = true;
 		public int priceRefreshMinutes = 5;
 	}
 
