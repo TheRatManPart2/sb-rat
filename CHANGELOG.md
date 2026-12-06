@@ -2,6 +2,24 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.20.7
+
+### Added
+- **Crystal Hollows treasure chests:** a chest you dig up glows green, with a line from your crosshair to it and
+  its seconds left on top (dug chests vanish a minute after they appear). A HUD box shows the same countdown and
+  how far away each one is. Only your own chests, not other players'. Settings: Mining › Crystal Hollows.
+- **Bedrock warning (Crystal Hollows):** a title and sound when you get within 3 blocks of the bedrock border
+  (the floor and outer walls), with the nearby bedrock outlined red. It warns again once you've moved away.
+
+### Fixed
+- **Three Weirdos pointed at the wrong chest:** the three stand two blocks apart, and SB-Rat took the first chest
+  it found near the right one, which could be a neighbour's. It now takes the chest right beside them.
+- **Creeper Beams was missing the middle beam:** the sea lantern the creeper stands on was left out, so the beam
+  straight down through the creeper never showed (and its partner got paired wrongly). It now shows all four.
+- **Solvers stay in their room:** the Creeper beams, the Weirdos chest, the Blaze order and the Tic Tac Toe move
+  only show while you're in that puzzle's room, and only use things inside it (no more lines left up after you
+  walk out, or picking up a creeper or blaze from the room next door).
+
 ## 0.20.6
 
 ### Fixed

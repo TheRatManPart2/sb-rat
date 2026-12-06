@@ -113,6 +113,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.mining.MetalDetector.init();
 		com.sbrat.feature.mining.MiningAlerts.init();
 		com.sbrat.feature.mining.WishingCompass.init();
+		com.sbrat.feature.mining.TreasureChests.init();
 		com.sbrat.feature.rift.Rift.init();
 		com.sbrat.feature.item.ShopValue.init();
 		com.sbrat.feature.item.QuickNav.init();
@@ -218,6 +219,8 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("bait", () -> com.sbrat.feature.fishing.Bait.tick(mc));
 		tickSafely("wishing compass", () -> com.sbrat.feature.mining.WishingCompass.tick(mc));
 		tickSafely("titanium glow", () -> com.sbrat.feature.mining.TitaniumGlow.tick(mc));
+		tickSafely("bedrock warning", () -> com.sbrat.feature.mining.BedrockWarning.tick(mc));
+		tickSafely("treasure chests", () -> com.sbrat.feature.mining.TreasureChests.tick(mc));
 		tickSafely("previous servers", () -> com.sbrat.feature.misc.PreviousServers.tick(mc));
 		tickSafely("hotspots", () -> com.sbrat.feature.fishing.Hotspots.tick(mc));
 		tickSafely("kuudra", () -> com.sbrat.feature.crimson.Kuudra.tick(mc));

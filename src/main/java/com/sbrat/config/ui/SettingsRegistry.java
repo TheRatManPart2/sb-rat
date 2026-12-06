@@ -274,7 +274,13 @@ public final class SettingsRegistry {
 								c -> c.mining.powderTracker, (c, v) -> c.mining.powderTracker = v)),
 				sec("Crystal Hollows", "",
 						t("Crystal Hollows mini-map", "Zones, you, the places you've found in this lobby and your waypoints. Found places also get a marker in the world.",
-								c -> c.mining.crystalHollowsMap, (c, v) -> c.mining.crystalHollowsMap = v))));
+								c -> c.mining.crystalHollowsMap, (c, v) -> c.mining.crystalHollowsMap = v),
+						t("Bedrock warning", "A title and sound when you get within 3 blocks of the bedrock border (the floor and outer walls), and the bedrock near you is outlined red. Warns again once you've moved away.",
+								c -> c.mining.bedrockWarning, (c, v) -> c.mining.bedrockWarning = v),
+						t("Treasure chest highlight", "Chests you dig up glow green with a line from your crosshair and how many seconds they have left (a dug chest is gone after a minute). Only yours, not other players'.",
+								c -> c.mining.treasureChests, (c, v) -> c.mining.treasureChests = v),
+						t("Treasure chest timer HUD", "A box with each of your dug chests' countdown and how far away it is.",
+								c -> c.mining.treasureChestHud, (c, v) -> c.mining.treasureChestHud = v))));
 
 		Toggle souls = t("Fairy soul finder", "Waypoints to every fairy soul you haven't found on the island you're on. Found ones tick off automatically.",
 				c -> c.fairySouls.enabled, (c, v) -> c.fairySouls.enabled = v);

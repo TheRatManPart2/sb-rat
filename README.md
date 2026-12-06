@@ -100,6 +100,8 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 - Commission tracker (counts completions, `45%` or `157/350`), every Dwarven Mines area in yellow and the
   ones you need in green, Emissaries outlined on the NPC, Glacite gemstone spots.
 - **Crystal Hollows mini-map** with zones, you, and the places you've found in your lobby.
+- **Treasure chests** you dig up glow green with a line to them and a 60-second countdown; **bedrock warning**
+  when you get close to the Crystal Hollows border.
 
 **Solvers** (they highlight and show answers; you still click everything yourself)
 - **Experimentation table:** Chronomatron, Ultrasequencer (hidden numbers shown again) and Superpairs (every

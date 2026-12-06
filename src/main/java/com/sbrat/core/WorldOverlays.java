@@ -48,6 +48,8 @@ public final class WorldOverlays {
 			run("fruit digging", () -> com.sbrat.feature.events.FruitDigging.render(mc));
 			run("thunder sparks", () -> com.sbrat.feature.fishing.Bait.render(mc));
 			run("wishing compass", () -> com.sbrat.feature.mining.WishingCompass.render(mc));
+			run("bedrock warning", () -> com.sbrat.feature.mining.BedrockWarning.render(mc));
+			run("treasure chests", () -> com.sbrat.feature.mining.TreasureChests.render(mc));
 			run("rift", () -> com.sbrat.feature.rift.Rift.render(mc));
 		});
 	}

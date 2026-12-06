@@ -258,6 +258,12 @@ public final class SkyToolsConfig {
 		public Map<String, Integer> commissionRequirements = new HashMap<>();
 		/** Crystal Hollows mini-map HUD (zones, you, structures you've found, waypoints). */
 		public boolean crystalHollowsMap = true;
+		/** Crystal Hollows: a title when you get within 3 blocks of the bedrock border; nearby bedrock is outlined red. */
+		public boolean bedrockWarning = true;
+		/** Crystal Hollows: treasure chests you dig up glow green with a line to them and a countdown (gone after a minute). */
+		public boolean treasureChests = true;
+		/** HUD: how long your dug treasure chests have left. */
+		public boolean treasureChestHud = true;
 	}
 
 	public static final class Winter {

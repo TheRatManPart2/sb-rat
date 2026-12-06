@@ -81,20 +81,24 @@ public final class Puzzles {
 			weirdoChest = null;
 			solutions = List.of();
 			creeperBase = null;
+			beams.clear();
 			return;
 		}
+		// A found reward chest goes once it's gone (opened, room done); it's only drawn while you're in its room.
+		if (weirdoChest != null && mc.player.tickCount % 10 == 0 && mc.level.isLoaded(weirdoChest)
+				&& !mc.level.getBlockState(weirdoChest).is(Blocks.CHEST)) weirdoChest = null;
 		if (cfg().creeperBeams) tickCreeper(mc);
 		if (cfg().ticTacToe && mc.player.tickCount % 5 == 0) tickTicTacToe(mc);
 	}
 
 	public static void render(Minecraft mc) {
 		if (mc.player == null || mc.level == null || !SkyblockState.inDungeon()) return;
-		if (cfg().threeWeirdos && weirdoChest != null) {
+		if (cfg().threeWeirdos && weirdoChest != null && RoomFrame.sameRoom(weirdoChest, mc.player.blockPosition())) {
 			Waypoints.solid(new AABB(weirdoChest), 0x55FF55, true);
 			Waypoints.text(mc, "Reward chest", Vec3.atCenterOf(weirdoChest).add(0, 0.6, 0), 0x55FF55);
 		}
 		if (cfg().blaze) renderBlaze(mc);
-		if (cfg().creeperBeams) renderCreeper();
+		if (cfg().creeperBeams && creeperBase != null && RoomFrame.sameRoom(creeperBase, mc.player.blockPosition())) renderCreeper();
 		if (cfg().ticTacToe && ticTacToeMove != null) {
 			Waypoints.solid(new AABB(ticTacToeMove).deflate(0.3), 0x55FF55, true);
 		}
@@ -116,18 +120,39 @@ public final class Puzzles {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null) return;
 		String name = m.group(1);
+		BlockPos me = mc.player.blockPosition();
 		for (ArmorStand npc : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(30),
-				e -> e.hasCustomName() && Text.strip(e.getCustomName()).trim().equals(name))) {
+				e -> e.hasCustomName() && Text.strip(e.getCustomName()).trim().equals(name) && RoomFrame.sameRoom(e.blockPosition(), me))) {
 			BlockPos at = npc.blockPosition();
+			List<BlockPos> chests = new ArrayList<>();
 			for (BlockPos p : BlockPos.betweenClosed(at.offset(-2, -1, -2), at.offset(2, 1, 2))) {
-				if (mc.level.getBlockState(p).is(Blocks.CHEST)) {
-					weirdoChest = p.immutable();
-					Notify.title(Component.literal(name).withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD),
-							Component.literal("has the reward").withStyle(ChatFormatting.GRAY), 30);
-					return;
-				}
+				if (mc.level.getBlockState(p).is(Blocks.CHEST)) chests.add(p.immutable());
+			}
+			BlockPos chest = ownChest(at, chests);
+			if (chest == null) continue;
+			weirdoChest = chest;
+			Notify.title(Component.literal(name).withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD),
+					Component.literal("has the reward").withStyle(ChatFormatting.GRAY), 30);
+			return;
+		}
+	}
+
+	/**
+	 * The chest that belongs to a weirdo: the one right beside them. The three stand two blocks apart, so a
+	 * neighbour's chest can be within reach too, but it's always further away than their own. Public for the self-test.
+	 */
+	public static BlockPos ownChest(BlockPos npc, List<BlockPos> chests) {
+		BlockPos best = null;
+		int bestD = Integer.MAX_VALUE;
+		for (BlockPos c : chests) {
+			int dx = c.getX() - npc.getX(), dz = c.getZ() - npc.getZ(), dy = c.getY() - npc.getY();
+			int d = (dx * dx + dz * dz) * 4 + Math.abs(dy);
+			if (d < bestD) {
+				bestD = d;
+				best = c;
 			}
 		}
+		return best;
 	}
 
 	// ---------------------------------------------------------------- Trivia
@@ -230,7 +255,9 @@ public final class Puzzles {
 	private static void renderBlaze(Minecraft mc) {
 		List<ArmorStand> blazes = new ArrayList<>();
 		Map<ArmorStand, Integer> hp = new HashMap<>();
-		for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(40), ArmorStand::hasCustomName)) {
+		BlockPos me = mc.player.blockPosition();
+		for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(32, 64, 32),
+				e -> e.hasCustomName() && RoomFrame.sameRoom(e.blockPosition(), me))) {
 			int h = blazeHealth(Text.strip(s.getCustomName()));
 			if (h > 0) {
 				blazes.add(s);
@@ -269,20 +296,24 @@ public final class Puzzles {
 	}
 
 	private static void tickCreeper(Minecraft mc) {
+		BlockPos me = mc.player.blockPosition();
 		if (creeperBase != null) {
-			if (!lantern(mc, creeperBase) || mc.player.position().distanceTo(Vec3.atCenterOf(creeperBase)) > 60) {
+			// Gone as soon as you walk out of the room (it's worked out again if you come back).
+			if (!RoomFrame.sameRoom(creeperBase, me) || !lantern(mc, creeperBase)) {
 				creeperBase = null;
 				beams.clear();
 			}
 			return;
 		}
 		if (mc.player.tickCount % 10 != 0) return;
-		for (Creeper c : mc.level.getEntitiesOfClass(Creeper.class, mc.player.getBoundingBox().inflate(30), e -> true)) {
+		for (Creeper c : mc.level.getEntitiesOfClass(Creeper.class, mc.player.getBoundingBox().inflate(30),
+				e -> RoomFrame.sameRoom(e.blockPosition(), me))) {
 			BlockPos base = BlockPos.containing(c.getX(), CREEPER_BASE_Y, c.getZ());
 			if (!lantern(mc, base)) continue;
+			// The lantern the creeper stands on counts too: one beam runs straight down through the middle into it.
 			List<BlockPos> targets = new ArrayList<>();
 			for (BlockPos p : BlockPos.betweenClosed(base.offset(-15, -6, -15), base.offset(16, 12, 16))) {
-				if (!p.equals(base) && lantern(mc, p)) targets.add(p.immutable());
+				if (lantern(mc, p)) targets.add(p.immutable());
 			}
 			beams.clear();
 			beams.addAll(solveBeams(new Vec3(base.getX() + 0.5, CREEPER_BASE_Y + 1.75, base.getZ() + 0.5), targets));
@@ -291,7 +322,10 @@ public final class Puzzles {
 		}
 	}
 
-	/** Pairs of lanterns whose beam goes through the creeper, best first, no lantern used twice. Public for the self-test. */
+	/**
+	 * Pairs of lanterns whose beam goes through the creeper, best first, no lantern used twice, at most the
+	 * four the room needs. Public for the self-test.
+	 */
 	public static List<BlockPos[]> solveBeams(Vec3 creeper, List<BlockPos> targets) {
 		record Pair(BlockPos a, BlockPos b, double dist) {}
 		List<Pair> pairs = new ArrayList<>();
@@ -305,7 +339,7 @@ public final class Puzzles {
 		List<BlockPos[]> out = new ArrayList<>();
 		List<BlockPos> used = new ArrayList<>();
 		for (Pair p : pairs) {
-			if (out.size() >= 5) break;
+			if (out.size() >= 4) break;
 			if (p.dist() > 1.5) break;
 			if (used.contains(p.a()) || used.contains(p.b())) continue;
 			out.add(new BlockPos[]{p.a(), p.b()});
@@ -341,8 +375,9 @@ public final class Puzzles {
 
 	private static void tickTicTacToe(Minecraft mc) {
 		ticTacToeMove = null;
+		BlockPos me = mc.player.blockPosition();
 		List<ItemFrame> frames = mc.level.getEntitiesOfClass(ItemFrame.class, mc.player.getBoundingBox().inflate(21),
-				f -> f.getItem().has(DataComponents.MAP_ID));
+				f -> f.getItem().has(DataComponents.MAP_ID) && RoomFrame.sameRoom(f.blockPosition(), me));
 		if (frames.isEmpty() || frames.size() >= 9 || frames.size() % 2 == 0) return; // only on your turn
 		Direction facing = frames.getFirst().getDirection();
 		boolean alongZ = facing.getAxis() == Direction.Axis.X; // wall faces east/west -> columns run along z

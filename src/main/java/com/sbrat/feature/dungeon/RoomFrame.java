@@ -20,6 +20,11 @@ public record RoomFrame(int cornerX, int cornerZ, Direction door) {
 		return ORIGIN + Math.floorDiv(coord - ORIGIN, GRID) * GRID;
 	}
 
+	/** Whether two blocks are in the same 32 × 32 room cell (height doesn't matter). */
+	public static boolean sameRoom(BlockPos a, BlockPos b) {
+		return corner(a.getX()) == corner(b.getX()) && corner(a.getZ()) == corner(b.getZ());
+	}
+
 	/** Room coordinates -> world block. */
 	public BlockPos actual(int rx, int y, int rz) {
 		return switch (door) {

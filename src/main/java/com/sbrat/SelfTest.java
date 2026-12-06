@@ -1018,12 +1018,26 @@ public final class SelfTest {
 					&& com.sbrat.feature.dungeon.Puzzles.blazeHealth("Zombie 100/100❤") == -1;
 			return p != null && trivia && weirdos && blaze;
 		});
-		check("creeper beams and tic tac toe", () -> {
+		check("creeper beams (with the middle one), weirdo chest, rooms, tic tac toe", () -> {
 			var c = new net.minecraft.world.phys.Vec3(0.5, 75.75, 0.5);
 			var targets = java.util.List.of(new net.minecraft.core.BlockPos(5, 76, 0), new net.minecraft.core.BlockPos(-5, 75, 0),
 					new net.minecraft.core.BlockPos(0, 76, 6), new net.minecraft.core.BlockPos(0, 75, -5),
 					new net.minecraft.core.BlockPos(10, 80, 10), new net.minecraft.core.BlockPos(12, 80, 10));
 			var beams = com.sbrat.feature.dungeon.Puzzles.solveBeams(c, targets);
+			// The middle beam: the ceiling lantern straight above down to the one the creeper stands on.
+			var withBase = new java.util.ArrayList<>(targets);
+			withBase.add(new net.minecraft.core.BlockPos(0, 74, 0));
+			withBase.add(new net.minecraft.core.BlockPos(0, 86, 0));
+			var all = com.sbrat.feature.dungeon.Puzzles.solveBeams(c, withBase);
+			boolean middle = all.size() == 3 && all.stream().anyMatch(p -> p[0].getX() == 0 && p[0].getZ() == 0 && p[1].getX() == 0 && p[1].getZ() == 0);
+			// Three Weirdos: the middle one's own chest, not the neighbour's that's also within reach.
+			var npc = new net.minecraft.core.BlockPos(15, 69, 25);
+			var own = com.sbrat.feature.dungeon.Puzzles.ownChest(npc, java.util.List.of(new net.minecraft.core.BlockPos(14, 69, 24),
+					new net.minecraft.core.BlockPos(16, 69, 25), new net.minecraft.core.BlockPos(18, 69, 24)));
+			boolean weirdo = new net.minecraft.core.BlockPos(16, 69, 25).equals(own);
+			boolean rooms = com.sbrat.feature.dungeon.RoomFrame.sameRoom(new net.minecraft.core.BlockPos(-185, 74, -185), new net.minecraft.core.BlockPos(-200, 69, -170))
+					&& !com.sbrat.feature.dungeon.RoomFrame.sameRoom(new net.minecraft.core.BlockPos(-185, 69, -185), new net.minecraft.core.BlockPos(-167, 69, -185));
+			if (!middle || !weirdo || !rooms) return false;
 			char[][] block = {{'X', 'X', 0}, {0, 'O', 0}, {0, 0, 0}};
 			int[] b = com.sbrat.feature.dungeon.Puzzles.bestMove(block);
 			char[][] win = {{'X', 'X', 0}, {'O', 'O', 0}, {0, 0, 'X'}};
@@ -1250,6 +1264,34 @@ public final class SelfTest {
 					&& com.sbrat.feature.mining.TitaniumGlow.active(java.util.List.of(c.apply("Titanium Miner", false)), "Cliffside Veins")
 					&& !com.sbrat.feature.mining.TitaniumGlow.active(java.util.List.of(c.apply("Titanium Miner", true)), "Cliffside Veins")
 					&& !com.sbrat.feature.mining.TitaniumGlow.active(java.util.List.of(c.apply("Mithril Miner", false)), "Royal Mines");
+		});
+		check("bedrock warning distance and direction", () -> {
+			var feet = new net.minecraft.core.BlockPos(500, 40, 500);
+			return com.sbrat.feature.mining.BedrockWarning.distance(feet, new net.minecraft.core.BlockPos(500, 39, 500)) == 1
+					&& com.sbrat.feature.mining.BedrockWarning.distance(feet, new net.minecraft.core.BlockPos(500, 43, 500)) == 2
+					&& com.sbrat.feature.mining.BedrockWarning.describe(feet, new net.minecraft.core.BlockPos(501, 37, 500)).equals("3 blocks below")
+					&& com.sbrat.feature.mining.BedrockWarning.describe(feet, new net.minecraft.core.BlockPos(502, 41, 500)).equals("2 blocks east")
+					&& com.sbrat.feature.mining.BedrockWarning.describe(feet, new net.minecraft.core.BlockPos(500, 40, 499)).equals("1 block north");
+		});
+		check("treasure chests: only yours, either order, a minute each", () -> {
+			var tc = com.sbrat.feature.mining.TreasureChests.class;
+			com.sbrat.feature.mining.TreasureChests.reset();
+			var a = new net.minecraft.core.BlockPos(510, 60, 500);
+			var b = new net.minecraft.core.BlockPos(512, 60, 500);
+			var other = new net.minecraft.core.BlockPos(520, 60, 500);
+			long t = 1_000_000;
+			com.sbrat.feature.mining.TreasureChests.uncovered(t);           // chat first
+			com.sbrat.feature.mining.TreasureChests.chestAppeared(a, t + 100);
+			com.sbrat.feature.mining.TreasureChests.chestAppeared(b, t + 5_000); // block first
+			com.sbrat.feature.mining.TreasureChests.uncovered(t + 5_200);
+			com.sbrat.feature.mining.TreasureChests.chestAppeared(other, t + 9_000); // someone else's: no chat line
+			boolean tracked = com.sbrat.feature.mining.TreasureChests.tracked().keySet().equals(java.util.Set.of(a, b));
+			boolean timer = com.sbrat.feature.mining.TreasureChests.secondsLeft(t, t + 18_000) == 42
+					&& com.sbrat.feature.mining.TreasureChests.secondsLeft(t, t + 61_000) == 0;
+			com.sbrat.feature.mining.TreasureChests.chestAppeared(new net.minecraft.core.BlockPos(0, 0, 0), t + 60_200); // prunes expired
+			boolean expired = !com.sbrat.feature.mining.TreasureChests.tracked().containsKey(a) && com.sbrat.feature.mining.TreasureChests.tracked().containsKey(b);
+			com.sbrat.feature.mining.TreasureChests.reset();
+			return tc != null && tracked && timer && expired;
 		});
 		check("every mixin target class loads (no crash on join)", () -> {
 			// Loading a class applies SB-Rat's mixins to it; a bad target would throw here instead of in game.
