@@ -72,6 +72,8 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 - **Party Panel (P):** members with online status; transfer, promote, kick, warp, invite, leave, disband.
 - Party members can type `!pt` (transfer) or `!w` (warp). Shortcuts `/f1`–`/f7`, `/m1`–`/m7`, `/t1`–`/t5`, `/pd`.
 - Item autofill for `/bz` (bazaar items) and `/ahs` (any item). It only suggests items, never player names.
+- **Search short names** in the Auction House / Bazaar search sign, `/ahs` and `/bz`: `aotv` searches Aspect of
+  the Void, `hpb` Hot Potato Book, `gs` Giant's Sword… Add your own in the settings.
 
 **Items & storage**
 - **Storage memory:** every backpack and ender chest page you open is remembered per profile, even after a restart.

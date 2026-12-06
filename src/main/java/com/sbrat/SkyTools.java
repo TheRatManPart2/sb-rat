@@ -118,6 +118,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.item.ShopValue.init();
 		com.sbrat.feature.item.QuickNav.init();
 		com.sbrat.feature.item.SignCalculator.init();
+		com.sbrat.feature.misc.SearchAbbreviations.init();
 		com.sbrat.feature.item.StoragePreview.init();
 		com.sbrat.feature.item.BazaarSellHint.init();
 		com.sbrat.feature.item.CraftCost.init();

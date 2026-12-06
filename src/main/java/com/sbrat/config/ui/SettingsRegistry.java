@@ -514,6 +514,10 @@ public final class SettingsRegistry {
 								c -> c.misc.warpShortcut, (c, v) -> c.misc.warpShortcut = v),
 						t("/bz and /ahs autofill", "Start typing an item after /bz or /ahs and press Tab for matching names.",
 								c -> c.misc.marketAutofill, (c, v) -> c.misc.marketAutofill = v),
+						t("Search short names", "In Auction House and Bazaar searches (the search sign, /ahs and /bz), short names become the item: aotv = Aspect of the Void, hpb = Hot Potato Book, gs = Giant's Sword, \"ench diamond\" = Enchanted Diamond… The sign shows what it'll search for before you press Done.",
+								c -> c.misc.searchAbbreviations, (c, v) -> c.misc.searchAbbreviations = v),
+						l("Your search short names", "One per line: short = item name. Yours win over the built-in ones. Example: lc = Livid Dagger",
+								c -> c.misc.searchAbbreviationsCustom, (c, v) -> c.misc.searchAbbreviationsCustom = v, "short = item name"),
 						l("Command aliases", "One per line: alias = command (no slashes). Example: pt = party transfer",
 								c -> c.misc.commandAliases, (c, v) -> c.misc.commandAliases = v, "alias = command"))));
 		return List.copyOf(out);

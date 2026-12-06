@@ -23,6 +23,7 @@
 		"ParticleMixin",
 		"ScreenOverlayMixin",
 		"SignEditScreenAccessor",
+		"SignSearchMixin",
 		"TabOverlayAccessor",
 		"ZoomMixin",
 		"ZoomMouseMixin"

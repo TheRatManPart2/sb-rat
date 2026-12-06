@@ -1850,6 +1850,33 @@ public final class SelfTest {
 		check("bazaar loaded", Prices.bazaarCount() > 1000, Prices.bazaarCount() + " products");
 		check("lowest BIN loaded", Prices.binCount() > 1000, Prices.binCount() + " items");
 		check("item list loaded", ItemRepo.count() > 3000, ItemRepo.count() + " items");
+		check("search short names: swap whole searches only, on the search sign", () -> {
+			var sa = com.sbrat.feature.misc.SearchAbbreviations.class;
+			boolean swap = "Aspect of the Void".equals(com.sbrat.feature.misc.SearchAbbreviations.expand(" AOTV "))
+					&& "Hot Potato Book".equals(com.sbrat.feature.misc.SearchAbbreviations.expand("hpb"))
+					&& "Daedalus Blade".equals(com.sbrat.feature.misc.SearchAbbreviations.expand("Daedalus  Axe"))
+					&& "Enchanted Diamond Block".equals(com.sbrat.feature.misc.SearchAbbreviations.expand("ench Diamond Block"))
+					&& "aotv skin".equals(com.sbrat.feature.misc.SearchAbbreviations.expand("aotv skin"))
+					&& "Hyperion".equals(com.sbrat.feature.misc.SearchAbbreviations.expand("Hyperion"))
+					&& com.sbrat.feature.misc.SearchAbbreviations.expandOrNull("") == null;
+			boolean sign = com.sbrat.feature.misc.SearchAbbreviations.isSearchSign(new String[]{"aotv", "^^^^^^^^^^^^^^^", "Enter query", ""})
+					&& !com.sbrat.feature.misc.SearchAbbreviations.isSearchSign(new String[]{"5m", "^^^^^^^^^^^^^^^", "Your auction", "starting bid"})
+					&& !com.sbrat.feature.misc.SearchAbbreviations.isSearchSign(new String[]{"", "", "", ""});
+			return sa != null && swap && sign;
+		});
+		check("search short names point at real items", () -> {
+			if (ItemRepo.count() == 0) return true;
+			var pets = java.util.Set.of("Golden Dragon", "Ender Dragon");
+			var names = ItemRepo.allNames();
+			var missing = new java.util.ArrayList<String>();
+			for (String to : new java.util.TreeSet<>(com.sbrat.feature.misc.SearchAbbreviations.BUILT_IN.values())) {
+				if (pets.contains(to)) continue;
+				// whole item names, or an armor set's name every piece starts with
+				if (names.stream().noneMatch(n -> n.equalsIgnoreCase(to) || n.toLowerCase(java.util.Locale.ROOT).startsWith(to.toLowerCase(java.util.Locale.ROOT) + " "))) missing.add(to);
+			}
+			if (!missing.isEmpty()) SkyTools.LOGGER.info("[selftest] short names with no item: {}", missing);
+			return missing.isEmpty();
+		});
 		check("frozen treasure named from its texture", () -> "WHITE_GIFT".equals(com.sbrat.feature.winter.JerryWorkshop.headItemId(com.sbrat.feature.winter.JerryWorkshop.WHITE_GIFT))
 				&& "RED_GIFT".equals(com.sbrat.feature.winter.JerryWorkshop.headItemId("349b2f08ac4e984ec999b5ee264854cc6a6dff23cbc97578ed10521fdcd0e832"))
 				&& com.sbrat.feature.winter.JerryWorkshop.headItemId("").isEmpty());

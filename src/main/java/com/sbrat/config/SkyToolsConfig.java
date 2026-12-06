@@ -479,6 +479,10 @@ public final class SkyToolsConfig {
 		public boolean scamWarnings = true;
 		/** Item-name suggestions (Tab) for /bz and /ahs. */
 		public boolean marketAutofill = true;
+		/** Short names in Auction House / Bazaar searches ("aotv" -> "Aspect of the Void"), on the search sign and in /ahs and /bz. */
+		public boolean searchAbbreviations = true;
+		/** Your own search short names, "short = item name" per line. */
+		public List<String> searchAbbreviationsCustom = new ArrayList<>();
 		/** Tell you in chat when a newer SB-Rat release is on GitHub. */
 		public boolean checkUpdates = true;
 		/** Download, verify and install new releases automatically (applied when the game closes). */
@@ -724,6 +728,7 @@ public final class SkyToolsConfig {
 		if (hud.customTextLines == null) hud.customTextLines = new ArrayList<>();
 		if (hud.tabWidgetNames == null) hud.tabWidgetNames = new ArrayList<>();
 		if (misc.commandAliases == null) misc.commandAliases = new ArrayList<>();
+		if (misc.searchAbbreviationsCustom == null) misc.searchAbbreviationsCustom = new ArrayList<>();
 		if (items.ownedAccessories == null) items.ownedAccessories = new ArrayList<>();
 		if (items.quickNavTabs == null) items.quickNavTabs = new ArrayList<>(com.sbrat.feature.item.QuickNav.DEFAULTS);
 		if (misc.mobHighlightNames == null) misc.mobHighlightNames = new ArrayList<>(com.sbrat.feature.combat.MobHighlights.DEFAULTS);

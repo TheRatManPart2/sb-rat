@@ -2,6 +2,17 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.20.9
+
+### Added
+- **Search short names:** in Auction House and Bazaar searches, type a short name and SB-Rat searches for the
+  item: `aotv` = Aspect of the Void, `aote`, `aotd`, `aots` (Halberd of the Shredded), `gs`, `sf`, `fot`, `fzs`,
+  `ld`, `wcs`, `hpb`, `fpb`, `recomb`, `aow`, `ffd`, `godpot`, `gdrag` and more. Old names Hypixel changed work
+  too ("daedalus axe" → Daedalus Blade, "ragnarock axe" → Ragnarock). "ench diamond" searches Enchanted
+  Diamond. Works on the search sign (it shows "Searches for: …" before you press Done) and in `/ahs` and `/bz`
+  (Tab offers the full name first). Add your own in Misc › Commands › Your search short names
+  (`short = item name`).
+
 ## 0.20.8
 
 ### Added

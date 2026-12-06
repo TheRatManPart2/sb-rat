@@ -44,9 +44,9 @@ public final class MarketCommands {
 
 	public static void register(CommandDispatcher<FabricClientCommandSource> d) {
 		var bz = argument(ARG, StringArgumentType.greedyString()).suggests(suggest(true))
-				.executes(c -> forward("bz " + StringArgumentType.getString(c, ARG))).build();
+				.executes(c -> forward("bz " + SearchAbbreviations.expandCommand(StringArgumentType.getString(c, ARG)))).build();
 		var ahs = argument(ARG, StringArgumentType.greedyString()).suggests(suggest(false))
-				.executes(c -> forward("ahs " + StringArgumentType.getString(c, ARG))).build();
+				.executes(c -> forward("ahs " + SearchAbbreviations.expandCommand(StringArgumentType.getString(c, ARG)))).build();
 		OURS.put("bz", bz);
 		OURS.put("ahs", ahs);
 		d.register(literal("bz").executes(c -> forward("bz")).then(bz));
@@ -128,6 +128,9 @@ public final class MarketCommands {
 		return (ctx, builder) -> {
 			if (!SkyToolsConfig.get().misc.marketAutofill) return builder.buildFuture();
 			rebuildIfNeeded();
+			// A short name ("aotv") offers the item it stands for first.
+			String full = SkyToolsConfig.get().misc.searchAbbreviations ? SearchAbbreviations.expandOrNull(builder.getRemaining()) : null;
+			if (full != null) builder.suggest(full);
 			for (String name : matching(builder.getRemaining(), bazaar ? bazaarNames : auctionNames, LIMIT)) builder.suggest(name);
 			return builder.buildFuture();
 		};
