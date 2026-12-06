@@ -2,6 +2,16 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.18.3
+
+### Fixed
+- **Dungeon features didn't turn on (map, score, starred mobs, secret waypoints...):** Hypixel's sidebar now hides
+  invisible "§" codes inside its lines ("The Catac§vombs (F5)"), so SB-Rat never saw the floor. Text is now cleaned
+  the way Minecraft draws it, which also brings back the server id (so /locraw works again), the hidden
+  www.hypixel.net footer and collapsed blank lines on SB-Rat's scoreboard.
+- **Dungeon floor from chat:** the "entered The Catacombs" line is no longer forgotten when Hypixel moves you to the
+  dungeon server a moment later.
+
 ## 0.18.2
 
 ### Fixed

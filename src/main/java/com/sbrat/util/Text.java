@@ -1,6 +1,5 @@
 package com.sbrat.util;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -13,7 +12,6 @@ import java.util.regex.Pattern;
 
 /** Helpers for chat components: stripping colours and editing text while keeping click/hover styles. */
 public final class Text {
-	private static final Pattern CODES = Pattern.compile("§[0-9a-fk-orA-FK-OR]");
 
 	private Text() {}
 
@@ -22,10 +20,21 @@ public final class Text {
 		return component == null ? "" : strip(component.getString());
 	}
 
+	/**
+	 * Drops "§" and the character after it, the way Minecraft draws text: any character, not only real colour
+	 * codes. Hypixel's sidebar hides junk like "§z" or "§v" inside its lines to keep them unique
+	 * ("The Catac§vombs (F5)"), and those must go too.
+	 */
 	public static String strip(String text) {
 		if (text == null) return "";
-		String plain = ChatFormatting.stripFormatting(text);
-		return plain == null ? "" : plain;
+		if (text.indexOf('§') < 0) return text;
+		StringBuilder sb = new StringBuilder(text.length());
+		for (int i = 0; i < text.length(); i++) {
+			char c = text.charAt(i);
+			if (c == '§') i++;
+			else sb.append(c);
+		}
+		return sb.toString();
 	}
 
 	/** Raw text including any legacy § codes Hypixel embeds in the text itself. */
@@ -91,6 +100,6 @@ public final class Text {
 	}
 
 	public static String stripCodes(String text) {
-		return CODES.matcher(text).replaceAll("");
+		return strip(text);
 	}
 }

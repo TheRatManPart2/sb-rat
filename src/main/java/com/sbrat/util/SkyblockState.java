@@ -154,7 +154,8 @@ public final class SkyblockState {
 
 	private static void clearSkyblock() {
 		inSkyblock = false;
-		chatFloor = "";
+		// chatFloor stays: "entered The Catacombs" arrives just before Hypixel moves you to the dungeon server,
+		// and it's only used while /locraw says "dungeon", so a stale one can't leak out of a run.
 		area = "";
 		serverId = "";
 		dungeonFloor = "";
@@ -185,7 +186,7 @@ public final class SkyblockState {
 			Component text = entry.display() != null
 					? entry.display()
 					: PlayerTeam.formatNameForTeam(team, Component.literal(entry.owner()));
-			lines.add(clean(Text.strip(text)));
+			lines.add(plainLine(text.getString()));
 			styled.add(text);
 		}
 		sidebarStyled = List.copyOf(styled);
@@ -229,9 +230,27 @@ public final class SkyblockState {
 			if ((m = PURSE.matcher(line)).find()) purse = Numbers.parse(m.group(1));
 			else if ((m = BITS.matcher(line)).find()) bits = Numbers.parse(m.group(1));
 			else if ((m = CLOSING.matcher(line)).find()) closingIn = m.group(1);
-			if (serverId.isEmpty() && (m = SERVER.matcher(line)).find()) serverId = m.group(1);
-			if ((m = DUNGEON_FLOOR.matcher(line)).find()) dungeonFloor = m.group(1);
+			if (serverId.isEmpty()) serverId = serverIn(line);
+			String floor = floorIn(line);
+			if (!floor.isEmpty()) dungeonFloor = floor;
 		}
+	}
+
+	/** A sidebar line as plain text: colour codes (and Hypixel's hidden "§z"-style junk) and padding removed. */
+	public static String plainLine(String raw) {
+		return clean(Text.strip(raw));
+	}
+
+	/** "m97A" when this plain sidebar line names the server, else "". Public for the self-test. */
+	public static String serverIn(String line) {
+		Matcher m = SERVER.matcher(line);
+		return m.find() ? m.group(1) : "";
+	}
+
+	/** "F5" / "M3" / "E" when this plain sidebar line is the dungeon floor line, else "". Public for the self-test. */
+	public static String floorIn(String line) {
+		Matcher m = DUNGEON_FLOOR.matcher(line);
+		return m.find() ? m.group(1) : "";
 	}
 
 	private static String findArea() {

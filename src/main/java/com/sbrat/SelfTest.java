@@ -254,6 +254,18 @@ public final class SelfTest {
 	}
 
 	private static void logic() {
+		check("sidebar with Hypixel's hidden junk codes", () -> {
+			// Real lines from an F5 run: Hypixel hides "§" + a non-colour letter inside each line.
+			String floorLine = com.sbrat.util.SkyblockState.plainLine(" §cThe Catac§vombs §7(F5)");
+			String dateLine = com.sbrat.util.SkyblockState.plainLine("§712/06/26 §8m97§zA 506,-592");
+			return com.sbrat.util.SkyblockState.floorIn(floorLine).equals("F5")
+					&& com.sbrat.util.SkyblockState.isLocationLine(floorLine)
+					&& com.sbrat.util.SkyblockState.serverIn(dateLine).equals("m97A")
+					&& com.sbrat.util.SkyblockState.plainLine("Cleared: 67% §q(140)").equals("Cleared: 67% (140)")
+					&& com.sbrat.util.SkyblockState.plainLine("§y").isEmpty()
+					&& com.sbrat.feature.hud.ScoreboardHud.isFooter("§ewww.hypixel.ne§gt")
+					&& com.sbrat.util.Text.strip("a§").equals("a") && com.sbrat.util.Text.strip("§aGreen").equals("Green");
+		});
 		check("calc", () -> Calc.eval("1.5m*2+20k") == 3_020_000);
 		check("calc parens", () -> Calc.eval("(2+3)^2 - 5") == 20);
 		check("roman", () -> Numbers.roman("XIV") == 14 && Numbers.roman("L") == 50);
