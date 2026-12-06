@@ -2,6 +2,13 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.20.10
+
+### Added
+- **More search short names:** `hype` searches Hyperion, `rag` Ragnarock, `sup` Superior Dragon and `daed`
+  Daedalus Blade. On their own these also match lots of other items (`hype` finds Hyper Catalyst, Hyper
+  Cleaver…), so now they go straight to the one you mean.
+
 ## 0.20.9
 
 ### Added

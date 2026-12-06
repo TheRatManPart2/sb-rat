@@ -42,6 +42,11 @@ public final class SearchAbbreviations {
 			Map.entry("bonzo mask", "Bonzo's Mask"),
 			Map.entry("midas sword", "Midas' Sword"),
 			Map.entry("jerry gun", "Jerry-chine Gun"),
+			// nicknames that would otherwise match lots of other items ("hype" also finds Hyper Catalyst, Hyper Cleaver…)
+			Map.entry("hype", "Hyperion"),
+			Map.entry("rag", "Ragnarock"),
+			Map.entry("sup", "Superior Dragon"),
+			Map.entry("daed", "Daedalus Blade"),
 			Map.entry("daed axe", "Daedalus Blade"),
 			Map.entry("daedalus axe", "Daedalus Blade"),
 			Map.entry("rag axe", "Ragnarock"),

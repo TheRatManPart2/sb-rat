@@ -276,7 +276,7 @@ public final class SelfTest {
 				&& Numbers.coins(4_560_000_000d).equals("4.56B") && Numbers.coins(2.5e12).equals("2.5T"));
 		check("parse suffix", () -> Numbers.parse("1.5B") == 1.5e9 && Numbers.parse("12.3k") == 12_300);
 		newFeatureTests();
-		check("update isNewer", () -> com.sbrat.feature.misc.UpdateChecker.isNewer("0.2.0", "0.1.0")
+		check("update isNewer", () -> com.sbrat.feature.misc.UpdateChecker.isNewer("0.2.0", "0.1.0") && com.sbrat.feature.misc.UpdateChecker.isNewer("0.20.10", "0.20.9")
 				&& com.sbrat.feature.misc.UpdateChecker.isNewer("v1.0.0", "0.9.9")
 				&& com.sbrat.feature.misc.UpdateChecker.isNewer("1.2.3", "1.2.0")
 				&& !com.sbrat.feature.misc.UpdateChecker.isNewer("0.1.0", "0.1.0")
@@ -1857,7 +1857,7 @@ public final class SelfTest {
 					&& "Daedalus Blade".equals(com.sbrat.feature.misc.SearchAbbreviations.expand("Daedalus  Axe"))
 					&& "Enchanted Diamond Block".equals(com.sbrat.feature.misc.SearchAbbreviations.expand("ench Diamond Block"))
 					&& "aotv skin".equals(com.sbrat.feature.misc.SearchAbbreviations.expand("aotv skin"))
-					&& "Hyperion".equals(com.sbrat.feature.misc.SearchAbbreviations.expand("Hyperion"))
+					&& "Hyperion".equals(com.sbrat.feature.misc.SearchAbbreviations.expand("Hyperion")) && "Hyperion".equals(com.sbrat.feature.misc.SearchAbbreviations.expand("Hype"))
 					&& com.sbrat.feature.misc.SearchAbbreviations.expandOrNull("") == null;
 			boolean sign = com.sbrat.feature.misc.SearchAbbreviations.isSearchSign(new String[]{"aotv", "^^^^^^^^^^^^^^^", "Enter query", ""})
 					&& !com.sbrat.feature.misc.SearchAbbreviations.isSearchSign(new String[]{"5m", "^^^^^^^^^^^^^^^", "Your auction", "starting bid"})
