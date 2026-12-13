@@ -89,7 +89,8 @@ public final class SettingsRegistry {
 						t("Chat channel buttons", "All / Party / Guild / Co-op / Officer buttons when chat is open.", c -> c.chat.channelButtons, (c, v) -> c.chat.channelButtons = v),
 						t("Scrollable tooltips", "Scroll over a tall tooltip to read the rest. Shift scrolls faster.", c -> c.items.scrollableTooltips, (c, v) -> c.items.scrollableTooltips = v),
 						t("Auto tip", "Runs /tip all every 15 minutes, right after each booster wave.", c -> c.misc.autoTip, (c, v) -> c.misc.autoTip = v),
-						t("Scam warnings", "Flags links and classic scam phrases from other players.", c -> c.misc.scamWarnings, (c, v) -> c.misc.scamWarnings = v))));
+						t("Scam warnings", "Flags links and classic scam phrases from other players.", c -> c.misc.scamWarnings, (c, v) -> c.misc.scamWarnings = v),
+						t("Known scammer warnings", "Warns when a known scammer/ratter is in your lobby or talking in chat.", c -> c.misc.scammerWarnings, (c, v) -> c.misc.scammerWarnings = v))));
 
 		out.add(cat("Prices", "$", "Prices on items, plus auction house and bazaar details.",
 				sec("Item tooltips", "Prices added to the tooltip of a SkyBlock item.",
@@ -501,6 +502,7 @@ public final class SettingsRegistry {
 						t("Bazaar order & auction highlights", "Your orders: filled green, outbid or undercut red. Your auctions: sold green, expired red.", c -> c.misc.marketHighlights, (c, v) -> c.misc.marketHighlights = v)),
 				sec("Safety", "",
 						t("Scam warnings", "Flag chat links and \"free coins / claim reward\" scam phrases from other players.", c -> c.misc.scamWarnings, (c, v) -> c.misc.scamWarnings = v),
+						t("Known scammer warnings", "Warn when a known scammer/ratter is in your lobby or talking in chat. Uses a community list plus your own (/sbr scammer).", c -> c.misc.scammerWarnings, (c, v) -> c.misc.scammerWarnings = v),
 						t("Fire sale notifications", "Chat message when a fire sale starts.", c -> c.misc.fireSaleNotify, (c, v) -> c.misc.fireSaleNotify = v)),
 				sec("Commands & updates", "",
 						t("Event reminders", "Chat + sound a few minutes before a SkyBlock event (Tools › Calendar).", c -> c.misc.eventReminders, (c, v) -> c.misc.eventReminders = v),

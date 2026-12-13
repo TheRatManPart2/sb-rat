@@ -86,6 +86,29 @@ public final class Commands {
 		openLater(com.sbrat.config.ui.SettingsScreen::new);
 	}
 
+	/** /sbr scammer — your own known-scammer list (warnings also use the community list). */
+	private static void scammerList() {
+		var entries = com.sbrat.feature.safety.KnownScammers.localEntries();
+		Notify.chat(Component.literal("Your scammer list (" + entries.size() + "):").withStyle(ChatFormatting.YELLOW));
+		if (entries.isEmpty()) {
+			Notify.chat(Component.literal("  empty — add with /sbr scammer add <name> [reason]").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		for (var e : entries) {
+			String who = e.name() != null ? e.name() : e.uuid();
+			Notify.chat(Component.literal("  " + who + (e.reason() != null ? " - " + e.reason() : "")).withStyle(ChatFormatting.GRAY));
+		}
+		Notify.chat(Component.literal("Remove with /sbr scammer remove <name>").withStyle(ChatFormatting.DARK_GRAY));
+	}
+
+	private static void scammerAdd(String who, String reason) {
+		Notify.chat(com.sbrat.feature.safety.KnownScammers.addLocal(who, reason));
+	}
+
+	private static void scammerRemove(String who) {
+		Notify.chat(com.sbrat.feature.safety.KnownScammers.removeLocal(who));
+	}
+
 	public static void register(CommandDispatcher<FabricClientCommandSource> d) {
 		com.mojang.brigadier.tree.LiteralCommandNode<FabricClientCommandSource> root = d.register(literal("sbrat")
 				.executes(c -> ok(Commands::openSettings))
@@ -128,7 +151,18 @@ public final class Commands {
 							Notify.chat("Profile backend override cleared.");
 						})))
 						.then(argument("url", StringArgumentType.greedyString())
-								.executes(c -> ok(() -> setPvBackend(StringArgumentType.getString(c, "url")))))));
+								.executes(c -> ok(() -> setPvBackend(StringArgumentType.getString(c, "url"))))))
+				.then(literal("scammer")
+						.executes(c -> ok(Commands::scammerList))
+						.then(literal("list").executes(c -> ok(Commands::scammerList)))
+						.then(literal("add")
+								.then(argument("who", StringArgumentType.word()).suggests(PLAYER_NAMES)
+										.executes(c -> ok(() -> scammerAdd(StringArgumentType.getString(c, "who"), "")))
+										.then(argument("reason", StringArgumentType.greedyString())
+												.executes(c -> ok(() -> scammerAdd(StringArgumentType.getString(c, "who"), StringArgumentType.getString(c, "reason")))))))
+						.then(literal("remove")
+								.then(argument("who", StringArgumentType.word())
+										.executes(c -> ok(() -> scammerRemove(StringArgumentType.getString(c, "who"))))))));
 
 		// /sbr is a short alias for /sbrat (same subcommands).
 		d.register(literal("sbr").executes(c -> ok(Commands::openSettings)).redirect(root));
@@ -158,6 +192,7 @@ public final class Commands {
 				"/sbr hud - move & resize HUD boxes", "/sbr party - Party Panel (or press P)",
 				"/sbr price <item> · /sbr sendcoords [party]", "/sbr reload · /sbr debug",
 				"/pv [player] - profile viewer · /wiki <term>",
+				"/sbr scammer add|remove|list - your own known-scammer warnings",
 				"/bz <item> · /ahs <item> - with Tab item autofill · /pd - party disband",
 				"Shortcuts: /f1-/f7, /m1-/m7 (dungeons), /t1-/t5 (Kuudra), /w <place> = /warp <place>"};
 		Notify.chat(Component.literal("SB-Rat commands:").withStyle(ChatFormatting.YELLOW));

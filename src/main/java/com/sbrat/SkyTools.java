@@ -71,6 +71,7 @@ public class SkyTools implements ClientModInitializer {
 		CommandAliases.init();
 		AutoTip.init();
 		ScamGuard.init();
+		com.sbrat.feature.safety.KnownScammers.init();
 
 		// Items & inventories
 		PriceTooltip.init();

@@ -479,6 +479,8 @@ public final class SkyToolsConfig {
 		public double bazaarTaxPercent = 1.25;
 		/** Warn in chat about links and common scam phrases from other players. */
 		public boolean scamWarnings = true;
+		/** Warn when a known scammer/ratter is in your lobby or talking in chat (community list + your own). */
+		public boolean scammerWarnings = true;
 		/** Item-name suggestions (Tab) for /bz and /ahs. */
 		public boolean marketAutofill = true;
 		/** Short names in Auction House / Bazaar searches ("aotv" -> "Aspect of the Void"), on the search sign and in /ahs and /bz. */

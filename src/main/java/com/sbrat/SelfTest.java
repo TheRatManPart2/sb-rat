@@ -75,6 +75,40 @@ public final class SelfTest {
 		}
 	}
 
+	/** Known-scammer list parsing / matching / chat-sender parsing, and the Http URL-input hardening. */
+	private static void scammerChecks() {
+		String json = "{\"scammers\":[{\"uuid\":\"0123456789ABCDEF0123456789abcdef\",\"name\":\"RatterOne\",\"reason\":\"test\"},"
+				+ "{\"name\":\"bad name!\"},{\"foo\":\"bar\"},{\"name\":\"NameOnly\"}]}";
+		var parsed = com.sbrat.feature.safety.KnownScammers.parse(json, false);
+		check("scammer list keeps only valid entries", () -> parsed.size() == 2);
+		com.sbrat.feature.safety.KnownScammers.setForTest(parsed, java.util.List.of(
+				new com.sbrat.feature.safety.KnownScammers.Entry(null, "LocalGuy", "my note", true)));
+		check("scammer matches by uuid (dashes + case ignored)", () ->
+				com.sbrat.feature.safety.KnownScammers.check("01234567-89ab-cdef-0123-456789abcdef", null) != null);
+		check("scammer matches by name (case ignored)", () ->
+				com.sbrat.feature.safety.KnownScammers.check(null, "ratterone") != null
+						&& com.sbrat.feature.safety.KnownScammers.check(null, "LocalGuy") != null);
+		check("scammer ignores an unlisted player", () ->
+				com.sbrat.feature.safety.KnownScammers.check("ffffffffffffffffffffffffffffffff", "Notch") == null);
+		check("scammer parses the chat sender", () ->
+				"RatterOne".equals(com.sbrat.feature.safety.KnownScammers.chatSender("[MVP+] RatterOne: free coins!!"))
+						&& "Dave".equals(com.sbrat.feature.safety.KnownScammers.chatSender("Guild > [VIP] Dave: hi all"))
+						&& com.sbrat.feature.safety.KnownScammers.chatSender("You have 3 friends online") == null);
+		com.sbrat.feature.safety.KnownScammers.setForTest(java.util.List.of(), java.util.List.of());
+
+		check("mojangProfile rejects url metacharacters", () -> {
+			try { com.sbrat.data.Http.Endpoints.mojangProfile("a/b?x"); return false; }
+			catch (IllegalArgumentException ok) { return true; }
+		});
+		check("mojangProfile accepts a real username", () ->
+				com.sbrat.data.Http.Endpoints.mojangProfile("Technoblade").toString()
+						.equals("https://api.mojang.com/users/profiles/minecraft/Technoblade"));
+		check("hypixelProfiles rejects a non-uuid", () -> {
+			try { com.sbrat.data.Http.Endpoints.hypixelProfiles("nope"); return false; }
+			catch (IllegalArgumentException ok) { return true; }
+		});
+	}
+
 	/** A test item: vanilla item id, display name ("" = none), count, enchantment glint. */
 	private static com.sbrat.feature.solver.ContainerSolver.Cell st(String id, String name, int count, boolean glint) {
 		return com.sbrat.feature.solver.ContainerSolver.Cell.test(id, name, count, glint, java.util.List.of());
@@ -2037,6 +2071,8 @@ public final class SelfTest {
 		check("scamguard ignores normal chat", () -> ScamGuard.reason("anyone selling a hyperion cheap?") == null);
 		check("scamguard allows hypixel link", () -> ScamGuard.reason("read wiki.hypixel.net/Hyperion") == null
 				&& ScamGuard.reason("see hypixelskyblock.minecraft.wiki/w/Hyperion") == null);
+
+		scammerChecks();
 		check("wiki lookup uses the new wiki", () -> com.sbrat.feature.item.ItemHotkeys.wikiSearchUrl("Wizard's Breadcrumbs")
 				.equals("https://hypixelskyblock.minecraft.wiki/w/Special:Search?search=Wizard%27s+Breadcrumbs"));
 

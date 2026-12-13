@@ -282,14 +282,31 @@ public final class Http {
 		public static final URI NEU_FAIRY_SOULS = URI.create("https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/fairy_souls.json");
 		/** Which enchants each item type can have, and which ones exclude each other. */
 		public static final URI NEU_ENCHANTS = URI.create("https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/enchants.json");
+		/** SB-Rat's own list of known scammers / ratters (community-maintained, in this repo). */
+		public static final URI SCAMMERS = URI.create("https://raw.githubusercontent.com/TheRatManPart2/sb-rat/main/constants/scammers.json");
 
-		/** Name → UUID (public Mojang API, no login involved). */
+		/** A Minecraft username: the only shape that may be put into {@link #mojangProfile}. */
+		private static final java.util.regex.Pattern MC_NAME = java.util.regex.Pattern.compile("^[A-Za-z0-9_]{1,16}$");
+		/** A dash-less UUID: the only shape that may be put into {@link #hypixelProfiles}. */
+		private static final java.util.regex.Pattern UUID_NO_DASHES = java.util.regex.Pattern.compile("^[0-9a-fA-F]{32}$");
+
+		/**
+		 * Name → UUID (public Mojang API, no login involved). The name is put straight into the URL path, so it
+		 * must be a real Minecraft username ([A-Za-z0-9_], 1–16 chars) — anything else is refused here rather
+		 * than letting a stray {@code / ? # &} change which request is sent.
+		 */
 		public static URI mojangProfile(String name) {
+			if (name == null || !MC_NAME.matcher(name).matches()) {
+				throw new IllegalArgumentException("Not a valid Minecraft username");
+			}
 			return URI.create("https://api.mojang.com/users/profiles/minecraft/" + name);
 		}
 
-		/** SkyBlock profiles of a player. Needs your own Hypixel API key. */
+		/** SkyBlock profiles of a player. Needs your own Hypixel API key. The UUID goes into the query string, so it must be 32 hex digits. */
 		public static URI hypixelProfiles(String uuidNoDashes) {
+			if (uuidNoDashes == null || !UUID_NO_DASHES.matcher(uuidNoDashes).matches()) {
+				throw new IllegalArgumentException("Not a valid UUID");
+			}
 			return URI.create("https://api.hypixel.net/v2/skyblock/profiles?uuid=" + uuidNoDashes);
 		}
 

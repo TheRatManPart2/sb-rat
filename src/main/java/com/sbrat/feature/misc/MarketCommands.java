@@ -9,10 +9,10 @@ import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.data.ItemRepo;
 import com.sbrat.data.Prices;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import com.sbrat.mixin.CommandNodeAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -72,13 +72,14 @@ public final class MarketCommands {
 		}
 	}
 
-	/** Makes a command node stop redirecting elsewhere (so Tab uses its own arguments). Public for the self-test. */
+	/**
+	 * Makes a command node stop redirecting elsewhere (so Tab uses its own arguments). Public for the self-test.
+	 * Uses a mixin accessor, not reflection, so SB-Rat's jar carries no {@code setAccessible} for a scanner to flag.
+	 */
 	public static void clearRedirect(CommandNode<?> node) {
 		try {
-			Field f = CommandNode.class.getDeclaredField("redirect");
-			f.setAccessible(true);
-			f.set(node, null);
-		} catch (ReflectiveOperationException | RuntimeException e) {
+			((CommandNodeAccessor) node).sbrat$setRedirect(null);
+		} catch (RuntimeException e) {
 			if (!warned) {
 				warned = true;
 				SkyTools.LOGGER.warn("Could not tidy /bz and /ahs suggestions: {}", e.toString());
@@ -96,14 +97,11 @@ public final class MarketCommands {
 		if (node.getChild(keep) == null) return false;
 		boolean changed = false;
 		try {
-			for (String field : new String[]{"children", "literals", "arguments"}) {
-				Field f = CommandNode.class.getDeclaredField(field);
-				f.setAccessible(true);
-				@SuppressWarnings("unchecked")
-				Map<String, ?> map = (Map<String, ?>) f.get(node);
+			CommandNodeAccessor acc = (CommandNodeAccessor) node;
+			for (Map<String, ?> map : List.of(acc.sbrat$children(), acc.sbrat$literals(), acc.sbrat$arguments())) {
 				changed |= map.keySet().removeIf(k -> !k.equals(keep));
 			}
-		} catch (ReflectiveOperationException | RuntimeException e) {
+		} catch (RuntimeException e) {
 			if (!warned) {
 				warned = true;
 				SkyTools.LOGGER.warn("Could not tidy /bz and /ahs suggestions: {}", e.toString());

@@ -1,0 +1,4 @@
+{
+  "_comment": "SB-Rat's community list of known scammers / ratters. SB-Rat warns (never hides or acts) when one of these players is in your lobby or talking in chat. Each entry needs a uuid (32 hex, dashes optional) and/or a name (Minecraft username); reason is optional and shown in the warning. Matching is by uuid first, then name. See constants/README.md.",
+  "scammers": []
+}
