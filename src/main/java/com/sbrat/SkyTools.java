@@ -151,7 +151,9 @@ public class SkyTools implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> SkyblockState.reset());
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> Commands.register(dispatcher));
 
-		SelfTest.maybeRegister();
+		// Dev-only self-test: excluded from built jars (see build.gradle). The property is never set in a
+		// normal client, so SelfTest is never referenced here and need not be present in the jar.
+		if (Boolean.getBoolean("sbrat.selftest")) SelfTest.maybeRegister();
 		LOGGER.info("SB-Rat loaded");
 	}
 

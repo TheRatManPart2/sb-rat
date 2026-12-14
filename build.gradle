@@ -94,6 +94,10 @@ processResources {
 }
 
 jar {
+	// The built-in self-test is a developer tool (./gradlew runClient -Pselftest) and never ships in a jar:
+	// the dev run uses the compiled class path, not this archive. Leaving it out keeps all reflection and the
+	// test-only ProcessBuilder out of the distributed jar, so a mod scanner sees neither.
+	exclude 'com/sbrat/SelfTest.class', 'com/sbrat/SelfTest$*.class'
 	// Ship the licence inside the jar, and stamp who built what.
 	from("LICENSE") { rename { "${it}_sbrat" } }
 	from("THIRD_PARTY_NOTICES.md")
