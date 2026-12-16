@@ -12,11 +12,17 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   lines get a red "⚠ SCAMMER" or "⚠ RATTER" (account thief) tag. Nobody else is ever flagged. Setting:
   Misc › Safety › Scam warnings.
 
+### Added
+- **`/sbr scamcheck <player>`:** check anyone against the scammer list before you trade with them (works even
+  with the warnings turned off).
+
 ### Fixed
 - **Guild chat from ranked members:** lines like "Guild > [MVP+] Name [Officer]: …" were read as coming from
   "Officer", so coordinates they posted never became waypoints. The guild rank is now skipped.
 - **One broken feature can't hide chat from the rest:** if one feature failed on a chat line, the features after
   it never saw that line (and chat filters were skipped). Each feature now runs on its own.
+- **Skill tracker counted some XP twice:** a gain that stayed on the action bar for more than two seconds was
+  counted again, inflating XP/h and the level-up ETA.
 - The dungeon score box shows "Secrets 82%" instead of "Secrets 82.0%".
 
 ### Development

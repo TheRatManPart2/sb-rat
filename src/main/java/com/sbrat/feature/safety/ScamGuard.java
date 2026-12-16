@@ -73,7 +73,8 @@ public final class ScamGuard {
 	}
 
 	public static void tick(Minecraft mc) {
-		if (!SkyToolsConfig.get().misc.scamWarnings || !SkyblockState.onHypixel()) return;
+		// Runs with warnings off too while a /sbr scamcheck is waiting for an answer.
+		if (!SkyblockState.onHypixel() || !SkyToolsConfig.get().misc.scamWarnings && asked.isEmpty()) return;
 		if (!cacheRead) {
 			cacheRead = true;
 			Http.readCache(CACHE).ifPresent(body -> {
@@ -178,7 +179,9 @@ public final class ScamGuard {
 		}
 		if (name == null || !name.matches("\\w{1,16}")) return;
 		if (uuids.containsKey(name.toLowerCase(Locale.ROOT))) {
-			warnIfListed(name, uuids.get(name.toLowerCase(Locale.ROOT)));
+			String known = uuids.get(name.toLowerCase(Locale.ROOT));
+			if (asked.contains(name.toLowerCase(Locale.ROOT))) answer(name, known);
+			else warnIfListed(name, known);
 			return;
 		}
 		lookingUp.set(true);
@@ -188,12 +191,21 @@ public final class ScamGuard {
 					JsonObject o = JsonParser.parseString(body).getAsJsonObject();
 					String uuid = o.has("id") ? ScamCheck.normalizeUuid(o.get("id").getAsString()) : null;
 					uuids.put(name.toLowerCase(Locale.ROOT), uuid == null ? "" : uuid);
-					if (uuid != null) Minecraft.getInstance().execute(() -> warnIfListed(name, uuid));
+					Minecraft.getInstance().execute(() -> {
+						if (asked.contains(name.toLowerCase(Locale.ROOT))) answer(name, uuid == null ? "" : uuid);
+						else if (uuid != null) warnIfListed(name, uuid);
+					});
 				})
 				.exceptionally(e -> {
 					// 404 / 204: no such player. Anything else (rate limit, offline): try again next time they talk.
-					if (e.getCause() instanceof Http.HttpError h && (h.status == 404 || h.status == 204)) {
+					Throwable cause = e instanceof java.util.concurrent.CompletionException && e.getCause() != null ? e.getCause() : e;
+					if (cause instanceof Http.HttpError h && (h.status == 404 || h.status == 204)) {
 						uuids.put(name.toLowerCase(Locale.ROOT), "");
+						Minecraft.getInstance().execute(() -> {
+							if (asked.contains(name.toLowerCase(Locale.ROOT))) answer(name, "");
+						});
+					} else if (asked.remove(name.toLowerCase(Locale.ROOT))) {
+						Notify.chatLater(Component.literal("Couldn't look up " + name + " right now, try again soon.").withStyle(ChatFormatting.GRAY));
 					}
 					return null;
 				})
@@ -203,6 +215,50 @@ public final class ScamGuard {
 	private static boolean isMe(String name) {
 		Minecraft mc = Minecraft.getInstance();
 		return mc.player != null && mc.player.getGameProfile().name().equalsIgnoreCase(name);
+	}
+
+	/** Names asked about with /sbr scamcheck, answered once their UUID is known. */
+	private static final Set<String> asked = ConcurrentHashMap.newKeySet();
+
+	/** /sbr scamcheck <player>: says whether the player is on the list, before you trade with them. */
+	public static void manualCheck(String name) {
+		if (!name.matches("\\w{1,16}")) {
+			Notify.chat(Component.literal("That isn't a Minecraft name.").withStyle(ChatFormatting.RED));
+			return;
+		}
+		if (list.isEmpty()) {
+			if (!SkyblockState.onHypixel()) {
+				Notify.chat(Component.literal("The scammer list loads once you're on Hypixel.").withStyle(ChatFormatting.GRAY));
+				return;
+			}
+			asked.add(name.toLowerCase(Locale.ROOT)); // keeps the list loading even with warnings off
+			Notify.chat(Component.literal("The scammer list is still downloading, try again in a moment.").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		String uuid = uuidOf(name);
+		if (uuid == null) {
+			asked.add(name.toLowerCase(Locale.ROOT));
+			queueLookup(name);
+			Notify.chat(Component.literal("Looking up " + name + "...").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		answer(name, uuid);
+	}
+
+	private static void answer(String name, String uuid) {
+		asked.remove(name.toLowerCase(Locale.ROOT));
+		if (uuid.isEmpty()) {
+			Notify.chat(Component.literal("No Minecraft player is called " + name + ".").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		ScamCheck.Entry e = list.get(uuid);
+		if (e == null) {
+			Notify.chat(Component.literal(name + " isn't on the SkyblockZ scammer list (" + list.size()
+					+ " players). That isn't a guarantee: still don't pay or lend first.").withStyle(ChatFormatting.GREEN));
+			return;
+		}
+		warned.remove(uuid); // a check you asked for always answers
+		warnIfListed(name, uuid);
 	}
 
 	/** Only used by the self-test: put a player on the list. */

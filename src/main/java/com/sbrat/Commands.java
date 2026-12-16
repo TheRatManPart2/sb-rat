@@ -106,6 +106,9 @@ public final class Commands {
 				.then(literal("wiki")
 						.then(argument("term", StringArgumentType.greedyString())
 								.executes(c -> ok(() -> wiki(StringArgumentType.getString(c, "term"))))))
+				.then(literal("scamcheck")
+						.then(argument("player", StringArgumentType.word()).suggests(PLAYER_NAMES)
+								.executes(c -> ok(() -> com.sbrat.feature.safety.ScamGuard.manualCheck(StringArgumentType.getString(c, "player"))))))
 				.then(literal("pv")
 						.executes(c -> ok(() -> profileViewer(null)))
 						.then(argument("player", StringArgumentType.word()).suggests(PLAYER_NAMES)
@@ -156,7 +159,7 @@ public final class Commands {
 		String[] lines = {
 				"/sbr (or /sbrat) - Tools (storage, recipes, waypoints, lists...) and settings",
 				"/sbr hud - move & resize HUD boxes", "/sbr party - Party Panel (or press P)",
-				"/sbr price <item> · /sbr sendcoords [party]", "/sbr reload · /sbr debug",
+				"/sbr price <item> · /sbr sendcoords [party]", "/sbr scamcheck <player> - known scammer / ratter?", "/sbr reload · /sbr debug",
 				"/pv [player] - profile viewer · /wiki <term>",
 				"/bz <item> · /ahs <item> - with Tab item autofill · /pd - party disband",
 				"Shortcuts: /f1-/f7, /m1-/m7 (dungeons), /t1-/t5 (Kuudra), /w <place> = /warp <place>"};

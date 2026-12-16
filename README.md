@@ -208,7 +208,8 @@ Interactions), **F4** wiki lookup on the hovered item; the HUD editor and price 
   follows a redirect. Found a security problem? See [SECURITY.md](SECURITY.md) to report it privately.
 - **Scam warnings** only go off for **known** scammers and ratters (players on the SkyblockZ scammer list): a
   title and chat warning when one chats, invites you, joins your party or sends a trade or friend request, and a
-  red ⚠ in front of their chat. They only warn; nothing gets blocked.
+  red ⚠ in front of their chat. `/sbr scamcheck <player>` checks anyone before a trade. They only warn; nothing
+  gets blocked.
 - The Water Board lever timings come from Skyblocker (LGPL-3.0). The dungeon room data is downloaded from
   Skyblocker at runtime, not bundled (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 - Bundled mods (Catharsis, Fabric Language Kotlin) are the exact published files, checked by hash at build

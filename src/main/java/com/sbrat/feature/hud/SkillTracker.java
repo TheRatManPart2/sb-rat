@@ -25,6 +25,8 @@ public final class SkillTracker extends HudWidget {
 	private static String progress = "";
 	private static double lastAmount;
 	private static long lastGainAt;
+	/** When the current gain was last on the action bar (Hypixel re-sends it every half second while it shows). */
+	private static long lastSeenAt;
 	private static final Deque<Gain> recent = new ArrayDeque<>();
 
 	public SkillTracker() {
@@ -39,8 +41,13 @@ public final class SkillTracker extends HudWidget {
 			String name = m.group(2);
 			String prog = m.group(3);
 			long now = System.currentTimeMillis();
-			// The same gain stays on the action bar for a moment; count it once.
-			if (name.equals(skill) && prog.equals(progress) && now - lastGainAt < 2000) return;
+			// The same gain stays on the action bar for a few seconds and is re-sent while it does: count it once.
+			// (Timed from when it was last seen, not first seen, so a long-showing gain isn't counted twice.)
+			if (name.equals(skill) && prog.equals(progress) && now - lastSeenAt < 1500) {
+				lastSeenAt = now;
+				return;
+			}
+			lastSeenAt = now;
 			if (!name.equals(skill)) recent.clear();
 			skill = name;
 			progress = prog;
