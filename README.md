@@ -206,6 +206,14 @@ Interactions), **F4** wiki lookup on the hovered item; the HUD editor and price 
   `gh attestation verify <jar> --repo TheRatManPart2/sb-rat`.
 - **Locked-down networking:** every request is HTTPS only and size-limited, and anything carrying an API key never
   follows a redirect. Found a security problem? See [SECURITY.md](SECURITY.md) to report it privately.
+- **Rat protection:** every time the game starts, before other mods' start-up code runs, SB-Rat looks inside each
+  mod jar for what known rats (account-stealing mods) do: reading Discord's or a browser's private storage, reading
+  saved browser passwords, or sending your Minecraft session token or other launchers' saved accounts to a Discord
+  webhook or Telegram bot. If one matches, Minecraft doesn't start and you're told which file to delete (turn off
+  "Block rat mods" in Settings › Misc › Safety to only be warned). Once you're in game it tells you how to secure
+  your account, and keeps reminding you each start until you confirm, even after the file is gone, since a rat that
+  ran once may already have your login. This happens entirely on your computer: nothing is uploaded, nothing is
+  deleted. It catches the common kinds of rat, not every possible one, so still only download mods from places you trust.
 - **Scam warnings** flag links and "free coins" bait from other players. They only warn; nothing gets blocked.
 - The Water Board lever timings come from Skyblocker (LGPL-3.0). The dungeon room data is downloaded from
   Skyblocker at runtime, not bundled (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).

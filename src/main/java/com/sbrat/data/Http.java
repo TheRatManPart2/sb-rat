@@ -285,11 +285,14 @@ public final class Http {
 
 		/** Name → UUID (public Mojang API, no login involved). */
 		public static URI mojangProfile(String name) {
+			// Checked here too (not only by the caller), so nothing but a plain name can end up in the URL.
+			if (name == null || !name.matches("\\w{1,16}")) throw new IllegalArgumentException("Not a Minecraft name");
 			return URI.create("https://api.mojang.com/users/profiles/minecraft/" + name);
 		}
 
 		/** SkyBlock profiles of a player. Needs your own Hypixel API key. */
 		public static URI hypixelProfiles(String uuidNoDashes) {
+			if (uuidNoDashes == null || !uuidNoDashes.matches("[0-9a-f]{32}")) throw new IllegalArgumentException("Not a UUID");
 			return URI.create("https://api.hypixel.net/v2/skyblock/profiles?uuid=" + uuidNoDashes);
 		}
 

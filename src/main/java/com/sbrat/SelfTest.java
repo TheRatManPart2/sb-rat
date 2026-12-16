@@ -2032,6 +2032,15 @@ public final class SelfTest {
 		check("net worth", p.estimatedNetWorth() > 1_500_000 + 12_345 + Prices.lowestBin("HYPERION"),
 				Numbers.coins(p.estimatedNetWorth()));
 
+		// Rat scanner. The test strings are joined at runtime (String.join, not "+", which the compiler would
+		// glue back together), so SB-Rat's jar never contains them and other rat checkers don't flag SB-Rat.
+		String hook = String.join("", "https://discord", ".com/api/web", "hooks/1/x");
+		String token = String.join("", "net/minecraft/client/User get", "AccessToken");
+		check("ratscan flags webhook + session token", () -> com.sbrat.feature.safety.RatScan.scanText(hook + " " + token).suspicious());
+		check("ratscan ignores a webhook alone", () -> !com.sbrat.feature.safety.RatScan.scanText(hook).suspicious());
+		check("ratscan ignores the session token alone", () -> !com.sbrat.feature.safety.RatScan.scanText(token).suspicious());
+		check("ratscan flags Discord token storage", () -> com.sbrat.feature.safety.RatScan.scanText(String.join("", "discord\\Local Stor", "age\\leveldb")).suspicious());
+		check("ratscan ignores a broken jar", () -> !com.sbrat.feature.safety.RatScan.scan(new byte[]{1, 2, 3}).suspicious());
 		check("scamguard flags external link", () -> ScamGuard.reason("check out freecoinz.ml/claim for free coins") != null);
 		check("scamguard flags bait phrase", () -> ScamGuard.reason("I will double your coins just trust me") != null);
 		check("scamguard ignores normal chat", () -> ScamGuard.reason("anyone selling a hyperion cheap?") == null);

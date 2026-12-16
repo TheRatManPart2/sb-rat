@@ -92,6 +92,7 @@ public final class Commands {
 				.then(literal("hud").executes(c -> ok(() -> openLater(HudEditorScreen::new))))
 				.then(literal("help").executes(c -> ok(Commands::help)))
 				.then(literal("debug").executes(c -> ok(Commands::debug)))
+				.then(literal("ratok").executes(c -> ok(com.sbrat.feature.safety.RatWarnings::acknowledge)))
 				.then(literal("reload").executes(c -> ok(() -> {
 					SkyToolsConfig.load();
 					Notify.chat("Config reloaded.");
