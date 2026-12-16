@@ -90,7 +90,7 @@ public final class SettingsRegistry {
 						t("Chat channel buttons", "All / Party / Guild / Co-op / Officer buttons when chat is open.", c -> c.chat.channelButtons, (c, v) -> c.chat.channelButtons = v),
 						t("Scrollable tooltips", "Scroll over a tall tooltip to read the rest. Shift scrolls faster.", c -> c.items.scrollableTooltips, (c, v) -> c.items.scrollableTooltips = v),
 						t("Auto tip", "Runs /tip all every 15 minutes, right after each booster wave.", c -> c.misc.autoTip, (c, v) -> c.misc.autoTip = v),
-						t("Scam warnings", "Flags links and classic scam phrases from other players.", c -> c.misc.scamWarnings, (c, v) -> c.misc.scamWarnings = v))));
+						t("Scam warnings", "Warns when a known scammer or ratter (on the SkyblockZ list) messages you, invites you or trades with you.", c -> c.misc.scamWarnings, (c, v) -> c.misc.scamWarnings = v))));
 
 		out.add(cat("Prices", "$", "Know what things are worth: prices in tooltips, plus extra detail in the auction house and bazaar.",
 				sec("Item tooltips", "Prices added to the tooltip of a SkyBlock item.",
@@ -501,7 +501,7 @@ public final class SettingsRegistry {
 						t("Coins per Bit / Copper / Mote", "In shops that cost Bits, Copper, Motes, Gems, North Stars… what each one is worth on that item.", c -> c.misc.currencyValue, (c, v) -> c.misc.currencyValue = v),
 						t("Bazaar order & auction highlights", "Your orders: filled green, outbid or undercut red. Your auctions: sold green, expired red.", c -> c.misc.marketHighlights, (c, v) -> c.misc.marketHighlights = v)),
 				sec("Safety", "",
-						t("Scam warnings", "Flag chat links and \"free coins / claim reward\" scam phrases from other players.", c -> c.misc.scamWarnings, (c, v) -> c.misc.scamWarnings = v),
+						t("Scam warnings", "Warns when a known scammer or ratter (on the SkyblockZ scammer list) chats, invites you, joins your party or sends a trade or friend request. Nobody else is flagged.", c -> c.misc.scamWarnings, (c, v) -> c.misc.scamWarnings = v),
 						t("Fire sale notifications", "Chat message when a fire sale starts.", c -> c.misc.fireSaleNotify, (c, v) -> c.misc.fireSaleNotify = v)),
 				sec("Commands & updates", "",
 						t("Event reminders", "A chat message and a sound a few minutes before a SkyBlock event starts (see Tools › Calendar).", c -> c.misc.eventReminders, (c, v) -> c.misc.eventReminders = v),

@@ -477,7 +477,7 @@ public final class SkyToolsConfig {
 		/** On SkyBlock, /w hub = /warp hub (a /w with a player and a message still whispers). */
 		public boolean warpShortcut = true;
 		public double bazaarTaxPercent = 1.25;
-		/** Warn in chat about links and common scam phrases from other players. */
+		/** Warn when a known scammer or ratter (SkyblockZ scammer list) chats with or invites you. */
 		public boolean scamWarnings = true;
 		/** Item-name suggestions (Tab) for /bz and /ahs. */
 		public boolean marketAutofill = true;

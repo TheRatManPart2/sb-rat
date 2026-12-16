@@ -106,6 +106,9 @@ public final class Commands {
 				.then(literal("wiki")
 						.then(argument("term", StringArgumentType.greedyString())
 								.executes(c -> ok(() -> wiki(StringArgumentType.getString(c, "term"))))))
+				.then(literal("scamcheck")
+						.then(argument("player", StringArgumentType.word()).suggests(PLAYER_NAMES)
+								.executes(c -> ok(() -> com.sbrat.feature.safety.ScamGuard.manualCheck(StringArgumentType.getString(c, "player"))))))
 				.then(literal("pv")
 						.executes(c -> ok(() -> profileViewer(null)))
 						.then(argument("player", StringArgumentType.word()).suggests(PLAYER_NAMES)
@@ -159,6 +162,7 @@ public final class Commands {
 				"/sbr party - open the Party Panel (or press P)",
 				"/sbr price <item> - what something's worth right now",
 				"/sbr sendcoords [party] - post where you're standing",
+				"/sbr scamcheck <player> - is this player a known scammer or ratter?",
 				"/pv [player] - look at someone's profile",
 				"/bz <item> · /ahs <item> - search the Bazaar or AH (Tab fills in names)",
 				"/wiki <term> - search the SkyBlock wiki",

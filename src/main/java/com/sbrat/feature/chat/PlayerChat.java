@@ -28,7 +28,8 @@ public final class PlayerChat {
 	public static String sender(String plain) {
 		int colon = plain.indexOf(": ");
 		if (colon <= 0 || colon > 80) return "";
-		String head = plain.substring(0, colon);
+		// Guild chat puts the guild rank after the name: "Guild > [MVP+] Name [Officer]: hi".
+		String head = plain.substring(0, colon).replaceAll("( \\[[^]]*])+$", "");
 		String[] parts = head.split(" ");
 		String last = parts[parts.length - 1].replaceAll("[^\\w]", "");
 		return NAME.matcher(last).matches() ? last : "";

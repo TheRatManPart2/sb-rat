@@ -81,33 +81,41 @@ public final class ChatBus {
 		return result;
 	}
 
-	/** Runs listeners, then filters. False = hide the message. Never throws. */
+	/**
+	 * Runs listeners, then filters. False = hide the message. Never throws: a feature that fails on one line is
+	 * logged and skipped, and every other feature still sees the line.
+	 */
 	private static boolean inspect(Component message, boolean overlay) {
 		String plain = Text.strip(message);
-		try {
-			if (overlay) {
-				for (Listener l : actionBarListeners) l.onMessage(message, plain);
-				return true;
+		for (Listener l : overlay ? actionBarListeners : chatListeners) {
+			try {
+				l.onMessage(message, plain);
+			} catch (RuntimeException e) {
+				SkyTools.LOGGER.error("Error while handling a chat message", e);
 			}
-			for (Listener l : chatListeners) l.onMessage(message, plain);
-			for (Filter f : chatFilters) {
+		}
+		if (overlay) return true;
+		for (Filter f : chatFilters) {
+			try {
 				if (f.hide(message, plain)) return false;
+			} catch (RuntimeException e) {
+				SkyTools.LOGGER.error("Error while filtering a chat message", e);
 			}
-		} catch (RuntimeException e) {
-			SkyTools.LOGGER.error("Error while handling a chat message", e);
 		}
 		return true;
 	}
 
-	/** Runs the modifiers. Never throws; on error the message is shown unchanged. */
+	/** Runs the modifiers. Never throws; a modifier that fails is skipped and the others still run. */
 	private static Component edit(Component message, boolean overlay) {
-		try {
-			Component result = message;
-			for (Modifier m : overlay ? actionBarModifiers : chatModifiers) result = m.modify(result, Text.strip(result));
-			return result;
-		} catch (RuntimeException e) {
-			SkyTools.LOGGER.error("Error while editing a chat message", e);
-			return message;
+		Component result = message;
+		for (Modifier m : overlay ? actionBarModifiers : chatModifiers) {
+			try {
+				Component next = m.modify(result, Text.strip(result));
+				if (next != null) result = next;
+			} catch (RuntimeException e) {
+				SkyTools.LOGGER.error("Error while editing a chat message", e);
+			}
 		}
+		return result;
 	}
 }

@@ -13,6 +13,14 @@ repositories {
 		forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
 		filter { includeGroup 'maven.modrinth' }
 	}
+	// Maven Central, only for JUnit (the unit tests).
+	mavenCentral {
+		content {
+			includeGroupByRegex 'org\\.junit(\\..*)?'
+			includeGroup 'org.opentest4j'
+			includeGroup 'org.apiguardian'
+		}
+	}
 }
 
 configurations {
@@ -61,6 +69,17 @@ dependencies {
 		localRuntime("maven.modrinth:${m.id}:${m.version}") { transitive = false }
 		bundledCheck("maven.modrinth:${m.id}:${m.version}") { transitive = false }
 	}
+
+	// Unit tests for the parts that don't need a running game (parsers, solvers, maths). `./gradlew test`;
+	// `build` runs them too, so CI fails on a broken one.
+	testImplementation platform("org.junit:junit-bom:6.1.3")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+	testLogging { events 'failed'; exceptionFormat 'full' }
 }
 
 // Fails the build unless every bundled jar matches the SHA-512 pinned above.

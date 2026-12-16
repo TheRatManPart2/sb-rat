@@ -283,6 +283,9 @@ public final class Http {
 		/** Which enchants each item type can have, and which ones exclude each other. */
 		public static final URI NEU_ENCHANTS = URI.create("https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/enchants.json");
 
+		/** Known scammers and ratters by UUID, kept by the SkyblockZ Discord's staff. */
+		public static final URI SCAMMER_LIST = URI.create("https://raw.githubusercontent.com/skyblockz/pricecheckbot/master/scammer.json");
+
 		/** Name → UUID (public Mojang API, no login involved). */
 		public static URI mojangProfile(String name) {
 			return URI.create("https://api.mojang.com/users/profiles/minecraft/" + name);
