@@ -62,7 +62,7 @@ public final class UpdateChecker {
 
 	/** /sbrat update — always reports, even when up to date. */
 	public static void manualCheck() {
-		Notify.chat("Checking for updates...");
+		Notify.chat("Checking for a newer version...");
 		run(true);
 		LibraryUpdater.check(true);
 	}
@@ -73,7 +73,7 @@ public final class UpdateChecker {
 				.exceptionally(e -> {
 					// 404 = no releases published yet; anything else = offline / rate limited. Stay quiet
 					// unless the player asked explicitly.
-					if (announceUpToDate) Notify.chatLater(Component.literal("Couldn't reach GitHub to check for updates.")
+					if (announceUpToDate) Notify.chatLater(Component.literal("Couldn't reach GitHub just now. Check your connection and try again in a bit.")
 							.withStyle(ChatFormatting.GRAY));
 					return null;
 				});
@@ -89,7 +89,7 @@ public final class UpdateChecker {
 		String current = currentVersion();
 
 		if (isNewer(latest, current)) {
-			Notify.chatLater(Component.literal("Update available: ").withStyle(ChatFormatting.YELLOW)
+			Notify.chatLater(Component.literal("A new SB-Rat is out: ").withStyle(ChatFormatting.YELLOW)
 					.append(Component.literal(current + " → " + strip(latest)).withStyle(ChatFormatting.WHITE))
 					.append(Component.literal("  [Download]").withStyle(s -> s
 							.withColor(ChatFormatting.GREEN).withBold(true)
@@ -98,7 +98,7 @@ public final class UpdateChecker {
 			// Install it automatically (after checking it), unless the player turned that off.
 			net.minecraft.client.Minecraft.getInstance().execute(() -> AutoUpdater.consider(o, current));
 		} else if (announceUpToDate) {
-			Notify.chatLater(Component.literal("You're on the latest version (" + current + ").").withStyle(ChatFormatting.GREEN));
+			Notify.chatLater(Component.literal("You're all up to date (" + current + ").").withStyle(ChatFormatting.GREEN));
 		}
 	}
 

@@ -94,7 +94,7 @@ public final class Commands {
 				.then(literal("debug").executes(c -> ok(Commands::debug)))
 				.then(literal("reload").executes(c -> ok(() -> {
 					SkyToolsConfig.load();
-					Notify.chat("Config reloaded.");
+					Notify.chat("Settings reloaded.");
 				})))
 				.then(literal("price")
 						.then(argument("item", StringArgumentType.greedyString()).suggests(ITEM_NAMES)
@@ -115,7 +115,7 @@ public final class Commands {
 						.then(literal("clear").executes(c -> ok(() -> {
 							ApiKey.set("");
 							ProfileApi.clearCache();
-							Notify.chat("API key removed.");
+							Notify.chat("Your API key is removed.");
 						})))
 						.then(argument("key", StringArgumentType.word())
 								.executes(c -> ok(() -> setApiKey(StringArgumentType.getString(c, "key"))))))
@@ -154,13 +154,17 @@ public final class Commands {
 
 	private static void help() {
 		String[] lines = {
-				"/sbr (or /sbrat) - Tools (storage, recipes, waypoints, lists...) and settings",
-				"/sbr hud - move & resize HUD boxes", "/sbr party - Party Panel (or press P)",
-				"/sbr price <item> · /sbr sendcoords [party]", "/sbr reload · /sbr debug",
-				"/pv [player] - profile viewer · /wiki <term>",
-				"/bz <item> · /ahs <item> - with Tab item autofill · /pd - party disband",
-				"Shortcuts: /f1-/f7, /m1-/m7 (dungeons), /t1-/t5 (Kuudra), /w <place> = /warp <place>"};
-		Notify.chat(Component.literal("SB-Rat commands:").withStyle(ChatFormatting.YELLOW));
+				"/sbr - open tools and settings (or just press R)",
+				"/sbr hud - move, resize or hide your HUD boxes",
+				"/sbr party - open the Party Panel (or press P)",
+				"/sbr price <item> - what something's worth right now",
+				"/sbr sendcoords [party] - post where you're standing",
+				"/pv [player] - look at someone's profile",
+				"/bz <item> · /ahs <item> - search the Bazaar or AH (Tab fills in names)",
+				"/wiki <term> - search the SkyBlock wiki",
+				"/pd - disband your party",
+				"Shortcuts: /f1-/f7 and /m1-/m7 for dungeons, /t1-/t5 for Kuudra, /w <place> to warp"};
+		Notify.chat(Component.literal("Here's what SB-Rat can do from chat:").withStyle(ChatFormatting.YELLOW));
 		for (String l : lines) Notify.chat(Component.literal("  " + l).withStyle(ChatFormatting.GRAY));
 		Notify.chat(Component.literal("Questions or ideas? ").withStyle(ChatFormatting.GRAY)
 				.append(Component.literal("[Join our Discord]").withStyle(s -> s.withColor(0x5865F2).withBold(true)
@@ -185,13 +189,13 @@ public final class Commands {
 		Prices.refreshAll();
 		ItemRepo.refresh();
 		Election.refresh();
-		Notify.chat("Refreshing prices and item data...");
+		Notify.chat("Grabbing fresh prices and item data. Give it a few seconds.");
 	}
 
 	public static void mayor() {
 		Election.Official m = Election.mayor();
 		if (m == null) {
-			Notify.chat("Election data hasn't loaded yet.");
+			Notify.chat("The mayor info is still loading. Try again in a few seconds.");
 			Election.refresh();
 			return;
 		}
@@ -239,7 +243,7 @@ public final class Commands {
 		long now = System.currentTimeMillis();
 		java.util.List<com.sbrat.feature.calendar.CalendarEvents.Upcoming> up = com.sbrat.feature.calendar.CalendarEvents.upcoming(8);
 		if (up.isEmpty()) {
-			Notify.chat("No events yet. Open /calendar in game once and SB-Rat will pick them up.");
+			Notify.chat("No events to show yet. Open /calendar once and SB-Rat will remember them from then on.");
 			return;
 		}
 		for (com.sbrat.feature.calendar.CalendarEvents.Upcoming u : up) {
@@ -275,21 +279,21 @@ public final class Commands {
 
 	private static void apiKeyStatus() {
 		if (ApiKey.isSet()) {
-			Notify.chat("API key is set (" + ApiKey.masked() + "). It's stored in " + ApiKey.file() + " and only sent to api.hypixel.net.");
+			Notify.chat("Your API key is saved (" + ApiKey.masked() + "). It lives in " + ApiKey.file() + " and is only ever sent to api.hypixel.net.");
 		} else {
-			Notify.chat("No API key set. Make a Personal application on developer.hypixel.net, then run /sbrat apikey <key>.");
+			Notify.chat("You haven't added an API key yet. Make a Personal app on developer.hypixel.net, then type /sbr apikey <key>.");
 		}
 	}
 
 	private static void setApiKey(String key) {
 		if (!ApiKey.looksValid(key)) {
-			Notify.chat(Component.literal("That doesn't look like a Hypixel API key (it should look like xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).")
+			Notify.chat(Component.literal("Hmm, that doesn't look like a Hypixel API key. It should look like xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.")
 					.withStyle(ChatFormatting.RED));
 			return;
 		}
 		ApiKey.set(key);
 		ProfileApi.clearCache();
-		Notify.chat("API key saved (" + ApiKey.masked() + "). Try /pv. Never share this key with anyone.");
+		Notify.chat("Got it, your API key is saved (" + ApiKey.masked() + "). Try /pv now. Keep this key to yourself.");
 	}
 
 	private static void wiki(String term) {
