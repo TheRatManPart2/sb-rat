@@ -28,6 +28,9 @@ public abstract class Setting {
 		this.description = description;
 	}
 
+	/** The description as shown right now (some settings add a word about their current value). */
+	public String shownDescription() { return description; }
+
 	/** True if the value differs from the default (shown with a dot; right-click resets). */
 	public boolean modified() { return false; }
 
@@ -62,6 +65,8 @@ public abstract class Setting {
 		private final Function<SkyToolsConfig, String> getter;
 		private final BiConsumer<SkyToolsConfig, String> setter;
 		private final String def;
+		/** An optional few words about each option, shown under the row (e.g. what a theme looks like). */
+		private Function<String, String> notes;
 
 		Choice(String name, String description, java.util.List<String> options, Function<SkyToolsConfig, String> getter, BiConsumer<SkyToolsConfig, String> setter) {
 			super(name, description);
@@ -77,6 +82,24 @@ public abstract class Setting {
 		public void next() {
 			int i = options.indexOf(get());
 			set(options.get((i + 1) % options.size()));
+		}
+
+		/** The option before the current one (Shift+click). */
+		public void previous() {
+			int i = Math.max(0, options.indexOf(get()));
+			set(options.get((i - 1 + options.size()) % options.size()));
+		}
+
+		/** Adds a short note about each option to the description. */
+		Choice withNotes(Function<String, String> notes) {
+			this.notes = notes;
+			return this;
+		}
+
+		@Override public String shownDescription() {
+			if (notes == null) return description;
+			String n = notes.apply(get());
+			return n == null || n.isEmpty() ? description : get() + ": " + n + ". " + description;
 		}
 
 		@Override public boolean modified() { return !get().equals(def); }

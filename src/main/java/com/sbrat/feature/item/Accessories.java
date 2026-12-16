@@ -113,6 +113,6 @@ public final class Accessories {
 	public static void reset() {
 		SkyToolsConfig.get().items.ownedAccessories.clear();
 		SkyToolsConfig.save();
-		Notify.chat("Forgot your accessories; open your Accessory Bag again.");
+		Notify.chat("Okay, SB-Rat forgot your accessories. Open your Accessory Bag again to fill it back in.");
 	}
 }

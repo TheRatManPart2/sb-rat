@@ -2,7 +2,7 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## 0.21.0
+## 0.22.0
 
 ### Changed
 - **Scam warnings only flag known scammers and ratters.** No more guessing from links or "free coins" phrases.
@@ -28,6 +28,23 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 ### Development
 - Unit tests (`./gradlew test`, also run by `build` and CI) for the calculator, number formatting, the dungeon
   score and the scammer list.
+
+## 0.21.0
+
+### Added
+- **Six new themes:** Midnight, Aurora, Sunset, Sakura, Frost and Royal. Every theme (old ones too) now has a
+  bit more depth: the settings window fades between the theme's two colors, the header and selected category
+  glow softly, switches, sliders and the Done button use a gradient, and HUD boxes get a two-tone edge.
+- **Two new fonts:** Nunito (soft and rounded) and Rubik (slightly rounded, a little bolder).
+
+### Changed
+- **Friendlier settings menu.** Descriptions now wrap onto two lines instead of getting cut off, switches say
+  On or Off, the header shows which page you're on, choices like Theme and Font show a few words about the
+  option you picked (Shift+click goes back one), the footer shows handy tips, and hovering something you've
+  changed reminds you that right-click undoes it.
+- **Inter looks crisper:** it's now the Medium weight, which reads better at Minecraft's small text size.
+- **Messages sound more human.** SB-Rat's chat messages, update notes and setting descriptions were rewritten
+  in plainer words (no more "master switch" or "insta-sell"), and `/sbr help` explains each command.
 
 ## 0.20.11
 

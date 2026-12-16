@@ -205,6 +205,6 @@ public final class Museum {
 	public static void reset() {
 		SkyToolsConfig.get().items.museumMissing.clear();
 		SkyToolsConfig.save();
-		Notify.chat("Forgot your museum; look through its pages again.");
+		Notify.chat("Okay, SB-Rat forgot your museum. Flip through its pages again to fill it back in.");
 	}
 }

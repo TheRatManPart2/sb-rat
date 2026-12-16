@@ -39,8 +39,18 @@ public final class SettingsScreen extends Screen {
 	private static final int FOOTER = 28;
 	private static final int SIDEBAR = 112;
 	private static final int ROW = 18;
-	/** A row with its description underneath. */
+	/** A row with one line of description underneath (each extra line adds 10). */
 	private static final int ROW_DESC = 28;
+	/** Descriptions wrap to at most this many lines in the row; the footer always shows all of it. */
+	private static final int DESC_LINES = 2;
+	/** Friendly tips the footer cycles through while you're not hovering anything. */
+	private static final String[] TIPS = {
+			"Tip: just start typing to search for any setting.",
+			"Tip: right-click a row to put it back the way it was.",
+			"Tip: a small dot next to a name means you've changed it.",
+			"Tip: Shift+click a choice (like Theme) to go back one.",
+			"Tip: press R in game to open this screen any time.",
+			"Tip: Ctrl+F jumps to the search box."};
 	private static final int DESC_COLOR = 0xFF8C8CA4;
 	private static final int SECTION = 18;
 	private static final int PAD = 10;
@@ -190,7 +200,8 @@ public final class SettingsScreen extends Screen {
 				}
 			}
 			out.add(new Row(Kind.TITLE, null, "Search",
-					found == 0 ? "Nothing matches \"" + search.getValue().trim() + "\"." : found + (found == 1 ? " match" : " matches"), y, 32));
+					found == 0 ? "Nothing matches \"" + search.getValue().trim() + "\". Try a shorter or different word."
+							: found + (found == 1 ? " setting matches" : " settings match") + " \"" + search.getValue().trim() + "\".", y, 32));
 			out.addAll(results);
 			y = ry;
 		}
@@ -198,8 +209,29 @@ public final class SettingsScreen extends Screen {
 		return out;
 	}
 
-	private static int rowHeight(Setting s) {
-		return s.description.isEmpty() ? ROW : ROW_DESC;
+	private int rowHeight(Setting s) {
+		return s.shownDescription().isEmpty() ? ROW : ROW_DESC + (descLines(s).size() - 1) * 10;
+	}
+
+	/** The description lines drawn inside a row: wrapped, at most {@link #DESC_LINES}, the last one cut with "…". */
+	private List<String> descLines(Setting s) {
+		String d = s.shownDescription();
+		if (d.isEmpty()) return List.of();
+		int maxW = Math.max(40, rowW() - controlWidth(s) - 16);
+		List<String> out = new ArrayList<>();
+		String rest = d;
+		while (!rest.isEmpty() && out.size() < DESC_LINES) {
+			if (out.size() == DESC_LINES - 1 || font.width(rest) <= maxW) {
+				out.add(fit(rest, maxW));
+				break;
+			}
+			String part = font.plainSubstrByWidth(rest, maxW);
+			int cut = part.lastIndexOf(' ');
+			if (cut > 0) part = part.substring(0, cut);
+			out.add(part);
+			rest = rest.substring(part.length()).stripLeading();
+		}
+		return out;
 	}
 
 	private int infoHeight(Info info) {
@@ -235,12 +267,12 @@ public final class SettingsScreen extends Screen {
 		rows = buildRows();
 		targetScroll = Math.max(0, Math.min(maxScroll(), targetScroll));
 
-		// window: flat panels, hairline borders, one soft shadow
-		Theme.panel(g, x0 - 2, y0 - 1, w + 4, h + 4, 0x40000000);
-		Theme.panel(g, x0, y0, w, h, Theme.BG);
-		g.fill(x0 + 1, y0 + 1, x0 + w - 1, y0 + HEADER - 1, Theme.BG_SIDE);
-		g.fill(x0 + 1, y0 + HEADER, x0 + SIDEBAR, y0 + h - 1, Theme.BG_SIDE);
+		// window: a soft shadow, a body tinted by the theme, a gradient header and sidebar
+		Theme.window(g, x0, y0, w, h);
+		Theme.hgrad(g, x0 + 1, y0 + 1, w - 2, HEADER - 2, Theme.HEADER_FROM, Theme.HEADER_TO);
+		Theme.vgrad(g, x0 + 1, y0 + HEADER, SIDEBAR - 1, h - HEADER - 1, Theme.BG_SIDE, Theme.withAlpha(Theme.BG_SIDE, 0x90));
 		g.fill(x0, y0 + HEADER - 1, x0 + w, y0 + HEADER, Theme.LINE);
+		Theme.accentLine(g, x0 + 1, y0 + HEADER - 1, w - 2);
 		g.fill(x0 + SIDEBAR, y0 + HEADER, x0 + SIDEBAR + 1, y0 + h - 1, Theme.LINE);
 		g.fill(x0 + SIDEBAR + 1, y0 + h - FOOTER, x0 + w - 1, y0 + h - FOOTER + 1, Theme.LINE);
 		Theme.outline(g, x0, y0, w, h, 0x30FFFFFF);
@@ -256,10 +288,16 @@ public final class SettingsScreen extends Screen {
 	private void drawHeader(GuiGraphicsExtractor g, int mx, int my) {
 		int ty = y0 + (HEADER - 8) / 2;
 		Component logo = Component.literal("SB-Rat").withStyle(s -> s.withBold(true));
-		g.text(font, logo, x0 + 12, ty, Theme.TEXT, false);
-		int sepX = x0 + 12 + font.width(logo) + 7;
+		// a little two-tone gem in the theme's colors, then the name
+		Theme.panel(g, x0 + 10, ty, 7, 8, Theme.ACCENT);
+		Theme.vgrad(g, x0 + 11, ty + 1, 5, 6, Theme.mix(Theme.ACCENT, 0xFFFFFFFF, 0.25f), Theme.TEAL);
+		int lx = x0 + 22;
+		g.text(font, logo, lx, ty, Theme.TEXT, false);
+		int sepX = lx + font.width(logo) + 7;
 		g.fill(sepX, ty - 1, sepX + 1, ty + 9, Theme.LINE);
-		g.text(font, "Settings", sepX + 7, ty, Theme.MUTED, false);
+		String where = query().isEmpty() ? categories.get(category).name() : "Search";
+		int[] srr = searchRect();
+		g.text(font, fit(where, Math.max(0, srr[0] - sepX - 14)), sepX + 7, ty, Theme.MUTED, false);
 
 		int[] sr = searchRect();
 		boolean focused = search.isFocused();
@@ -282,8 +320,9 @@ public final class SettingsScreen extends Screen {
 			boolean sel = i == category && !searching;
 			boolean hov = in(r, mx, my);
 			if (sel) {
-				Theme.panel(g, r[0], r[1], r[2], r[3], Theme.ROW_HOVER);
-				g.fill(r[0], r[1] + 3, r[0] + 2, r[1] + r[3] - 3, Theme.ACCENT);
+				Theme.panel(g, r[0], r[1], r[2], r[3], Theme.ROW);
+				Theme.hgrad(g, r[0] + 1, r[1], r[2] - 2, r[3], Theme.withAlpha(Theme.ACCENT, 0x38), Theme.withAlpha(Theme.ACCENT, 0x00));
+				Theme.vgrad(g, r[0], r[1] + 3, 2, r[3] - 6, Theme.ACCENT, Theme.TEAL);
 			} else if (hov) {
 				Theme.panel(g, r[0], r[1], r[2], r[3], Theme.ROW);
 			}
@@ -359,14 +398,21 @@ public final class SettingsScreen extends Screen {
 		else g.fill(rx + 6, ry + rh - 1, rx + rw, ry + rh, 0x0CFFFFFF); // a faint line between rows
 		boolean faded = s.faded();
 		int textColor = faded ? Theme.FAINT : Theme.TEXT;
-		boolean twoLines = !s.description.isEmpty() && rh >= ROW_DESC;
+		List<String> desc = descLines(s);
+		boolean twoLines = !desc.isEmpty() && rh >= ROW_DESC;
 		int ty = twoLines ? ry + 5 : ry + (rh - 8) / 2;
 		if (s.modified()) Theme.panel(g, rx - 1, ty + 2, 3, 3, Theme.ACCENT);
 		int controlW = controlWidth(s);
 		String name = s.name;
 		name = fit(name, rw - controlW - 14);
 		g.text(font, name, rx + 6, ty, textColor, false);
-		if (twoLines) g.text(font, fit(s.description, rw - controlW - 16), rx + 6, ty + 11, faded ? Theme.FAINT : DESC_COLOR, false);
+		if (twoLines) {
+			int dy = ty + 11;
+			for (String line : desc) {
+				g.text(font, line, rx + 6, dy, faded ? Theme.FAINT : DESC_COLOR, false);
+				dy += 10;
+			}
+		}
 		int py = ry + (rh - 16) / 2; // buttons stay 16 high whatever the row height
 
 		int right = rx + rw;
@@ -378,14 +424,20 @@ public final class SettingsScreen extends Screen {
 			anim.put(t, a);
 			int sw = 20, sh = 10, sx = right - sw, sy = ry + (rh - sh) / 2;
 			int track = Theme.mix(0xFF2C2C38, faded ? Theme.ACCENT_DIM : Theme.ACCENT, a);
+			int track2 = Theme.mix(0xFF2C2C38, faded ? Theme.ACCENT_DIM : Theme.mix(Theme.ACCENT, Theme.TEAL, 0.5f), a);
 			Theme.panel(g, sx, sy, sw, sh, track);
+			Theme.hgrad(g, sx + 1, sy + 1, sw - 2, sh - 2, track, track2);
 			int kx = sx + 1 + Math.round(a * (sw - 10));
 			Theme.panel(g, kx, sy + 1, 8, 8, a > 0.5f ? 0xFFFFFFFF : 0xFF9A9AAA);
+			String state = t.get() ? "On" : "Off";
+			g.text(font, state, sx - 5 - font.width(state), ry + (rh - 8) / 2,
+					t.get() ? (faded ? Theme.FAINT : Theme.withAlpha(Theme.ACCENT, 0xFF)) : Theme.FAINT, false);
 		} else if (s instanceof Slider sl) {
 			int tw = sliderTrackWidth(), tx = right - tw, tyy = ry + rh / 2 - 1;
 			g.fill(tx, tyy, tx + tw, tyy + 2, 0xFF30303F);
 			int fx = tx + Math.round(sl.fraction() * tw);
-			g.fill(tx, tyy, fx, tyy + 2, faded ? Theme.ACCENT_DIM : Theme.ACCENT);
+			if (faded) g.fill(tx, tyy, fx, tyy + 2, Theme.ACCENT_DIM);
+			else Theme.hgrad(g, tx, tyy, Math.max(1, fx - tx), 2, Theme.ACCENT, Theme.mix(Theme.ACCENT, Theme.TEAL, sl.fraction()));
 			boolean active = dragging == sl;
 			Theme.panel(g, fx - 2, tyy - 4, 5, 10, active || hov ? 0xFFFFFFFF : 0xFFD8D8E4);
 			String v = sl.display();
@@ -396,7 +448,7 @@ public final class SettingsScreen extends Screen {
 		} else if (s instanceof Action act) {
 			pill(g, right - controlW, py, controlW, 16, act.button, hov && mx >= right - controlW);
 		} else if (s instanceof Setting.Choice ch) {
-			pill(g, right - controlW, py, controlW, 16, ch.get(), hov && mx >= right - controlW);
+			pill(g, right - controlW, py, controlW, 16, "‹ " + ch.get() + " ›", hov && mx >= right - controlW);
 		} else if (s instanceof Setting.Color col) {
 			int sw = 22, sh = 11, sx = right - sw, sy = ry + (rh - sh) / 2;
 			g.fill(sx, sy, sx + sw, sy + sh, 0xFF000000 | col.get());
@@ -412,14 +464,14 @@ public final class SettingsScreen extends Screen {
 	}
 
 	private int controlWidth(Setting s) {
-		if (s instanceof Toggle) return 20;
+		if (s instanceof Toggle) return 20 + 5 + font.width("Off");
 		if (s instanceof Slider sl) return sliderTrackWidth() + 6 + font.width(sl.display());
 		if (s instanceof StringList l) return font.width("Edit · " + l.get().size()) + 14;
 		if (s instanceof Action a) return Math.max(40, font.width(a.button) + 16);
 		if (s instanceof Setting.Color) return 28 + font.width("#000000");
 		if (s instanceof Setting.Choice ch) {
 			int w = 40;
-			for (String o : ch.options) w = Math.max(w, font.width(o) + 16);
+			for (String o : ch.options) w = Math.max(w, font.width("‹ " + o + " ›") + 14);
 			return w;
 		}
 		return 0;
@@ -437,21 +489,23 @@ public final class SettingsScreen extends Screen {
 		int fy = y0 + h - FOOTER + 5;
 		int[] hud = hudRect();
 		int maxW = hud[0] - 8 - fx;
-		if (hovered != null && !hovered.description.isEmpty()) {
-			List<FormattedCharSequence> lines = font.split(Component.literal(hovered.description), maxW);
+		String about = hovered == null ? "" : hovered.shownDescription();
+		if (hovered != null && hovered.modified()) about = (about.isEmpty() ? "" : about + " ") + "(You've changed this. Right-click to undo.)";
+		if (!about.isEmpty()) {
+			List<FormattedCharSequence> lines = font.split(Component.literal(about), maxW);
 			int y = lines.size() == 1 ? fy + 5 : fy;
 			for (int i = 0; i < Math.min(2, lines.size()); i++) {
 				g.text(font, lines.get(i), fx, y, Theme.MUTED, false);
 				y += 10;
 			}
 		} else {
-			String hint = fit("Right-click a row to reset it", maxW);
+			String hint = fit(TIPS[(int) (System.currentTimeMillis() / 6000 % TIPS.length)], maxW);
 			g.text(font, hint, fx, fy + 5, Theme.FAINT, false);
 		}
 		pill(g, hud[0], hud[1], hud[2], hud[3], "HUD layout", in(hud, mx, my));
 		int[] done = doneRect();
 		boolean hd = in(done, mx, my);
-		Theme.panel(g, done[0], done[1], done[2], done[3], hd ? Theme.mix(Theme.ACCENT, 0xFFFFFFFF, 0.15f) : Theme.ACCENT);
+		Theme.accentButton(g, done[0], done[1], done[2], done[3], hd);
 		g.text(font, "Done", done[0] + (done[2] - font.width("Done")) / 2, done[1] + 4, 0xFFFFFFFF, false);
 	}
 
@@ -535,7 +589,8 @@ public final class SettingsScreen extends Screen {
 					SkyToolsConfig.save();
 					a.run(this);
 				} else if (s instanceof Setting.Choice ch) {
-					ch.next();
+					if (minecraft.hasShiftDown()) ch.previous();
+					else ch.next();
 					SkyToolsConfig.save();
 					click();
 				} else if (s instanceof Setting.Color col) {

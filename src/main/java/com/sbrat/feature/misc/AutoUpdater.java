@@ -132,7 +132,7 @@ public final class AutoUpdater {
 		} catch (Refused r) {
 			busy.set(false);
 			if (r.tooNew) {
-				Notify.chatLater(Component.literal("It will install automatically " + r.getMessage() + ".").withStyle(ChatFormatting.GRAY));
+				Notify.chatLater(Component.literal("SB-Rat will install it for you " + r.getMessage() + ".").withStyle(ChatFormatting.GRAY));
 			} else if (r.noJarForMinecraft) {
 				Notify.chatLater(Component.literal("This SB-Rat update isn't built for Minecraft " + targetMinecraft()
 								+ ", so it can't install itself. Update Minecraft to keep getting SB-Rat updates. ").withStyle(ChatFormatting.GOLD)
@@ -143,14 +143,14 @@ public final class AutoUpdater {
 			}
 			return;
 		}
-		Notify.chatLater(Component.literal("Downloading and verifying SB-Rat " + plan.version() + "...").withStyle(ChatFormatting.GRAY));
+		Notify.chatLater(Component.literal("Downloading SB-Rat " + plan.version() + " and checking it's the real thing...").withStyle(ChatFormatting.GRAY));
 		verify(plan)
 				.thenAccept(jar -> stage(plan, jar))
 				.exceptionally(e -> {
 					Throwable cause = e.getCause() != null ? e.getCause() : e;
 					SkyTools.LOGGER.warn("Auto-update of {} failed: {}", plan.version(), cause.toString());
-					Notify.chatLater(Component.literal("Auto-update stopped: " + cause.getMessage()
-									+ ". Nothing was installed. ").withStyle(ChatFormatting.RED)
+					Notify.chatLater(Component.literal("Couldn't install the update this time (" + cause.getMessage()
+									+ "), so nothing was changed. You can grab it yourself here: ").withStyle(ChatFormatting.RED)
 							.append(Component.literal("[Releases]").withStyle(s -> s.withColor(ChatFormatting.AQUA)
 									.withClickEvent(new ClickEvent.OpenUrl(URI.create("https://github.com/" + REPO + "/releases"))))));
 					return null;
@@ -367,8 +367,8 @@ public final class AutoUpdater {
 			return;
 		}
 		staged = true;
-		Notify.chatLater(Component.literal("SB-Rat " + plan.version() + " is downloaded and verified. ").withStyle(ChatFormatting.GREEN)
-				.append(Component.literal("It installs when you close Minecraft.").withStyle(ChatFormatting.GRAY)));
+		Notify.chatLater(Component.literal("SB-Rat " + plan.version() + " is ready to go. ").withStyle(ChatFormatting.GREEN)
+				.append(Component.literal("It'll install itself when you close Minecraft.").withStyle(ChatFormatting.GRAY)));
 	}
 
 	/** Copies FinishUpdate.class out of our jar so it can run on its own after the game exits. Public for the self-test. */

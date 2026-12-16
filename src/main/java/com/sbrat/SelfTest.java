@@ -2389,7 +2389,7 @@ public final class SelfTest {
 			com.sbrat.core.Theme.apply("Ocean");
 			boolean ocean = com.sbrat.core.Theme.ACCENT != original;
 			com.sbrat.core.Theme.apply(SkyToolsConfig.get().look.theme);
-			return changed && back && ocean && com.sbrat.core.Theme.ACCENT == original && com.sbrat.core.Theme.names().size() == 6
+			return changed && back && ocean && com.sbrat.core.Theme.ACCENT == original && com.sbrat.core.Theme.names().size() == 12
 					&& com.sbrat.core.Theme.names().getFirst().equals("Original");
 		});
 		check("HUD boxes never overlap", () -> {
@@ -2460,10 +2460,16 @@ public final class SelfTest {
 				int inter = font.width(text);
 				look.font = "Open Sans";
 				int open = font.width(text);
+				look.font = "Nunito";
+				int nunito = font.width(text);
+				look.font = "Rubik";
+				int rubik = font.width(text);
 				look.font = "Unifont";
 				int uni = font.width(text);
-				SkyTools.LOGGER.info("[selftest] font widths: minecraft {} inter {} open sans {} unifont {}", mcw, inter, open, uni);
-				return mcw > 0 && inter > 0 && open > 0 && uni > 0 && inter != mcw && open != mcw && inter != open;
+				SkyTools.LOGGER.info("[selftest] font widths: minecraft {} inter {} nunito {} rubik {} open sans {} unifont {}",
+						mcw, inter, nunito, rubik, open, uni);
+				return mcw > 0 && inter > 0 && open > 0 && uni > 0 && inter != mcw && open != mcw && inter != open
+						&& nunito > 0 && rubik > 0 && nunito != mcw && rubik != mcw && nunito != rubik;
 			} finally {
 				look.font = saved;
 			}
