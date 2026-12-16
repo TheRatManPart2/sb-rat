@@ -1,93 +1,215 @@
 package com.sbrat.feature.safety;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.sbrat.SkyTools;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.ChatBus;
 import com.sbrat.core.Notify;
+import com.sbrat.data.Http;
 import com.sbrat.util.SkyblockState;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Warns you about the social-engineering side of SkyBlock scams: other players posting links or
- * classic "free coins / double your coins / claim your reward" bait. It never hides the message
- * and never acts for you — it just flags it, so you can decide. This protects you from exactly the
- * kind of account-theft ("RAT") links that get passed around in chat.
+ * Warns you when a <b>known</b> scammer or ratter (account thief) talks to you, invites you to a party, joins
+ * yours, or sends you a trade or friend request. "Known" means the player's UUID is on the SkyblockZ scammer
+ * list, which the SkyblockZ Discord's staff keep up to date after checking proof. Nothing else is flagged: no
+ * guessing from links or phrases. It only warns; nothing is hidden or blocked.
  */
 public final class ScamGuard {
-	private static final Pattern URL = Pattern.compile(
-			"\\b((?:https?://)?(?:[a-z0-9-]+\\.)+[a-z]{2,})(?:/\\S*)?", Pattern.CASE_INSENSITIVE);
-	private static final Pattern SCAM_PHRASE = Pattern.compile(
-			"(?i)(free coins|double (?:your )?coins|free (?:carry|carries|nitro|rank|gems)|"
-					+ "claim your (?:reward|prize|gift)|dupe method|coin dupe|visit .*to claim|"
-					+ "giving away|giveaway.*(?:join|click)|verify your account|log ?in to claim)");
-	/** Hosts that are safe to see in chat. */
-	private static final String[] SAFE_HOSTS = {"hypixel.net", "wiki.hypixel.net", "store.hypixel.net", "hypixelskyblock.minecraft.wiki"};
+	private static final String CACHE = "scammers.json";
+	private static final long REFRESH_MS = 6 * 3600_000L;
+	private static final int MAX_LIST_BYTES = 16 * 1024 * 1024;
 
-	private static final Deque<String> recent = new ArrayDeque<>();
+	private static volatile Map<String, ScamCheck.Entry> list = Map.of();
+	private static volatile long lastFetch;
+	private static final AtomicBoolean fetching = new AtomicBoolean();
+	private static boolean cacheRead;
+
+	/** name (lowercase) -> uuid without dashes; "" = no such player. Filled from the tab list and Mojang. */
+	private static final Map<String, String> uuids = new ConcurrentHashMap<>();
+	/** Names waiting for a Mojang lookup (one at a time, a second apart). */
+	private static final Deque<String> lookups = new ArrayDeque<>();
+	private static final AtomicBoolean lookingUp = new AtomicBoolean();
+	private static long lastLookup;
+	/** Players already warned about this session (uuid). */
+	private static final Set<String> warned = ConcurrentHashMap.newKeySet();
 
 	private ScamGuard() {}
 
+	private static boolean on() {
+		return SkyToolsConfig.get().misc.scamWarnings && SkyblockState.onHypixel();
+	}
+
 	public static void init() {
 		ChatBus.onChat((message, plain) -> {
-			if (!SkyToolsConfig.get().misc.scamWarnings || !SkyblockState.onHypixel()) return;
-			String reason = reason(plain);
-			if (reason == null) return;
-			String keyText = plain.length() > 80 ? plain.substring(0, 80) : plain;
-			if (recent.contains(keyText)) return;
-			recent.addLast(keyText);
-			if (recent.size() > 20) recent.removeFirst();
-			Notify.chat(Component.literal("⚠ Possible scam: " + reason
-							+ ". Never click unknown links, give items, or enter logins to \"claim\" anything.")
-					.withStyle(ChatFormatting.RED));
-			Notify.sound(SoundEvents.NOTE_BLOCK_PLING, 0.5f);
+			if (!on()) return;
+			String name = ScamCheck.playerIn(plain);
+			if (name.isEmpty() || isMe(name)) return;
+			check(name);
 		});
+		// Every chat line from a listed player gets a red ⚠ in front, so you can't miss who it is.
 		ChatBus.modifyChat((message, plain) -> {
-			if (!SkyToolsConfig.get().misc.scamWarnings || !SkyblockState.onHypixel()) return message;
-			return reason(plain) != null
-					? Component.literal("§c⚠ ").append(message)
-					: message;
+			if (!on()) return message;
+			String name = ScamCheck.chatSender(plain);
+			if (name.isEmpty()) return message;
+			ScamCheck.Entry e = entryFor(name);
+			if (e == null) return message;
+			return Component.literal(e.ratter() ? "⚠ RATTER " : "⚠ SCAMMER ").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)
+					.append(message);
 		});
 	}
 
-	/** Why this line looks like a scam, or null if it's fine. Public for the self-test. */
-	public static String reason(String plain) {
-		String unsafe = unsafeLink(plain);
-		boolean phrase = SCAM_PHRASE.matcher(plain).find();
-		if (unsafe != null && phrase) return "a link (" + unsafe + ") with a classic bait phrase";
-		if (unsafe != null) return "an external link (" + unsafe + ")";
-		if (phrase) return "a classic bait phrase";
-		return null;
+	public static void tick(Minecraft mc) {
+		if (!SkyToolsConfig.get().misc.scamWarnings || !SkyblockState.onHypixel()) return;
+		if (!cacheRead) {
+			cacheRead = true;
+			Http.readCache(CACHE).ifPresent(body -> {
+				try {
+					list = ScamCheck.parse(body);
+				} catch (RuntimeException e) {
+					SkyTools.LOGGER.warn("Scammer list cache unreadable: {}", e.toString());
+				}
+			});
+			// A fresh cache counts as this session's download.
+			if (!list.isEmpty()) lastFetch = System.currentTimeMillis() - Math.min(REFRESH_MS, Http.cacheAgeMillis(CACHE));
+		}
+		if (System.currentTimeMillis() - lastFetch > REFRESH_MS) refresh();
+		nextLookup();
 	}
 
-	/** The first link whose host isn't a Hypixel domain, or null. */
-	private static String unsafeLink(String plain) {
-		Matcher m = URL.matcher(plain);
-		while (m.find()) {
-			String host = m.group(1).toLowerCase(Locale.ROOT);
-			if (host.startsWith("http://")) host = host.substring(7);
-			else if (host.startsWith("https://")) host = host.substring(8);
-			if (!looksLikeHost(host)) continue;
-			boolean safe = false;
-			for (String s : SAFE_HOSTS) {
-				if (host.equals(s) || host.endsWith("." + s)) safe = true;
+	private static void refresh() {
+		if (!fetching.compareAndSet(false, true)) return;
+		lastFetch = System.currentTimeMillis();
+		Http.getGithubFile(Http.Endpoints.SCAMMER_LIST, MAX_LIST_BYTES)
+				.thenAccept(bytes -> {
+					String body = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+					Map<String, ScamCheck.Entry> parsed = ScamCheck.parse(body);
+					if (parsed.isEmpty()) return; // never swap a good list for an empty one
+					list = parsed;
+					Http.writeCache(CACHE, body);
+					SkyTools.LOGGER.info("Scammer list: {} players", parsed.size());
+				})
+				.exceptionally(e -> {
+					SkyTools.LOGGER.warn("Scammer list download failed: {}", e.toString());
+					return null;
+				})
+				.whenComplete((a, b) -> fetching.set(false));
+	}
+
+	/** Number of players on the list (0 until it has loaded). */
+	public static int listSize() {
+		return list.size();
+	}
+
+	/** What the list says about this player, or null if they aren't on it (or their UUID isn't known yet). */
+	public static ScamCheck.Entry entryFor(String name) {
+		String uuid = uuidOf(name);
+		return uuid == null || uuid.isEmpty() ? null : list.get(uuid);
+	}
+
+	/** Looks the player up and warns once if they're listed. */
+	static void check(String name) {
+		String uuid = uuidOf(name);
+		if (uuid == null) {
+			queueLookup(name);
+			return;
+		}
+		warnIfListed(name, uuid);
+	}
+
+	private static void warnIfListed(String name, String uuid) {
+		ScamCheck.Entry e = list.get(uuid);
+		if (e == null || !warned.add(uuid)) return;
+		String what = e.ratter() ? "known RATTER (steals accounts)" : "known SCAMMER";
+		Notify.chatLater(Component.literal("⚠ " + name + " is a " + what).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)
+				.append(Component.literal(e.reason().isEmpty() ? "" : ": " + e.reason()).withStyle(ChatFormatting.RED))
+				.append(Component.literal(e.ratter()
+						? "  Don't download anything they send, open their links, or log in anywhere for them."
+						: "  Don't trade, lend or pay first. (SkyblockZ scammer list)").withStyle(ChatFormatting.GRAY)));
+		Notify.title(Component.literal(e.ratter() ? "KNOWN RATTER" : "KNOWN SCAMMER").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
+				Component.literal(name).withStyle(ChatFormatting.RED), 60);
+		Notify.sound(SoundEvents.NOTE_BLOCK_BASS, 0.5f);
+	}
+
+	/** uuid (no dashes), "" if no such player, or null if not known yet. Players in your lobby are instant. */
+	private static String uuidOf(String name) {
+		String key = name.toLowerCase(Locale.ROOT);
+		String known = uuids.get(key);
+		if (known != null) return known;
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.getConnection() != null) {
+			PlayerInfo info = mc.getConnection().getPlayerInfo(name);
+			// Hypixel's tab list has fake entries (v4 UUIDs are real players; NPCs and tab lines are v2).
+			if (info != null && info.getProfile().id().version() == 4) {
+				String uuid = info.getProfile().id().toString().replace("-", "");
+				uuids.put(key, uuid);
+				return uuid;
 			}
-			if (!safe) return host;
 		}
 		return null;
 	}
 
-	private static boolean looksLikeHost(String host) {
-		int dot = host.lastIndexOf('.');
-		if (dot < 1 || dot == host.length() - 1) return false;
-		String tld = host.substring(dot + 1);
-		// Avoid flagging decimals and "e.g" by requiring a 2+ letter TLD.
-		return tld.length() >= 2 && tld.chars().allMatch(Character::isLetter);
+	private static void queueLookup(String name) {
+		synchronized (lookups) {
+			if (lookups.contains(name) || lookups.size() >= 50) return;
+			lookups.addLast(name);
+		}
+	}
+
+	/** One Mojang name -> UUID lookup at a time, at most one a second (Mojang rate-limits this endpoint). */
+	private static void nextLookup() {
+		if (lookingUp.get() || System.currentTimeMillis() - lastLookup < 1000) return;
+		String name;
+		synchronized (lookups) {
+			name = lookups.pollFirst();
+		}
+		if (name == null || !name.matches("\\w{1,16}")) return;
+		if (uuids.containsKey(name.toLowerCase(Locale.ROOT))) {
+			warnIfListed(name, uuids.get(name.toLowerCase(Locale.ROOT)));
+			return;
+		}
+		lookingUp.set(true);
+		lastLookup = System.currentTimeMillis();
+		Http.get(Http.Endpoints.mojangProfile(name))
+				.thenAccept(body -> {
+					JsonObject o = JsonParser.parseString(body).getAsJsonObject();
+					String uuid = o.has("id") ? ScamCheck.normalizeUuid(o.get("id").getAsString()) : null;
+					uuids.put(name.toLowerCase(Locale.ROOT), uuid == null ? "" : uuid);
+					if (uuid != null) Minecraft.getInstance().execute(() -> warnIfListed(name, uuid));
+				})
+				.exceptionally(e -> {
+					// 404 / 204: no such player. Anything else (rate limit, offline): try again next time they talk.
+					if (e.getCause() instanceof Http.HttpError h && (h.status == 404 || h.status == 204)) {
+						uuids.put(name.toLowerCase(Locale.ROOT), "");
+					}
+					return null;
+				})
+				.whenComplete((a, b) -> lookingUp.set(false));
+	}
+
+	private static boolean isMe(String name) {
+		Minecraft mc = Minecraft.getInstance();
+		return mc.player != null && mc.player.getGameProfile().name().equalsIgnoreCase(name);
+	}
+
+	/** Only used by the self-test: put a player on the list. */
+	public static void addForSelfTest(String name, String uuid, String reason) {
+		uuids.put(name.toLowerCase(Locale.ROOT), uuid);
+		Map<String, ScamCheck.Entry> copy = new java.util.HashMap<>(list);
+		copy.put(uuid, new ScamCheck.Entry(reason, ScamCheck.isRatter(reason)));
+		list = copy;
 	}
 }

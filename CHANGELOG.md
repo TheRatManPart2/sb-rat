@@ -2,6 +2,27 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.21.0
+
+### Changed
+- **Scam warnings only flag known scammers and ratters.** No more guessing from links or "free coins" phrases.
+  SB-Rat downloads the SkyblockZ scammer list (players whose scams were proven to the SkyblockZ Discord's staff,
+  refreshed every 6 hours) and warns you with a title, a sound and a chat line, with the list's reason, when a
+  listed player chats, invites you to a party, joins yours, or sends you a trade or friend request. Their chat
+  lines get a red "⚠ SCAMMER" or "⚠ RATTER" (account thief) tag. Nobody else is ever flagged. Setting:
+  Misc › Safety › Scam warnings.
+
+### Fixed
+- **Guild chat from ranked members:** lines like "Guild > [MVP+] Name [Officer]: …" were read as coming from
+  "Officer", so coordinates they posted never became waypoints. The guild rank is now skipped.
+- **One broken feature can't hide chat from the rest:** if one feature failed on a chat line, the features after
+  it never saw that line (and chat filters were skipped). Each feature now runs on its own.
+- The dungeon score box shows "Secrets 82%" instead of "Secrets 82.0%".
+
+### Development
+- Unit tests (`./gradlew test`, also run by `build` and CI) for the calculator, number formatting, the dungeon
+  score and the scammer list.
+
 ## 0.20.11
 
 ### Added

@@ -2032,11 +2032,14 @@ public final class SelfTest {
 		check("net worth", p.estimatedNetWorth() > 1_500_000 + 12_345 + Prices.lowestBin("HYPERION"),
 				Numbers.coins(p.estimatedNetWorth()));
 
-		check("scamguard flags external link", () -> ScamGuard.reason("check out freecoinz.ml/claim for free coins") != null);
-		check("scamguard flags bait phrase", () -> ScamGuard.reason("I will double your coins just trust me") != null);
-		check("scamguard ignores normal chat", () -> ScamGuard.reason("anyone selling a hyperion cheap?") == null);
-		check("scamguard allows hypixel link", () -> ScamGuard.reason("read wiki.hypixel.net/Hyperion") == null
-				&& ScamGuard.reason("see hypixelskyblock.minecraft.wiki/w/Hyperion") == null);
+		check("scamguard ignores links and bait from unlisted players", () -> ScamGuard.entryFor("SomeRandomPlayer") == null);
+		check("scamguard finds listed players", () -> {
+			ScamGuard.addForSelfTest("SelfTestRatter", "0123456789abcdef0123456789abcdef", "Ratted someone with a fake mod");
+			com.sbrat.feature.safety.ScamCheck.Entry e = ScamGuard.entryFor("selftestratter");
+			return e != null && e.ratter();
+		});
+		check("scamguard reads chat senders", () -> com.sbrat.feature.safety.ScamCheck.playerIn("Party > [MVP+] SelfTestRatter: hi").equals("SelfTestRatter")
+				&& com.sbrat.feature.safety.ScamCheck.playerIn("[MVP+] SelfTestRatter has invited you to join their party!").equals("SelfTestRatter"));
 		check("wiki lookup uses the new wiki", () -> com.sbrat.feature.item.ItemHotkeys.wikiSearchUrl("Wizard's Breadcrumbs")
 				.equals("https://hypixelskyblock.minecraft.wiki/w/Special:Search?search=Wizard%27s+Breadcrumbs"));
 

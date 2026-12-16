@@ -79,6 +79,11 @@ public final class DungeonScore extends HudWidget {
 		return Math.max(0, Math.min(100, 100 - (int) (18 + 2.0 / 3.0 + (over - 60) / 7)));
 	}
 
+	/** 82.0 -> "82", 82.5 -> "82.5". */
+	static String pct(double v) {
+		return v == Math.rint(v) ? String.valueOf((long) v) : String.format(java.util.Locale.ROOT, "%.1f", v);
+	}
+
 	public static String rank(int score) {
 		return score >= 300 ? "S+" : score >= 270 ? "S" : score >= 230 ? "A" : score >= 160 ? "B" : score >= 100 ? "C" : "D";
 	}
@@ -168,7 +173,7 @@ public final class DungeonScore extends HudWidget {
 		List<Component> out = new ArrayList<>();
 		out.add(title("Score", ChatFormatting.GOLD));
 		out.add(Component.literal(s + "  ").withStyle(c, ChatFormatting.BOLD).append(Component.literal(r).withStyle(c)));
-		out.add(Component.literal("Secrets " + in.secretsPct() + "%  Crypts " + in.crypts() + "/5").withStyle(ChatFormatting.GRAY));
+		out.add(Component.literal("Secrets " + pct(in.secretsPct()) + "%  Crypts " + in.crypts() + "/5").withStyle(ChatFormatting.GRAY));
 		if (in.deaths() > 0 || in.incompletePuzzles() > 0) {
 			out.add(Component.literal("Deaths " + in.deaths() + "  Puzzles left " + in.incompletePuzzles()).withStyle(ChatFormatting.DARK_GRAY));
 		}
