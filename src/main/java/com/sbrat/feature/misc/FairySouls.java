@@ -171,7 +171,7 @@ public final class FairySouls {
 	public static void summary() {
 		String island = island();
 		if (island.isEmpty()) {
-			Notify.chat("Fairy souls: still working out which island this is. Try again in a few seconds.");
+			Notify.chat("Still figuring out which island you're on. Try again in a few seconds.");
 			return;
 		}
 		int total = all(island).size();
@@ -189,7 +189,7 @@ public final class FairySouls {
 		f.clear();
 		for (BlockPos p : all(island)) f.add(key(p));
 		SkyToolsConfig.save();
-		Notify.chat("Marked every fairy soul on this island as found.");
+		Notify.chat("Done, every fairy soul on this island is marked as found.");
 	}
 
 	public static void reset() {
@@ -197,6 +197,6 @@ public final class FairySouls {
 		if (island.isEmpty()) return;
 		foundOn(island).clear();
 		SkyToolsConfig.save();
-		Notify.chat("Fairy souls on this island reset. They'll all show again.");
+		Notify.chat("Fairy souls on this island are reset, so they'll all show up again.");
 	}
 }

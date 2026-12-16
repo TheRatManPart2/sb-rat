@@ -110,7 +110,7 @@ public final class LibraryUpdater {
 	private static void start(boolean announce) {
 		if (!SkyToolsConfig.get().misc.autoUpdateLibraries || !AutoUpdater.supported()) {
 			if (announce && !SkyToolsConfig.get().misc.autoUpdateLibraries) {
-				Notify.chatLater(Component.literal("Library updates are turned off in settings.").withStyle(ChatFormatting.GRAY));
+				Notify.chatLater(Component.literal("Library updates are off, so Fabric API and friends weren't checked. You can turn them back on in Settings › Misc.").withStyle(ChatFormatting.GRAY));
 			}
 			return;
 		}
@@ -145,11 +145,11 @@ public final class LibraryUpdater {
 						if (stage(v)) installed.add(v.candidate().library().name() + " " + v.info().version().getFriendlyString());
 					}
 					if (!installed.isEmpty()) {
-						Notify.chatLater(Component.literal("Library updates downloaded and verified: ").withStyle(ChatFormatting.GREEN)
+						Notify.chatLater(Component.literal("Downloaded and checked some library updates: ").withStyle(ChatFormatting.GREEN)
 								.append(Component.literal(String.join(", ", installed) + ". ").withStyle(ChatFormatting.WHITE))
-								.append(Component.literal("They load next time you start Minecraft.").withStyle(ChatFormatting.GRAY)));
+								.append(Component.literal("They kick in next time you start Minecraft.").withStyle(ChatFormatting.GRAY)));
 					} else if (announce) {
-						Notify.chatLater(Component.literal("Fabric API and SB-Rat's libraries are up to date for Minecraft " + mc + ".")
+						Notify.chatLater(Component.literal("Fabric API and SB-Rat's libraries are all up to date for Minecraft " + mc + ".")
 								.withStyle(ChatFormatting.GREEN));
 					}
 				})

@@ -40,7 +40,7 @@ public final class SettingsRegistry {
 	private static List<Category> build() {
 		List<Category> out = new ArrayList<>();
 
-		out.add(cat("Tools", "☰", "SB-Rat's screens and lists. Lists show in chat.",
+		out.add(cat("Tools", "☰", "Everything SB-Rat can open for you. Lists pop up in chat.",
 				sec("Screens", "",
 						open("HUD layout", "Drag boxes to move them, scroll over a box to resize it (/sbr hud).", "Edit", HudEditorScreen::new),
 						open("Storage", "Every backpack and ender chest page you've opened this session, on one screen, with search.", "Open",
@@ -74,16 +74,17 @@ public final class SettingsRegistry {
 						chat("Forget museum", "Clear what SB-Rat remembers about your museum.", "Forget", com.sbrat.feature.item.Museum::reset),
 						chat("Forget accessories", "Clear what SB-Rat remembers about your Accessory Bag.", "Forget", com.sbrat.feature.item.Accessories::reset))));
 
-		out.add(cat("General", "⌂", "Welcome to SB-Rat. Quick switches for the most-used features.",
+		out.add(cat("General", "⌂", "Welcome to SB-Rat! Pick a look you like and flip on the features people use most.",
 				sec("Get started", "",
-						new Info("Type to search. Right-click a row to reset it. Screens and lists are under Tools."),
-						new Setting.Choice("Theme", "SB-Rat's colors for its screens and HUD boxes. Original is the classic look.", com.sbrat.core.Theme.names(),
-								c -> c.look.theme, (c, v) -> {
+						new Info("Hey! Just start typing to search for anything. Click a row to change it, and right-click it to put it back the way it was. "
+								+ "SB-Rat's screens and handy lists live under Tools."),
+						new Setting.Choice("Theme", "The colors for SB-Rat's screens and HUD boxes. Click to try the next one, Shift+click to go back.",
+								com.sbrat.core.Theme.names(), c -> c.look.theme, (c, v) -> {
 									c.look.theme = v;
 									com.sbrat.core.Theme.apply(v);
-								}),
-						new Setting.Choice("Font", "The font for all of Minecraft's text: Minecraft's own, Inter, Open Sans or Unifont. Symbols a font lacks still use Minecraft's.",
-								com.sbrat.core.Fonts.NAMES, c -> c.look.font, (c, v) -> c.look.font = v)),
+								}).withNotes(n -> com.sbrat.core.Theme.blurb()),
+						new Setting.Choice("Font", "The font for all of Minecraft's text. Symbols a font doesn't have still use Minecraft's.",
+								com.sbrat.core.Fonts.NAMES, c -> c.look.font, (c, v) -> c.look.font = v).withNotes(com.sbrat.core.Fonts::blurb)),
 				sec("Quick switches", "",
 						t("Custom scoreboard", "SB-Rat's movable scoreboard with K / M / B / T money.", c -> c.hud.scoreboard, (c, v) -> c.hud.scoreboard = v),
 						t("Chat channel buttons", "All / Party / Guild / Co-op / Officer buttons when chat is open.", c -> c.chat.channelButtons, (c, v) -> c.chat.channelButtons = v),
@@ -91,9 +92,9 @@ public final class SettingsRegistry {
 						t("Auto tip", "Runs /tip all every 15 minutes, right after each booster wave.", c -> c.misc.autoTip, (c, v) -> c.misc.autoTip = v),
 						t("Scam warnings", "Flags links and classic scam phrases from other players.", c -> c.misc.scamWarnings, (c, v) -> c.misc.scamWarnings = v))));
 
-		out.add(cat("Prices", "$", "Prices on items, plus auction house and bazaar details.",
+		out.add(cat("Prices", "$", "Know what things are worth: prices in tooltips, plus extra detail in the auction house and bazaar.",
 				sec("Item tooltips", "Prices added to the tooltip of a SkyBlock item.",
-						t("Bazaar prices", "Insta-buy and insta-sell price from the bazaar.", c -> c.items.tooltipBazaar, (c, v) -> c.items.tooltipBazaar = v),
+						t("Bazaar prices", "What you'd pay to buy it instantly, and get for selling it instantly, on the bazaar.", c -> c.items.tooltipBazaar, (c, v) -> c.items.tooltipBazaar = v),
 						t("Lowest BIN", "Cheapest Buy It Now on the auction house (Coflnet).", c -> c.items.tooltipLowestBin, (c, v) -> c.items.tooltipLowestBin = v),
 						t("NPC sell price", "What an NPC pays for it.", c -> c.items.tooltipNpc, (c, v) -> c.items.tooltipNpc = v),
 						t("Estimated item value", "Item price plus what's on it: enchants, Recombobulator, potato books, gemstones, master stars, scrolls. Hold Shift for the breakdown.",
@@ -101,7 +102,7 @@ public final class SettingsRegistry {
 						t("Missing enchants (Shift)", "Hold Shift over a weapon, tool or armor piece to see the enchants it could still get.",
 								c -> c.items.missingEnchants, (c, v) -> c.items.missingEnchants = v),
 						t("Stack total", "Also show the price for the whole stack.", c -> c.items.tooltipStackTotal, (c, v) -> c.items.tooltipStackTotal = v),
-						t("SkyBlock ID", "Show the internal item ID.", c -> c.items.tooltipSkyblockId, (c, v) -> c.items.tooltipSkyblockId = v),
+						t("SkyBlock ID", "Show the item's internal ID (handy for bug reports and custom rules).", c -> c.items.tooltipSkyblockId, (c, v) -> c.items.tooltipSkyblockId = v),
 						t("\"Press Shift for more info\"", "A last line on tooltips that show more while you hold Shift (price details, value breakdown, missing enchants, when you got it, craft cost).",
 								c -> c.items.shiftHint, (c, v) -> c.items.shiftHint = v),
 						s("Price refresh", "How often bazaar and lowest BIN prices are downloaded.", 1, 30, 1, v -> v + " min",
@@ -119,7 +120,7 @@ public final class SettingsRegistry {
 						s("Top items listed", "How many of the most valuable items to list.", 0, 15, 1, Integer::toString,
 								c -> c.items.chestValueTopItems, (c, v) -> c.items.chestValueTopItems = v))));
 
-		out.add(cat("Items", "⚔", "Numbers drawn on items, tooltips and item tools.",
+		out.add(cat("Items", "⚔", "Little helpers for your items: slot numbers, cooldowns, previews, the search bar, item lock and more.",
 				sec("Slot text", "Small numbers in the corner of items.",
 						t("Pet level", "Pet level on pet items.", c -> c.items.slotPetLevel, (c, v) -> c.items.slotPetLevel = v),
 						t("Minion tier", "Tier on minion items.", c -> c.items.slotMinionTier, (c, v) -> c.items.slotMinionTier = v),
@@ -164,9 +165,9 @@ public final class SettingsRegistry {
 						t("Storage preview", "In /storage, hover a backpack or ender chest page to see what's in it. Every page you open is remembered for each profile, even after a restart (saved only on your computer).", c -> c.items.storagePreview, (c, v) -> c.items.storagePreview = v),
 						t("Sign calculator", "Type maths on a sign (custom bazaar amount, auction price, bank…) and see the answer above it.", c -> c.items.signCalculator, (c, v) -> c.items.signCalculator = v))));
 
-		Toggle filter = t("Spam filter", "Master switch for the filters below. Only active on Hypixel.", c -> c.chat.filterEnabled, (c, v) -> c.chat.filterEnabled = v);
+		Toggle filter = t("Spam filter", "Turns all the filters below on or off at once. Only works on Hypixel.", c -> c.chat.filterEnabled, (c, v) -> c.chat.filterEnabled = v);
 		Toggle partyCmds = t("Party commands", "Let people in your party use ! commands in party chat (you need to be party leader).", c -> c.chat.partyCommands, (c, v) -> c.chat.partyCommands = v);
-		out.add(cat("Chat", "✉", "Channel buttons, colored tags, party commands, spam filters and chat rules.",
+		out.add(cat("Chat", "✉", "Make chat easier to live with: channel buttons, colored tags, party commands, and filters for the spam.",
 				sec("Channels", "",
 						t("Channel buttons", "All / Party / Guild / Co-op / Officer buttons above the chat box. Click to switch.", c -> c.chat.channelButtons, (c, v) -> c.chat.channelButtons = v),
 						t("Colored channel tags", "A colored bar in front of party, guild, co-op, officer and private messages.", c -> c.chat.channelTags, (c, v) -> c.chat.channelTags = v),
@@ -210,13 +211,13 @@ public final class SettingsRegistry {
 								c -> c.chat.dropTooltips, (c, v) -> c.chat.dropTooltips = v),
 						t("Server restart warning", "Title when your server is about to restart.", c -> c.chat.serverRestartAlert, (c, v) -> c.chat.serverRestartAlert = v)),
 				sec("Your rules", "",
-						l("Custom filters", "Your own regexes. Any chat line matching one is hidden (matched without colors).",
+						l("Custom filters", "Hide any chat line that matches one of these (regex patterns, colors are ignored). One per line.",
 								c -> c.chat.customFilters, (c, v) -> c.chat.customFilters = v, "^Some message$"),
-						l("Chat rules", "One per line: regex => action. Actions: hide, sound, title: Text, replace: Text, title+sound: Text.",
+						l("Chat rules", "Make SB-Rat react to chat. One per line: pattern => what to do. You can hide, sound, title: Text, replace: Text or title+sound: Text.",
 								c -> c.chat.chatRules, (c, v) -> c.chat.chatRules = v, "^example$ => title: Hello"))));
 
 		Toggle board = t("Custom scoreboard", "SB-Rat's own sidebar: movable, scalable, compact money.", c -> c.hud.scoreboard, (c, v) -> c.hud.scoreboard = v);
-		out.add(cat("HUD", "▣", "On-screen boxes. Move and resize them in the HUD layout editor.",
+		out.add(cat("HUD", "▣", "The info boxes on your screen. Drag them around and resize them in the HUD layout editor.",
 				sec("Layout", "",
 						new Action("HUD layout", "Drag boxes to move them, scroll over a box to resize it.", "Edit",
 								s -> Minecraft.getInstance().setScreenAndShow(new HudEditorScreen(s))),
@@ -226,15 +227,15 @@ public final class SettingsRegistry {
 				master("Scoreboard", "", board,
 						t("Hide vanilla scoreboard", "Hide Hypixel's sidebar while SB-Rat's is showing.", c -> c.hud.scoreboardHideVanilla, (c, v) -> c.hud.scoreboardHideVanilla = v),
 						t("Compact money", "Purse, bank and bits as 12.3K / 4.56M / 1.2B / 3T.", c -> c.hud.scoreboardCompactNumbers, (c, v) -> c.hud.scoreboardCompactNumbers = v),
-						t("Hide www.hypixel.net", "Drop the footer line.", c -> c.hud.scoreboardHideFooter, (c, v) -> c.hud.scoreboardHideFooter = v),
+						t("Hide www.hypixel.net", "Hide the www.hypixel.net line at the bottom.", c -> c.hud.scoreboardHideFooter, (c, v) -> c.hud.scoreboardHideFooter = v),
 						t("Collapse blank lines", "Never show two empty lines in a row.", c -> c.hud.scoreboardCollapseBlank, (c, v) -> c.hud.scoreboardCollapseBlank = v)),
 				sec("Widgets", "Each box can be placed in the HUD layout editor.",
 						t("Cooldowns", "Running item and pickaxe ability cooldowns.", c -> c.hud.cooldowns, (c, v) -> c.hud.cooldowns = v),
 						t("Cooldown ready alert", "Subtitle and sound when a tracked ability is ready.", c -> c.hud.cooldownReadyAlert, (c, v) -> c.hud.cooldownReadyAlert = v),
 						t("Commissions", "Your commissions with progress bars.", c -> c.hud.commissions, (c, v) -> c.hud.commissions = v),
 						t("Skill tracker", "Last skill XP gain, progress and XP per hour.", c -> c.hud.skillTracker, (c, v) -> c.hud.skillTracker = v),
-						t("Health / mana bars", "Bars built from the action bar stats.", c -> c.hud.statBars, (c, v) -> c.hud.statBars = v),
-						t("Hide action bar stats", "Removes health / defense / mana from the action bar (use with the bars).", c -> c.hud.hideActionBarStats, (c, v) -> c.hud.hideActionBarStats = v),
+						t("Health / mana bars", "Proper health and mana bars instead of the numbers above your hotbar.", c -> c.hud.statBars, (c, v) -> c.hud.statBars = v),
+						t("Hide action bar stats", "Hides the health / defense / mana text above your hotbar. Nice with the bars on.", c -> c.hud.hideActionBarStats, (c, v) -> c.hud.hideActionBarStats = v),
 						t("Current pet", "Your active pet.", c -> c.hud.pet, (c, v) -> c.hud.pet = v),
 						t("Calendar & events", "SkyBlock date/time and the next events.", c -> c.hud.events, (c, v) -> c.hud.events = v),
 						t("Mayor & minister", "Current mayor, perks and minister.", c -> c.hud.mayor, (c, v) -> c.hud.mayor = v),
@@ -243,7 +244,7 @@ public final class SettingsRegistry {
 						t("Clock", "Real-world time.", c -> c.hud.clock, (c, v) -> c.hud.clock = v),
 						t("24-hour clock", "Off: 12-hour with am/pm.", c -> c.hud.clock24h, (c, v) -> c.hud.clock24h = v),
 						t("Yaw / pitch", "Camera angles (useful for farming).", c -> c.hud.yawPitch, (c, v) -> c.hud.yawPitch = v),
-						t("Tab list widgets", "Chosen tab list sections on screen.", c -> c.hud.tabWidgets, (c, v) -> c.hud.tabWidgets = v),
+						t("Tab list widgets", "Pick sections of the tab list to keep on screen all the time.", c -> c.hud.tabWidgets, (c, v) -> c.hud.tabWidgets = v),
 						t("Custom text box", "Your own lines of text.", c -> c.hud.customText, (c, v) -> c.hud.customText = v)),
 				sec("Lists", "",
 						l("Tab widgets to show", "Tab list section names: Commissions, Powders, Pet, Skills, Garden, Pests...",
@@ -252,7 +253,7 @@ public final class SettingsRegistry {
 								c -> c.hud.customTextLines, (c, v) -> c.hud.customTextLines = v, "&bHello"))));
 
 		Toggle commWaypoints = t("Commission area waypoints", "Every Dwarven Mines commission area in yellow; the ones your current commissions need in green.", c -> c.mining.commissionWaypoints, (c, v) -> c.mining.commissionWaypoints = v);
-		out.add(cat("Mining", "⛏", "Commission tracker and Dwarven Mines waypoints.",
+		out.add(cat("Mining", "⛏", "Commissions, powder, the Crystal Hollows and every mining solver, all in one place.",
 				sec("Commissions", "",
 						t("Commissions HUD", "Your commissions with progress bars and how many you finished this session.", c -> c.hud.commissions, (c, v) -> c.hud.commissions = v),
 						t("Done alert", "Title and sound when a commission is done (go claim it).", c -> c.mining.commissionDoneAlert, (c, v) -> c.mining.commissionDoneAlert = v),
@@ -286,7 +287,7 @@ public final class SettingsRegistry {
 
 		Toggle souls = t("Fairy soul finder", "Waypoints to every fairy soul you haven't found on the island you're on. Found ones tick off automatically.",
 				c -> c.fairySouls.enabled, (c, v) -> c.fairySouls.enabled = v);
-		out.add(cat("Islands", "❄", "Jerry's Workshop and fairy souls.",
+		out.add(cat("Islands", "❄", "Helpers for Jerry's Workshop and a fairy soul finder for whichever island you're on.",
 				sec("Jerry's Workshop", "",
 						t("Rare sea creature popup", "Big title and sound when a Reindrake, Yeti or Nutcracker appears.",
 								c -> c.winter.seaCreatureAlert, (c, v) -> c.winter.seaCreatureAlert = v),
@@ -306,7 +307,7 @@ public final class SettingsRegistry {
 								s -> com.sbrat.feature.misc.FairySouls.reset()))));
 
 		Toggle starred = t("Highlight starred mobs", "Outline starred (✯) mobs in dungeons, only where you can see them (not through walls).", c -> c.dungeons.starredMobs, (c, v) -> c.dungeons.starredMobs = v);
-		out.add(cat("Dungeons", "☠", "Dungeon mini-map, secret waypoints, door and starred mob highlights, blood alerts and the Livid finder. Puzzle helpers are under Solvers.",
+		out.add(cat("Dungeons", "☠", "Map, secret waypoints, door and starred mob highlights, blood alerts and the Livid finder. Puzzle helpers have their own page under Solvers.",
 				sec("Map & doors", "",
 						t("Dungeon mini-map", "Hypixel's dungeon map on your HUD, always visible. Move or resize it in the HUD layout editor.",
 								c -> c.dungeons.dungeonMap, (c, v) -> c.dungeons.dungeonMap = v),
@@ -341,7 +342,7 @@ public final class SettingsRegistry {
 						t("Salvage All button", "A sign in the top-middle slot of the Blacksmith's Salvage Items menu. Click it to move every dungeon mob drop from your inventory into the menu, enchants and reforges and all (never chest loot like Livid Dagger or Bonzo's Staff, non-dungeon gear, or starred, locked or bought items); it never presses salvage. Off by default: one press makes several clicks, which Hypixel's rules may count as a macro. Use at your own risk.",
 								c -> c.dungeons.salvageAll, (c, v) -> c.dungeons.salvageAll = v))));
 
-		out.add(cat("Solvers", "✦", "Puzzle and minigame helpers. They point out the answer; you still do the clicking.",
+		out.add(cat("Solvers", "✦", "Stuck on a puzzle? These point out the answer. You still do all the clicking yourself.",
 				sec("Experimentation table", "Remembers what the table shows you.",
 						t("Chronomatron", "Remembers the color chain and highlights the next color to click.", c -> c.solvers.chronomatron, (c, v) -> c.solvers.chronomatron = v),
 						t("Ultrasequencer", "Remembers where each number was, shows them again once hidden and highlights the next one.",
@@ -371,7 +372,7 @@ public final class SettingsRegistry {
 						t("Fetchur", "Adds the item he wants to his riddle.", c -> c.solvers.fetchur, (c, v) -> c.solvers.fetchur = v))));
 
 		Toggle seaAlert = t("Rare sea creature alert", "Title and sound when you catch a rare sea creature.", c -> c.fishing.rareAlert, (c, v) -> c.fishing.rareAlert = v);
-		out.add(cat("Skills", "✪", "Slayer, fishing, farming, foraging and hunting helpers.",
+		out.add(cat("Skills", "✪", "Helpers for slayer, fishing, farming, foraging and hunting.",
 				sec("Slayer", "",
 						t("Slayer HUD", "Your quest and progress, kills, average and best kill time, bosses and XP per hour, XP to the next level.",
 								c -> c.slayer.hud, (c, v) -> c.slayer.hud = v),
@@ -425,7 +426,7 @@ public final class SettingsRegistry {
 		Toggle wp = t("Waypoints", "Show saved, chat and mining waypoints.", c -> c.misc.waypoints, (c, v) -> c.misc.waypoints = v);
 		Toggle chatWp = t("Chat waypoints", "Coordinates posted in chat become waypoints you can manage under Tools › Waypoints.", c -> c.chat.coordsToWaypoint, (c, v) -> c.chat.coordsToWaypoint = v);
 		Toggle zoom = t("Zoom", "Hold V (rebind in Controls › SB-Rat) to zoom in.", c -> c.misc.zoom, (c, v) -> c.misc.zoom = v);
-		out.add(cat("Misc", "⚙", "Zoom, auto tip, waypoints, safety, commands and updates.",
+		out.add(cat("Misc", "⚙", "Everything else: zoom, auto tip, waypoints, safety, commands and updates.",
 				master("Zoom", "", zoom,
 						s("Zoom level", "How far each zoom starts. Scroll while zoomed to go further or back.", 2, 10, 1, v -> v + "×",
 								c -> c.misc.zoomLevel, (c, v) -> c.misc.zoomLevel = v),
@@ -503,15 +504,15 @@ public final class SettingsRegistry {
 						t("Scam warnings", "Flag chat links and \"free coins / claim reward\" scam phrases from other players.", c -> c.misc.scamWarnings, (c, v) -> c.misc.scamWarnings = v),
 						t("Fire sale notifications", "Chat message when a fire sale starts.", c -> c.misc.fireSaleNotify, (c, v) -> c.misc.fireSaleNotify = v)),
 				sec("Commands & updates", "",
-						t("Event reminders", "Chat + sound a few minutes before a SkyBlock event (Tools › Calendar).", c -> c.misc.eventReminders, (c, v) -> c.misc.eventReminders = v),
+						t("Event reminders", "A chat message and a sound a few minutes before a SkyBlock event starts (see Tools › Calendar).", c -> c.misc.eventReminders, (c, v) -> c.misc.eventReminders = v),
 						t("More events in /calendar", "Beside Hypixel's calendar: Dark Auction, Jacob's Farming Contest and the Cult of the Fallen Star, with how long until each and the time it starts. The Cult's days also say so in the month view.",
 								c -> c.misc.calendarExtras, (c, v) -> c.misc.calendarExtras = v),
 						t("Check for updates", "Tell me when a newer SB-Rat release is on GitHub.", c -> c.misc.checkUpdates, (c, v) -> c.misc.checkUpdates = v),
-						t("Install updates automatically", "Downloads new releases from GitHub, checks them (checksums + GitHub build proof, 12 h after release) and installs them when you close Minecraft.",
+						t("Install updates automatically", "Grabs new versions from GitHub, makes sure they're genuine (checksums, GitHub's build proof, at least 12 hours old) and installs them when you close Minecraft.",
 								c -> c.misc.autoUpdate, (c, v) -> c.misc.autoUpdate = v),
-						t("Update Fabric API and libraries", "Keeps Fabric API, Fabric Language Kotlin and Catharsis up to date for your Minecraft version (from Modrinth, hash-checked, 12 h after release). Takes effect next start.",
+						t("Update Fabric API and libraries", "Keeps Fabric API, Fabric Language Kotlin and Catharsis up to date for your Minecraft version (from Modrinth, checked, at least 12 hours old). They kick in next time you start the game.",
 								c -> c.misc.autoUpdateLibraries, (c, v) -> c.misc.autoUpdateLibraries = v),
-						t("/wiki command", "Registers /wiki <term> (after restart).", c -> c.misc.wikiCommand, (c, v) -> c.misc.wikiCommand = v),
+						t("/wiki command", "Adds /wiki <term> to search the SkyBlock wiki. Needs a restart.", c -> c.misc.wikiCommand, (c, v) -> c.misc.wikiCommand = v),
 						t("/w for /warp", "On SkyBlock, /w hub warps you to the Hub (/w <place> = /warp <place>). /w <player> <message> still sends a private message.",
 								c -> c.misc.warpShortcut, (c, v) -> c.misc.warpShortcut = v),
 						t("/bz and /ahs autofill", "Start typing an item after /bz or /ahs and press Tab for matching names.",

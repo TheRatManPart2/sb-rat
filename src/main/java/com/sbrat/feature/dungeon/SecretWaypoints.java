@@ -113,7 +113,7 @@ public final class SecretWaypoints {
 
 	public static void init() {
 		DungeonRoomData.onFirstDownload(() -> Minecraft.getInstance().execute(() ->
-				Notify.chat("Downloading dungeon room data for secret waypoints (once, about 16 MB)...")));
+				Notify.chat("Downloading dungeon room data for secret waypoints. It's about 16 MB and only happens once.")));
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.isClientSide()) onClick(hit.getBlockPos());
 			return InteractionResult.PASS;
@@ -448,24 +448,24 @@ public final class SecretWaypoints {
 	/** Settings › Dungeons › This room: which room this is and what's left in it. */
 	public static void info() {
 		if (!SkyblockState.inDungeon()) {
-			Notify.chat("Secret waypoints work inside dungeon rooms.");
+			Notify.chat("Secret waypoints only work inside a dungeon room.");
 			return;
 		}
 		if (!SkyToolsConfig.get().dungeons.secretWaypoints) {
-			Notify.chat("Secret waypoints are turned off (Settings > Dungeons).");
+			Notify.chat("Secret waypoints are turned off. You can switch them on in Settings › Dungeons.");
 			return;
 		}
 		RoomState room = current();
 		if (room != null && room.gaveUp) {
-			Notify.chat("This room isn't in the room data (the entrance, blood and fairy rooms aren't).");
+			Notify.chat("SB-Rat doesn't have secrets for this room (the entrance, blood and fairy rooms have none).");
 			return;
 		}
 		if (room == null || room.match == null) {
-			Notify.chat("Still working out which room this is (walk around inside it).");
+			Notify.chat("Still figuring out which room this is. Walk around inside it for a moment.");
 			return;
 		}
 		if (!room.matched()) {
-			Notify.chat("Still working out which room this is: " + room.match.remaining() + " possible.");
+			Notify.chat("Still figuring out which room this is (" + room.match.remaining() + " could match). Walk around a bit more.");
 			return;
 		}
 		DungeonRoomData.Room r = room.match.room();

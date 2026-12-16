@@ -41,11 +41,15 @@ Distributed unmodified, as published by FabricMC.
 
 | Font | License | Source | In the jar |
 |---|---|---|---|
-| Inter (variable, by Rasmus Andersson / The Inter Project Authors) | SIL Open Font License 1.1 | https://github.com/rsms/inter (file from https://github.com/google/fonts/tree/main/ofl/inter) | `assets/sbrat/font/inter.ttf`, license in `licenses/Inter-OFL.txt` |
+| Inter Medium (by Rasmus Andersson / The Inter Project Authors) | SIL Open Font License 1.1 | https://github.com/rsms/inter (file from https://github.com/google/fonts/tree/main/ofl/inter) | `assets/sbrat/font/inter.ttf`, license in `licenses/Inter-OFL.txt` |
+| Nunito SemiBold (The Nunito Project Authors) | SIL Open Font License 1.1 | https://github.com/googlefonts/nunito (file from https://github.com/google/fonts/tree/main/ofl/nunito) | `assets/sbrat/font/nunito.ttf`, license in `licenses/Nunito-OFL.txt` |
+| Rubik Medium (The Rubik Project Authors) | SIL Open Font License 1.1 | https://github.com/googlefonts/rubik (file from https://github.com/google/fonts/tree/main/ofl/rubik) | `assets/sbrat/font/rubik.ttf`, license in `licenses/Rubik-OFL.txt` |
 | Open Sans Regular (The Open Sans Project Authors) | SIL Open Font License 1.1 | https://github.com/googlefonts/opensans | `assets/sbrat/font/open_sans.ttf`, license in `licenses/OpenSans-OFL.txt` |
 
-Both fonts are included unmodified and keep their own license (the full text ships in the jar). The font picker
-only points Minecraft's default font at them.
+Open Sans is included unmodified. Inter, Nunito and Rubik are the variable fonts from Google Fonts pinned to one
+weight with fontTools' instancer (Inter at weight 500, Nunito 600, Rubik 500) so they read better at Minecraft's
+small text size; Nunito and Rubik are also trimmed to Latin letters and punctuation. None of them use a Reserved
+Font Name. Every font keeps its own license (the full text ships in the jar). The font picker only points Minecraft's default font at them.
 
 # Third-party data
 

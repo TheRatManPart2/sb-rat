@@ -63,7 +63,7 @@ public final class ItemLock {
 	private static void toggle(ItemStack stack) {
 		String k = key(stack);
 		if (k.isEmpty()) {
-			Notify.chat(Component.literal("Only SkyBlock items can be locked.").withStyle(ChatFormatting.GRAY));
+			Notify.chat(Component.literal("You can only lock SkyBlock items.").withStyle(ChatFormatting.GRAY));
 			return;
 		}
 		List<String> locked = SkyToolsConfig.get().items.lockedItems;
