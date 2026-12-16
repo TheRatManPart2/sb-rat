@@ -1,5 +1,6 @@
 package com.sbrat.feature.party;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.sbrat.core.Theme;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -224,7 +225,7 @@ public final class PartyPanelScreen extends Screen {
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		if (super.mouseClicked(event, doubleClick)) return true; // invite box
 		setFocused(null);
-		if (event.button() != 0) return false;
+		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 		for (int i = pills.size() - 1; i >= 0; i--) {
 			Pill p = pills.get(i);
 			if (p.enabled() && in(p.rect(), event.x(), event.y())) {

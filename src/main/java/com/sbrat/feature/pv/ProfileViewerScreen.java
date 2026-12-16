@@ -1,5 +1,6 @@
 package com.sbrat.feature.pv;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.sbrat.SkyTools;
 import com.sbrat.data.ApiKey;
 import com.sbrat.util.Numbers;
@@ -503,7 +504,7 @@ public class ProfileViewerScreen extends Screen {
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		ProfileData p = profile();
-		if (p != null && tab == Tab.BACKPACKS && event.button() == 0) {
+		if (p != null && tab == Tab.BACKPACKS && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			int x = left + SIDEBAR + 4;
 			int y = top + 26;
 			int col = (int) ((event.x() - x) / SLOT);

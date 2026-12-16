@@ -2,6 +2,14 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.20.12
+
+### Fixed
+- **Clicks did nothing on Minecraft 26.3:** 26.3 numbers mouse buttons differently (left is 1, right is 3), so SB-Rat's
+  menus ignored left clicks, and a left click on a settings row reset it to its default. The settings menu, HUD
+  editor, waypoints, recipes, party panel, profile viewer, chat channel buttons, Ctrl+click copy, Salvage All and
+  Quick Nav now work on 26.3.
+
 ## 0.20.11
 
 ### Added
