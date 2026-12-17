@@ -147,6 +147,8 @@ public final class SkyToolsConfig {
 		public boolean anvilHelper = true;
 		/** Museum: "Not in your museum yet" tooltips and page highlights. */
 		public boolean museumTooltip = true;
+		/** Museum pages: hovering an item shows what it costs to buy, its museum XP and coins per XP. */
+		public boolean museumPrices = true;
 		/** Museum items / set ids seen as not donated (grey dye). */
 		public List<String> museumMissing = new ArrayList<>();
 		/** Item customisation (only you see it): on/off, and each customised item by its SkyBlock uuid. */

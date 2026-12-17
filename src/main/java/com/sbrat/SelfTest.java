@@ -1131,14 +1131,19 @@ public final class SelfTest {
 		});
 		check("museum and anvil", () -> {
 			var data = com.sbrat.feature.item.Museum.parse("{\"sets_to_items\":{\"SUPERIOR_DRAGON_ARMOR\":[\"SUPERIOR_DRAGON_HELMET\",\"SUPERIOR_DRAGON_BOOTS\"],"
-					+ "\"FARM_SUIT\":[\"FARM_SUIT_HELMET\"]},\"set_exceptions\":{}}");
+					+ "\"FARM_SUIT\":[\"FARM_SUIT_HELMET\"]},\"set_exceptions\":{},\"itemToXp\":{\"SUPERIOR_DRAGON_ARMOR\":30,\"HYPERION\":5}}");
 			boolean museum = com.sbrat.feature.item.Museum.setId("Superior Dragon Armor", data).equals("SUPERIOR_DRAGON_ARMOR")
 					&& com.sbrat.feature.item.Museum.setId("Farm Suit", data).equals("FARM_SUIT")
 					&& com.sbrat.feature.item.Museum.setId("Nonsense", data).isEmpty()
 					&& data.pieceToSet().get("SUPERIOR_DRAGON_BOOTS").equals("SUPERIOR_DRAGON_ARMOR")
 					&& com.sbrat.feature.item.Museum.validSlot(10) && com.sbrat.feature.item.Museum.validSlot(43)
 					&& !com.sbrat.feature.item.Museum.validSlot(9) && !com.sbrat.feature.item.Museum.validSlot(44)
-					&& com.sbrat.feature.item.Museum.isMuseum("Museum ➜ Weapons") && !com.sbrat.feature.item.Museum.isMuseum("Bob's Museum");
+					&& com.sbrat.feature.item.Museum.isMuseum("Museum ➜ Weapons") && !com.sbrat.feature.item.Museum.isMuseum("Bob's Museum")
+					&& data.xp().get("SUPERIOR_DRAGON_ARMOR") == 30 && data.xp().get("HYPERION") == 5
+					&& com.sbrat.feature.item.Museum.estimateLines(Double.NaN, 5, 0).isEmpty()
+					&& com.sbrat.feature.item.Museum.estimateLines(1_000_000, 0, 0).size() == 2
+					&& com.sbrat.feature.item.Museum.estimateLines(1_000_000, 10, 4).get(2).getString().contains("per XP")
+					&& com.sbrat.feature.item.Museum.estimateLines(1_000_000, 10, 4).get(1).getString().contains("4 pieces");
 			String a = com.sbrat.feature.solver.MoreMenus.Anvil.combineKey("ENCHANTED_BOOK", java.util.Map.of("sharpness", 5));
 			boolean anvil = a.equals(com.sbrat.feature.solver.MoreMenus.Anvil.combineKey("ENCHANTED_BOOK", java.util.Map.of("sharpness", 5)))
 					&& !a.equals(com.sbrat.feature.solver.MoreMenus.Anvil.combineKey("ENCHANTED_BOOK", java.util.Map.of("sharpness", 4)))
