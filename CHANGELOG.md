@@ -61,6 +61,13 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - The website now has a strict Content Security Policy.
 - Player names and profile ids are checked again right where request URLs are made, and the SkyCrypt link encodes
   the names it uses.
+## 0.20.12
+
+### Fixed
+- **Clicks did nothing on Minecraft 26.3:** 26.3 numbers mouse buttons differently (left is 1, right is 3), so SB-Rat's
+  menus ignored left clicks, and a left click on a settings row reset it to its default. The settings menu, HUD
+  editor, waypoints, recipes, party panel, profile viewer, chat channel buttons, Ctrl+click copy, Salvage All and
+  Quick Nav now work on 26.3.
 
 ## 0.20.11
 

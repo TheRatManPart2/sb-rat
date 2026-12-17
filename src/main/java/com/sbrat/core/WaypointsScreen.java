@@ -1,5 +1,6 @@
 package com.sbrat.core;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.util.SkyblockState;
 import net.minecraft.ChatFormatting;
@@ -332,7 +333,7 @@ public final class WaypointsScreen extends Screen {
 		double mx = event.x(), my = event.y();
 		if (super.mouseClicked(event, doubleClick)) return true; // edit boxes
 		setFocused(null);
-		if (event.button() != 0) return false;
+		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 		if (in(closeRect(), mx, my) || in(doneRect(), mx, my)) {
 			click();
 			onClose();

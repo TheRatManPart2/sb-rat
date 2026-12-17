@@ -1,5 +1,6 @@
 package com.sbrat.feature.item;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.sbrat.core.Theme;
 import com.sbrat.data.ItemRepo;
 import com.sbrat.data.Recipes;
@@ -110,11 +111,11 @@ public final class RecipeBrowserScreen extends Screen {
 		if (super.mouseClicked(event, doubleClick)) return true;
 		double mx = event.x(), my = event.y();
 		int lw = leftWidth();
-		if (event.button() == 1 && mx > lw + 20) {
+		if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT && mx > lw + 20) {
 			back();
 			return true;
 		}
-		if (event.button() != 0) return false;
+		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 		if (mx >= 14 && mx < 14 + cols() * CELL && my >= TOP + 4) {
 			int col = (int) ((mx - 14) / CELL), row = (int) ((my - TOP - 4) / CELL) + (int) scroll;
 			int i = row * cols() + col;

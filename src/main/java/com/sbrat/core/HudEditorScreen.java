@@ -1,5 +1,6 @@
 package com.sbrat.core;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.sbrat.config.SkyToolsConfig;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -107,7 +108,7 @@ public class HudEditorScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() == 0 && deleteHeld()) {
+		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && deleteHeld()) {
 			// Delete (or Backspace) + click: turn that box off.
 			List<HudWidget> list = HudManager.widgets();
 			for (int i = list.size() - 1; i >= 0; i--) {
@@ -121,7 +122,7 @@ public class HudEditorScreen extends Screen {
 				}
 			}
 		}
-		if (event.button() == 1) {
+		if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
 			// Right-click a box: back to its default place and size.
 			List<HudWidget> list = HudManager.widgets();
 			for (int i = list.size() - 1; i >= 0; i--) {
@@ -133,7 +134,7 @@ public class HudEditorScreen extends Screen {
 				}
 			}
 		}
-		if (event.button() == 0) {
+		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			// Topmost (last drawn) first.
 			List<HudWidget> list = HudManager.widgets();
 			for (int i = list.size() - 1; i >= 0; i--) {

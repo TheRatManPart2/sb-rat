@@ -1,5 +1,6 @@
 package com.sbrat.config.ui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.config.ui.Setting.Action;
 import com.sbrat.config.ui.Setting.Category;
@@ -530,17 +531,17 @@ public final class SettingsScreen extends Screen {
 			search.setFocused(false);
 			setFocused(null);
 		}
-		if (button == 0 && in(closeRect(), mx, my)) {
+		if (button == InputConstants.MOUSE_BUTTON_LEFT && in(closeRect(), mx, my)) {
 			click();
 			onClose();
 			return true;
 		}
-		if (button == 0 && in(doneRect(), mx, my)) {
+		if (button == InputConstants.MOUSE_BUTTON_LEFT && in(doneRect(), mx, my)) {
 			click();
 			onClose();
 			return true;
 		}
-		if (button == 0 && in(hudRect(), mx, my)) {
+		if (button == InputConstants.MOUSE_BUTTON_LEFT && in(hudRect(), mx, my)) {
 			click();
 			SkyToolsConfig.save();
 			minecraft.setScreenAndShow(new HudEditorScreen(this));
@@ -549,7 +550,7 @@ public final class SettingsScreen extends Screen {
 		// sidebar
 		int y = y0 + HEADER + 6;
 		for (int i = 0; i < categories.size(); i++) {
-			if (button == 0 && in(new int[]{x0 + 5, y, SIDEBAR - 10, catH() - 2}, mx, my)) {
+			if (button == InputConstants.MOUSE_BUTTON_LEFT && in(new int[]{x0 + 5, y, SIDEBAR - 10, catH() - 2}, mx, my)) {
 				category = i;
 				lastCategory = i;
 				search.setValue("");
@@ -564,13 +565,13 @@ public final class SettingsScreen extends Screen {
 		Row r = rowAt(mx, my);
 		if (r != null && r.setting() != null && !(r.setting() instanceof Info)) {
 			Setting s = r.setting();
-			if (button == 1) {
+			if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
 				s.reset();
 				SkyToolsConfig.save();
 				click();
 				return true;
 			}
-			if (button == 0) {
+			if (button == InputConstants.MOUSE_BUTTON_LEFT) {
 				if (s instanceof Toggle t) {
 					t.flip();
 					SkyToolsConfig.save();
