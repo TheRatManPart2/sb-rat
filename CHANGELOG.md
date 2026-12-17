@@ -2,6 +2,13 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **✕ to clear a search box.** Every SB-Rat search box (settings menu, the bar above chests and inventories,
+  /sbr storage and /sbr recipes) shows a small ✕ on its far right while something is typed. Click it to empty
+  the box.
+
 ## 0.22.0
 
 ### Changed

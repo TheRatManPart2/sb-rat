@@ -101,7 +101,7 @@ public final class SettingsScreen extends Screen {
 
 		String query = search == null ? "" : search.getValue();
 		int[] sr = searchRect();
-		search = new EditBox(font, sr[0] + 14, sr[1] + 4, sr[2] - 18, 10, Component.literal("Search"));
+		search = new EditBox(font, sr[0] + 14, sr[1] + 4, sr[2] - 18 - com.sbrat.core.SearchClear.SPACE, 10, Component.literal("Search"));
 		search.setBordered(false);
 		search.setMaxLength(40);
 		search.setTextColor(Theme.TEXT);
@@ -119,6 +119,12 @@ public final class SettingsScreen extends Screen {
 	private int[] searchRect() {
 		int sw = Math.min(150, w / 3);
 		return new int[]{x0 + w - 26 - sw, y0 + 5, sw, 16};
+	}
+
+	/** The ✕ inside the search box that clears it. */
+	private int[] clearRect() {
+		int[] sr = searchRect();
+		return com.sbrat.core.SearchClear.rect(sr[0], sr[1], sr[2], sr[3]);
 	}
 
 	private int[] closeRect() {
@@ -304,6 +310,7 @@ public final class SettingsScreen extends Screen {
 		Theme.panel(g, sr[0], sr[1], sr[2], sr[3], Theme.ROW);
 		Theme.outline(g, sr[0], sr[1], sr[2], sr[3], focused ? Theme.withAlpha(Theme.ACCENT, 0xAA) : 0x1AFFFFFF);
 		g.text(font, "⌕", sr[0] + 4, sr[1] + 4, focused ? Theme.ACCENT : Theme.FAINT, false);
+		if (!search.getValue().isEmpty()) com.sbrat.core.SearchClear.draw(g, font, clearRect(), mx, my, 0);
 
 		int[] cr = closeRect();
 		boolean hc = in(cr, mx, my);
@@ -520,6 +527,13 @@ public final class SettingsScreen extends Screen {
 		double mx = event.x(), my = event.y();
 		int button = event.button();
 
+		if (com.sbrat.core.SearchClear.clicked(search, clearRect(), event)) {
+			click();
+			search.setValue("");
+			setFocused(search);
+			search.setFocused(true);
+			return true;
+		}
 		if (in(searchRect(), mx, my)) {
 			setFocused(search);
 			search.setFocused(true);
