@@ -187,7 +187,7 @@ public class HudEditorScreen extends Screen {
 		return super.mouseScrolled(mouseX, mouseY, dx, dy);
 	}
 
-	/** Where every enabled box is drawn, laid out like the HUD itself (no overlaps). */
+	/** Where every enabled box is drawn, laid out like the HUD itself (fixed spots). */
 	private java.util.Map<HudWidget, int[]> placed() {
 		List<HudWidget> on = new java.util.ArrayList<>();
 		List<List<Component>> lines = new java.util.ArrayList<>();

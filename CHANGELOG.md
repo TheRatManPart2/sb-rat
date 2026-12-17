@@ -2,6 +2,14 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.22.1
+
+### Changed
+- **HUD boxes stay where they are again.** Boxes no longer slide down or jump to another column to dodge each
+  other; each one is drawn at its own spot (yours from the HUD editor, or its default), like before 0.14.0.
+  If two boxes sit on top of each other, drag one away in the HUD editor.
+- **Pet box shows only your pet.** The extra tab-list line under it (pet luck, growth and the like) is gone.
+
 ## 0.22.0
 
 ### Changed
