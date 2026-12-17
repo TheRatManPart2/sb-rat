@@ -81,7 +81,6 @@ public final class Widgets {
 			if (pet.isEmpty()) return List.of();
 			List<Component> out = new ArrayList<>();
 			out.add(kv("Pet", pet, ChatFormatting.GREEN));
-			if (widget.size() > 2) out.add(Component.literal(widget.get(2).trim()).withStyle(ChatFormatting.GRAY));
 			return out;
 		}
 
