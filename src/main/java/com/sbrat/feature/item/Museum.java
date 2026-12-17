@@ -37,10 +37,11 @@ import java.util.Map;
  */
 public final class Museum {
 	private static final String DATA = "https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/museum.json";
-	/** The armor sets from NEU's museum list: set id -> pieces, piece -> set id, and renamed sets. */
-	public record Data(Map<String, List<String>> sets, Map<String, String> pieceToSet, Map<String, String> setExceptions) {}
+	/** NEU's museum list: set id -> pieces, piece -> set id, renamed sets, and the museum XP of each item or set. */
+	public record Data(Map<String, List<String>> sets, Map<String, String> pieceToSet, Map<String, String> setExceptions,
+					   Map<String, Integer> xp) {}
 
-	private static volatile Data data = new Data(Map.of(), Map.of(), Map.of());
+	private static volatile Data data = new Data(Map.of(), Map.of(), Map.of(), Map.of());
 	private static volatile boolean loading;
 
 	private Museum() {}
@@ -56,12 +57,45 @@ public final class Museum {
 			if (notDonated(SkyblockItems.skyblockId(stack))) {
 				lines.add(Component.literal("Not in your museum yet").withStyle(ChatFormatting.DARK_AQUA));
 			}
+			if (SkyToolsConfig.get().items.museumPrices && inMuseumScreen()) priceLines(stack, lines);
 		});
 	}
 
 	/** One of your own museum's pages ("Museum ➜ Weapons", "Your Museum"…), not someone else's. Public for the self-test. */
 	public static boolean isMuseum(String title) {
 		return title.contains("Museum") && !title.contains("'s Museum");
+	}
+
+	private static boolean inMuseumScreen() {
+		var screen = net.minecraft.client.Minecraft.getInstance().gui.screen();
+		return screen instanceof AbstractContainerScreen<?> && isMuseum(Text.strip(screen.getTitle()));
+	}
+
+	/** On a museum page: what the hovered item (or whole armor set) costs to buy, its museum XP and coins per XP. */
+	private static void priceLines(ItemStack stack, List<Component> lines) {
+		if (stack.isEmpty()) return;
+		load();
+		String id = idFor(stack, SkyblockItems.name(stack).trim());
+		if (id.isEmpty()) return;
+		double cost = price(id);
+		int xp = data.xp().getOrDefault(id, 0);
+		lines.addAll(estimateLines(cost, xp, data.sets().containsKey(id) ? data.sets().get(id).size() : 0));
+	}
+
+	/** The tooltip lines for a museum item's estimate; empty if it has no price. Public for the self-test. */
+	public static List<Component> estimateLines(double cost, int xp, int setPieces) {
+		if (Double.isNaN(cost) || cost <= 0) return List.of();
+		List<Component> out = new ArrayList<>();
+		out.add(Component.empty());
+		out.add(Component.literal("Museum estimate: ").withStyle(ChatFormatting.GRAY)
+				.append(Component.literal(Numbers.coins(cost)).withStyle(ChatFormatting.GOLD))
+				.append(Component.literal(setPieces > 0 ? " (" + setPieces + " pieces)" : "").withStyle(ChatFormatting.DARK_GRAY)));
+		if (xp > 0) {
+			out.add(Component.literal("Museum XP: ").withStyle(ChatFormatting.GRAY)
+					.append(Component.literal(String.valueOf(xp)).withStyle(ChatFormatting.AQUA))
+					.append(Component.literal(" (" + Numbers.coins(cost / xp) + " per XP)").withStyle(ChatFormatting.DARK_GRAY)));
+		}
+		return out;
 	}
 
 	private static void load() {
@@ -92,7 +126,13 @@ public final class Museum {
 		if (o.has("set_exceptions")) {
 			for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("set_exceptions").entrySet()) ex.put(e.getKey(), e.getValue().getAsString());
 		}
-		return new Data(Map.copyOf(s), Map.copyOf(p), Map.copyOf(ex));
+		Map<String, Integer> xp = new HashMap<>();
+		if (o.has("itemToXp")) {
+			for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("itemToXp").entrySet()) {
+				if (e.getValue().isJsonPrimitive() && e.getValue().getAsJsonPrimitive().isNumber()) xp.put(e.getKey(), e.getValue().getAsInt());
+			}
+		}
+		return new Data(Map.copyOf(s), Map.copyOf(p), Map.copyOf(ex), Map.copyOf(xp));
 	}
 
 	/** The set id for an armor set's name on the museum page ("Superior Dragon Armor" -> SUPERIOR_DRAGON_ARMOR), or "". Public for the self-test. */
@@ -196,8 +236,10 @@ public final class Museum {
 				.append(Component.literal("  (" + missing.size() + " seen missing)").withStyle(ChatFormatting.DARK_GRAY)));
 		for (int i = 0; i < Math.min(12, priced.size()); i++) {
 			Priced p = priced.get(i);
+			int xp = data.xp().getOrDefault(p.id(), 0);
 			Notify.chat(Component.literal("  " + nameOf(p.id())).withStyle(ChatFormatting.WHITE)
-					.append(Component.literal("  " + Numbers.coins(p.price())).withStyle(ChatFormatting.GOLD)));
+					.append(Component.literal("  " + Numbers.coins(p.price())).withStyle(ChatFormatting.GOLD))
+					.append(Component.literal(xp > 0 ? "  " + xp + " XP" : "").withStyle(ChatFormatting.AQUA)));
 		}
 		if (priced.isEmpty()) Notify.chat(Component.literal("  None of them are for sale right now.").withStyle(ChatFormatting.GRAY));
 	}

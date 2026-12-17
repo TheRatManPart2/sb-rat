@@ -9,6 +9,13 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   other; each one is drawn at its own spot (yours from the HUD editor, or its default), like before 0.14.0.
   If two boxes sit on top of each other, drag one away in the HUD editor.
 - **Pet box shows only your pet.** The extra tab-list line under it (pet luck, growth and the like) is gone.
+## Unreleased
+
+### Added
+- **Museum price estimates:** on your museum's pages, hover any item (donated or not yet) to see what it costs to
+  buy (bazaar or lowest BIN; a whole armor set is added up piece by piece), its museum XP and the coins per XP, so
+  you can pick cheap donations. Tools › Museum donations now lists each item's XP too. Setting: Items › Museum
+  price estimates.
 
 ## 0.22.0
 
