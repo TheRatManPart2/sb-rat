@@ -49,7 +49,7 @@ public final class RecipeBrowserScreen extends Screen {
 
 	@Override
 	protected void init() {
-		search = new EditBox(font, 10, 8, leftWidth(), 14, Component.literal("Search"));
+		search = new com.sbrat.core.SearchClear.Box(font, 10, 8, leftWidth(), 14, Component.literal("Search"));
 		search.setHint(Component.literal("Search items…"));
 		search.setValue(initialQuery);
 		addRenderableWidget(search);

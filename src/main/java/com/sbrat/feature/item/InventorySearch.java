@@ -128,8 +128,8 @@ public final class InventorySearch {
 	}
 
 	private static final class SearchBar extends EditBox {
-		/** Room for the ⌕ icon on the left and padding on the right. */
-		private static final int LEFT = 14, RIGHT = 4;
+		/** Room for the ⌕ icon on the left and the ✕ (clear) on the right. */
+		private static final int LEFT = 14, RIGHT = 4 + com.sbrat.core.SearchClear.SPACE;
 		private final Font font;
 		private final java.util.function.Supplier<int[]> box;
 
@@ -160,6 +160,20 @@ public final class InventorySearch {
 			return HINTS[HINTS.length - 1];
 		}
 
+		private int[] clearRect() {
+			return com.sbrat.core.SearchClear.rect(getX() - LEFT, getY() - 4, getWidth() + LEFT + RIGHT, 16);
+		}
+
+		@Override
+		public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+			if (com.sbrat.core.SearchClear.clicked(this, clearRect(), event)) {
+				setValue("");
+				setFocused(true);
+				return true;
+			}
+			return super.mouseClicked(event, doubleClick);
+		}
+
 		@Override
 		public void extractWidgetRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 			follow();
@@ -167,6 +181,7 @@ public final class InventorySearch {
 			Theme.panel(g, bx, by, bw, bh, isFocused() ? 0xF01E1E2C : 0xE0141420);
 			Theme.outline(g, bx, by, bw, bh, isFocused() ? Theme.withAlpha(Theme.ACCENT, 0xCC) : 0x30FFFFFF);
 			g.text(font, "⌕", bx + (LEFT - font.width("⌕")) / 2, getY(), isFocused() ? Theme.ACCENT : Theme.FAINT, false);
+			if (!getValue().isEmpty()) com.sbrat.core.SearchClear.draw(g, font, clearRect(), mx, my, 0);
 			Double answer = calculate(getValue());
 			if (answer != null) {
 				String a = "= " + Numbers.coins(answer);

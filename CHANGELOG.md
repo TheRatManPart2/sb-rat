@@ -16,6 +16,12 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   buy (bazaar or lowest BIN; a whole armor set is added up piece by piece), its museum XP and the coins per XP, so
   you can pick cheap donations. Tools › Museum donations now lists each item's XP too. Setting: Items › Museum
   price estimates.
+## Unreleased
+
+### Added
+- **✕ to clear a search box.** Every SB-Rat search box (settings menu, the bar above chests and inventories,
+  /sbr storage and /sbr recipes) shows a small ✕ on its far right while something is typed. Click it to empty
+  the box.
 
 ## 0.22.0
 
