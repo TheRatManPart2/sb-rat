@@ -283,7 +283,9 @@ public final class SettingsRegistry {
 						t("Treasure chest highlight", "Chests you dig up glow green with a line from your crosshair and how many seconds they have left (a dug chest is gone after a minute). Only yours, not other players'.",
 								c -> c.mining.treasureChests, (c, v) -> c.mining.treasureChests = v),
 						t("Treasure chest timer HUD", "A box with each of your dug chests' countdown and how far away it is.",
-								c -> c.mining.treasureChestHud, (c, v) -> c.mining.treasureChestHud = v))));
+								c -> c.mining.treasureChestHud, (c, v) -> c.mining.treasureChestHud = v),
+						t("Pickobulus preview", "While your Pickobulus is ready and you're holding a pickaxe or drill with it, the blocks it would mine (3 blocks around where you're looking) are shown in orange. Hidden while it's on cooldown.",
+								c -> c.mining.pickobulusPreview, (c, v) -> c.mining.pickobulusPreview = v))));
 
 		Toggle souls = t("Fairy soul finder", "Waypoints to every fairy soul you haven't found on the island you're on. Found ones tick off automatically.",
 				c -> c.fairySouls.enabled, (c, v) -> c.fairySouls.enabled = v);

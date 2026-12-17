@@ -78,6 +78,7 @@ public class SkyTools implements ClientModInitializer {
 		ChestValue.init();
 		SlotText.init();
 		AbilityCooldowns.init();
+		com.sbrat.feature.mining.PickobulusPreview.init();
 		InventorySearch.init();
 		ItemHotkeys.init();
 		com.sbrat.feature.tooltip.TooltipScroll.init();

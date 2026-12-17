@@ -266,6 +266,8 @@ public final class SkyToolsConfig {
 		public boolean treasureChests = true;
 		/** HUD: how long your dug treasure chests have left. */
 		public boolean treasureChestHud = true;
+		/** While Pickobulus is ready and you hold a tool with it: the blocks it would mine where you're looking. */
+		public boolean pickobulusPreview = true;
 	}
 
 	public static final class Winter {
