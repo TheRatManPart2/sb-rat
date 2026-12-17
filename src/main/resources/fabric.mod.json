@@ -23,6 +23,9 @@
 	"icon": "assets/sbrat/icon.png",
 	"environment": "client",
 	"entrypoints": {
+		"preLaunch": [
+			"com.sbrat.feature.safety.RatGuard"
+		],
 		"client": [
 			"com.sbrat.SkyTools"
 		],

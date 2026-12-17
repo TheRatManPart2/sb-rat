@@ -502,6 +502,8 @@ public final class SettingsRegistry {
 						t("Bazaar order & auction highlights", "Your orders: filled green, outbid or undercut red. Your auctions: sold green, expired red.", c -> c.misc.marketHighlights, (c, v) -> c.misc.marketHighlights = v)),
 				sec("Safety", "",
 						t("Scam warnings", "Warns when a known scammer or ratter (on the SkyblockZ scammer list) chats, invites you, joins your party or sends a trade or friend request. Nobody else is flagged.", c -> c.misc.scamWarnings, (c, v) -> c.misc.scamWarnings = v),
+						t("Block rat mods", "Every start, SB-Rat checks your mods for rats (mods that steal your Minecraft, Discord or browser logins). If one is found, Minecraft won't start until you delete it. Off: you're only warned. Takes effect next start.",
+								c -> c.misc.blockRatMods, (c, v) -> c.misc.blockRatMods = v),
 						t("Fire sale notifications", "Chat message when a fire sale starts.", c -> c.misc.fireSaleNotify, (c, v) -> c.misc.fireSaleNotify = v)),
 				sec("Commands & updates", "",
 						t("Event reminders", "A chat message and a sound a few minutes before a SkyBlock event starts (see Tools › Calendar).", c -> c.misc.eventReminders, (c, v) -> c.misc.eventReminders = v),

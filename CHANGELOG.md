@@ -45,6 +45,22 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Inter looks crisper:** it's now the Medium weight, which reads better at Minecraft's small text size.
 - **Messages sound more human.** SB-Rat's chat messages, update notes and setting descriptions were rewritten
   in plainer words (no more "master switch" or "insta-sell"), and `/sbr help` explains each command.
+## 0.21.0
+
+### Added
+- **Rat protection:** each time Minecraft starts, before other mods' start-up code runs, SB-Rat checks your mods
+  for what account-stealing "rat" mods do (reading Discord or browser token storage or saved passwords, or sending
+  your session token or other launchers' accounts to a Discord webhook or Telegram bot). If one matches, Minecraft
+  won't start and SB-Rat says which file to delete. In game it then tells you how to secure your Microsoft and
+  Discord accounts, and reminds you each start until you click "I've secured my account". Setting: Misc › Safety ›
+  Block rat mods (off = warn only). Everything happens on your computer; nothing is uploaded or deleted.
+
+### Security
+- Releases are built in a job with read-only access; only a separate, build-free job can sign and publish them,
+  and a release is refused unless its tag is on `main`.
+- The website now has a strict Content Security Policy.
+- Player names and profile ids are checked again right where request URLs are made, and the SkyCrypt link encodes
+  the names it uses.
 
 ## 0.20.11
 

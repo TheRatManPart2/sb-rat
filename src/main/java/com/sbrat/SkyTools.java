@@ -164,6 +164,7 @@ public class SkyTools implements ClientModInitializer {
 
 	private static void onTick(Minecraft mc) {
 		Commands.tick(mc);
+		tickSafely("rat warnings", () -> com.sbrat.feature.safety.RatWarnings.tick(mc));
 		SkyblockState.tick(mc);
 		com.sbrat.feature.chat.ChatChannels.tick(mc);
 

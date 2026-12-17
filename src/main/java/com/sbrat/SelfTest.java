@@ -2040,6 +2040,15 @@ public final class SelfTest {
 		});
 		check("scamguard reads chat senders", () -> com.sbrat.feature.safety.ScamCheck.playerIn("Party > [MVP+] SelfTestRatter: hi").equals("SelfTestRatter")
 				&& com.sbrat.feature.safety.ScamCheck.playerIn("[MVP+] SelfTestRatter has invited you to join their party!").equals("SelfTestRatter"));
+		// Rat scanner. The test strings are joined at runtime (String.join, not "+", which the compiler would
+		// glue back together), so SB-Rat's jar never contains them and other rat checkers don't flag SB-Rat.
+		String hook = String.join("", "https://discord", ".com/api/web", "hooks/1/x");
+		String token = String.join("", "net/minecraft/client/User get", "AccessToken");
+		check("ratscan flags webhook + session token", () -> com.sbrat.feature.safety.RatScan.scanText(hook + " " + token).suspicious());
+		check("ratscan ignores a webhook alone", () -> !com.sbrat.feature.safety.RatScan.scanText(hook).suspicious());
+		check("ratscan ignores the session token alone", () -> !com.sbrat.feature.safety.RatScan.scanText(token).suspicious());
+		check("ratscan flags Discord token storage", () -> com.sbrat.feature.safety.RatScan.scanText(String.join("", "discord\\Local Stor", "age\\leveldb")).suspicious());
+		check("ratscan ignores a broken jar", () -> !com.sbrat.feature.safety.RatScan.scan(new byte[]{1, 2, 3}).suspicious());
 		check("wiki lookup uses the new wiki", () -> com.sbrat.feature.item.ItemHotkeys.wikiSearchUrl("Wizard's Breadcrumbs")
 				.equals("https://hypixelskyblock.minecraft.wiki/w/Special:Search?search=Wizard%27s+Breadcrumbs"));
 
