@@ -6,6 +6,7 @@ import com.sbrat.core.HudManager;
 import com.sbrat.core.HudWidget;
 import com.sbrat.core.Notify;
 import com.sbrat.core.Waypoints;
+import com.sbrat.feature.party.Party;
 import com.sbrat.util.Numbers;
 import com.sbrat.util.SkyblockState;
 import com.sbrat.util.Text;
@@ -22,14 +23,19 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
  * Slayer helpers: your quest and progress, boss spawn and miniboss alerts, an outline on your own boss,
- * kill times, bosses and XP per hour, and boss mechanics (Voidgloom beacons, Inferno attunement,
+ * party members' boss spawn alerts, kill times, bosses and XP per hour, and boss mechanics (Voidgloom beacons, Inferno attunement,
  * Bloodfiend twinclaws / stake).
  */
 public final class Slayers extends HudWidget {
@@ -61,6 +67,11 @@ public final class Slayers extends HudWidget {
 	private static int mechanicColor = 0xFFFFFF;
 	private static final List<BlockPos> beacons = new ArrayList<>();
 	private static long lastTwinclaws;
+
+	// party bosses: "Spawned by" tags already alerted on, and the last alert per player
+	private static final Set<Integer> seenPartyTags = new HashSet<>();
+	private static final Map<String, Long> lastPartyAlert = new HashMap<>();
+	private static long lastPartyRefresh;
 
 	// session
 	private static int kills;
@@ -141,6 +152,7 @@ public final class Slayers extends HudWidget {
 	public static void tick(Minecraft mc) {
 		if (mc.player == null || mc.level == null || !SkyblockState.inSkyblock()) return;
 		readSidebar(SkyblockState.sidebar());
+		if (SkyToolsConfig.get().slayer.partySpawnAlert && mc.player.tickCount % 10 == 0) tickPartyBosses(mc);
 		if (!bossAlive) {
 			mechanic = "";
 			beacons.clear();
@@ -184,6 +196,9 @@ public final class Slayers extends HudWidget {
 			if (SkyToolsConfig.get().slayer.spawnAlert) {
 				Notify.title(Component.literal("BOSS SPAWNED").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
 						Component.literal(boss).withStyle(ChatFormatting.RED), 30);
+				Notify.chat(Component.literal("Your ").withStyle(ChatFormatting.GRAY)
+						.append(Component.literal(boss + (tier > 0 ? " " + roman(tier) : "")).withStyle(ChatFormatting.RED, ChatFormatting.BOLD))
+						.append(Component.literal(" spawned!").withStyle(ChatFormatting.GRAY)));
 				Notify.ping();
 			}
 		} else if (!slay && bossAlive && !foundBoss.isEmpty() && !foundProgress.equals("slain")) {
@@ -192,6 +207,65 @@ public final class Slayers extends HudWidget {
 	}
 
 	public static boolean bossAlive() { return bossAlive; }
+
+	/** Alerts once when a boss "Spawned by" a party member shows up near you. */
+	private static void tickPartyBosses(Minecraft mc) {
+		long now = System.currentTimeMillis();
+		// keep the party list fresh: once at the start, and a few seconds after chat says the party changed
+		if (((lastPartyRefresh == 0 && Party.updatedAt() == 0) || Party.changedAt() > Party.updatedAt()) && now - Party.changedAt() > 2000
+				&& now - lastPartyRefresh > 60_000) {
+			lastPartyRefresh = now;
+			Party.requestList();
+		}
+		if (!Party.inParty() || Party.members().size() < 2) {
+			seenPartyTags.clear();
+			return;
+		}
+		List<String> names = new ArrayList<>();
+		for (Party.Member m : Party.members()) names.add(m.name());
+		String me = mc.player.getName().getString();
+		Set<Integer> present = new HashSet<>();
+		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(48), ArmorStand::hasCustomName)) {
+			String who = partySpawner(Text.strip(tag.getCustomName()), me, names);
+			if (who == null) continue;
+			present.add(tag.getId());
+			if (!seenPartyTags.add(tag.getId())) continue;
+			Long last = lastPartyAlert.get(who.toLowerCase(Locale.ROOT));
+			if (last != null && now - last < 15_000) continue; // Hypixel sometimes re-sends the tag
+			lastPartyAlert.put(who.toLowerCase(Locale.ROOT), now);
+			String bossName = bossNameNear(mc, tag);
+			Notify.title(Component.literal("PARTY BOSS").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
+					Component.literal(who + "'s " + (bossName.isEmpty() ? "boss" : bossName) + " spawned").withStyle(ChatFormatting.YELLOW), 30);
+			Notify.chat(Component.literal(who).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
+					.append(Component.literal("'s ").withStyle(ChatFormatting.GRAY))
+					.append(Component.literal(bossName.isEmpty() ? "slayer boss" : bossName).withStyle(ChatFormatting.RED))
+					.append(Component.literal(" spawned!").withStyle(ChatFormatting.GRAY)));
+			Notify.ping();
+		}
+		seenPartyTags.retainAll(present);
+	}
+
+	/**
+	 * The party member named on a "Spawned by: name" tag, as written in the party list, or null when the tag is
+	 * someone else's (or yours). Public for the self-test.
+	 */
+	public static String partySpawner(String tag, String me, Collection<String> party) {
+		if (!tag.startsWith("Spawned by: ")) return null;
+		String who = tag.substring(12).trim();
+		if (who.isEmpty() || who.equalsIgnoreCase(me)) return null;
+		for (String p : party) if (p.equalsIgnoreCase(who)) return p;
+		return null;
+	}
+
+	/** "Revenant Horror" from the boss's own name tag just above a "Spawned by" tag, or "". */
+	private static String bossNameNear(Minecraft mc, ArmorStand spawnedBy) {
+		AABB around = spawnedBy.getBoundingBox().inflate(1.5, 2, 1.5);
+		for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, around, ArmorStand::hasCustomName)) {
+			Matcher q = QUEST.matcher(Text.strip(s.getCustomName()));
+			if (q.find()) return q.group(1);
+		}
+		return "";
+	}
 
 	public static String boss() { return boss; }
 

@@ -1210,6 +1210,14 @@ public final class SelfTest {
 			boolean burrow = com.sbrat.feature.events.Burrows.isBurrow(5, 6) && !com.sbrat.feature.events.Burrows.isBurrow(9, 2);
 			return score && slayer && event && cookie && burrow;
 		});
+		check("party slayer spawn alert", () -> {
+			var party = java.util.List.of("Me", "Bob_123", "alice");
+			return "Bob_123".equals(com.sbrat.feature.slayer.Slayers.partySpawner("Spawned by: bob_123", "Me", party))
+					&& "alice".equals(com.sbrat.feature.slayer.Slayers.partySpawner("Spawned by: Alice ", "Me", party))
+					&& com.sbrat.feature.slayer.Slayers.partySpawner("Spawned by: Me", "Me", party) == null
+					&& com.sbrat.feature.slayer.Slayers.partySpawner("Spawned by: Stranger", "Me", party) == null
+					&& com.sbrat.feature.slayer.Slayers.partySpawner("☠ Revenant Horror 1.5M❤", "Me", party) == null;
+		});
 		check("bazaar sell hint", () -> {
 			var bz = new com.sbrat.data.Prices.Bazaar(110, 100, 0, 0, 0, 0);
 			String h = com.sbrat.feature.item.BazaarSellHint.hint(100, bz);
