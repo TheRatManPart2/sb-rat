@@ -2,11 +2,6 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## Unreleased
-
-### Fixed
-- **The ✕ on the search bar above chests now clears it.** Clicking it did nothing before.
-
 ## 0.26.0
 
 ### Added
@@ -56,6 +51,7 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   "SLAYER MINI-BOSS … has spawned!" message doesn't come through. Setting: Skills › Slayer › Miniboss alert.
 
 ### Fixed
+- **The ✕ on the search bar above chests now clears it.** Clicking it did nothing before.
 - **No more "BOSS SPAWNED" when you die.** The sidebar still says "Slay the boss!" after you die and respawn,
   which set off the spawn alert again. It now only alerts once per quest.
 
