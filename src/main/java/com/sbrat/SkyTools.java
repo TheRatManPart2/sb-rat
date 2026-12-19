@@ -103,6 +103,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.calendar.CalendarMenuExtras.init();
 		com.sbrat.feature.dungeon.SalvageAll.init();
 		com.sbrat.feature.calendar.EventsHud.init();
+		com.sbrat.feature.misc.Reminders.init();
 
 		com.sbrat.feature.dungeon.DungeonMap.init();
 		com.sbrat.feature.dungeon.DungeonDoors.init();
@@ -253,6 +254,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("f7 roles", () -> com.sbrat.feature.dungeon.F7Roles.tick(mc));
 		tickSafely("secret waypoints", () -> com.sbrat.feature.dungeon.SecretWaypoints.tick(mc));
 		tickSafely("scam guard", () -> ScamGuard.tick(mc));
+		tickSafely("reminders", () -> com.sbrat.feature.misc.Reminders.tick(mc));
 		tickSafely("cookie", () -> com.sbrat.feature.misc.CookieWarning.tick(mc));
 		tickSafely("rift", () -> com.sbrat.feature.rift.Rift.tick(mc));
 		com.sbrat.feature.mining.Commissions.tick(mc);

@@ -100,6 +100,15 @@ public final class Commands {
 				.then(literal("price")
 						.then(argument("item", StringArgumentType.greedyString()).suggests(ITEM_NAMES)
 								.executes(c -> ok(() -> PriceCommands.price(StringArgumentType.getString(c, "item"))))))
+				.then(literal("remind")
+						.executes(c -> ok(com.sbrat.feature.misc.Reminders::showList))
+						.then(literal("list").executes(c -> ok(com.sbrat.feature.misc.Reminders::showList)))
+						.then(literal("clear").executes(c -> ok(com.sbrat.feature.misc.Reminders::clear)))
+						.then(literal("cancel")
+								.then(argument("number", IntegerArgumentType.integer(1))
+										.executes(c -> ok(() -> com.sbrat.feature.misc.Reminders.cancel(IntegerArgumentType.getInteger(c, "number"))))))
+						.then(argument("reminder", StringArgumentType.greedyString())
+								.executes(c -> ok(() -> com.sbrat.feature.misc.Reminders.add(StringArgumentType.getString(c, "reminder"))))))
 				.then(literal("sendcoords")
 						.executes(c -> ok(() -> sendCoords(false)))
 						.then(literal("party").executes(c -> ok(() -> sendCoords(true)))))
@@ -163,6 +172,7 @@ public final class Commands {
 				"/sbr party - open the Party Panel (or press P)",
 				"/sbr price <item> - what something's worth right now",
 				"/sbr sendcoords [party] - post where you're standing",
+				"/sbr remind <time> <message> - remind me later (10m, 1h30m, at 18:30, every 20m); /sbr remind list",
 				"/sbr scamcheck <player> - is this player a known scammer or ratter?",
 				"/pv [player] - look at someone's profile",
 				"/bz <item> · /ahs <item> - search the Bazaar or AH (Tab fills in names)",

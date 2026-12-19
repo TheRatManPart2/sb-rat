@@ -554,6 +554,27 @@ public final class SkyToolsConfig {
 		public boolean centuryCakes = true;
 		/** Stat ("defense") -> when that cake's buff ends (epoch ms). */
 		public Map<String, Long> cakeBuffs = new HashMap<>();
+		/** Your own reminders (/sbr remind): a chat message when one is due. */
+		public boolean reminders = true;
+		/** Also a title and a bell sound when a reminder goes off. */
+		public boolean reminderAlert = true;
+		/** Reminders you've set, soonest first. */
+		public List<Reminder> reminderList = new ArrayList<>();
+	}
+
+	/** One /sbr remind reminder. */
+	public static final class Reminder {
+		public String text;
+		/** When it goes off next (epoch ms). */
+		public long atMs;
+		/** 0 = once, otherwise how often it repeats. */
+		public long repeatMs;
+
+		public Reminder(String text, long atMs, long repeatMs) {
+			this.text = text;
+			this.atMs = atMs;
+			this.repeatMs = repeatMs;
+		}
 	}
 
 	public static final class ProfileViewer {
@@ -718,6 +739,8 @@ public final class SkyToolsConfig {
 		if (rift == null) rift = d.rift;
 		if (crimson == null) crimson = d.crimson;
 		if (rift.foundEnigma == null) rift.foundEnigma = new ArrayList<>();
+		if (misc.reminderList == null) misc.reminderList = new ArrayList<>();
+		misc.reminderList.removeIf(r -> r == null || r.text == null);
 		if (items.museumMissing == null) items.museumMissing = new ArrayList<>();
 		if (items.looks == null) items.looks = new java.util.HashMap<>();
 		if (items.lockedItems == null) items.lockedItems = new ArrayList<>();

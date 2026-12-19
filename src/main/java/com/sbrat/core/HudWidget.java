@@ -43,6 +43,7 @@ public abstract class HudWidget {
 			case "skill_tracker" -> c.hud.skillTracker = on;
 			case "fishing" -> c.hud.fishingTimer = on;
 			case "calendar" -> c.hud.events = on;
+			case "reminders" -> c.hud.reminders = on;
 			case "dungeon_map" -> c.dungeons.dungeonMap = on;
 			case "crystal_hollows_map" -> c.mining.crystalHollowsMap = on;
 			case "treasure_chests" -> c.mining.treasureChestHud = on;
