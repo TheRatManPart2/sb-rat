@@ -23,6 +23,28 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **`/bz` and `/ahs` autofill looked random:** Minecraft sorts the Tab list A–Z, so names that only contained
   what you typed mid-word crowded out the real matches. Now only names starting with it, or with a word
   starting with it, are offered (mid-word matches only when there's nothing else).
+### Added
+- **O opens the crafting menu.** Press **O** anywhere to open it, and press it over an item in any inventory to jump
+  straight to that item's recipe (O again or Esc closes it). Rebind it in Options › Controls › SB-Rat. Tools ›
+  Recipes is now Tools › Crafting.
+
+### Changed
+- **A much better crafting menu:**
+  - The recipe is shown as a real 3×3 crafting grid with an arrow to the result and how many one craft makes.
+    Click any slot to open that ingredient's recipe.
+  - **Plan how many to make:** − / + buttons (Shift: 10 at a time), scroll over the number, ↑ ↓, or the ×1 ×16
+    ×64 ×160 buttons. Every amount and price updates, and it tells you when a craft makes extra.
+  - **Cheapest from scratch** tab: breaks every ingredient down into what you'd actually buy, crafting a part
+    yourself whenever that's cheaper than buying it (up to four levels deep), with the total cost. Tab switches views.
+  - Items with more than one recipe let you flip between them (◀ 1/2 ▶, or ← →).
+  - A clickable trail at the top (Crafting › Hyperion › Necron's Blade…) to jump back any number of steps.
+  - A ⚒ next to an ingredient means it has its own recipe. A Wiki button opens the item's wiki page.
+  - Recently viewed items when you open it, Enter picks the first search result, and hovering a result highlights it.
+
+### Fixed
+- **Enchanted items had "No crafting recipe"** in the recipe browser and no Shift craft cost: their recipes are
+  stored in a different place in the recipe data, which SB-Rat now reads too. The Shift craft cost is now per item
+  for recipes that make more than one.
 
 ## 0.23.0
 

@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
-/** Hotkeys on the hovered item: open its wiki page (F4) or print its prices. */
+/** Hotkeys on the hovered item: open its wiki page (F4), print its prices, or open its recipe (O). */
 public final class ItemHotkeys {
 	private ItemHotkeys() {}
 
@@ -24,10 +24,24 @@ public final class ItemHotkeys {
 			ScreenKeyboardEvents.afterKeyPress(screen).register((s, event) -> {
 				ItemStack hovered = PriceTooltip.hovered();
 				if (hovered.isEmpty()) return;
+				if (Keybinds.craftingMenu.matches(event) && !(s.getFocused() instanceof net.minecraft.client.gui.components.EditBox)) {
+					openCrafting(s, hovered);
+					return;
+				}
 				if (Keybinds.wikiLookup.matches(event)) openWiki(s, hovered);
 				else if (Keybinds.priceLookup.matches(event)) PriceCommands.printPrices(hovered);
 			});
 		});
+	}
+
+	/**
+	 * O over an item in an inventory: close the inventory properly (so the server knows) and open the crafting
+	 * menu on that item's recipe.
+	 */
+	private static void openCrafting(Screen screen, ItemStack hovered) {
+		String id = SkyblockItems.skyblockId(hovered);
+		screen.onClose();
+		com.sbrat.Commands.openLater(p -> new RecipeBrowserScreen(p, "", id));
 	}
 
 	private static void openWiki(Screen screen, ItemStack stack) {

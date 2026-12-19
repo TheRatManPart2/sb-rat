@@ -1205,7 +1205,12 @@ public final class SelfTest {
 			var d = new com.mojang.brigadier.CommandDispatcher<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>();
 			Commands.register(d);
 			boolean cmds = d.getRoot().getChild("sbrat").getChild("storage") == null && d.getRoot().getChild("sbrat").getChild("recipe") == null; // in Tools now
-			return parsed && line.startsWith("Craft cost: ") && line.contains("crafting saves") && cmds
+			var multi = com.sbrat.data.Recipes.parseAll("{\"recipes\":[{\"type\":\"crafting\",\"B2\":\"DIAMOND_BLOCK:32\",\"count\":9}]}", "ENCHANTED_DIAMOND");
+			boolean crafting = multi.size() == 1 && multi.get(0).makes() == 9
+					&& com.sbrat.feature.item.RecipeBrowserScreen.craftsFor(10, 9) == 2 && com.sbrat.feature.item.RecipeBrowserScreen.craftsFor(9, 9) == 1
+					&& com.sbrat.core.Keybinds.craftingMenu != null
+					&& com.sbrat.core.Keybinds.craftingMenu.getDefaultKey().getValue() == com.mojang.blaze3d.platform.InputConstants.KEY_O;
+			return parsed && crafting && line.startsWith("Craft cost: ") && line.contains("crafting saves") && cmds
 					&& com.sbrat.feature.item.StorageOverlayScreen.matches(net.minecraft.world.item.ItemStack.EMPTY, "");
 		});
 		check("dungeon score, slayer rng, mining event, cookie, burrows", () -> {
