@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- The page loads nothing but its own picture and inline styles: no scripts, frames or outside content. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SB-Rat: a Hypixel SkyBlock mod for Fabric 26.2 and 26.3</title>
 <meta name="description" content="SB-Rat: a free Fabric quality-of-life mod for Hypixel SkyBlock. Prices and item values, a movable HUD, party panel, dungeon and Crystal Hollows maps, mining and Jerry's Workshop helpers, fairy souls, and safe auto-updates.">
@@ -242,6 +245,7 @@
       <div class="note safe"><strong>What SB-Rat never does</strong><br>It never reads or sends your Microsoft/Minecraft session, access token, Discord or any private data. It only downloads public price and game data. The full list of websites it talks to is in the <a href="https://github.com/TheRatManPart2/sb-rat#network-use">README</a>.</div>
       <div class="note safe"><strong>Only one real download</strong><br>The official jar comes only from <a href="https://github.com/TheRatManPart2/sb-rat/releases">this repository's Releases page</a>, built by GitHub itself from the public code. A copy from anywhere else may not be the real thing.</div>
       <div class="note safe"><strong>Check a jar yourself</strong><br>Compare its SHA-256 with <code>SHA256SUMS.txt</code> on the release, or run <code>gh attestation verify &lt;jar&gt; --repo TheRatManPart2/sb-rat</code> to confirm GitHub built it.</div>
+      <div class="note safe"><strong>Rat protection</strong><br>Every time Minecraft starts, SB-Rat checks your other mods for what account-stealing "rat" mods do. If one matches, Minecraft doesn't start and SB-Rat tells you which file to delete and how to secure your account. All on your computer: nothing is uploaded.</div>
       <div class="note safe"><strong>Careful auto-updates</strong><br>An update is only installed if it's at least 12 hours old, comes from this repo over HTTPS, matches its checksum, has GitHub's build record and really is SB-Rat. Fabric API and library updates come from Modrinth and are checked against Modrinth's SHA-512. You can turn either off in settings.</div>
     </div>
     <p class="sub">Found a security problem? Please report it privately, as explained in our <a href="https://github.com/TheRatManPart2/sb-rat/blob/main/SECURITY.md">security policy</a>.</p>

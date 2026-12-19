@@ -161,6 +161,7 @@ public final class SettingsRegistry {
 						t("Craft cost (Shift)", "What a craftable item's ingredients cost and whether crafting beats buying. Tools › Recipes has every recipe.", c -> c.items.craftCost, (c, v) -> c.items.craftCost = v),
 						t("Anvil helper", "With one item in the anvil, the items in your inventory it combines with light up. Two books that won't combine mark the result red.", c -> c.items.anvilHelper, (c, v) -> c.items.anvilHelper = v),
 						t("Museum helper", "Look through your museum's pages once: items you haven't donated get a 'Not in your museum yet' line, and Tools › Museum donations lists the cheapest.", c -> c.items.museumTooltip, (c, v) -> c.items.museumTooltip = v),
+						t("Museum price estimates", "On your museum's pages, hover an item (donated or not) to see what it costs to buy, its museum XP and coins per XP. Needs Museum helper on.", c -> c.items.museumPrices, (c, v) -> c.items.museumPrices = v),
 						t("Bazaar sell hint", "On a bazaar product page: how many you carry and how much more a sell offer gets than selling now (after tax).", c -> c.items.bazaarSellHint, (c, v) -> c.items.bazaarSellHint = v),
 						t("Storage preview", "In /storage, hover a backpack or ender chest page to see what's in it. Every page you open is remembered for each profile, even after a restart (saved only on your computer).", c -> c.items.storagePreview, (c, v) -> c.items.storagePreview = v),
 						t("Sign calculator", "Type maths on a sign (custom bazaar amount, auction price, bank…) and see the answer above it.", c -> c.items.signCalculator, (c, v) -> c.items.signCalculator = v))));
@@ -283,7 +284,9 @@ public final class SettingsRegistry {
 						t("Treasure chest highlight", "Chests you dig up glow green with a line from your crosshair and how many seconds they have left (a dug chest is gone after a minute). Only yours, not other players'.",
 								c -> c.mining.treasureChests, (c, v) -> c.mining.treasureChests = v),
 						t("Treasure chest timer HUD", "A box with each of your dug chests' countdown and how far away it is.",
-								c -> c.mining.treasureChestHud, (c, v) -> c.mining.treasureChestHud = v))));
+								c -> c.mining.treasureChestHud, (c, v) -> c.mining.treasureChestHud = v),
+						t("Pickobulus preview", "While your Pickobulus is ready and you're holding a pickaxe or drill with it, the blocks it would mine (3 blocks around where you're looking) are shown in orange. Hidden while it's on cooldown.",
+								c -> c.mining.pickobulusPreview, (c, v) -> c.mining.pickobulusPreview = v))));
 
 		Toggle souls = t("Fairy soul finder", "Waypoints to every fairy soul you haven't found on the island you're on. Found ones tick off automatically.",
 				c -> c.fairySouls.enabled, (c, v) -> c.fairySouls.enabled = v);
@@ -502,6 +505,8 @@ public final class SettingsRegistry {
 						t("Bazaar order & auction highlights", "Your orders: filled green, outbid or undercut red. Your auctions: sold green, expired red.", c -> c.misc.marketHighlights, (c, v) -> c.misc.marketHighlights = v)),
 				sec("Safety", "",
 						t("Scam warnings", "Warns when a known scammer or ratter (on the SkyblockZ scammer list) chats, invites you, joins your party or sends a trade or friend request. Nobody else is flagged.", c -> c.misc.scamWarnings, (c, v) -> c.misc.scamWarnings = v),
+						t("Block rat mods", "Every start, SB-Rat checks your mods for rats (mods that steal your Minecraft, Discord or browser logins). If one is found, Minecraft won't start until you delete it. Off: you're only warned. Takes effect next start.",
+								c -> c.misc.blockRatMods, (c, v) -> c.misc.blockRatMods = v),
 						t("Fire sale notifications", "Chat message when a fire sale starts.", c -> c.misc.fireSaleNotify, (c, v) -> c.misc.fireSaleNotify = v)),
 				sec("Commands & updates", "",
 						t("Event reminders", "A chat message and a sound a few minutes before a SkyBlock event starts (see Tools › Calendar).", c -> c.misc.eventReminders, (c, v) -> c.misc.eventReminders = v),

@@ -31,7 +31,7 @@ public final class StorageOverlayScreen extends Screen {
 
 	@Override
 	protected void init() {
-		search = new EditBox(font, width / 2 - 90, 8, 180, 14, Component.literal("Search"));
+		search = new com.sbrat.core.SearchClear.Box(font, width / 2 - 90, 8, 180, 14, Component.literal("Search"));
 		search.setHint(Component.literal("Search storage…"));
 		addRenderableWidget(search);
 		setInitialFocus(search);

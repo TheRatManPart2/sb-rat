@@ -147,6 +147,8 @@ public final class SkyToolsConfig {
 		public boolean anvilHelper = true;
 		/** Museum: "Not in your museum yet" tooltips and page highlights. */
 		public boolean museumTooltip = true;
+		/** Museum pages: hovering an item shows what it costs to buy, its museum XP and coins per XP. */
+		public boolean museumPrices = true;
 		/** Museum items / set ids seen as not donated (grey dye). */
 		public List<String> museumMissing = new ArrayList<>();
 		/** Item customisation (only you see it): on/off, and each customised item by its SkyBlock uuid. */
@@ -266,6 +268,8 @@ public final class SkyToolsConfig {
 		public boolean treasureChests = true;
 		/** HUD: how long your dug treasure chests have left. */
 		public boolean treasureChestHud = true;
+		/** While Pickobulus is ready and you hold a tool with it: the blocks it would mine where you're looking. */
+		public boolean pickobulusPreview = true;
 	}
 
 	public static final class Winter {
@@ -479,6 +483,8 @@ public final class SkyToolsConfig {
 		public double bazaarTaxPercent = 1.25;
 		/** Warn when a known scammer or ratter (SkyblockZ scammer list) chats with or invites you. */
 		public boolean scamWarnings = true;
+		/** Stop Minecraft from starting when a mod looks like a rat (account stealer). Warnings show either way. */
+		public boolean blockRatMods = true;
 		/** Item-name suggestions (Tab) for /bz and /ahs. */
 		public boolean marketAutofill = true;
 		/** Short names in Auction House / Bazaar searches ("aotv" -> "Aspect of the Void"), on the search sign and in /ahs and /bz. */

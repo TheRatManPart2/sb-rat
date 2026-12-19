@@ -2,7 +2,33 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## 0.22.0
+## 0.23.0
+
+Everything since 0.20.11 (0.20.12, 0.21.0, 0.22.0 and 0.22.1 were never released on their own).
+
+### Added
+- **Rat protection:** each time Minecraft starts, before other mods' start-up code runs, SB-Rat checks your mods
+  for what account-stealing "rat" mods do (reading Discord or browser token storage or saved passwords, or sending
+  your session token or other launchers' accounts to a Discord webhook or Telegram bot). If one matches, Minecraft
+  won't start and SB-Rat says which file to delete. In game it then tells you how to secure your Microsoft and
+  Discord accounts, and reminds you each start until you click "I've secured my account". Setting: Misc › Safety ›
+  Block rat mods (off = warn only). Everything happens on your computer; nothing is uploaded or deleted.
+- **`/sbr scamcheck <player>`:** check anyone against the scammer list before you trade with them (works even
+  with the warnings turned off).
+- **Pickobulus preview:** while Pickobulus is ready and you hold a pickaxe, drill or gauntlet with it, the blocks
+  it would break around where you're looking are shown in orange, with the center block outlined. Setting:
+  Mining › Pickobulus preview.
+- **Museum price estimates:** on your museum's pages, hover any item (donated or not yet) to see what it costs to
+  buy (bazaar or lowest BIN; a whole armor set is added up piece by piece), its museum XP and the coins per XP, so
+  you can pick cheap donations. Tools › Museum donations now lists each item's XP too. Setting: Items › Museum
+  price estimates.
+- **✕ to clear a search box.** Every SB-Rat search box (settings menu, the bar above chests and inventories,
+  /sbr storage and /sbr recipes) shows a small ✕ on its far right while something is typed. Click it to empty
+  the box.
+- **Six new themes:** Midnight, Aurora, Sunset, Sakura, Frost and Royal. Every theme (old ones too) now has a
+  bit more depth: the settings window fades between the theme's two colors, the header and selected category
+  glow softly, switches, sliders and the Done button use a gradient, and HUD boxes get a two-tone edge.
+- **Two new fonts:** Nunito (soft and rounded) and Rubik (slightly rounded, a little bolder).
 
 ### Changed
 - **Scam warnings only flag known scammers and ratters.** No more guessing from links or "free coins" phrases.
@@ -11,12 +37,23 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   listed player chats, invites you to a party, joins yours, or sends you a trade or friend request. Their chat
   lines get a red "⚠ SCAMMER" or "⚠ RATTER" (account thief) tag. Nobody else is ever flagged. Setting:
   Misc › Safety › Scam warnings.
-
-### Added
-- **`/sbr scamcheck <player>`:** check anyone against the scammer list before you trade with them (works even
-  with the warnings turned off).
+- **Friendlier settings menu.** Descriptions now wrap onto two lines instead of getting cut off, switches say
+  On or Off, the header shows which page you're on, choices like Theme and Font show a few words about the
+  option you picked (Shift+click goes back one), the footer shows handy tips, and hovering something you've
+  changed reminds you that right-click undoes it.
+- **HUD boxes stay where they are again.** Boxes no longer slide down or jump to another column to dodge each
+  other; each one is drawn at its own spot (yours from the HUD editor, or its default), like before 0.14.0.
+  If two boxes sit on top of each other, drag one away in the HUD editor.
+- **Pet box shows only your pet.** The extra tab-list line under it (pet luck, growth and the like) is gone.
+- **Inter looks crisper:** it's now the Medium weight, which reads better at Minecraft's small text size.
+- **Messages sound more human.** SB-Rat's chat messages, update notes and setting descriptions were rewritten
+  in plainer words (no more "master switch" or "insta-sell"), and `/sbr help` explains each command.
 
 ### Fixed
+- **Clicks did nothing on Minecraft 26.3:** 26.3 numbers mouse buttons differently (left is 1, right is 3), so SB-Rat's
+  menus ignored left clicks, and a left click on a settings row reset it to its default. The settings menu, HUD
+  editor, waypoints, recipes, party panel, profile viewer, chat channel buttons, Ctrl+click copy, Salvage All and
+  Quick Nav now work on 26.3.
 - **Guild chat from ranked members:** lines like "Guild > [MVP+] Name [Officer]: …" were read as coming from
   "Officer", so coordinates they posted never became waypoints. The guild rank is now skipped.
 - **One broken feature can't hide chat from the rest:** if one feature failed on a chat line, the features after
@@ -25,26 +62,16 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   counted again, inflating XP/h and the level-up ETA.
 - The dungeon score box shows "Secrets 82%" instead of "Secrets 82.0%".
 
+### Security
+- Releases are built in a job with read-only access; only a separate, build-free job can sign and publish them,
+  and a release is refused unless its tag is on `main`.
+- The website now has a strict Content Security Policy.
+- Player names and profile ids are checked again right where request URLs are made, and the SkyCrypt link encodes
+  the names it uses.
+
 ### Development
 - Unit tests (`./gradlew test`, also run by `build` and CI) for the calculator, number formatting, the dungeon
-  score and the scammer list.
-
-## 0.21.0
-
-### Added
-- **Six new themes:** Midnight, Aurora, Sunset, Sakura, Frost and Royal. Every theme (old ones too) now has a
-  bit more depth: the settings window fades between the theme's two colors, the header and selected category
-  glow softly, switches, sliders and the Done button use a gradient, and HUD boxes get a two-tone edge.
-- **Two new fonts:** Nunito (soft and rounded) and Rubik (slightly rounded, a little bolder).
-
-### Changed
-- **Friendlier settings menu.** Descriptions now wrap onto two lines instead of getting cut off, switches say
-  On or Off, the header shows which page you're on, choices like Theme and Font show a few words about the
-  option you picked (Shift+click goes back one), the footer shows handy tips, and hovering something you've
-  changed reminds you that right-click undoes it.
-- **Inter looks crisper:** it's now the Medium weight, which reads better at Minecraft's small text size.
-- **Messages sound more human.** SB-Rat's chat messages, update notes and setting descriptions were rewritten
-  in plainer words (no more "master switch" or "insta-sell"), and `/sbr help` explains each command.
+  score, the scammer list and the Pickobulus preview.
 
 ## 0.20.11
 

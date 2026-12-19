@@ -73,51 +73,14 @@ public final class HudManager {
 	}
 
 	/**
-	 * Where each of these boxes goes this frame, so none of them overlap. Boxes you placed yourself stay where you
-	 * put them; the others start at their default spot and slide down past anything in the way (to the next column
-	 * if they'd go off the bottom). Returns {x, y} per box, in order.
+	 * Where each of these boxes goes this frame: every box sits at its own spot (where you put it, or its default)
+	 * and stays there. Boxes don't slide around each other, so they can overlap; move them in the HUD editor.
+	 * Returns {x, y} per box, in order.
 	 */
 	public static List<int[]> layout(List<HudWidget> shown, List<List<Component>> lines, Font font, int screenW, int screenH) {
-		int n = shown.size();
-		int[][] rects = new int[n][]; // x, y, w, h
-		List<int[]> taken = new ArrayList<>();
-		for (int pass = 0; pass < 2; pass++) { // your boxes first, then the defaults around them
-			for (int i = 0; i < n; i++) {
-				HudWidget w = shown.get(i);
-				boolean mine = SkyToolsConfig.get().hudPositions.containsKey(w.id);
-				if (mine != (pass == 0)) continue;
-				float scale = scaleOf(w.id);
-				int bw = Math.round(w.width(font, lines.get(i)) * scale), bh = Math.round(w.height(font, lines.get(i)) * scale);
-				int[] p = position(w, font, lines.get(i), screenW, screenH);
-				if (!mine) p = freeSpot(p[0], p[1], bw, bh, taken, screenW, screenH);
-				rects[i] = new int[]{p[0], p[1], bw, bh};
-				taken.add(rects[i]);
-			}
-		}
-		List<int[]> out = new ArrayList<>(n);
-		for (int[] r : rects) out.add(new int[]{r[0], r[1]});
+		List<int[]> out = new ArrayList<>(shown.size());
+		for (int i = 0; i < shown.size(); i++) out.add(position(shown.get(i), font, lines.get(i), screenW, screenH));
 		return out;
-	}
-
-	/** The first spot at or below (x, y) where a w×h box doesn't touch any taken box. Public for the self-test. */
-	public static int[] freeSpot(int x, int y, int w, int h, List<int[]> taken, int screenW, int screenH) {
-		for (int tries = 0; tries < 64; tries++) {
-			int[] hit = null;
-			for (int[] t : taken) {
-				if (x < t[0] + t[2] + 2 && x + w + 2 > t[0] && y < t[1] + t[3] + 2 && y + h + 2 > t[1]) {
-					hit = t;
-					break;
-				}
-			}
-			if (hit == null) return clamp(x, y, w, h, screenW, screenH);
-			y = hit[1] + hit[3] + 2;
-			if (y + h > screenH) { // no room below: next column, back near the top
-				x = hit[0] + hit[2] + 4;
-				y = 4;
-				if (x + w > screenW) return clamp(x, y, w, h, screenW, screenH);
-			}
-		}
-		return clamp(x, y, w, h, screenW, screenH);
 	}
 
 	/**

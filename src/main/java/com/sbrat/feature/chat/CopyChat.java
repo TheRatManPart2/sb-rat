@@ -1,5 +1,6 @@
 package com.sbrat.feature.chat;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.ChatBus;
 import com.sbrat.core.Notify;
@@ -33,7 +34,7 @@ public final class CopyChat {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (!(screen instanceof ChatScreen)) return;
 			ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {
-				if (!SkyToolsConfig.get().chat.copyOnClick || event.button() != 0 || !event.hasControlDown()) return true;
+				if (!SkyToolsConfig.get().chat.copyOnClick || event.button() != InputConstants.MOUSE_BUTTON_LEFT || !event.hasControlDown()) return true;
 				String text = messageAt(mc, (int) event.x(), (int) event.y());
 				if (text == null) return true;
 				mc.keyboardHandler.setClipboard(text);

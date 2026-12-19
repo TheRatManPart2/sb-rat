@@ -1,5 +1,6 @@
 package com.sbrat.feature.pv;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.sbrat.SkyTools;
 import com.sbrat.data.ApiKey;
 import com.sbrat.util.Numbers;
@@ -97,6 +98,10 @@ public class ProfileViewerScreen extends Screen {
 		return result == null || result.profiles().isEmpty() ? null : result.profiles().get(profileIndex);
 	}
 
+	private static String pathPart(String s) {
+		return java.net.URLEncoder.encode(s == null ? "" : s, java.nio.charset.StandardCharsets.UTF_8).replace("+", "%20");
+	}
+
 	private String displayName() {
 		return result != null ? result.name() : requestedName;
 	}
@@ -108,8 +113,9 @@ public class ProfileViewerScreen extends Screen {
 		stackCache.clear();
 
 		addRenderableWidget(Button.builder(Component.literal("SkyCrypt ↗"), b -> {
-			String url = "https://sky.shiiyu.moe/stats/" + displayName()
-					+ (profile() != null ? "/" + profile().cuteName : "");
+			// Both parts come from outside (what you typed, Hypixel's profile name), so encode them for the URL.
+			String url = "https://sky.shiiyu.moe/stats/" + pathPart(displayName())
+					+ (profile() != null ? "/" + pathPart(profile().cuteName) : "");
 			ConfirmLinkScreen.confirmLinkNow(this, java.net.URI.create(url));
 		}).bounds(left + W - 68, top + 4, 64, 14).build());
 
@@ -503,7 +509,7 @@ public class ProfileViewerScreen extends Screen {
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		ProfileData p = profile();
-		if (p != null && tab == Tab.BACKPACKS && event.button() == 0) {
+		if (p != null && tab == Tab.BACKPACKS && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			int x = left + SIDEBAR + 4;
 			int y = top + 26;
 			int col = (int) ((event.x() - x) / SLOT);

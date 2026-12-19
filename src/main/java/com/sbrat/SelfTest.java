@@ -1131,14 +1131,19 @@ public final class SelfTest {
 		});
 		check("museum and anvil", () -> {
 			var data = com.sbrat.feature.item.Museum.parse("{\"sets_to_items\":{\"SUPERIOR_DRAGON_ARMOR\":[\"SUPERIOR_DRAGON_HELMET\",\"SUPERIOR_DRAGON_BOOTS\"],"
-					+ "\"FARM_SUIT\":[\"FARM_SUIT_HELMET\"]},\"set_exceptions\":{}}");
+					+ "\"FARM_SUIT\":[\"FARM_SUIT_HELMET\"]},\"set_exceptions\":{},\"itemToXp\":{\"SUPERIOR_DRAGON_ARMOR\":30,\"HYPERION\":5}}");
 			boolean museum = com.sbrat.feature.item.Museum.setId("Superior Dragon Armor", data).equals("SUPERIOR_DRAGON_ARMOR")
 					&& com.sbrat.feature.item.Museum.setId("Farm Suit", data).equals("FARM_SUIT")
 					&& com.sbrat.feature.item.Museum.setId("Nonsense", data).isEmpty()
 					&& data.pieceToSet().get("SUPERIOR_DRAGON_BOOTS").equals("SUPERIOR_DRAGON_ARMOR")
 					&& com.sbrat.feature.item.Museum.validSlot(10) && com.sbrat.feature.item.Museum.validSlot(43)
 					&& !com.sbrat.feature.item.Museum.validSlot(9) && !com.sbrat.feature.item.Museum.validSlot(44)
-					&& com.sbrat.feature.item.Museum.isMuseum("Museum ➜ Weapons") && !com.sbrat.feature.item.Museum.isMuseum("Bob's Museum");
+					&& com.sbrat.feature.item.Museum.isMuseum("Museum ➜ Weapons") && !com.sbrat.feature.item.Museum.isMuseum("Bob's Museum")
+					&& data.xp().get("SUPERIOR_DRAGON_ARMOR") == 30 && data.xp().get("HYPERION") == 5
+					&& com.sbrat.feature.item.Museum.estimateLines(Double.NaN, 5, 0).isEmpty()
+					&& com.sbrat.feature.item.Museum.estimateLines(1_000_000, 0, 0).size() == 2
+					&& com.sbrat.feature.item.Museum.estimateLines(1_000_000, 10, 4).get(2).getString().contains("per XP")
+					&& com.sbrat.feature.item.Museum.estimateLines(1_000_000, 10, 4).get(1).getString().contains("4 pieces");
 			String a = com.sbrat.feature.solver.MoreMenus.Anvil.combineKey("ENCHANTED_BOOK", java.util.Map.of("sharpness", 5));
 			boolean anvil = a.equals(com.sbrat.feature.solver.MoreMenus.Anvil.combineKey("ENCHANTED_BOOK", java.util.Map.of("sharpness", 5)))
 					&& !a.equals(com.sbrat.feature.solver.MoreMenus.Anvil.combineKey("ENCHANTED_BOOK", java.util.Map.of("sharpness", 4)))
@@ -2040,6 +2045,15 @@ public final class SelfTest {
 		});
 		check("scamguard reads chat senders", () -> com.sbrat.feature.safety.ScamCheck.playerIn("Party > [MVP+] SelfTestRatter: hi").equals("SelfTestRatter")
 				&& com.sbrat.feature.safety.ScamCheck.playerIn("[MVP+] SelfTestRatter has invited you to join their party!").equals("SelfTestRatter"));
+		// Rat scanner. The test strings are joined at runtime (String.join, not "+", which the compiler would
+		// glue back together), so SB-Rat's jar never contains them and other rat checkers don't flag SB-Rat.
+		String hook = String.join("", "https://discord", ".com/api/web", "hooks/1/x");
+		String token = String.join("", "net/minecraft/client/User get", "AccessToken");
+		check("ratscan flags webhook + session token", () -> com.sbrat.feature.safety.RatScan.scanText(hook + " " + token).suspicious());
+		check("ratscan ignores a webhook alone", () -> !com.sbrat.feature.safety.RatScan.scanText(hook).suspicious());
+		check("ratscan ignores the session token alone", () -> !com.sbrat.feature.safety.RatScan.scanText(token).suspicious());
+		check("ratscan flags Discord token storage", () -> com.sbrat.feature.safety.RatScan.scanText(String.join("", "discord\\Local Stor", "age\\leveldb")).suspicious());
+		check("ratscan ignores a broken jar", () -> !com.sbrat.feature.safety.RatScan.scan(new byte[]{1, 2, 3}).suspicious());
 		check("wiki lookup uses the new wiki", () -> com.sbrat.feature.item.ItemHotkeys.wikiSearchUrl("Wizard's Breadcrumbs")
 				.equals("https://hypixelskyblock.minecraft.wiki/w/Special:Search?search=Wizard%27s+Breadcrumbs"));
 
@@ -2392,40 +2406,21 @@ public final class SelfTest {
 			return changed && back && ocean && com.sbrat.core.Theme.ACCENT == original && com.sbrat.core.Theme.names().size() == 12
 					&& com.sbrat.core.Theme.names().getFirst().equals("Original");
 		});
-		check("HUD boxes never overlap", () -> {
-			java.util.List<int[]> taken = new java.util.ArrayList<>();
-			taken.add(new int[]{4, 150, 100, 30});
-			int[] a = com.sbrat.core.HudManager.freeSpot(4, 160, 80, 20, taken, 400, 300);
-			taken.add(new int[]{a[0], a[1], 80, 20});
-			int[] b = com.sbrat.core.HudManager.freeSpot(4, 150, 80, 200, taken, 400, 300); // too tall below: next column
-			boolean below = a[0] == 4 && a[1] == 182;
-			boolean column = b[0] > 4 && b[1] == 4;
-			// every default box on screen together, laid out: no two may touch
+		check("HUD boxes stay at their own spot", () -> {
+			// fixed layout: each box is drawn exactly where position() says, nothing slides around other boxes
 			var all = new java.util.ArrayList<com.sbrat.core.HudWidget>();
 			var lines = new java.util.ArrayList<java.util.List<Component>>();
-			var saved = new java.util.HashMap<>(SkyToolsConfig.get().hudPositions);
-			SkyToolsConfig.get().hudPositions.clear();
-			try {
-				for (var w : com.sbrat.core.HudManager.widgets()) {
-					if (w.id.contains("map") || w.id.equals("scoreboard") || w.id.equals("stat_bars")) continue;
-					all.add(w);
-					lines.add(w.exampleLines());
-				}
-				var font = Minecraft.getInstance().font;
-				var pos = com.sbrat.core.HudManager.layout(all, lines, font, 1200, 700);
-				for (int i = 0; i < all.size(); i++) for (int j = i + 1; j < all.size(); j++) {
-					int[] p = pos.get(i), q = pos.get(j);
-					int pw = all.get(i).width(font, lines.get(i)), ph = all.get(i).height(font, lines.get(i));
-					int qw = all.get(j).width(font, lines.get(j)), qh = all.get(j).height(font, lines.get(j));
-					if (p[0] < q[0] + qw && q[0] < p[0] + pw && p[1] < q[1] + qh && q[1] < p[1] + ph) {
-						SkyTools.LOGGER.warn("[selftest] {} overlaps {}", all.get(i).id, all.get(j).id);
-						return false;
-					}
-				}
-			} finally {
-				SkyToolsConfig.get().hudPositions.putAll(saved);
+			for (var w : com.sbrat.core.HudManager.widgets()) {
+				all.add(w);
+				lines.add(w.exampleLines());
 			}
-			return below && column;
+			var font = Minecraft.getInstance().font;
+			var pos = com.sbrat.core.HudManager.layout(all, lines, font, 1200, 700);
+			for (int i = 0; i < all.size(); i++) {
+				int[] want = com.sbrat.core.HudManager.position(all.get(i), font, lines.get(i), 1200, 700);
+				if (pos.get(i)[0] != want[0] || pos.get(i)[1] != want[1]) return false;
+			}
+			return true;
 		});
 		check("tooltips drawn over SB-Rat's screen extras", () -> {
 			boolean hooked = false;

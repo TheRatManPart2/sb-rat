@@ -45,7 +45,8 @@ Almost all code is shared. The few Minecraft calls that differ (keyboard input, 
 go through `com.sbrat.compat.Compat`, which has a copy in `src/mc<version>/java`; a mixin whose target changed
 (like `DropProtectionMixin`) lives there too. `code=` in a targets file says which of those folders a version uses,
 so a Minecraft update that didn't change those APIs can share the previous version's. Key codes are
-`InputConstants.KEY_*`, never GLFW's (26.3 moved keyboard input to SDL).
+`InputConstants.KEY_*` and mouse buttons `InputConstants.MOUSE_BUTTON_*`, never GLFW's or bare numbers (26.3 moved input
+to SDL, where the left button is 1 and the right is 3).
 
 **Adding a Minecraft version** (say 26.4):
 

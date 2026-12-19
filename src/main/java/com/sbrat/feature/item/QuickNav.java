@@ -1,5 +1,6 @@
 package com.sbrat.feature.item;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.Theme;
 import com.sbrat.mixin.ContainerScreenAccessor;
@@ -69,7 +70,7 @@ public final class QuickNav {
 				Tab t = tabAt(container, event.x(), event.y());
 				if (t == null) return true;
 				var p = mc.player;
-				if (event.button() == 1) { // right-click: edit the tabs
+				if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) { // right-click: edit the tabs
 					int index = tabs().indexOf(t);
 					if (p != null) p.closeContainer();
 					com.sbrat.Commands.openLater(parent -> new QuickNavEditScreen(null, index));
