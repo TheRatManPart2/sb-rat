@@ -44,6 +44,16 @@ public final class Slayers extends HudWidget {
 	public static final Pattern PROGRESS = Pattern.compile("\\(?([\\d,.]+[kKmM]?)/([\\d,.]+[kKmM]?)\\)? (?:Combat XP|Kills)");
 	public static final Pattern NEXT_LEVEL = Pattern.compile("(Wolf|Zombie|Spider|Enderman|Blaze|Vampire) Slayer LVL (\\d) - (?:Next LVL in ([\\d,]+) XP!|LVL MAXED OUT!)");
 	public static final Pattern MINIBOSS = Pattern.compile("^SLAYER MINI-BOSS (.+?) has spawned!");
+	/** Slayer miniboss name tags, e.g. "[Lv460] Revenant Champion 1.2M❤". */
+	public static final Pattern MINIBOSS_TAG = Pattern.compile("\\b(Revenant Sycophant|Revenant Champion|Deformed Revenant|Atoned Champion|Atoned Revenant"
+			+ "|Tarantula Vermin|Tarantula Beast|Mutant Tarantula|Pack Enforcer|Sven Follower|Sven Alpha|Voidling Devotee|Voidling Radical"
+			+ "|Voidcrazed Maniac|Flare Demon|Kindleheart Demon|Burningsoul Demon)\\b");
+	private static final Set<Integer> seenMinibossTags = new HashSet<>();
+	/** Slayer minibosses near you, for the through-walls outline. */
+	private static List<Entity> minibosses = List.of();
+	private static long lastMinibossAlert;
+	/** False until the first scan of a quest, which only notes the tags already around (other players' minibosses). */
+	private static boolean minibossScanPrimed;
 	private static final int[] XP = {5, 25, 100, 500, 1500};
 	private static final int[] VAMPIRE_XP = {10, 25, 60, 120, 150};
 
@@ -52,6 +62,12 @@ public final class Slayers extends HudWidget {
 	private static int tier;
 	private static String progress = "";
 	private static boolean bossAlive;
+	/**
+	 * Whether the next "Slay the boss!" may alert. Spent when the boss spawns and only re-armed by a new quest
+	 * (quest started, or kill progress on the sidebar), so the sidebar still saying "Slay the boss!" after you die
+	 * or respawn doesn't alert again.
+	 */
+	private static boolean spawnAlertArmed = true;
 	private static long questStartAt, spawnAt;
 	private static Entity bossEntity;
 	private static String mechanic = "";
@@ -110,6 +126,7 @@ public final class Slayers extends HudWidget {
 		switch (plain) {
 			case "SLAYER QUEST STARTED!" -> {
 				questStartAt = now;
+				spawnAlertArmed = true;
 				spawnAt = 0;
 				return;
 			}
@@ -143,10 +160,9 @@ public final class Slayers extends HudWidget {
 			default -> { }
 		}
 		Matcher m = MINIBOSS.matcher(plain);
-		if (m.find() && c.minibossAlert) {
-			Notify.title(Component.literal("Miniboss!").withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
-					Component.literal(m.group(1)).withStyle(ChatFormatting.GOLD), 25);
-			Notify.ping();
+		if (m.find()) {
+			if (c.minibossAlert && now - lastMinibossAlert > 2000) minibossAlert(m.group(1));
+			lastMinibossAlert = now;
 			return;
 		}
 		Matcher rng = RNG.matcher(plain);
@@ -155,13 +171,20 @@ public final class Slayers extends HudWidget {
 			return;
 		}
 		Matcher n = NEXT_LEVEL.matcher(plain);
-		if (n.find()) xpToNext = n.group(3) == null ? 0 : (int) Numbers.parse(n.group(3));
+		if (n.find()) {
+			xpToNext = n.group(3) == null ? 0 : (int) Numbers.parse(n.group(3));
+			SlayerKillsTooltip.fromChat(n.group(1), Integer.parseInt(n.group(2)), xpToNext);
+		}
 	}
 
 	public static void tick(Minecraft mc) {
 		if (mc.player == null || mc.level == null || !SkyblockState.inSkyblock()) return;
 		readSidebar(SkyblockState.sidebar());
 		if (SkyToolsConfig.get().slayer.partySpawnAlert && mc.player.tickCount % 10 == 0) tickPartyBosses(mc);
+		if (mc.player.tickCount % 5 == 0) {
+			tickMinibosses(mc);
+			minibosses = SkyToolsConfig.get().slayer.minibossEsp ? findMinibosses(mc) : List.of();
+		}
 		if (!bossAlive) {
 			mechanic = "";
 			beacons.clear();
@@ -198,11 +221,14 @@ public final class Slayers extends HudWidget {
 		boss = foundBoss;
 		tier = foundTier;
 		progress = foundProgress;
+		if (!slay && !foundProgress.isEmpty() && !foundProgress.equals("slain")) spawnAlertArmed = true;
 		if (slay && !bossAlive) {
 			bossAlive = true;
 			spawnAt = System.currentTimeMillis();
 			bossEntity = null;
-			if (SkyToolsConfig.get().slayer.spawnAlert) {
+			boolean alert = spawnAlertArmed;
+			spawnAlertArmed = false;
+			if (alert && SkyToolsConfig.get().slayer.spawnAlert) {
 				Notify.title(Component.literal("BOSS SPAWNED").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
 						Component.literal(boss).withStyle(ChatFormatting.RED), 30);
 				Notify.chat(Component.literal("Your ").withStyle(ChatFormatting.GRAY)
@@ -216,6 +242,68 @@ public final class Slayers extends HudWidget {
 	}
 
 	public static boolean bossAlive() { return bossAlive; }
+
+	/** "MINIBOSS SPAWNED" title, a chat line and a ping. */
+	private static void minibossAlert(String name) {
+		Notify.title(Component.literal("MINIBOSS SPAWNED").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
+				Component.literal(name).withStyle(ChatFormatting.YELLOW), 25);
+		Notify.chat(Component.literal("Miniboss ").withStyle(ChatFormatting.GRAY)
+				.append(Component.literal(name).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
+				.append(Component.literal(" spawned!").withStyle(ChatFormatting.GRAY)));
+		Notify.ping();
+	}
+
+	/**
+	 * Backup for the "SLAYER MINI-BOSS ... has spawned!" chat line: a new miniboss name tag near you while your quest is
+	 * still collecting kills. Each tag alerts once, and not right after the chat line already did.
+	 */
+	private static void tickMinibosses(Minecraft mc) {
+		if (boss.isEmpty() || bossAlive || !SkyToolsConfig.get().slayer.minibossAlert) {
+			seenMinibossTags.clear();
+			minibossScanPrimed = false;
+			return;
+		}
+		Set<Integer> present = new HashSet<>();
+		// minibosses spawn where you killed the mob, so only close ones count
+		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(8), ArmorStand::hasCustomName)) {
+			String name = minibossName(Text.strip(tag.getCustomName()));
+			if (name == null) continue;
+			present.add(tag.getId());
+			if (!seenMinibossTags.add(tag.getId()) || !minibossScanPrimed) continue;
+			long now = System.currentTimeMillis();
+			if (now - lastMinibossAlert > 2000) minibossAlert(name);
+			lastMinibossAlert = now;
+		}
+		seenMinibossTags.retainAll(present);
+		minibossScanPrimed = true;
+	}
+
+	/** The mob under each slayer miniboss name tag within 48 blocks. */
+	private static List<Entity> findMinibosses(Minecraft mc) {
+		List<Entity> out = new ArrayList<>();
+		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(48), ArmorStand::hasCustomName)) {
+			if (minibossName(Text.strip(tag.getCustomName())) == null) continue;
+			Entity body = null;
+			double best = 9;
+			for (Entity e : mc.level.getEntities(tag, tag.getBoundingBox().inflate(1, 3, 1),
+					e -> e instanceof LivingEntity && !(e instanceof ArmorStand) && e != mc.player && e.isAlive())) {
+				double d = e.distanceToSqr(tag.getX(), tag.getY() - 1.5, tag.getZ());
+				if (d < best) {
+					best = d;
+					body = e;
+				}
+			}
+			if (body != null && !out.contains(body)) out.add(body);
+		}
+		return out;
+	}
+
+	/** "Revenant Champion" from a miniboss name tag, or null. Public for the self-test. */
+	public static String minibossName(String tag) {
+		if (tag.startsWith("Spawned by")) return null;
+		Matcher m = MINIBOSS_TAG.matcher(tag);
+		return m.find() ? m.group(1) : null;
+	}
 
 	/** Alerts once when a boss "Spawned by" a party member shows up near you. */
 	private static void tickPartyBosses(Minecraft mc) {
@@ -388,6 +476,11 @@ public final class Slayers extends HudWidget {
 	}
 
 	public static void render(Minecraft mc) {
+		if (SkyToolsConfig.get().slayer.minibossEsp) {
+			for (Entity e : minibosses) {
+				if (e.isAlive() && !e.isRemoved()) Waypoints.outline(Waypoints.lerpedBox(e).inflate(0.1), SkyToolsConfig.get().look.slayerMiniboss, true);
+			}
+		}
 		if (!bossAlive || bossEntity == null || !SkyToolsConfig.get().slayer.highlightBoss) return;
 		Waypoints.outline(Waypoints.lerpedBox(bossEntity).inflate(0.1), SkyToolsConfig.get().look.slayerBoss, true);
 		for (BlockPos b : beacons) {

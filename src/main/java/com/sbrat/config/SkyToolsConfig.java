@@ -42,6 +42,7 @@ public final class SkyToolsConfig {
 	public Mining mining = new Mining();
 	public Dungeons dungeons = new Dungeons();
 	public Winter winter = new Winter();
+	public End end = new End();
 	public Solvers solvers = new Solvers();
 	public Slayer slayer = new Slayer();
 	public Fishing fishing = new Fishing();
@@ -288,6 +289,11 @@ public final class SkyToolsConfig {
 		public boolean pickobulusPreview = true;
 	}
 
+	public static final class End {
+		/** Ender node ESP: box Ender Nodes in The End through walls. */
+		public boolean enderNodeEsp = true;
+	}
+
 	public static final class Winter {
 		/** Big title + sound for a Reindrake, Yeti or Nutcracker. */
 		public boolean seaCreatureAlert = true;
@@ -381,12 +387,16 @@ public final class SkyToolsConfig {
 		public boolean partySpawnAlert = true;
 		/** Title when a slayer miniboss spawns. */
 		public boolean minibossAlert = true;
+		/** Outline slayer minibosses through walls. */
+		public boolean minibossEsp = true;
 		/** Outline your own boss (through walls). */
 		public boolean highlightBoss = true;
 		/** "Boss killed in 23.4s" in chat. */
 		public boolean killTime = true;
 		/** Voidgloom beacons, Inferno attunement, Bloodfiend twinclaws/stake. */
 		public boolean bossMechanics = true;
+		/** Slayer menu tooltips: kills of each tier until your next slayer level. */
+		public boolean killsToLevel = true;
 	}
 
 	public static final class Fishing {
@@ -623,6 +633,7 @@ public final class SkyToolsConfig {
 		public String font = "Minecraft";
 		public int starredMobs = 0xFFAA00;
 		public int goblins = 0x55FF55;
+		public int enderNodes = 0xAA00FF;
 		public int witherDoor = 0x111111;
 		public int bloodDoor = 0xFF2222;
 		public int etherwarp = 0xB04DFF;
@@ -630,6 +641,7 @@ public final class SkyToolsConfig {
 		public int fairySouls = 0xFF77E0;
 		public int pests = 0xFF5555;
 		public int slayerBoss = 0xFF3355;
+		public int slayerMiniboss = 0xFFAA00;
 		public int placement = 0x55FFFF;
 		public int teleport = 0xB04DFF;
 		/** Beacon beams over waypoints: your own, and ones from chat. */

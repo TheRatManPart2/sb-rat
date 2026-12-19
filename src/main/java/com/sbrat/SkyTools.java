@@ -110,6 +110,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.dungeon.DungeonDoors.init();
 		com.sbrat.feature.mining.CrystalHollowsMap.init();
 		com.sbrat.feature.slayer.Slayers.init();
+		com.sbrat.feature.slayer.SlayerKillsTooltip.init();
 		com.sbrat.feature.fishing.Fishing.init();
 		com.sbrat.feature.farming.Garden.init();
 		com.sbrat.feature.farming.Trapper.init();
@@ -222,6 +223,7 @@ public class SkyTools implements ClientModInitializer {
 		Alerts.tick();
 		tickSafely("rat party", () -> com.sbrat.feature.chat.RatCelebration.tick(mc));
 		com.sbrat.feature.calendar.CalendarEvents.tick();
+		tickSafely("ender nodes", () -> com.sbrat.feature.misc.EnderNodes.tick(mc));
 		tickSafely("storage memory", () -> com.sbrat.feature.item.StoragePreview.tick(mc));
 		AutoTip.tick(mc);
 		FishingHelper.tick(mc);

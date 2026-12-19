@@ -18,6 +18,18 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   catches the pitch of the sound Hypixel plays back, marks tiles it hasn't heard with a `?`, and once all four are
   heard numbers them 1–4 with the next one to click in green. Bombs get a red box so you don't miss one. It never
   clicks for you. Settings: Solvers › Fairy puzzle.
+- **Kills to next slayer level.** Hover a boss in Maddox's Slayer menu (or the XP item in a boss's menu) and the
+  tooltip says how many kills of each tier you still need, e.g. "Kills to LVL 8: 8,000 T1 · 1,600 T2 · 400 T3 ·
+  80 T4 · 27 T5". Tier items ("Revenant Horror IV") show just their own count. Uses the XP left from the menu or
+  from the last "Next LVL in … XP!" chat line, at base XP per kill (no Aatrox bonus). Setting: Skills › Slayer ›
+  Kills to next level. Hold **Shift** for each tier on its own line with what those quests cost, e.g.
+  "T4: 80 kills · 4M coins". Fees are read from the tier items in Maddox's menu, so discounts count.
+- **Miniboss ESP.** Slayer minibosses (Revenant Champion, Sven Alpha, Voidling Radical, Burningsoul Demon…)
+  within 48 blocks get an orange outline you can see through walls. Settings: Skills › Slayer › Miniboss ESP and
+  Miniboss outline color.
+- **Ender node ESP.** In The End, Ender Nodes get a purple box you can see through walls, so you can find them from
+  across the island. A node shows once SB-Rat has seen its particles for a second or two and fades a few seconds
+  after they stop (mined, or out of range). Pick the color too. Setting: Islands › The End › Ender node ESP.
 
 ### Changed
 - **O always opens the crafting menu:** Minecraft's Friends screen (also on O) no longer opens instead of it. Rebind either one in Options › Controls and both work again.
@@ -34,6 +46,14 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Scoreboard.** A soft glow behind the title with a centred glowing line under it.
 - **Compact tab list.** Glass panel with a glowing top line, faint column dividers, tinted pills behind Hypixel's
   section headers and faint zebra rows so long columns are easier to read.
+- **Miniboss spawned alert.** When a slayer miniboss spawns you now get a big "MINIBOSS SPAWNED" title with its
+  name, a chat line and a sound. It also spots the miniboss's name tag near you, so it still works if Hypixel's
+  "SLAYER MINI-BOSS … has spawned!" message doesn't come through. Setting: Skills › Slayer › Miniboss alert.
+
+### Fixed
+- **The ✕ on the search bar above chests now clears it.** Clicking it did nothing before.
+- **No more "BOSS SPAWNED" when you die.** The sidebar still says "Slay the boss!" after you die and respawn,
+  which set off the spawn alert again. It now only alerts once per quest.
 
 ## 0.25.1
 

@@ -100,6 +100,7 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
   delete; plus your own saved waypoints. Labels stay readable at any distance, and an optional beacon beam
   (its own color for chat and for your waypoints) shows them from far away.
 - **Fairy soul finder** for the island you're on (off by default; Settings › Islands).
+- **Ender node ESP** in The End: Ender Nodes are boxed through walls (Settings › Islands › The End).
 
 **Mining**
 - **Powder tracker:** Mithril, Gemstone and Glacite powder per hour.
@@ -143,6 +144,7 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 **Slayer, fishing, farming, foraging**
 - **Slayer HUD:** quest, progress, kill times, bosses/XP per hour, XP to next level. Boss spawn alerts (yours, and
   optionally your party members', with whose boss it is), miniboss alerts, your boss outlined, and boss mechanics (Voidgloom beacons, Inferno attunement, Bloodfiend).
+  Slayer menu tooltips show how many kills of each tier (T1, T2, T3…) you still need for your next slayer level.
 - **Fishing:** rare sea creature alerts, double hook, **"You caught 2× Raw Salmon"** after each catch, and a
   tracker HUD (catches, rare-creature timers, trophy fish, your bait), and a warning when your bait changes or runs out.
 - **Garden:** blocks per second, crops per minute, crop milestone ETA, pest outlines and alerts, and visitor cost per copper.

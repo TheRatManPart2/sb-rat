@@ -781,6 +781,13 @@ public final class SelfTest {
 		check("starred mob tags", () -> com.sbrat.feature.dungeon.StarredMobs.isStarredTag("✯ Zombie Commander 1.2M❤")
 				&& !com.sbrat.feature.dungeon.StarredMobs.isStarredTag("Zombie Soldier 50k❤")
 				&& !com.sbrat.feature.dungeon.StarredMobs.isStarredTag("✯ Skeleton Master 0❤"));
+		check("ender node particle faces", () -> {
+			var up = com.sbrat.feature.misc.EnderNodes.faceOf(10.5, 65.25, -3.5);
+			var west = com.sbrat.feature.misc.EnderNodes.faceOf(9.75, 64.5, -3.5);
+			return up != null && up.getKey().equals(new net.minecraft.core.BlockPos(10, 64, -4)) && up.getValue() == net.minecraft.core.Direction.UP
+					&& west != null && west.getKey().equals(new net.minecraft.core.BlockPos(10, 64, -4)) && west.getValue() == net.minecraft.core.Direction.WEST
+					&& com.sbrat.feature.misc.EnderNodes.faceOf(10.5, 64.5, -3.5) == null;
+		});
 		check("goblin esp tags", () -> com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv25] Goblin 2,000❤", 1) == 1
 				&& com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv20] Weakling 500❤", 1) == 1
 				&& com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv50] Golden Goblin 1M❤", 1) == com.sbrat.feature.mining.GoblinEsp.GOLDEN
@@ -1673,7 +1680,9 @@ public final class SelfTest {
 			return quest && alive && !com.sbrat.feature.slayer.Slayers.bossAlive()
 					&& com.sbrat.feature.slayer.Slayers.xpFor("Revenant Horror", 4) == 500
 					&& com.sbrat.feature.slayer.Slayers.xpFor("Riftstalker Bloodfiend", 3) == 60
-					&& com.sbrat.feature.slayer.Slayers.MINIBOSS.matcher("SLAYER MINI-BOSS Revenant Champion has spawned!").find();
+					&& com.sbrat.feature.slayer.Slayers.MINIBOSS.matcher("SLAYER MINI-BOSS Revenant Champion has spawned!").find()
+					&& "Revenant Champion".equals(com.sbrat.feature.slayer.Slayers.minibossName("[Lv460] Revenant Champion 1.2M❤"))
+					&& com.sbrat.feature.slayer.Slayers.minibossName("☠ Revenant Horror IV 1.5M❤") == null;
 		});
 		check("fishing: creatures, trophies, catches", () -> {
 			var jawbus = com.sbrat.feature.fishing.Fishing.creatureFor("You have angered a legendary creature... Lord Jawbus has arrived.");

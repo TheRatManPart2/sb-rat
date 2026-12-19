@@ -164,6 +164,16 @@ public final class InventorySearch {
 			return com.sbrat.core.SearchClear.rect(getX() - LEFT, getY() - 4, getWidth() + LEFT + RIGHT, 16);
 		}
 
+		/**
+		 * The whole dark box counts as the bar, not just the text part. Screens only pass a click to the widget
+		 * under the mouse, so without this a click on the ✕ (or the ⌕) never reached the bar.
+		 */
+		@Override
+		public boolean isMouseOver(double mx, double my) {
+			int bx = getX() - LEFT, by = getY() - 4, bw = getWidth() + LEFT + RIGHT;
+			return visible && mx >= bx && mx < bx + bw && my >= by && my < by + 16;
+		}
+
 		@Override
 		public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
 			if (com.sbrat.core.SearchClear.clicked(this, clearRect(), event)) {
