@@ -13,6 +13,9 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Alt+click to party.** Open chat, hold Alt and click a message with a player in it (their chat line, a party
   invite, "joined the party", a Party Finder join…) and SB-Rat sends `/party invite <name>` for you. Ctrl+click
   still copies. Setting: Chat › Channels › Alt+click to party.
+### Changed
+- **O always opens the crafting menu:** Minecraft's Friends screen (also on O) no longer opens instead of it. Rebind either one in Options › Controls and both work again.
+- The key is now just called "Crafting menu" in Options › Controls.
 
 ## 0.25.1
 

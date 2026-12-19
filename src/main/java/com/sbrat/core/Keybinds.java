@@ -68,17 +68,35 @@ public final class Keybinds {
 	}
 
 	/**
-	 * Minecraft's Social Interactions screen is on P too. Runs at the start of each tick, before Minecraft
-	 * handles its keys: while both share a key, the vanilla screen's press is dropped, so P only opens the
-	 * party panel. Rebind either key and both work again.
+	 * Minecraft's Friends screen (Social Interactions in older versions) can share a key with the crafting menu
+	 * (O) or the party panel (P).
+	 * Runs at the start of each tick, before Minecraft handles its keys: while they share a key, the vanilla
+	 * screen's press is dropped, so the key only opens SB-Rat's screen. Rebind either key and both work again.
 	 */
 	public static void suppressSocialMenu(net.minecraft.client.Minecraft mc) {
 		defaultSettingsKey(mc);
-		if (partyPanel == null || mc.options == null || !com.sbrat.config.SkyToolsConfig.get().chat.replaceSocialMenu) return;
-		KeyMapping social = mc.options.keySocialInteractions;
-		if (social == null || partyPanel.isUnbound() || !social.same(partyPanel)) return;
-		while (social.consumeClick()) {
-			// dropped: the party panel opens instead
+		if (mc.options == null || mc.options.keyMappings == null) return;
+		boolean replaceForParty = com.sbrat.config.SkyToolsConfig.get().chat.replaceSocialMenu;
+		for (KeyMapping k : mc.options.keyMappings) {
+			if (k == null || !isFriendsKey(k)) continue;
+			// The crafting menu (O) always wins over the Friends screen when they share a key.
+			boolean crafting = craftingMenu != null && !craftingMenu.isUnbound() && k.same(craftingMenu);
+			boolean party = replaceForParty && partyPanel != null && !partyPanel.isUnbound() && k.same(partyPanel);
+			if (!crafting && !party) continue;
+			while (k.consumeClick()) {
+				// dropped: the crafting menu or party panel opens instead
+			}
 		}
+	}
+
+	/**
+	 * Minecraft's Friends screen key (called Social Interactions in older versions). Found by name so it keeps
+	 * working whichever one this Minecraft version has.
+	 */
+	static boolean isFriendsKey(KeyMapping k) {
+		String name = k.getName();
+		if (name == null || name.startsWith("key.sbrat.")) return false;
+		String n = name.toLowerCase(java.util.Locale.ROOT);
+		return n.contains("socialinteractions") || n.contains("social_interactions") || n.contains("friend");
 	}
 }

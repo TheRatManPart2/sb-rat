@@ -205,7 +205,7 @@ lists, the hunting guide, the calendar…) also has its own command below. Every
 | `/wiki <term>` | Search the Hypixel SkyBlock Wiki (hypixelskyblock.minecraft.wiki) |
 
 Keys (Options → Controls → SB-Rat): **R** settings, **V** zoom (hold, scroll to adjust), **Z** peek at chat (hold), **J** accept the trapper's quest, **P** party panel (instead of Minecraft's Social
-Interactions), **F4** wiki lookup on the hovered item, **O** crafting menu (over an item: its recipe); the HUD editor and price lookup can be bound too.
+Interactions), **F4** wiki lookup on the hovered item, **O** crafting menu (over an item: its recipe; takes priority over Minecraft's Friends screen); the HUD editor and price lookup can be bound too.
 
 ## Safety
 
