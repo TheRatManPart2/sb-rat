@@ -1352,6 +1352,32 @@ public final class SelfTest {
 			return counts && sane && finished && ordered
 					&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Fossil Excavator") instanceof com.sbrat.feature.solver.FossilSolver;
 		});
+		check("9f network relay solver", () -> {
+			var s = new com.sbrat.feature.solver.NetworkRelay();
+			s.reset();
+			var stacks = com.sbrat.feature.solver.ContainerSolver.Board.blank(54);
+			int[] col = {10, 19, 28, 37};
+			for (int slot : col) stacks.set(slot, st("yellow_stained_glass_pane", "", 1, false));
+			stacks.set(11, st("red_stained_glass_pane", "", 1, false));
+			stacks.set(13, st("tnt", "Bomb", 1, false));
+			var board = com.sbrat.feature.solver.ContainerSolver.Board.of(stacks);
+			s.heard(10, 1.5f);
+			s.heard(19, 0.6f);
+			var partial = new com.sbrat.feature.solver.ContainerSolver.Overlay();
+			s.draw(board, partial);
+			boolean waiting = "?".equals(partial.labels.get(28).text()) && !partial.marks.containsKey(19) && partial.marks.containsKey(13);
+			s.heard(28, 2.0f);
+			s.heard(37, 1.0f);
+			var full = new com.sbrat.feature.solver.ContainerSolver.Overlay();
+			s.draw(board, full);
+			boolean ordered = s.order(board).equals(java.util.List.of(19, 37, 10, 28)) && full.marks.containsKey(19)
+					&& "4".equals(full.labels.get(28).text());
+			// The lowest one clicked (no longer yellow): the rest move up.
+			stacks.set(19, st("lime_stained_glass_pane", "", 1, false));
+			boolean next = s.order(board).equals(java.util.List.of(37, 10, 28));
+			return waiting && ordered && next
+					&& com.sbrat.feature.solver.ContainerSolvers.forTitle("9f™ Network Relay") instanceof com.sbrat.feature.solver.NetworkRelay;
+		});
 		check("mining alerts, previous servers, hotspots", () -> {
 			boolean alerts = "Mineshaft".equals(com.sbrat.feature.mining.MiningAlerts.alertFor("WOW! You found a Glacite Mineshaft portal!")[0])
 					&& "Worm".equals(com.sbrat.feature.mining.MiningAlerts.alertFor("You hear the sound of something approaching...")[0])
