@@ -222,7 +222,7 @@ public final class SettingsRegistry {
 								c -> c.chat.chatRules, (c, v) -> c.chat.chatRules = v, "^example$ => title: Hello"))));
 
 		Toggle board = t("Custom scoreboard", "SB-Rat's own sidebar: movable, scalable, compact money.", c -> c.hud.scoreboard, (c, v) -> c.hud.scoreboard = v);
-		out.add(cat("HUD", "▣", "The info boxes on your screen. Drag them around and resize them in the HUD layout editor.",
+		out.add(cat("HUD", SettingsScreen.CRT_ICON, "The info boxes on your screen. Drag them around and resize them in the HUD layout editor.",
 				sec("Layout", "",
 						new Action("HUD layout", "Drag boxes to move them, scroll over a box to resize it.", "Edit",
 								s -> Minecraft.getInstance().setScreenAndShow(new HudEditorScreen(s))),

@@ -29,6 +29,9 @@ public final class PartyPanelScreen extends Screen {
 	/** A clickable pill: where it is, what it says, and what it does. */
 	private record Pill(int[] rect, String label, int color, boolean enabled, Runnable action) {}
 
+	/** How long the refresh icon keeps spinning when the list doesn't come back. */
+	private static final long SPIN_MAX_MS = 2500;
+
 	private final Screen parent;
 	private final List<Pill> pills = new ArrayList<>();
 	private EditBox invite;
@@ -40,6 +43,9 @@ public final class PartyPanelScreen extends Screen {
 	private long refreshAt;
 	private long seenChange;
 	private long seenUpdate;
+	private long spinSince;
+	private long spinUpdate;
+	private int[] refreshRect = new int[4];
 
 	public PartyPanelScreen(Screen parent) {
 		super(Component.literal("Party"));
@@ -102,13 +108,10 @@ public final class PartyPanelScreen extends Screen {
 		Map<String, String> classOf = classes ? PartyClasses.partyClasses() : Map.of();
 		Map<String, List<String>> dupes = PartyClasses.duplicates(classOf);
 
-		Theme.panel(g, x0 - 3, y0 - 3, w + 6, h + 6, 0x30000000);
-		Theme.panel(g, x0 - 1, y0 - 1, w + 2, h + 2, Theme.withAlpha(Theme.ACCENT, 0x40));
-		Theme.panel(g, x0, y0, w, h, Theme.BG);
-		Theme.hgrad(g, x0 + 1, y0 + 1, w - 2, HEADER - 2, 0xFF1C1530, 0xFF111118);
+		Theme.window(g, x0, y0, w, h);
+		Theme.hgrad(g, x0 + 1, y0 + 1, w - 2, HEADER - 2, Theme.HEADER_FROM, Theme.HEADER_TO);
 		Theme.hgrad(g, x0 + 1, y0, w - 2, 2, Theme.ACCENT, Theme.TEAL);
-		Theme.outline(g, x0, y0, w, h, Theme.withAlpha(Theme.ACCENT, 0x66));
-		g.fill(x0, y0 + HEADER - 1, x0 + w, y0 + HEADER, Theme.withAlpha(Theme.ACCENT, 0x55));
+		Theme.accentLine(g, x0 + 1, y0 + HEADER - 1, w - 2);
 
 		List<Party.Member> members = Party.members();
 		boolean leader = iAmLeader();
@@ -117,15 +120,26 @@ public final class PartyPanelScreen extends Screen {
 		String summary = classSummary(classOf, dupes);
 		if (!summary.isEmpty()) {
 			int sx = x0 + 10 + font.width(Component.literal(title).withStyle(s -> s.withBold(true))) + 10;
-			int room = x0 + w - 21 - 58 - 8 - sx;
+			int room = x0 + w - 21 - 62 - 8 - sx;
 			if (room > 20) g.text(font, font.plainSubstrByWidth(summary, room), sx, y0 + 9, dupes.isEmpty() ? Theme.MUTED : Theme.WARN, false);
 		}
-		pills.add(new Pill(new int[]{x0 + w - 21 - 58, y0 + 5, 54, 16}, "↻ Refresh", Theme.TEAL, true, () -> {
+		refreshRect = new int[]{x0 + w - 21 - 62, y0 + 5, 58, 16};
+		pills.add(new Pill(refreshRect, "Refresh", Theme.TEAL, true, () -> {
 			Party.requestList();
+			spinSince = System.currentTimeMillis();
+			spinUpdate = Party.updatedAt();
 			message = "Refreshing…";
 			messageColor = Theme.MUTED;
 		}));
 		pills.add(new Pill(new int[]{x0 + w - 21, y0 + 5, 16, 16}, "✕", Theme.BAD, true, this::onClose));
+		if (spinSince != 0 && (Party.updatedAt() != spinUpdate || now - spinSince > SPIN_MAX_MS)) {
+			boolean got = Party.updatedAt() != spinUpdate;
+			spinSince = 0;
+			if (message.equals("Refreshing…")) {
+				message = got ? "Party list updated" : "";
+				messageColor = Theme.GOOD;
+			}
+		}
 
 		// members
 		int listTop = y0 + HEADER + 4;
@@ -139,8 +153,9 @@ public final class PartyPanelScreen extends Screen {
 		int y = listTop - (int) scroll;
 		for (Party.Member m : members) {
 			boolean hov = mx >= rx - 4 && mx < rx + rw + 4 && my >= y && my < y + ROW && my >= listTop && my < actionsTop - 4;
-			if (hov) Theme.panel(g, rx - 4, y, rw + 8, ROW - 1, Theme.ROW_HOVER);
+			if (hov) Theme.soft(g, rx - 4, y, rw + 8, ROW - 1, 0x12FFFFFF);
 			int dot = m.online() == null ? Theme.FAINT : m.online() ? Theme.GOOD : Theme.BAD;
+			Theme.panel(g, rx - 1, y + 5, 7, 7, Theme.withAlpha(dot, 0x30)); // soft halo
 			Theme.panel(g, rx, y + 6, 5, 5, dot);
 			String badge = m.role() == Party.Role.LEADER ? "★ " : m.role() == Party.Role.MODERATOR ? "◆ " : "";
 			int badgeColor = m.role() == Party.Role.LEADER ? 0xFFFFC857 : Theme.TEAL;
@@ -203,11 +218,16 @@ public final class PartyPanelScreen extends Screen {
 
 		// invite
 		int iy = y0 + h - 26;
-		Theme.panel(g, x0 + PAD, iy, w - PAD * 2 - 58, 16, invite.isFocused() ? 0xFF1E1E2C : 0xFF17171F);
-		Theme.outline(g, x0 + PAD, iy, w - PAD * 2 - 58, 16, invite.isFocused() ? Theme.withAlpha(Theme.ACCENT, 0xCC) : 0x22FFFFFF);
+		boolean focused = invite.isFocused();
+		Theme.soft(g, x0 + PAD, iy, w - PAD * 2 - 58, 16, focused ? 0x1EFFFFFF : 0x10FFFFFF);
+		Theme.softOutline(g, x0 + PAD, iy, w - PAD * 2 - 58, 16, focused ? Theme.withAlpha(Theme.ACCENT, 0xCC) : 0x22FFFFFF);
+		if (focused) Theme.accentLine(g, x0 + PAD + 1, iy + 15, w - PAD * 2 - 60);
 		pills.add(new Pill(new int[]{x0 + w - PAD - 54, iy, 54, 16}, "Invite", Theme.GOOD, true, this::inviteTyped));
 
-		for (Pill p : pills) drawPill(g, p, mx, my);
+		for (Pill p : pills) {
+			if (p.rect() == refreshRect) drawRefresh(g, p, mx, my, now);
+			else drawPill(g, p, mx, my);
+		}
 		super.extractRenderState(g, mx, my, delta);
 	}
 
@@ -247,13 +267,66 @@ public final class PartyPanelScreen extends Screen {
 		return x + pw + 5;
 	}
 
+	/**
+	 * A pill: a glassy body tinted with its color and a light top edge; on hover it fills with its color,
+	 * brighter at the top. Disabled pills go flat and grey.
+	 */
 	private void drawPill(GuiGraphicsExtractor g, Pill p, int mx, int my) {
 		int[] r = p.rect();
 		boolean hov = p.enabled() && in(r, mx, my);
-		Theme.panel(g, r[0], r[1], r[2], r[3], hov ? Theme.withAlpha(p.color(), 0xFF) : 0xFF22222E);
-		Theme.outline(g, r[0], r[1], r[2], r[3], Theme.withAlpha(p.color(), p.enabled() ? 0x99 : 0x30));
-		int text = !p.enabled() ? Theme.FAINT : hov ? 0xFF0E0E14 : Theme.withAlpha(p.color(), 0xFF);
+		pillBody(g, r, p.color(), p.enabled(), hov);
+		int text = !p.enabled() ? Theme.FAINT : hov ? 0xFF0E0E14 : Theme.mix(p.color(), 0xFFFFFFFF, 0.15f);
 		g.text(font, p.label(), r[0] + (r[2] - font.width(p.label())) / 2, r[1] + (r[3] - 8) / 2, text, false);
+	}
+
+	private static void pillBody(GuiGraphicsExtractor g, int[] r, int color, boolean enabled, boolean hov) {
+		if (!enabled) {
+			Theme.soft(g, r[0], r[1], r[2], r[3], 0x10FFFFFF);
+			Theme.softOutline(g, r[0], r[1], r[2], r[3], 0x12FFFFFF);
+			return;
+		}
+		if (hov) {
+			Theme.soft(g, r[0], r[1], r[2], r[3], color);
+			Theme.vgrad(g, r[0] + 1, r[1] + 1, r[2] - 2, r[3] / 2, Theme.mix(color, 0xFFFFFFFF, 0.25f), color);
+			g.fill(r[0] + 2, r[1], r[0] + r[2] - 2, r[1] + 1, 0x90FFFFFF);
+		} else {
+			// frosted glass with a tint of the pill's color
+			Theme.soft(g, r[0], r[1], r[2], r[3], Theme.withAlpha(color, 0x1E));
+			Theme.vgrad(g, r[0] + 1, r[1] + 1, r[2] - 2, r[3] / 2, 0x14FFFFFF, 0x00FFFFFF);
+			Theme.softOutline(g, r[0], r[1], r[2], r[3], Theme.withAlpha(color, 0x70));
+			g.fill(r[0] + 2, r[1], r[0] + r[2] - 2, r[1] + 1, 0x38FFFFFF);
+		}
+	}
+
+	/**
+	 * The refresh button: the theme's accent-to-second gradient, a circular-arrow icon that spins while the
+	 * list is being re-read, and a "Refresh" label.
+	 */
+	private void drawRefresh(GuiGraphicsExtractor g, Pill p, int mx, int my, long now) {
+		int[] r = p.rect();
+		boolean hov = in(r, mx, my);
+		boolean spinning = spinSince != 0;
+		if (hov || spinning) {
+			Theme.accentButton(g, r[0], r[1], r[2], r[3], hov);
+		} else {
+			Theme.soft(g, r[0], r[1], r[2], r[3], 0x14FFFFFF);
+			Theme.hgrad(g, r[0] + 2, r[1] + 1, r[2] - 4, r[3] - 2, Theme.withAlpha(Theme.ACCENT, 0x30), Theme.withAlpha(Theme.TEAL, 0x20));
+			Theme.vgrad(g, r[0] + 1, r[1] + 1, r[2] - 2, r[3] / 2, 0x16FFFFFF, 0x00FFFFFF);
+			Theme.softOutline(g, r[0], r[1], r[2], r[3], Theme.withAlpha(Theme.mix(Theme.ACCENT, Theme.TEAL, 0.5f), 0x99));
+			g.fill(r[0] + 2, r[1], r[0] + r[2] - 2, r[1] + 1, 0x44FFFFFF);
+		}
+		int fg = hov || spinning ? 0xFF0E0E14 : Theme.TEXT;
+		String icon = "↻";
+		int iw = font.width(icon);
+		float cx = r[0] + 5 + iw / 2f, cy = r[1] + r[3] / 2f;
+		g.pose().pushMatrix();
+		g.pose().translate(cx, cy);
+		if (spinning) g.pose().rotate((float) ((now - spinSince) / 1000.0 * Math.PI * 2 * 1.5));
+		else if (hov) g.pose().rotate((float) (Math.sin(now / 180.0) * 0.25));
+		g.text(font, icon, -iw / 2, -4, fg, false);
+		g.pose().popMatrix();
+		String label = p.label();
+		g.text(font, label, r[0] + 7 + iw + (r[2] - 9 - iw - font.width(label)) / 2, r[1] + (r[3] - 8) / 2, fg, false);
 	}
 
 	private static boolean in(int[] r, double mx, double my) {
