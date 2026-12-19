@@ -14,7 +14,8 @@ import java.util.Map;
  * Short names for items when you search the Auction House or Bazaar: type "aotv" and it searches for "Aspect
  * of the Void". Works on Hypixel's search sign (the line is swapped when you press Done, with a preview above
  * the sign while you type) and in /ahs and /bz. Only a whole search is swapped, so "aotv" changes but
- * "aotv skin" doesn't. Your own entries (Misc › Commands) come first; "ench …" becomes "Enchanted …".
+ * "aotv skin" doesn't. Your own entries (Misc › Commands) come first; "ench …" becomes "Enchanted …". In the
+ * Bazaar, a reforge name becomes its reforge stone ("Ancient" -> "Precursor Gear").
  */
 public final class SearchAbbreviations {
 	private SearchAbbreviations() {}
@@ -72,13 +73,18 @@ public final class SearchAbbreviations {
 
 	public static void init() {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+			if (screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) {
+				lastMenuTitle = screen.getTitle().getString();
+				return;
+			}
 			if (!(screen instanceof AbstractSignEditScreen sign)) return;
 			com.sbrat.core.ScreenOverlays.add(screen, (s, g, mx, my, delta) -> {
 				String[] lines = ((SignEditScreenAccessor) sign).sbrat$messages();
 				if (!active() || !isSearchSign(lines)) return;
-				String to = expandOrNull(lines[0]);
+				String to = signSearch(lines[0]);
 				if (to == null) return;
-				String text = "Searches for: " + to;
+				String stone = ReforgeStones.stoneFor(lines[0]);
+				String text = "Searches for: " + to + (to.equals(stone) ? " (" + lines[0].trim() + " reforge stone)" : "");
 				int tw = mc.font.width(text);
 				int x = (s.width - tw) / 2, y = 30;
 				Theme.panel(g, x - 6, y - 4, tw + 12, 16, 0xF0151F18);
@@ -105,8 +111,26 @@ public final class SearchAbbreviations {
 	/** Called by the sign screen just before it sends the sign's text. */
 	public static void beforeSignSent(String[] lines) {
 		if (!active() || !isSearchSign(lines)) return;
-		String to = expandOrNull(lines[0]);
+		String to = signSearch(lines[0]);
 		if (to != null) lines[0] = to;
+	}
+
+	/** The menu open before the sign (the Bazaar's titles start with "Bazaar"), to tell its search from the AH's. */
+	private static volatile String lastMenuTitle = "";
+
+	/**
+	 * What the search sign should send instead of what was typed, or null to leave it: a short name becomes the
+	 * item, and in the Bazaar a reforge name becomes its reforge stone ("Ancient" -> "Precursor Gear").
+	 */
+	private static String signSearch(String line) {
+		String to = expandOrNull(line);
+		if (to != null) return to;
+		return isBazaarMenu(lastMenuTitle) ? MarketCommands.bazaarStoneFor(line) : null;
+	}
+
+	/** Whether a menu title is one of the Bazaar's ("Bazaar ➜ Mining"). Public for the self-test. */
+	public static boolean isBazaarMenu(String title) {
+		return title != null && title.replaceAll("§.", "").trim().startsWith("Bazaar");
 	}
 
 	/** The search with its short name swapped for the item name (unchanged if it isn't one). Public for the self-test. */

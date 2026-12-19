@@ -32,13 +32,16 @@ public final class CraftCost {
 			}
 			String id = SkyblockItems.priceId(stack);
 			if (id.isEmpty()) return;
-			Map<String, Integer> recipe = Recipes.get(id);
-			if (recipe == null) {
+			java.util.List<Recipes.Recipe> recipes = Recipes.all(id);
+			if (recipes == null) {
 				lines.add(Component.literal("Craft cost: loading…").withStyle(ChatFormatting.DARK_GRAY));
 				return;
 			}
-			if (recipe.isEmpty()) return;
-			lines.add(line(Recipes.cost(recipe), Prices.value(id)));
+			if (recipes.isEmpty()) return;
+			Recipes.Recipe r = recipes.get(0);
+			double[] cost = Recipes.cost(r.totals());
+			cost[0] /= r.makes(); // per item, for recipes that make several
+			lines.add(line(cost, Prices.value(id)));
 		});
 	}
 

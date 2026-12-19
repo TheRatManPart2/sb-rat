@@ -707,6 +707,22 @@ public final class SelfTest {
 					&& refused(() -> com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v9.9.9",
 							java.time.Instant.ofEpochMilli(now - 3_600_000).toString(), good), "0.2.0", now, false), true);
 		});
+		check("update picks the newest proper release, skipping a capital-V tag", () -> {
+			var list = com.google.gson.JsonParser.parseString("[{\"tag_name\":\"V9.9.9\"},{\"tag_name\":\"v9.0.0\",\"prerelease\":true},"
+					+ "{\"tag_name\":\"v1.2.3\"},{\"tag_name\":\"v1.10.0\"},{\"tag_name\":\"v1.9.9\",\"draft\":true}]").getAsJsonArray();
+			var best = com.sbrat.feature.misc.UpdateChecker.newestRelease(list);
+			return best != null && best.get("tag_name").getAsString().equals("v1.10.0")
+					&& refused(() -> com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("V9.9.9", "2020-01-01T00:00:00Z",
+							"https://github.com/TheRatManPart2/sb-rat/releases/download/V9.9.9/sbrat-9.9.9.jar", "sbrat-9.9.9.jar"), "0.2.0", System.currentTimeMillis(), false), false);
+		});
+		check("update refuses a jar that needs things you don't have", () -> {
+			var ok = com.google.gson.JsonParser.parseString("{\"depends\":{\"fabricloader\":\">=0.1.0\",\"java\":[\">=1\"]}}").getAsJsonObject();
+			var newLoader = com.google.gson.JsonParser.parseString("{\"depends\":{\"fabricloader\":\">=999.0.0\"}}").getAsJsonObject();
+			var missing = com.google.gson.JsonParser.parseString("{\"depends\":{\"no-such-mod-xyz\":\"*\"}}").getAsJsonObject();
+			return com.sbrat.feature.misc.AutoUpdater.unmetDependency(ok) == null
+					&& String.valueOf(com.sbrat.feature.misc.AutoUpdater.unmetDependency(newLoader)).startsWith("Fabric Loader")
+					&& String.valueOf(com.sbrat.feature.misc.AutoUpdater.unmetDependency(missing)).contains("not installed");
+		});
 		check("checksum file parsing", () -> {
 			String hex = "981b5912f5e10b2ec989dcf0621b8e2a96840802b794f40a8f6ee06437eb74eb";
 			return hex.equals(com.sbrat.feature.misc.AutoUpdater.expectedHash(hex + "  sbrat-0.2.0.jar\n", "sbrat-0.2.0.jar"))
@@ -808,6 +824,16 @@ public final class SelfTest {
 			m.commissionRequirements.remove("Goblin Slayer");
 			m.commissionRequirements.remove("Lava Springs Mithril");
 			return ok;
+		});
+		check("commission area waypoints", () -> {
+			return "Lava Springs".equals(com.sbrat.feature.mining.Commissions.areaNameFor("Lava Springs Mithril"))
+					&& "Royal Mines".equals(com.sbrat.feature.mining.Commissions.areaNameFor("Royal Mines Titanium"))
+					&& "Goblin Burrows".equals(com.sbrat.feature.mining.Commissions.areaNameFor("Goblin Slayer"))
+					&& "Great Ice Wall".equals(com.sbrat.feature.mining.Commissions.areaNameFor("Glacite Walker Slayer"))
+					&& "Upper Mines".equals(com.sbrat.feature.mining.Commissions.areaNameFor("Treasure Hoarder Puncher"))
+					&& com.sbrat.feature.mining.Commissions.areaNameFor("Elusive Goblin Slayer") == null
+					&& com.sbrat.feature.mining.Commissions.areaNameFor("Goblin Raid Slayer") == null
+					&& com.sbrat.feature.mining.Commissions.areaNameFor("Mithril Miner") == null;
 		});
 		check("commission at 100% counts as done", () -> com.sbrat.feature.mining.Commissions.parse(
 				List.of("Commissions:", "Mithril Miner: 100%")).get(0).done());
@@ -1137,6 +1163,7 @@ public final class SelfTest {
 					&& com.sbrat.feature.hunting.Shards.level("Grove", java.util.List.of("Nature Elemental IX (Forest)")) == 9
 					&& com.sbrat.feature.hunting.Shards.toMax(costs, 8, 2) == 2 + 24
 					&& com.sbrat.feature.hunting.Shards.toMax(costs, 0, 0) == 96 && com.sbrat.feature.hunting.Shards.toMax(costs, 10, 0) == 0
+					&& com.sbrat.feature.hunting.Shards.stillToBuy(96, 40) == 56 && com.sbrat.feature.hunting.Shards.stillToBuy(26, 30) == 0
 					&& com.sbrat.feature.hunting.Shards.MENU.matcher("(2/3) Hunting Box").matches() && com.sbrat.feature.hunting.Shards.MENU.matcher("Attribute Menu").matches()
 					&& com.sbrat.feature.hunting.Shards.OWNED.matcher("Owned: 1,729 Shards").matches()
 					&& com.sbrat.feature.hunting.Shards.SYPHON.matcher("Syphon 3 shards to level up!").matches();
@@ -1205,7 +1232,12 @@ public final class SelfTest {
 			var d = new com.mojang.brigadier.CommandDispatcher<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>();
 			Commands.register(d);
 			boolean cmds = d.getRoot().getChild("sbrat").getChild("storage") == null && d.getRoot().getChild("sbrat").getChild("recipe") == null; // in Tools now
-			return parsed && line.startsWith("Craft cost: ") && line.contains("crafting saves") && cmds
+			var multi = com.sbrat.data.Recipes.parseAll("{\"recipes\":[{\"type\":\"crafting\",\"B2\":\"DIAMOND_BLOCK:32\",\"count\":9}]}", "ENCHANTED_DIAMOND");
+			boolean crafting = multi.size() == 1 && multi.get(0).makes() == 9
+					&& com.sbrat.feature.item.RecipeBrowserScreen.craftsFor(10, 9) == 2 && com.sbrat.feature.item.RecipeBrowserScreen.craftsFor(9, 9) == 1
+					&& com.sbrat.core.Keybinds.craftingMenu != null
+					&& com.sbrat.core.Keybinds.craftingMenu.getDefaultKey().getValue() == com.mojang.blaze3d.platform.InputConstants.KEY_O;
+			return parsed && crafting && line.startsWith("Craft cost: ") && line.contains("crafting saves") && cmds
 					&& com.sbrat.feature.item.StorageOverlayScreen.matches(net.minecraft.world.item.ItemStack.EMPTY, "");
 		});
 		check("dungeon score, slayer rng, mining event, cookie, burrows", () -> {
@@ -1901,6 +1933,28 @@ public final class SelfTest {
 			return m.equals(List.of("Diamond", "Diamond Block", "Enchanted Diamond", "Refined Diamond"))
 					&& com.sbrat.feature.misc.MarketCommands.matching("", names, 2).size() == 2;
 		});
+		check("/bz and /ahs autofill skips mid-word matches unless nothing else fits", () -> {
+			var names = List.of("Bartender Hat", "Ender Pearl", "Enchanted Ender Pearl");
+			return com.sbrat.feature.misc.MarketCommands.matching("ender", names, 10).equals(List.of("Ender Pearl", "Enchanted Ender Pearl"))
+					&& com.sbrat.feature.misc.MarketCommands.matching("tender", names, 10).equals(List.of("Bartender Hat"));
+		});
+		check("/ahs autofill only lists auction items", () -> {
+			var names = com.sbrat.feature.misc.MarketCommands.auctionNames(List.of("HYPERION", "ENDER_DRAGON;4", "ENCHANTED_DIAMOND"), List.of("ENCHANTED_DIAMOND"));
+			return names.contains("Hyperion") && names.contains("Ender Dragon") && !names.contains("Enchanted Diamond");
+		});
+		check("bazaar search: reforge name finds its stone", () -> "Precursor Gear".equals(com.sbrat.feature.misc.ReforgeStones.stoneFor(" Ancient "))
+				&& com.sbrat.feature.misc.ReforgeStones.stoneFor("ancient sword") == null
+				&& com.sbrat.feature.misc.ReforgeStones.stonesStartingWith("anc").contains("Precursor Gear")
+				&& com.sbrat.feature.misc.SearchAbbreviations.isBazaarMenu("Bazaar ➜ Mining")
+				&& !com.sbrat.feature.misc.SearchAbbreviations.isBazaarMenu("Auctions Browser"));
+		check("bazaar reforge stones are real bazaar items", () -> {
+			if (Prices.bazaarCount() == 0) return true;
+			var missing = new java.util.ArrayList<String>();
+			for (var e : com.sbrat.feature.misc.ReforgeStones.STONES.entrySet())
+				if (com.sbrat.feature.misc.MarketCommands.bazaarStoneFor(e.getKey()) == null) missing.add(e.getValue());
+			if (!missing.isEmpty()) com.sbrat.SkyTools.LOGGER.warn("Reforge stones not on the bazaar: {}", missing);
+			return missing.size() <= 5;
+		});
 		check("/ahs autofill finds real items", () -> com.sbrat.feature.misc.MarketCommands.matching("hyper", ItemRepo.allNames(), 10)
 				.stream().anyMatch(n -> n.equalsIgnoreCase("Hyperion")));
 		check("bazaar loaded", Prices.bazaarCount() > 1000, Prices.bazaarCount() + " products");
@@ -1969,7 +2023,7 @@ public final class SelfTest {
 				// whole item names, or an armor set's name every piece starts with
 				if (names.stream().noneMatch(n -> n.equalsIgnoreCase(to) || n.toLowerCase(java.util.Locale.ROOT).startsWith(to.toLowerCase(java.util.Locale.ROOT) + " "))) missing.add(to);
 			}
-			if (!missing.isEmpty()) SkyTools.LOGGER.info("[selftest] short names with no item: {}", missing);
+			if (!missing.isEmpty()) com.sbrat.SkyTools.LOGGER.info("[selftest] short names with no item: {}", missing);
 			return missing.isEmpty();
 		});
 		check("frozen treasure named from its texture", () -> "WHITE_GIFT".equals(com.sbrat.feature.winter.JerryWorkshop.headItemId(com.sbrat.feature.winter.JerryWorkshop.WHITE_GIFT))
@@ -2654,12 +2708,23 @@ public final class SelfTest {
 			var extras = com.sbrat.feature.calendar.CalendarMenuExtras.extras(now);
 			boolean sorted = true;
 			for (int i = 1; i < extras.size(); i++) sorted &= extras.get(i - 1).atRealMs() <= extras.get(i).atRealMs();
+			java.util.function.Function<java.util.List<net.minecraft.network.chat.Component>, String> join =
+					l -> String.join("\n", l.stream().map(net.minecraft.network.chat.Component::getString).toList());
+			// Jacob's 10:15-10:35 is on at 10:20, so it comes first and runs 20 minutes.
+			var jacob = extras.get(0);
+			String day14 = join.apply(com.sbrat.feature.calendar.CalendarMenuExtras.dayLines(300, 0, 14, java.util.List.of("All day: Traveling Zoo")));
+			String day15 = join.apply(com.sbrat.feature.calendar.CalendarMenuExtras.dayLines(300, 0, 15, java.util.List.of()));
 			return extras.size() == 3 && sorted
+					&& jacob.name().equals("Jacob's Farming Contest") && jacob.ongoing(now) && jacob.endRealMs() - jacob.atRealMs() == 20 * 60_000L
 					&& extras.stream().anyMatch(u -> u.name().equals("Dark Auction") && u.atRealMs() == java.time.Instant.parse("2026-12-06T10:55:00Z").toEpochMilli())
-					&& com.sbrat.feature.calendar.CalendarMenuExtras.dayLine(14, java.util.List.of("All day: Traveling Zoo")) != null
-					&& com.sbrat.feature.calendar.CalendarMenuExtras.dayLine(14, java.util.List.of("12:00 am-6:00 am: Cult of the Fallen Star")) == null
-					&& com.sbrat.feature.calendar.CalendarMenuExtras.dayLine(15, java.util.List.of()) == null
-					&& com.sbrat.feature.calendar.CalendarMenuExtras.dayLine(35, java.util.List.of()) == null;
+					&& day14.contains("12:00 am-6:00 am: Cult of the Fallen Star")
+					&& !join.apply(com.sbrat.feature.calendar.CalendarMenuExtras.dayLines(300, 0, 14, java.util.List.of("12:00 am-6:00 am: Cult of the Fallen Star"))).contains("Cult")
+					&& !day15.contains("Cult")
+					&& com.sbrat.feature.calendar.CalendarMenuExtras.dayLines(300, 0, 35, java.util.List.of()).isEmpty()
+					&& com.sbrat.feature.calendar.CalendarMenuExtras.sbRange(com.sbrat.feature.calendar.SkyblockTime.EPOCH_MS,
+							com.sbrat.feature.calendar.SkyblockTime.EPOCH_MS + 6 * com.sbrat.feature.calendar.SkyblockTime.HOUR_MS).equals("12:00 am-6:00 am")
+					&& com.sbrat.feature.calendar.CalendarEvents.range(new com.sbrat.feature.calendar.CalendarEvents.Upcoming("Dark Auction",
+							java.time.Instant.parse("2026-12-06T10:55:00Z").toEpochMilli()), true, java.time.ZoneOffset.UTC).endsWith("10:55 – 11:00");
 		});
 		check("salvage all adds dungeon drops only", () -> {
 			java.util.function.Function<String, String> keep = key -> {

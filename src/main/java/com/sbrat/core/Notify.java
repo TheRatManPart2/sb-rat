@@ -33,6 +33,13 @@ public final class Notify {
 		Minecraft.getInstance().execute(() -> chat(message));
 	}
 
+	/** Shows a short line above the hotbar (the action bar). Call on the main thread. */
+	public static void actionBar(Component message) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.gui == null || mc.gui.hud == null) return;
+		mc.gui.hud.setOverlayMessage(message, false);
+	}
+
 	public static void title(Component title, Component subtitle, int stayTicks) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.gui == null || mc.gui.hud == null) return;

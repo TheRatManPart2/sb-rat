@@ -207,10 +207,19 @@ public final class Http {
 	 * must be HTTPS to a GitHub release host, and the body may not exceed {@code maxBytes}.
 	 */
 	public static CompletableFuture<byte[]> downloadRelease(URI uri, int maxBytes) {
-		return download(uri, maxBytes, RELEASE_HOSTS);
+		return download(uri, maxBytes, RELEASE_HOSTS, null);
+	}
+
+	/** {@link #downloadRelease(URI, int)}, telling {@code progress} how many bytes have arrived so far as it goes. */
+	public static CompletableFuture<byte[]> downloadRelease(URI uri, int maxBytes, java.util.function.LongConsumer progress) {
+		return download(uri, maxBytes, RELEASE_HOSTS, progress);
 	}
 
 	private static CompletableFuture<byte[]> download(URI uri, int maxBytes, java.util.Set<String> hosts) {
+		return download(uri, maxBytes, hosts, null);
+	}
+
+	private static CompletableFuture<byte[]> download(URI uri, int maxBytes, java.util.Set<String> hosts, java.util.function.LongConsumer progress) {
 		return CompletableFuture.supplyAsync(() -> {
 			URI current = uri;
 			try {
@@ -237,9 +246,20 @@ public final class Http {
 					long declared = response.headers().firstValueAsLong("content-length").orElse(-1);
 					try (java.io.InputStream in = response.body()) {
 						if (declared > maxBytes) throw new IllegalStateException("Download too large");
-						byte[] data = in.readNBytes(maxBytes + 1);
-						if (data.length > maxBytes) throw new IllegalStateException("Download too large");
-						return data;
+						if (progress == null) {
+							byte[] data = in.readNBytes(maxBytes + 1);
+							if (data.length > maxBytes) throw new IllegalStateException("Download too large");
+							return data;
+						}
+						java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(declared > 0 ? (int) declared : 1 << 16);
+						byte[] buf = new byte[1 << 16];
+						int n;
+						while ((n = in.read(buf)) != -1) {
+							out.write(buf, 0, n);
+							if (out.size() > maxBytes) throw new IllegalStateException("Download too large");
+							progress.accept(out.size());
+						}
+						return out.toByteArray();
 					}
 				}
 				throw new IllegalStateException("Too many redirects");

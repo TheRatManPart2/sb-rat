@@ -32,8 +32,10 @@ public final class EventsHud extends HudWidget {
 				.append(Component.literal(" " + date.timeString()).withStyle(ChatFormatting.GRAY)));
 		long now = System.currentTimeMillis();
 		for (CalendarEvents.Upcoming u : CalendarEvents.upcoming(4)) {
+			String when = u.ongoing(now) ? "now" : SkyblockTime.durationShort(u.atRealMs() - now);
 			out.add(Component.literal(u.name()).withStyle(ChatFormatting.WHITE)
-					.append(Component.literal(" " + SkyblockTime.durationShort(u.atRealMs() - now)).withStyle(ChatFormatting.YELLOW)));
+					.append(Component.literal(" " + when).withStyle(u.ongoing(now) ? ChatFormatting.GREEN : ChatFormatting.YELLOW))
+					.append(Component.literal(" " + CalendarEvents.range(u)).withStyle(ChatFormatting.DARK_GRAY)));
 		}
 		return out;
 	}
@@ -43,8 +45,10 @@ public final class EventsHud extends HudWidget {
 		return List.of(
 				Component.literal("Late Summer 15th, Year 300").withStyle(ChatFormatting.AQUA),
 				Component.literal("Traveling Zoo").withStyle(ChatFormatting.WHITE)
-						.append(Component.literal(" 2d 3h").withStyle(ChatFormatting.YELLOW)),
+						.append(Component.literal(" 2d 3h").withStyle(ChatFormatting.YELLOW))
+						.append(Component.literal(" Sat 3:00 PM – Sat 4:00 PM").withStyle(ChatFormatting.DARK_GRAY)),
 				Component.literal("New Year Celebration").withStyle(ChatFormatting.WHITE)
-						.append(Component.literal(" 4d 1h").withStyle(ChatFormatting.YELLOW)));
+						.append(Component.literal(" 4d 1h").withStyle(ChatFormatting.YELLOW))
+						.append(Component.literal(" Sun 6:20 PM – Sun 7:20 PM").withStyle(ChatFormatting.DARK_GRAY)));
 	}
 }

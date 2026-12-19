@@ -18,6 +18,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Teleport preview (AOTE / AOTV / Wither Impact, with tuners)
 - [x] Storage preview (hover a page in /storage) · storage overlay (Tools, every page on one screen, with search) · remembered per profile across restarts
 - [x] Craft cost on Shift + `/sbr recipe <item>` + recipe browser (`/sbr recipes`; recipes from the NEU repo)
+- [x] Crafting menu on O: 3×3 grid, amount planner, cheapest-from-scratch breakdown, recipe variants
 - [x] Accessory helper (`/sbr accessories`: the cheapest accessories you're missing)
 - [x] Museum helper (not-donated tooltips, finished categories, `/sbr museum`, price + coins per XP on hover) · anvil combine helper
 - [x] Drop protection (valuable items need Alt) · item lock (L: no drop, sell, salvage, auction, bazaar, trade)
@@ -72,7 +73,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 
 ## Events & islands
 - [x] Jerry's Workshop (sea creature popup, frozen treasure, White Gifts #/20), fairy souls, experiments
-- [x] Calendar: Dark Auction, Jacob's, Cult of the Fallen Star, Spooky Festival, Season of Jerry, elections · extra events beside Hypixel's /calendar
+- [x] Calendar: Dark Auction, Jacob's, Cult of the Fallen Star, Spooky Festival, Season of Jerry, elections · extra events inside Hypixel's /calendar, start – end times
 - [x] Diana tracker, Inquisitor alert, Griffin burrow waypoints + next-burrow guess
 - [x] Chocolate factory best upgrade + stray rabbits · Rift Enigma Souls + effigies
 - [x] Kuudra waypoints + danger warning · Crimson miniboss timers · faction quests HUD

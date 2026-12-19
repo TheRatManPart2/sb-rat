@@ -82,7 +82,8 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
   Hover a page in /storage to peek inside, or see them all on one screen with search (Tools › Storage).
 - **Craft cost** on Shift: what the ingredients cost, and whether crafting beats buying.
 - **Accessory helper:** the cheapest accessories you're still missing (Tools).
-- **Recipe browser:** search any item, see its recipe and what it costs, click through ingredients (Tools).
+- **Crafting menu (O):** search any item and see its 3×3 recipe, plan how many to make, see the cheapest way to craft
+  it from scratch, and click through ingredients. O over an item in an inventory opens its recipe.
 - **Museum helper:** "Not in your museum yet" on items you haven't donated, and the cheapest ones in Tools. On your
   museum's pages, hover an item for its price, museum XP and coins per XP.
 - **Item customisation** (Tools): give your items a name, another item's look, an armor dye, a trim or a glint.
@@ -145,7 +146,7 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 - **Foraging HUD:** trees felled, trees per hour, last sweep.
 - **Hunting:** huntable creatures glow in their own color, a HUD with distance and shard prices, a lasso reel
   alert, a shard tracker, and a guide in Tools. In the Hunting Box and Attribute Menu: what your
-  shards are worth and what the next and max level cost.
+  shards are worth, how many shards the next and max level need (and what they cost), or that it's Maxed.
 
 **Crimson Isle & Kuudra**
 - Supply / fuel spots, ballista build spots, safe and pearl spots, and a danger warning.
@@ -167,7 +168,7 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
   remembers where you found them, so next SkyBlock year it shows those spots from anywhere on the island.
 
 **Also**
-- **Zoom** on V (scroll to adjust), auto tip (every 15 minutes, lined up with booster waves), fire sale and event reminders, a SkyBlock calendar (plus Dark Auction, Jacob's and Star Cult times beside Hypixel's /calendar),
+- **Zoom** on V (scroll to adjust), auto tip (every 15 minutes, lined up with booster waves), fire sale and event reminders, a SkyBlock calendar with each event's start – end time (Dark Auction, Jacob's and Star Cult are added right inside Hypixel's /calendar),
   a profile viewer (`/pv`), scam warnings, and **Catharsis built in** so SkyBlock texture packs just work.
 - **Century Cakes** on your island: green when you can eat one for its buff, red with the time left while it's on.
 
@@ -191,15 +192,17 @@ the rest open from the **Tools** page at the top of `/sbr`. Every `/sbr` command
 | `/wiki <term>` | Search the Hypixel SkyBlock Wiki (hypixelskyblock.minecraft.wiki) |
 
 Keys (Options → Controls → SB-Rat): **R** settings, **V** zoom (hold, scroll to adjust), **Z** peek at chat (hold), **J** accept the trapper's quest, **P** party panel (instead of Minecraft's Social
-Interactions), **F4** wiki lookup on the hovered item; the HUD editor and price lookup can be bound too.
+Interactions), **F4** wiki lookup on the hovered item, **O** crafting menu (over an item: its recipe); the HUD editor and price lookup can be bound too.
 
 ## Safety
 
 - SB-Rat never reads or sends your Microsoft/Minecraft session, access token, or Discord, and it never will.
 - **Safe auto-updates:** a new version is only installed if it's 12+ hours old, comes from this repository's
   GitHub releases over HTTPS, matches its SHA-256 checksum, has GitHub's build-provenance record (built by this
-  repo's release workflow, not uploaded by hand), and really is SB-Rat. It's swapped in after you close the game.
-  Turn it off in Settings › Misc › Commands & updates.
+  repo's release workflow, not uploaded by hand), really is SB-Rat, and everything it needs (Minecraft, Fabric
+  Loader, Fabric API, Java) is already installed. It's swapped in after you close the game, and you get a short
+  "What's new" in chat. The old version is kept: if the new one fails to start three times in a row SB-Rat goes back
+  by itself, and Tools › Undo last update does it by hand. Turn it off in Settings › Misc › Commands & updates.
 - **Library updates:** Fabric API and the bundled libraries (Fabric Language Kotlin, Catharsis) are kept up to date
   for the Minecraft version you're running. A library update is only installed if Modrinth lists it for your exact
   Minecraft version, it's 12+ hours old, it comes from `cdn.modrinth.com` over HTTPS, it matches Modrinth's SHA-512,
@@ -241,7 +244,7 @@ SB-Rat only downloads public data. Downloads start once you're on SkyBlock:
 | `raw.githubusercontent.com/SkyblockerMod/Skyblocker/<pinned commit>/...` | Dungeon room data for secret waypoints (about 16 MB, each file checked by SHA-256) | once, the first time you meet each room shape |
 | `api.mojang.com/users/profiles/minecraft/<name>` | Player name → UUID for `/pv` | when you open `/pv` |
 | SB-Rat's profile backend (Cloudflare Worker) | SkyBlock profiles for `/pv` | when you open `/pv` (cached) |
-| `api.github.com` / `github.com` (this repo) | Update check, and the verified jar for auto-update | once per session / when updating |
+| `api.github.com` / `github.com` (this repo) | Update check, and the verified jar for auto-update | when you join SkyBlock, then every 3 hours / when updating |
 | `api.modrinth.com` / `cdn.modrinth.com` | Library update check (Fabric API, Fabric Language Kotlin, Catharsis), and the verified jar | once per session / when updating |
 
 Hypixel's `/locraw` is run once per server (reply hidden) so SB-Rat knows which island you're on.

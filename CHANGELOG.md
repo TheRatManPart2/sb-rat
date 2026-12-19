@@ -2,13 +2,79 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## Unreleased
+## 0.24.0
+
+### Added
+- **More Dwarven Mines commission waypoints.** Goblin Slayer now points you to the Goblin Burrows, and Treasure
+  Hoarder Puncher to the Upper Mines (the only place Treasure Hoarders spawn). The Glacite Walker marker is now
+  labelled "Great Ice Wall", where they spawn, and lights up for Glacite Walker Slayer as before. There's also an
+  Emissary marker for Lissandra at the Dwarven Base Camp. Commissions you can do anywhere (Mithril Miner, Titanium
+  Miner, Star Sentry Puncher, raid and raffle events) still have no area marker.
+- **Start – end times for events.** The calendar HUD, `/sbr calendar` and the calendar's tooltips now show when
+  each event starts and ends in your own time ("Dark Auction 12m 3:55 PM – 4:00 PM"), and say "now" while one
+  is on instead of dropping it. Harvest Feast is listed too.
+- **Bazaar search finds reforge stones by reforge name:** search the Bazaar for a reforge like "Ancient" and it
+  searches for its stone, Precursor Gear (Fabled = Dragon Claw, Withered = Wither Blood, Renowned = Dragon Horn…).
+  Works on the search sign (it shows "Searches for: Precursor Gear (Ancient reforge stone)" before you press
+  Done) and in `/bz`, where typing part of a reforge ("anc") and pressing Tab offers the stone too. Only in the
+  Bazaar, so an Auction House search for "Ancient" still finds Ancient gear. Setting: Misc › Commands & updates ›
+  Search short names.
+- **O opens the crafting menu.** Press **O** anywhere to open it, and press it over an item in any inventory to jump
+  straight to that item's recipe (O again or Esc closes it). Rebind it in Options › Controls › SB-Rat. Tools ›
+  Recipes is now Tools › Crafting.
+- **Shards to max on attribute shards:** in the Hunting Box and Attribute Menu, every shard's tooltip now says how
+  many shards you still need to syphon to max the attribute, and how many more that is after the ones you own
+  ("You own enough to max it!" when you do). Maxed attributes say "✔ Maxed". The shard counts now show even when
+  the bazaar price isn't known. Setting: Hunting › Shard prices.
 
 ### Changed
+- **Extra events live inside Hypixel's /calendar.** The box beside the calendar is gone. Dark Auction, Jacob's
+  Farming Contest and the Cult of the Fallen Star now fill empty slots on the calendar's bottom row with their own
+  icons, and hovering one shows a Hypixel-style tooltip: starts in (or "Happening now!"), start – end time, and
+  the SkyBlock date. In a month's view, every day's tooltip lists the ones on that day the way Hypixel writes its
+  own ("9:00 pm-3:00 am: Dark Auction"). Setting: Misc › More events in /calendar.
 - **Museum price estimates show for every item:** the hover line is now "Est. price (BIN)", using the lowest BIN
   (bazaar buy price only for things not sold on the auction house). Items nobody is selling say so instead of
   showing nothing, armor sets with a piece missing from the AH still show the pieces you can buy, and starred or
   skinned versions of an item count as the item itself.
+- **A much better crafting menu:**
+  - The recipe is shown as a real 3×3 crafting grid with an arrow to the result and how many one craft makes.
+    Click any slot to open that ingredient's recipe.
+  - **Plan how many to make:** − / + buttons (Shift: 10 at a time), scroll over the number, ↑ ↓, or the ×1 ×16
+    ×64 ×160 buttons. Every amount and price updates, and it tells you when a craft makes extra.
+  - **Cheapest from scratch** tab: breaks every ingredient down into what you'd actually buy, crafting a part
+    yourself whenever that's cheaper than buying it (up to four levels deep), with the total cost. Tab switches views.
+  - Items with more than one recipe let you flip between them (◀ 1/2 ▶, or ← →).
+  - A clickable trail at the top (Crafting › Hyperion › Necron's Blade…) to jump back any number of steps.
+  - A ⚒ next to an ingredient means it has its own recipe. A Wiki button opens the item's wiki page.
+  - Recently viewed items when you open it, Enter picks the first search result, and hovering a result highlights it.
+
+### Improved
+- **Auto-updater:**
+  - Retries downloads a few times when the network or GitHub hiccups, and looks for updates again every 3 hours
+    while you play (a release still has to be 12 hours old before it installs). Messages aren't repeated.
+  - Shows download progress above the hotbar, the update's size, and a short "What's new" from the release
+    notes when it's ready, with a link to the full changelog.
+  - Won't install an update that needs a newer Minecraft, Fabric Loader, Fabric API or Java than you have, and
+    says what's missing instead of leaving the game unable to start.
+  - Keeps the previous version. If an update fails to start three times in a row, SB-Rat puts the previous version
+    back by itself and won't auto-install that version again. You can also go back by hand: Tools › Undo last
+    update. If the new jar can't be put in place, the old one is restored, so you're never left without SB-Rat.
+  - Picks the newest properly tagged release, so a mis-tagged one (like "V1.2.3") can't block updates. The release
+    workflow now fails with a clear message on a capital-V tag instead of silently doing nothing.
+  - Roll-back and the kept backup start working from the update after this one (this version's own install is
+    done by the previous version's updater).
+
+### Fixed
+- **`/ahs` autofill suggested items you can't find on the Auction House** (NPC shop items, menu icons, bazaar
+  goods). It now only suggests items listed there right now, pets included.
+- **`/bz` and `/ahs` autofill looked random:** Minecraft sorts the Tab list A–Z, so names that only contained
+  what you typed mid-word crowded out the real matches. Now only names starting with it, or with a word
+  starting with it, are offered (mid-word matches only when there's nothing else).
+- **Enchanted items had "No crafting recipe"** in the recipe browser and no Shift craft cost: their recipes are
+  stored in a different place in the recipe data, which SB-Rat now reads too. The Shift craft cost is now per item
+  for recipes that make more than one.
+- The Spooky Festival countdown pointed at Late Autumn; it's on Autumn 29th–31st.
 
 ## 0.23.0
 
