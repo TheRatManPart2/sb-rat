@@ -2,6 +2,12 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Changed
+- **The ✕ in search boxes is always there now**, not only once you've typed something, so it's easy to spot. It
+  stays dim while the box is empty and lights up when there's text to clear.
+
 ## 0.24.0
 
 ### Added

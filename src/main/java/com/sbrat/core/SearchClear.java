@@ -8,8 +8,8 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /**
- * The little "✕" on the far right inside a search box: shown only while something is typed, and a left
- * click on it clears the box. {@link Box} is a ready-made bordered search box with it built in.
+ * The little "✕" on the far right inside a search box. It's always there (dim while the box is empty), and a
+ * left click on it clears the box. {@link Box} is a ready-made bordered search box with it built in.
  */
 public final class SearchClear {
 	/** Width the ✕ takes inside a box, so the text can stop short of it. */
@@ -28,12 +28,16 @@ public final class SearchClear {
 		return mx >= r[0] && mx < r[0] + r[2] && my >= r[1] && my < r[1] + r[3];
 	}
 
-	/** Draws the ✕ (brighter while hovered). {@code bg} is painted behind it first, 0 for none. */
-	public static void draw(GuiGraphicsExtractor g, Font font, int[] r, int mx, int my, int bg) {
-		boolean hover = hit(r, mx, my);
+	/**
+	 * Draws the ✕: dim while the box is empty ({@code active} false), lighter once there's text, brightest
+	 * while hovered. {@code bg} is painted behind it first, 0 for none.
+	 */
+	public static void draw(GuiGraphicsExtractor g, Font font, int[] r, int mx, int my, int bg, boolean active) {
+		boolean hover = active && hit(r, mx, my);
 		if (bg != 0) g.fill(r[0] - 1, r[1], r[0] + r[2] + 1, r[1] + r[3], bg);
 		if (hover) Theme.panel(g, r[0], r[1], r[2], r[3], Theme.ROW_HOVER);
-		g.text(font, X, r[0] + (r[2] - font.width(X) + 1) / 2, r[1] + (r[3] - 8) / 2 + 1, hover ? Theme.TEXT : Theme.FAINT, false);
+		int color = hover ? Theme.TEXT : active ? Theme.MUTED : Theme.FAINT;
+		g.text(font, X, r[0] + (r[2] - font.width(X) + 1) / 2, r[1] + (r[3] - 8) / 2 + 1, color, false);
 	}
 
 	/** True when this click is a left click on the ✕ of a box that has text in it. */
@@ -68,7 +72,7 @@ public final class SearchClear {
 		public void extractWidgetRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 			super.extractWidgetRenderState(g, mx, my, delta);
 			// The inside of a vanilla box is black, so long text slides under the ✕ instead of through it.
-			if (visible && !getValue().isEmpty()) draw(g, font, clearRect(), mx, my, 0xFF000000);
+			if (visible) draw(g, font, clearRect(), mx, my, 0xFF000000, !getValue().isEmpty());
 		}
 	}
 }
