@@ -2,6 +2,15 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Kills to next slayer level.** Hover a boss in Maddox's Slayer menu (or the XP item in a boss's menu) and the
+  tooltip says how many kills of each tier you still need, e.g. "Kills to LVL 8: 8,000 T1 · 1,600 T2 · 400 T3 ·
+  80 T4 · 27 T5". Tier items ("Revenant Horror IV") show just their own count. Uses the XP left from the menu or
+  from the last "Next LVL in … XP!" chat line, at base XP per kill (no Aatrox bonus). Setting: Skills › Slayer ›
+  Kills to next level.
+
 ## 0.26.0
 
 ### Added

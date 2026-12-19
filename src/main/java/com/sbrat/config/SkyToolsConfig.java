@@ -387,6 +387,8 @@ public final class SkyToolsConfig {
 		public boolean killTime = true;
 		/** Voidgloom beacons, Inferno attunement, Bloodfiend twinclaws/stake. */
 		public boolean bossMechanics = true;
+		/** Slayer menu tooltips: kills of each tier until your next slayer level. */
+		public boolean killsToLevel = true;
 	}
 
 	public static final class Fishing {

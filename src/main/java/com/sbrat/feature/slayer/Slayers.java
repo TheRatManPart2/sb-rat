@@ -155,7 +155,10 @@ public final class Slayers extends HudWidget {
 			return;
 		}
 		Matcher n = NEXT_LEVEL.matcher(plain);
-		if (n.find()) xpToNext = n.group(3) == null ? 0 : (int) Numbers.parse(n.group(3));
+		if (n.find()) {
+			xpToNext = n.group(3) == null ? 0 : (int) Numbers.parse(n.group(3));
+			SlayerKillsTooltip.fromChat(n.group(1), Integer.parseInt(n.group(2)), xpToNext);
+		}
 	}
 
 	public static void tick(Minecraft mc) {

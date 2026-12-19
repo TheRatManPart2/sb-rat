@@ -110,6 +110,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.dungeon.DungeonDoors.init();
 		com.sbrat.feature.mining.CrystalHollowsMap.init();
 		com.sbrat.feature.slayer.Slayers.init();
+		com.sbrat.feature.slayer.SlayerKillsTooltip.init();
 		com.sbrat.feature.fishing.Fishing.init();
 		com.sbrat.feature.farming.Garden.init();
 		com.sbrat.feature.farming.Trapper.init();
