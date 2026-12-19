@@ -55,6 +55,10 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   commissions is for that event (Goblin Raid Slayer, Lucky Raffle, 2x Mithril Powder Collector…) it names the
   commission too, and it also flashes when you pick up such a commission while the event is already on. Setting:
   Mining › Commissions › Event ready alert.
+### Added
+- **Rat pet celebration.** When you get a Rat pet, SB-Rat throws a party: a rainbow "RAT PET!!!" title, a bell
+  fanfare, fireworks bursting around you, falling confetti and a line in chat, for about 5 seconds. Only you see
+  it. Turn it off in Settings › Chat › Alerts & tweaks, or try it any time with `/sbr ratparty`.
 
 ## 0.24.0
 

@@ -92,6 +92,7 @@ public final class Commands {
 				.then(literal("help").executes(c -> ok(Commands::help)))
 				.then(literal("debug").executes(c -> ok(Commands::debug)))
 				.then(literal("ratok").executes(c -> ok(com.sbrat.feature.safety.RatWarnings::acknowledge)))
+				.then(literal("ratparty").executes(c -> ok(() -> com.sbrat.feature.chat.RatCelebration.start("Rat"))))
 				.then(literal("reload").executes(c -> ok(() -> {
 					SkyToolsConfig.load();
 					Notify.chat("Settings reloaded.");
@@ -269,6 +270,7 @@ public final class Commands {
 				"/sbr price <item> - what something's worth right now",
 				"/sbr sendcoords [party] - post where you're standing",
 				"/sbr remind <time> <message> - remind me later (10m, 1h30m, at 18:30, every 20m); /sbr remind list",
+				"/sbr ratparty - preview the Rat pet drop celebration",
 				"/sbr scamcheck <player> - is this player a known scammer or ratter?",
 				"/pv [player] - look at someone's profile",
 				"/bz <item> · /ahs <item> - search the Bazaar or AH (Tab fills in names)",

@@ -41,9 +41,13 @@ public final class Notify {
 	}
 
 	public static void title(Component title, Component subtitle, int stayTicks) {
+		title(title, subtitle, 5, stayTicks);
+	}
+
+	public static void title(Component title, Component subtitle, int fadeInTicks, int stayTicks) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.gui == null || mc.gui.hud == null) return;
-		mc.gui.hud.setTimes(5, stayTicks, 10);
+		mc.gui.hud.setTimes(fadeInTicks, stayTicks, 10);
 		mc.gui.hud.setTitle(title);
 		mc.gui.hud.setSubtitle(subtitle == null ? Component.empty() : subtitle);
 	}

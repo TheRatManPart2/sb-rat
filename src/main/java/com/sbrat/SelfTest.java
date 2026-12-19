@@ -2018,6 +2018,17 @@ public final class SelfTest {
 					&& !com.sbrat.feature.misc.SearchAbbreviations.isSearchSign(new String[]{"", "", "", ""});
 			return sa != null && swap && sign;
 		});
+		check("rat pet drop starts the party, other pets don't", () -> {
+			boolean found = "Rat".equals(com.sbrat.feature.chat.RatCelebration.ratPet("PET DROP! Rat (+250% ✯ Magic Find)"))
+					&& com.sbrat.feature.chat.RatCelebration.ratPet("RARE DROP! Legendary Rat") != null
+					&& com.sbrat.feature.chat.RatCelebration.ratPet("PET DROP! [Lvl 1] Rat") != null
+					&& com.sbrat.feature.chat.RatCelebration.ratPet("PET DROP! Rat Pet") != null;
+			boolean ignored = com.sbrat.feature.chat.RatCelebration.ratPet("PET DROP! Baby Yeti") == null
+					&& com.sbrat.feature.chat.RatCelebration.ratPet("RARE DROP! Pirate Rat Skin") == null
+					&& com.sbrat.feature.chat.RatCelebration.ratPet("RARE DROP! Ratatouille") == null
+					&& com.sbrat.feature.chat.RatCelebration.ratPet("[MVP+] Steve: PET DROP! Rat") == null;
+			return found && ignored;
+		});
 		check("drop lines: item name found, hover only on the name", () -> {
 			var dt = com.sbrat.feature.chat.DropTooltips.class;
 			boolean names = "Enchanted Diamond".equals(com.sbrat.feature.chat.DropTooltips.dropName("RARE DROP! Enchanted Diamond (+123% ✯ Magic Find)"))

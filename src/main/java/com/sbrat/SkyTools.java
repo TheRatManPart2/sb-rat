@@ -76,6 +76,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.misc.CenturyCakes.init();
 		com.sbrat.feature.misc.FairySouls.init();
 		Alerts.init();
+		com.sbrat.feature.chat.RatCelebration.init(); // after Alerts, so its title wins over the rare drop one
 		CommandAliases.init();
 		AutoTip.init();
 		ScamGuard.init();
@@ -219,6 +220,7 @@ public class SkyTools implements ClientModInitializer {
 		Election.tick();
 		FireSales.tick();
 		Alerts.tick();
+		tickSafely("rat party", () -> com.sbrat.feature.chat.RatCelebration.tick(mc));
 		com.sbrat.feature.calendar.CalendarEvents.tick();
 		tickSafely("storage memory", () -> com.sbrat.feature.item.StoragePreview.tick(mc));
 		AutoTip.tick(mc);
