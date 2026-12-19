@@ -899,6 +899,8 @@ public final class SelfTest {
 					&& com.sbrat.feature.item.InventorySearch.calculate("64") == null
 					&& com.sbrat.feature.item.InventorySearch.calculate("axe") == null;
 		});
+		check("plain searches get no special reply", () -> com.sbrat.util.Hush.reply("hyperion") == null
+				&& com.sbrat.util.Hush.reply("") == null && com.sbrat.util.Hush.reply(null) == null);
 		check("container screen accessor applies", () -> {
 			try {
 				Class.forName("net.minecraft.client.gui.screens.inventory.AbstractContainerScreen");

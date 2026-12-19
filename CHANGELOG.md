@@ -2,6 +2,11 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- [REDACTED]
+
 ## 0.25.0
 
 ### Added
