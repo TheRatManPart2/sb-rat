@@ -8,6 +8,9 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Emissary waypoint shows where to claim.** Once you finish a commission, the closest Emissary gets a gold box
   (around the NPC when it's nearby). Until then no Emissary markers are shown. Setting: Mining › Waypoints ›
   Emissaries.
+- **Commission area colors.** Areas you have no commission in are now red instead of yellow, areas with an active
+  commission stay green, and the area hosting the current mining event (when the tab list names its zone) is gold
+  with the event's name.
 
 ## 0.24.0
 

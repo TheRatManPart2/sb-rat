@@ -357,12 +357,33 @@ public final class Commissions {
 		missingReads = 0;
 	}
 
-	/** Every Dwarven Mines waypoint is yellow; the ones you need right now (an active commission's area,
-	 *  or an Emissary when you have one to claim) are green. */
-	public static final int IDLE_COLOR = 0xFFFF55;
+	/** Area markers: red with no commission there, green where an active commission is, gold where the current
+	 *  mining event is. The Emissary to claim at is gold too. */
+	public static final int IDLE_COLOR = 0xFF5555;
 	public static final int ACTIVE_COLOR = 0x55FF55;
-	/** The Emissary to claim at, once a commission is done. */
-	public static final int EMISSARY_COLOR = 0xFFAA00;
+	public static final int EVENT_COLOR = 0xFFAA00;
+	public static final int EMISSARY_COLOR = EVENT_COLOR;
+
+	/**
+	 * Where the current mining event is, from the tab list's event lines ("Event: GOBLIN RAID", "Zone: Rampart's
+	 * Quarry"), or "" when there's no event or it doesn't name a zone. Public for the self-test.
+	 */
+	public static String eventZone(List<String> tab) {
+		boolean inEvent = false;
+		for (String raw : tab) {
+			String l = raw.trim();
+			if (l.startsWith("Event: ")) inEvent = true;
+			else if (inEvent && l.startsWith("Zone: ")) return l.substring(6).trim();
+		}
+		return "";
+	}
+
+	/** Marker color for an area: gold for the event's zone, then green for an active commission, else red.
+	 *  Public for the self-test. */
+	public static int areaColor(String area, boolean hasCommission, String eventZone) {
+		if (!eventZone.isEmpty() && eventZone.equalsIgnoreCase(area)) return EVENT_COLOR;
+		return hasCommission ? ACTIVE_COLOR : IDLE_COLOR;
+	}
 
 	/** The Emissary closest to {@code from} (by its known spot). */
 	private static Spot closestEmissary(Vec3 from) {
@@ -398,10 +419,15 @@ public final class Commissions {
 		// Areas and gemstone patches are only roughly known, so they get a marker, not a block box.
 		if (cfg.commissionWaypoints) {
 			Map<String, String> labels = activeAreaLabels(current);
+			List<String> tab = SkyblockState.tabLines();
+			String zone = eventZone(tab);
+			String event = PowderTracker.miningEvent(tab);
 			for (Spot s : AREA_SPOTS) {
 				String label = labels.get(s.name());
-				if (label != null) Waypoints.drawMarker(mc, label, Vec3.atCenterOf(s.pos()), ACTIVE_COLOR);
-				else Waypoints.drawMarker(mc, s.name(), Vec3.atCenterOf(s.pos()), IDLE_COLOR);
+				int color = areaColor(s.name(), label != null, zone);
+				if (label == null) label = s.name();
+				if (color == EVENT_COLOR && !event.isEmpty()) label += " · " + event;
+				Waypoints.drawMarker(mc, label, Vec3.atCenterOf(s.pos()), color);
 			}
 		}
 		// Only once a commission is done: the nearest Emissary, in a gold box, so you know where to claim.

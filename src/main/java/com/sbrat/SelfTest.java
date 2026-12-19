@@ -849,6 +849,14 @@ public final class SelfTest {
 				"Emissary · Dwarven Base Camp".equals(com.sbrat.feature.mining.Commissions.closestEmissaryName(new net.minecraft.world.phys.Vec3(0, 125, 230)))
 						&& "Emissary · Royal Mines".equals(com.sbrat.feature.mining.Commissions.closestEmissaryName(new net.minecraft.world.phys.Vec3(160, 150, 30)))
 						&& "Emissary · Lava Springs".equals(com.sbrat.feature.mining.Commissions.closestEmissaryName(new net.minecraft.world.phys.Vec3(60, 197, -15))));
+		check("commission area marker colors", () -> {
+			String zone = com.sbrat.feature.mining.Commissions.eventZone(List.of("Event: GOBLIN RAID", " Zone: Rampart's Quarry", " Ends In: 27h"));
+			return "Rampart's Quarry".equals(zone)
+					&& com.sbrat.feature.mining.Commissions.eventZone(List.of("Zone: Royal Mines")).isEmpty()
+					&& com.sbrat.feature.mining.Commissions.areaColor("Rampart's Quarry", false, zone) == com.sbrat.feature.mining.Commissions.EVENT_COLOR
+					&& com.sbrat.feature.mining.Commissions.areaColor("Lava Springs", true, zone) == com.sbrat.feature.mining.Commissions.ACTIVE_COLOR
+					&& com.sbrat.feature.mining.Commissions.areaColor("Royal Mines", false, "") == 0xFF5555;
+		});
 		check("commission at 100% counts as done", () -> com.sbrat.feature.mining.Commissions.parse(
 				List.of("Commissions:", "Mithril Miner: 100%")).get(0).done());
 		check("inventory calculator", () -> {

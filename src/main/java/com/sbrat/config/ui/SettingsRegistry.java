@@ -263,7 +263,7 @@ public final class SettingsRegistry {
 						t("Done alert", "Title and sound when a commission is done (go claim it).", c -> c.mining.commissionDoneAlert, (c, v) -> c.mining.commissionDoneAlert = v),
 						t("Show as #/# instead of %", "\"157/350\" instead of \"45%\". SB-Rat learns each commission's amount the first time you open the Commissions menu; until then it shows %.",
 								c -> c.mining.commissionAsCount, (c, v) -> c.mining.commissionAsCount = v)),
-				sec("Waypoints", "Yellow everywhere; green where you need to go.",
+				sec("Waypoints", "Red: no commission there. Green: where your commissions are. Gold: the current event and where to claim.",
 						commWaypoints,
 						t("Emissaries", "Once a commission is done, the closest Emissary (where you claim it) gets a gold box.", c -> c.mining.emissaryWaypoints, (c, v) -> c.mining.emissaryWaypoints = v),
 						t("Glacite gemstones", "Aquamarine, Onyx, Peridot and Citrine spots in the Glacite Tunnels.", c -> c.mining.gemstoneWaypoints, (c, v) -> c.mining.gemstoneWaypoints = v)),
