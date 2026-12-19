@@ -169,7 +169,7 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
   remembers where you found them, so next SkyBlock year it shows those spots from anywhere on the island.
 
 **Also**
-- **Zoom** on V (scroll to adjust), auto tip (every 15 minutes, lined up with booster waves), fire sale and event reminders, a SkyBlock calendar with each event's start – end time (Dark Auction, Jacob's and Star Cult are added right inside Hypixel's /calendar),
+- **Zoom** on V (scroll to adjust), auto tip (every 15 minutes, lined up with booster waves), fire sale and event reminders, your own reminders (`/sbr remind 10m Check the minions`, `at 18:30`, `every 20m`) with a countdown HUD, a SkyBlock calendar with each event's start – end time (Dark Auction, Jacob's and Star Cult are added right inside Hypixel's /calendar),
   a profile viewer (`/pv`), scam warnings, and **Catharsis built in** so SkyBlock texture packs just work.
 - **Century Cakes** on your island: green when you can eat one for its buff, red with the time left while it's on.
 
@@ -185,6 +185,7 @@ the rest open from the **Tools** page at the top of `/sbr`. Every `/sbr` command
 | **P** or `/sbr party` | Party Panel (members, classes, duplicate class warning) |
 | `/sbr price <item>` | Bazaar, lowest BIN and NPC price |
 | `/sbr sendcoords [party]` | Post your coordinates |
+| `/sbr remind <time> <message>` | Remind you later: `10m`, `1h30m`, `at 18:30`, `every 20m`. `/sbr remind list` to see or cancel them |
 | `/sbr reload` · `/sbr debug` | Reload settings · what SB-Rat reads |
 | `/pv [player]` | Profile viewer |
 | `/bz <item>` · `/ahs <item>` | Bazaar / auction search with Tab autofill |

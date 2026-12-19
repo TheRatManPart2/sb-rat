@@ -18,6 +18,13 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   "Calendar and Events" menu with no tooltip, so they looked like dead buttons. They've moved into the full
   calendar (View Full Calendar and the month pages), and hovering one now shows when it starts, its start – end
   time and the SkyBlock date.
+### Added
+- **Reminders.** `/sbr remind 10m Check the minions` reminds you in chat when the time's up, with a title and a
+  bell, and a [Snooze 5m] button. Times can be `45s`, `10m`, `1h30m`, `2d`, a clock time (`at 18:30`, `6:30pm`),
+  or `every 20m` to repeat. `/sbr remind list` shows them with a [Cancel] button each, and `/sbr remind cancel <n>`
+  and `/sbr remind clear` remove them. They're saved, so one that came due while the game was closed goes off as
+  soon as you're back in a world. A new Reminders HUD box counts them down (hidden when you have none). Settings:
+  Misc › Reminders, and HUD › Reminders.
 
 ## 0.24.0
 
