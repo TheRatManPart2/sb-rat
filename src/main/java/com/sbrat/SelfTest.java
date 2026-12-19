@@ -2653,12 +2653,23 @@ public final class SelfTest {
 			var extras = com.sbrat.feature.calendar.CalendarMenuExtras.extras(now);
 			boolean sorted = true;
 			for (int i = 1; i < extras.size(); i++) sorted &= extras.get(i - 1).atRealMs() <= extras.get(i).atRealMs();
+			java.util.function.Function<java.util.List<net.minecraft.network.chat.Component>, String> join =
+					l -> String.join("\n", l.stream().map(net.minecraft.network.chat.Component::getString).toList());
+			// Jacob's 10:15-10:35 is on at 10:20, so it comes first and runs 20 minutes.
+			var jacob = extras.get(0);
+			String day14 = join.apply(com.sbrat.feature.calendar.CalendarMenuExtras.dayLines(300, 0, 14, java.util.List.of("All day: Traveling Zoo")));
+			String day15 = join.apply(com.sbrat.feature.calendar.CalendarMenuExtras.dayLines(300, 0, 15, java.util.List.of()));
 			return extras.size() == 3 && sorted
+					&& jacob.name().equals("Jacob's Farming Contest") && jacob.ongoing(now) && jacob.endRealMs() - jacob.atRealMs() == 20 * 60_000L
 					&& extras.stream().anyMatch(u -> u.name().equals("Dark Auction") && u.atRealMs() == java.time.Instant.parse("2026-12-06T10:55:00Z").toEpochMilli())
-					&& com.sbrat.feature.calendar.CalendarMenuExtras.dayLine(14, java.util.List.of("All day: Traveling Zoo")) != null
-					&& com.sbrat.feature.calendar.CalendarMenuExtras.dayLine(14, java.util.List.of("12:00 am-6:00 am: Cult of the Fallen Star")) == null
-					&& com.sbrat.feature.calendar.CalendarMenuExtras.dayLine(15, java.util.List.of()) == null
-					&& com.sbrat.feature.calendar.CalendarMenuExtras.dayLine(35, java.util.List.of()) == null;
+					&& day14.contains("12:00 am-6:00 am: Cult of the Fallen Star")
+					&& !join.apply(com.sbrat.feature.calendar.CalendarMenuExtras.dayLines(300, 0, 14, java.util.List.of("12:00 am-6:00 am: Cult of the Fallen Star"))).contains("Cult")
+					&& !day15.contains("Cult")
+					&& com.sbrat.feature.calendar.CalendarMenuExtras.dayLines(300, 0, 35, java.util.List.of()).isEmpty()
+					&& com.sbrat.feature.calendar.CalendarMenuExtras.sbRange(com.sbrat.feature.calendar.SkyblockTime.EPOCH_MS,
+							com.sbrat.feature.calendar.SkyblockTime.EPOCH_MS + 6 * com.sbrat.feature.calendar.SkyblockTime.HOUR_MS).equals("12:00 am-6:00 am")
+					&& com.sbrat.feature.calendar.CalendarEvents.range(new com.sbrat.feature.calendar.CalendarEvents.Upcoming("Dark Auction",
+							java.time.Instant.parse("2026-12-06T10:55:00Z").toEpochMilli()), true, java.time.ZoneOffset.UTC).endsWith("10:55 – 11:00");
 		});
 		check("salvage all adds dungeon drops only", () -> {
 			java.util.function.Function<String, String> keep = key -> {

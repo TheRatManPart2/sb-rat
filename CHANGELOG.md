@@ -2,6 +2,23 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Start – end times for events.** The calendar HUD, `/sbr calendar` and the calendar's tooltips now show when
+  each event starts and ends in your own time ("Dark Auction 12m 3:55 PM – 4:00 PM"), and say "now" while one
+  is on instead of dropping it. Harvest Feast is listed too.
+
+### Changed
+- **Extra events live inside Hypixel's /calendar.** The box beside the calendar is gone. Dark Auction, Jacob's
+  Farming Contest and the Cult of the Fallen Star now fill empty slots on the calendar's bottom row with their own
+  icons, and hovering one shows a Hypixel-style tooltip: starts in (or "Happening now!"), start – end time, and
+  the SkyBlock date. In a month's view, every day's tooltip lists the ones on that day the way Hypixel writes its
+  own ("9:00 pm-3:00 am: Dark Auction"). Setting: Misc › More events in /calendar.
+
+### Fixed
+- The Spooky Festival countdown pointed at Late Autumn; it's on Autumn 29th–31st.
+
 ## 0.23.0
 
 Everything since 0.20.11 (0.20.12, 0.21.0, 0.22.0 and 0.22.1 were never released on their own).

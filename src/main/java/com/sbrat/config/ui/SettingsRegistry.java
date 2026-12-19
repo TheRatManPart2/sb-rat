@@ -516,7 +516,7 @@ public final class SettingsRegistry {
 						t("Fire sale notifications", "Chat message when a fire sale starts.", c -> c.misc.fireSaleNotify, (c, v) -> c.misc.fireSaleNotify = v)),
 				sec("Commands & updates", "",
 						t("Event reminders", "A chat message and a sound a few minutes before a SkyBlock event starts (see Tools › Calendar).", c -> c.misc.eventReminders, (c, v) -> c.misc.eventReminders = v),
-						t("More events in /calendar", "Beside Hypixel's calendar: Dark Auction, Jacob's Farming Contest and the Cult of the Fallen Star, with how long until each and the time it starts. The Cult's days also say so in the month view.",
+						t("More events in /calendar", "Inside Hypixel's calendar (it still looks the same): Dark Auction, Jacob's Farming Contest and the Cult of the Fallen Star fill empty slots, with how long until each and its start – end time. In a month's view, each day lists them with their SkyBlock times.",
 								c -> c.misc.calendarExtras, (c, v) -> c.misc.calendarExtras = v),
 						t("Check for updates", "Tell me when a newer SB-Rat release is on GitHub.", c -> c.misc.checkUpdates, (c, v) -> c.misc.checkUpdates = v),
 						t("Install updates automatically", "Grabs new versions from GitHub, makes sure they're genuine (checksums, GitHub's build proof, at least 12 hours old) and installs them when you close Minecraft.",
