@@ -1673,7 +1673,9 @@ public final class SelfTest {
 			return quest && alive && !com.sbrat.feature.slayer.Slayers.bossAlive()
 					&& com.sbrat.feature.slayer.Slayers.xpFor("Revenant Horror", 4) == 500
 					&& com.sbrat.feature.slayer.Slayers.xpFor("Riftstalker Bloodfiend", 3) == 60
-					&& com.sbrat.feature.slayer.Slayers.MINIBOSS.matcher("SLAYER MINI-BOSS Revenant Champion has spawned!").find();
+					&& com.sbrat.feature.slayer.Slayers.MINIBOSS.matcher("SLAYER MINI-BOSS Revenant Champion has spawned!").find()
+					&& "Revenant Champion".equals(com.sbrat.feature.slayer.Slayers.minibossName("[Lv460] Revenant Champion 1.2M❤"))
+					&& com.sbrat.feature.slayer.Slayers.minibossName("☠ Revenant Horror IV 1.5M❤") == null;
 		});
 		check("fishing: creatures, trophies, catches", () -> {
 			var jawbus = com.sbrat.feature.fishing.Fishing.creatureFor("You have angered a legendary creature... Lord Jawbus has arrived.");

@@ -44,6 +44,14 @@ public final class Slayers extends HudWidget {
 	public static final Pattern PROGRESS = Pattern.compile("\\(?([\\d,.]+[kKmM]?)/([\\d,.]+[kKmM]?)\\)? (?:Combat XP|Kills)");
 	public static final Pattern NEXT_LEVEL = Pattern.compile("(Wolf|Zombie|Spider|Enderman|Blaze|Vampire) Slayer LVL (\\d) - (?:Next LVL in ([\\d,]+) XP!|LVL MAXED OUT!)");
 	public static final Pattern MINIBOSS = Pattern.compile("^SLAYER MINI-BOSS (.+?) has spawned!");
+	/** Slayer miniboss name tags, e.g. "[Lv460] Revenant Champion 1.2M❤". */
+	public static final Pattern MINIBOSS_TAG = Pattern.compile("\\b(Revenant Sycophant|Revenant Champion|Deformed Revenant|Atoned Champion|Atoned Revenant"
+			+ "|Tarantula Vermin|Tarantula Beast|Mutant Tarantula|Pack Enforcer|Sven Follower|Sven Alpha|Voidling Devotee|Voidling Radical"
+			+ "|Voidcrazed Maniac|Flare Demon|Kindleheart Demon|Burningsoul Demon)\\b");
+	private static final Set<Integer> seenMinibossTags = new HashSet<>();
+	private static long lastMinibossAlert;
+	/** False until the first scan of a quest, which only notes the tags already around (other players' minibosses). */
+	private static boolean minibossScanPrimed;
 	private static final int[] XP = {5, 25, 100, 500, 1500};
 	private static final int[] VAMPIRE_XP = {10, 25, 60, 120, 150};
 
@@ -150,10 +158,9 @@ public final class Slayers extends HudWidget {
 			default -> { }
 		}
 		Matcher m = MINIBOSS.matcher(plain);
-		if (m.find() && c.minibossAlert) {
-			Notify.title(Component.literal("Miniboss!").withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
-					Component.literal(m.group(1)).withStyle(ChatFormatting.GOLD), 25);
-			Notify.ping();
+		if (m.find()) {
+			if (c.minibossAlert && now - lastMinibossAlert > 2000) minibossAlert(m.group(1));
+			lastMinibossAlert = now;
 			return;
 		}
 		Matcher rng = RNG.matcher(plain);
@@ -172,6 +179,7 @@ public final class Slayers extends HudWidget {
 		if (mc.player == null || mc.level == null || !SkyblockState.inSkyblock()) return;
 		readSidebar(SkyblockState.sidebar());
 		if (SkyToolsConfig.get().slayer.partySpawnAlert && mc.player.tickCount % 10 == 0) tickPartyBosses(mc);
+		if (mc.player.tickCount % 5 == 0) tickMinibosses(mc);
 		if (!bossAlive) {
 			mechanic = "";
 			beacons.clear();
@@ -229,6 +237,48 @@ public final class Slayers extends HudWidget {
 	}
 
 	public static boolean bossAlive() { return bossAlive; }
+
+	/** "MINIBOSS SPAWNED" title, a chat line and a ping. */
+	private static void minibossAlert(String name) {
+		Notify.title(Component.literal("MINIBOSS SPAWNED").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
+				Component.literal(name).withStyle(ChatFormatting.YELLOW), 25);
+		Notify.chat(Component.literal("Miniboss ").withStyle(ChatFormatting.GRAY)
+				.append(Component.literal(name).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
+				.append(Component.literal(" spawned!").withStyle(ChatFormatting.GRAY)));
+		Notify.ping();
+	}
+
+	/**
+	 * Backup for the "SLAYER MINI-BOSS ... has spawned!" chat line: a new miniboss name tag near you while your quest is
+	 * still collecting kills. Each tag alerts once, and not right after the chat line already did.
+	 */
+	private static void tickMinibosses(Minecraft mc) {
+		if (boss.isEmpty() || bossAlive || !SkyToolsConfig.get().slayer.minibossAlert) {
+			seenMinibossTags.clear();
+			minibossScanPrimed = false;
+			return;
+		}
+		Set<Integer> present = new HashSet<>();
+		// minibosses spawn where you killed the mob, so only close ones count
+		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(8), ArmorStand::hasCustomName)) {
+			String name = minibossName(Text.strip(tag.getCustomName()));
+			if (name == null) continue;
+			present.add(tag.getId());
+			if (!seenMinibossTags.add(tag.getId()) || !minibossScanPrimed) continue;
+			long now = System.currentTimeMillis();
+			if (now - lastMinibossAlert > 2000) minibossAlert(name);
+			lastMinibossAlert = now;
+		}
+		seenMinibossTags.retainAll(present);
+		minibossScanPrimed = true;
+	}
+
+	/** "Revenant Champion" from a miniboss name tag, or null. Public for the self-test. */
+	public static String minibossName(String tag) {
+		if (tag.startsWith("Spawned by")) return null;
+		Matcher m = MINIBOSS_TAG.matcher(tag);
+		return m.find() ? m.group(1) : null;
+	}
 
 	/** Alerts once when a boss "Spawned by" a party member shows up near you. */
 	private static void tickPartyBosses(Minecraft mc) {

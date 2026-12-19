@@ -11,6 +11,11 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   from the last "Next LVL in … XP!" chat line, at base XP per kill (no Aatrox bonus). Setting: Skills › Slayer ›
   Kills to next level.
 
+### Changed
+- **Miniboss spawned alert.** When a slayer miniboss spawns you now get a big "MINIBOSS SPAWNED" title with its
+  name, a chat line and a sound. It also spots the miniboss's name tag near you, so it still works if Hypixel's
+  "SLAYER MINI-BOSS … has spawned!" message doesn't come through. Setting: Skills › Slayer › Miniboss alert.
+
 ### Fixed
 - **No more "BOSS SPAWNED" when you die.** The sidebar still says "Slay the boss!" after you die and respawn,
   which set off the spawn alert again. It now only alerts once per quest.

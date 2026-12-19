@@ -408,7 +408,7 @@ public final class SettingsRegistry {
 						t("Boss spawn alert", "Title, sound and a chat line when your boss spawns.", c -> c.slayer.spawnAlert, (c, v) -> c.slayer.spawnAlert = v),
 						t("Party boss spawn alert", "Title, sound and a chat line when a party member's boss spawns near you, with their name.",
 								c -> c.slayer.partySpawnAlert, (c, v) -> c.slayer.partySpawnAlert = v),
-						t("Miniboss alert", "Title when a slayer miniboss spawns.", c -> c.slayer.minibossAlert, (c, v) -> c.slayer.minibossAlert = v),
+						t("Miniboss alert", "\"MINIBOSS SPAWNED\" title, a chat line and a sound when a slayer miniboss spawns near you.", c -> c.slayer.minibossAlert, (c, v) -> c.slayer.minibossAlert = v),
 						t("Outline my boss", "Your own boss (the one \"Spawned by\" you), through walls.", c -> c.slayer.highlightBoss, (c, v) -> c.slayer.highlightBoss = v),
 						col("Boss outline color", "Click for the next color, right-click to reset.", c -> c.look.slayerBoss, (c, v) -> c.look.slayerBoss = v),
 						t("Kill time in chat", "\"Boss killed in 23.4s\" after each kill.", c -> c.slayer.killTime, (c, v) -> c.slayer.killTime = v),
