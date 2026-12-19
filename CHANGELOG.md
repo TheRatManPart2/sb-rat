@@ -45,6 +45,23 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Enchanted items had "No crafting recipe"** in the recipe browser and no Shift craft cost: their recipes are
   stored in a different place in the recipe data, which SB-Rat now reads too. The Shift craft cost is now per item
   for recipes that make more than one.
+## 0.24.0
+
+### Improved
+- **Auto-updater:**
+  - Retries downloads a few times when the network or GitHub hiccups, and looks for updates again every 3 hours
+    while you play (a release still has to be 12 hours old before it installs). Messages aren't repeated.
+  - Shows download progress above the hotbar, the update's size, and a short "What's new" from the release
+    notes when it's ready, with a link to the full changelog.
+  - Won't install an update that needs a newer Minecraft, Fabric Loader, Fabric API or Java than you have, and
+    says what's missing instead of leaving the game unable to start.
+  - Keeps the previous version. If an update fails to start three times in a row, SB-Rat puts the previous version
+    back by itself and won't auto-install that version again. You can also go back by hand: Tools › Undo last
+    update. If the new jar can't be put in place, the old one is restored, so you're never left without SB-Rat.
+  - Picks the newest properly tagged release, so a mis-tagged one (like "V1.2.3") can't block updates. The release
+    workflow now fails with a clear message on a capital-V tag instead of silently doing nothing.
+  - Roll-back and the kept backup start working from the update after this one (this version's own install is
+    done by the previous version's updater).
 
 ## 0.23.0
 

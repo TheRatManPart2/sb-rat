@@ -66,6 +66,8 @@ public final class SettingsRegistry {
 						chat("Calendar", "Today's SkyBlock date and the next events.", "Show", com.sbrat.Commands::printCalendar)),
 				sec("SB-Rat", "",
 						chat("Check for updates", "Look for a newer release on GitHub now.", "Check", com.sbrat.feature.misc.UpdateChecker::manualCheck),
+						chat("Undo last update", "Go back to the version you had before the last auto-update, when you close Minecraft.", "Undo",
+								com.sbrat.feature.misc.AutoUpdater::undoLastUpdate),
 						chat("Refresh data", "Download prices, item data and the mayor again.", "Refresh", com.sbrat.Commands::refresh),
 						new Action("Website & help", "Guide, changelog and downloads on GitHub.", "Open",
 								s -> ConfirmLinkScreen.confirmLinkNow(s, java.net.URI.create(REPO_URL))),

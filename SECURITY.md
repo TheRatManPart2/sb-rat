@@ -36,6 +36,8 @@ ask not to be.
 - The auto-updater only installs a release that is 12+ hours old, comes over HTTPS from GitHub (every redirect
   checked), matches both checksums, has a provenance record saying it was built by this repository's
   `release.yml` from a version tag, and really is SB-Rat (exactly one `fabric.mod.json`, right id and version).
+  Network errors are retried; a file that fails any check is never retried in that session. The previous jar is
+  kept in `config/sbrat/updater/previous` (Fabric doesn't load mods from there) so a bad update can be undone.
 - Library updates only come from `cdn.modrinth.com` over HTTPS and must match Modrinth's SHA-512.
 - All web requests go through `src/main/java/com/sbrat/data/Http.java`: HTTPS only, size-limited, and a request
   carrying an API key never follows redirects.

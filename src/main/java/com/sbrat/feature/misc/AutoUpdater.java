@@ -9,16 +9,24 @@ import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.Notify;
 import com.sbrat.data.Http;
 import com.sbrat.update.FinishUpdate;
+import com.sbrat.update.ReleaseNotes;
+import com.sbrat.update.UpdateGuard;
+import com.sbrat.update.UpdateState;
+import com.sbrat.update.UpdateSwaps;
+import com.sbrat.util.Retry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
-import net.fabricmc.loader.api.metadata.ModOrigin;
+import net.fabricmc.loader.api.Version;
+import net.fabricmc.loader.api.VersionParsingException;
+import net.fabricmc.loader.api.metadata.version.VersionPredicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
@@ -28,12 +36,17 @@ import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -49,10 +62,14 @@ import java.util.zip.ZipInputStream;
  *   <li>its SHA-256 matches the release's SHA256SUMS.txt and GitHub's own recorded digest;</li>
  *   <li>GitHub has a build-provenance attestation for that exact file in this repository — i.e. it was
  *       built by this repo's release workflow, not uploaded by hand;</li>
- *   <li>the jar really is SB-Rat (fabric.mod.json id "sbrat") with the version the release claims.</li>
+ *   <li>the jar really is SB-Rat (fabric.mod.json id "sbrat") with the version the release claims;</li>
+ *   <li>everything the new jar needs (Minecraft, Fabric Loader, Fabric API, Java...) is already installed in a
+ *       version it accepts, so the update can't leave the game unable to start.</li>
  * </ol>
- * The verified jar is saved next to the current one as "sbrat-X.jar.sbrat-update" (Fabric ignores it) and
- * swapped in by {@link FinishUpdate} after the game closes. Players can turn this off in settings.
+ * Downloads that fail for a passing reason (network, GitHub busy) are retried a few times. The verified jar is
+ * saved next to the current one as "sbrat-X.jar.sbrat-update" (Fabric ignores it) and swapped in by
+ * {@link FinishUpdate} after the game closes; the old jar is kept so {@link UpdateGuard} can go back to it if the
+ * new version won't start (or the player asks). Players can turn auto-update off in settings.
  */
 public final class AutoUpdater {
 	private static final String REPO = "TheRatManPart2/sb-rat";
@@ -64,8 +81,18 @@ public final class AutoUpdater {
 	private static final Pattern HEX64 = Pattern.compile("^[0-9a-f]{64}$");
 	private static final Pattern MC_VERSION = Pattern.compile("^\\d{1,3}(\\.\\d{1,3}){1,2}$");
 
+	/** Download tries for each file before giving up for this session (only for errors that may pass). */
+	private static final int DOWNLOAD_TRIES = 3;
+	/** Changelog lines shown in chat when an update is ready. */
+	private static final int NOTES_LINES = 4;
+
 	/** Everything needed to fetch one release, after the release JSON has been checked. */
-	public record Plan(String version, String jarName, URI jarUrl, URI sumsUrl, String githubDigest, long publishedAt) {}
+	public record Plan(String version, String jarName, URI jarUrl, URI sumsUrl, String githubDigest, long publishedAt,
+			long size, List<String> notes) {
+		public Plan(String version, String jarName, URI jarUrl, URI sumsUrl, String githubDigest, long publishedAt) {
+			this(version, jarName, jarUrl, sumsUrl, githubDigest, publishedAt, 0, List.of());
+		}
+	}
 
 	/** Why an update was not installed. {@code tooNew} = fine, just not old enough yet. */
 	public static final class Refused extends RuntimeException {
@@ -86,26 +113,68 @@ public final class AutoUpdater {
 
 	private static final AtomicBoolean busy = new AtomicBoolean();
 	private static volatile boolean staged;
-	private static volatile Path helperDir;
-	/** Jars to swap in when the game closes: {old, pending, final} each (SB-Rat and/or libraries). */
-	private static final List<Path[]> swaps = new java.util.concurrent.CopyOnWriteArrayList<>();
+	/** Versions already talked about this session, so the periodic re-check doesn't repeat itself. */
+	private static final Set<String> toldWaiting = ConcurrentHashMap.newKeySet();
+	/** Versions that failed a check this session (a bad file won't get better by downloading it again). */
+	private static final Set<String> rejected = ConcurrentHashMap.newKeySet();
+	/** Versions whose failure was already shown in chat. */
+	private static final Map<String, Boolean> toldFailed = new ConcurrentHashMap<>();
 
 	private AutoUpdater() {}
 
 	/**
 	 * At startup: remove half-finished downloads from an earlier session, of SB-Rat or of a library (they're
-	 * re-downloaded and re-checked).
+	 * re-downloaded and re-checked), but not a roll-back that was just set up before the game started.
 	 */
 	public static void init() {
 		ownJar().ifPresent(jar -> {
 			for (String glob : new String[]{"*" + FinishUpdate.PENDING_SUFFIX, "*" + FinishUpdate.PENDING_SUFFIX + ".part"}) {
 				try (DirectoryStream<Path> ds = Files.newDirectoryStream(jar.getParent(), glob)) {
-					for (Path p : ds) Files.deleteIfExists(p);
+					for (Path p : ds) if (!UpdateSwaps.isQueued(p)) Files.deleteIfExists(p);
 				} catch (IOException e) {
 					SkyTools.LOGGER.debug("Could not clean old update files: {}", e.toString());
 				}
 			}
 		});
+		// A roll-back queued at start-up replaces this jar on exit: don't stage an update on top of it.
+		if (UpdateSwaps.anyQueued()) staged = true;
+	}
+
+	/** Once in game: says if SB-Rat went back to an older version by itself because an update kept crashing. */
+	public static void announceRollback() {
+		UpdateState s = UpdateState.load(UpdateGuard.stateFile());
+		if (s.rolledBackFrom.isEmpty()) return;
+		String running = UpdateChecker.currentVersion();
+		if (running.equals(s.rolledBackFrom)) {
+			// Still running the bad version: the swap happens when the game closes.
+			Notify.chat(Component.literal("SB-Rat " + running + " didn't start properly a few times, so SB-Rat "
+					+ s.fromVersion + " will be put back when you close Minecraft.").withStyle(ChatFormatting.GOLD));
+			return;
+		}
+		Notify.chat(Component.literal("SB-Rat " + s.rolledBackFrom + " kept crashing, so you're back on " + running
+				+ ". It won't install " + s.rolledBackFrom + " by itself again. ").withStyle(ChatFormatting.GOLD)
+				.append(link("[Report it]", "https://github.com/" + REPO + "/issues")));
+		s.rolledBackFrom = "";
+		try {
+			s.save(UpdateGuard.stateFile());
+		} catch (IOException e) {
+			SkyTools.LOGGER.debug("Could not save update state: {}", e.toString());
+		}
+	}
+
+	/** Tools → "Undo last update": puts the previous version back when the game closes. */
+	public static void undoLastUpdate() {
+		UpdateState s = UpdateState.load(UpdateGuard.stateFile());
+		String running = UpdateChecker.currentVersion();
+		String problem = UpdateGuard.rollBack(s, running);
+		if (problem != null) {
+			Notify.chat(Component.literal("Can't go back: " + problem + ". You can download any version here: ").withStyle(ChatFormatting.RED)
+					.append(link("[Releases]", "https://github.com/" + REPO + "/releases")));
+			return;
+		}
+		staged = true;
+		Notify.chat(Component.literal("SB-Rat " + s.fromVersion + " will be put back when you close Minecraft. ").withStyle(ChatFormatting.GREEN)
+				.append(Component.literal("SB-Rat won't install " + running + " by itself again.").withStyle(ChatFormatting.GRAY)));
 	}
 
 	/** Auto-update only works when SB-Rat runs from a jar in a mods folder (not in a dev environment). */
@@ -114,16 +183,10 @@ public final class AutoUpdater {
 	}
 
 	static Optional<Path> ownJar() {
-		Optional<ModContainer> mod = FabricLoader.getInstance().getModContainer(SkyTools.MOD_ID);
-		if (mod.isEmpty() || mod.get().getOrigin().getKind() != ModOrigin.Kind.PATH) return Optional.empty();
-		List<Path> paths = mod.get().getOrigin().getPaths();
-		if (paths.size() != 1) return Optional.empty();
-		Path p = paths.get(0).toAbsolutePath();
-		return Files.isRegularFile(p) && p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".jar")
-				? Optional.of(p) : Optional.empty();
+		return UpdateSwaps.ownJar();
 	}
 
-	/** Called by {@link UpdateChecker} when GitHub reports a newer release. */
+	/** Called by {@link UpdateChecker} when GitHub reports a newer release (at start-up and every few hours). */
 	public static void consider(JsonObject release, String currentVersion) {
 		if (!SkyToolsConfig.get().misc.autoUpdate || staged || !supported() || !busy.compareAndSet(false, true)) return;
 		Plan plan;
@@ -131,31 +194,88 @@ public final class AutoUpdater {
 			plan = plan(release, currentVersion, targetMinecraft(), System.currentTimeMillis(), false);
 		} catch (Refused r) {
 			busy.set(false);
+			String key = str(release, "tag_name") + "|" + (r.tooNew ? "wait" : r.noJarForMinecraft ? "mc" : "other");
+			if (!toldWaiting.add(key)) return; // already said this session
 			if (r.tooNew) {
 				Notify.chatLater(Component.literal("SB-Rat will install it for you " + r.getMessage() + ".").withStyle(ChatFormatting.GRAY));
 			} else if (r.noJarForMinecraft) {
 				Notify.chatLater(Component.literal("This SB-Rat update isn't built for Minecraft " + targetMinecraft()
 								+ ", so it can't install itself. Update Minecraft to keep getting SB-Rat updates. ").withStyle(ChatFormatting.GOLD)
-						.append(Component.literal("[Releases]").withStyle(s -> s.withColor(ChatFormatting.AQUA)
-								.withClickEvent(new ClickEvent.OpenUrl(URI.create("https://github.com/" + REPO + "/releases"))))));
+						.append(link("[Releases]", "https://github.com/" + REPO + "/releases")));
 			} else {
 				SkyTools.LOGGER.warn("Auto-update skipped: {}", r.getMessage());
 			}
 			return;
 		}
-		Notify.chatLater(Component.literal("Downloading SB-Rat " + plan.version() + " and checking it's the real thing...").withStyle(ChatFormatting.GRAY));
-		verify(plan)
+		if (rejected.contains(plan.version()) || plan.version().equals(UpdateState.load(UpdateGuard.stateFile()).skipVersion)) {
+			busy.set(false);
+			if (toldWaiting.add(plan.version() + "|skip")) {
+				SkyTools.LOGGER.info("Auto-update: not installing {} (rolled back or failed a check earlier)", plan.version());
+			}
+			return;
+		}
+		Notify.chatLater(Component.literal("Downloading SB-Rat " + plan.version()
+				+ (plan.size() > 0 ? " (" + megabytes(plan.size()) + ")" : "") + " and checking it's the real thing...").withStyle(ChatFormatting.GRAY));
+		verify(plan, progressBar(plan))
 				.thenAccept(jar -> stage(plan, jar))
 				.exceptionally(e -> {
-					Throwable cause = e.getCause() != null ? e.getCause() : e;
+					Throwable cause = Retry.unwrap(e);
 					SkyTools.LOGGER.warn("Auto-update of {} failed: {}", plan.version(), cause.toString());
-					Notify.chatLater(Component.literal("Couldn't install the update this time (" + cause.getMessage()
-									+ "), so nothing was changed. You can grab it yourself here: ").withStyle(ChatFormatting.RED)
-							.append(Component.literal("[Releases]").withStyle(s -> s.withColor(ChatFormatting.AQUA)
-									.withClickEvent(new ClickEvent.OpenUrl(URI.create("https://github.com/" + REPO + "/releases"))))));
+					// A file that fails a check is refused for the rest of the session; a network problem is tried
+					// again at the next check.
+					boolean passing = isPassingError(cause);
+					if (!passing) rejected.add(plan.version());
+					if (toldFailed.putIfAbsent(plan.version(), Boolean.TRUE) == null) {
+						Notify.chatLater(Component.literal("Couldn't install the update this time (" + friendly(cause)
+										+ "), so nothing was changed. " + (passing ? "SB-Rat will try again later, or you" : "You")
+										+ " can grab it yourself here: ").withStyle(ChatFormatting.RED)
+								.append(link("[Releases]", "https://github.com/" + REPO + "/releases")));
+					}
 					return null;
 				})
 				.whenComplete((a, b) -> busy.set(false));
+	}
+
+	/** Shows download progress above the hotbar, about every 10%. */
+	private static java.util.function.LongConsumer progressBar(Plan plan) {
+		if (plan.size() <= 0) return null;
+		AtomicInteger lastTenth = new AtomicInteger(-1);
+		return bytes -> {
+			int tenth = (int) Math.min(10, bytes * 10 / plan.size());
+			if (tenth == lastTenth.getAndSet(tenth)) return;
+			int filled = tenth * 2;
+			Component bar = Component.literal("SB-Rat " + plan.version() + " ").withStyle(ChatFormatting.AQUA)
+					.append(Component.literal("|".repeat(filled)).withStyle(ChatFormatting.GREEN))
+					.append(Component.literal("|".repeat(20 - filled)).withStyle(ChatFormatting.DARK_GRAY))
+					.append(Component.literal(" " + (tenth * 10) + "%").withStyle(ChatFormatting.GRAY));
+			net.minecraft.client.Minecraft.getInstance().execute(() -> Notify.actionBar(bar));
+		};
+	}
+
+	/** True for errors that may go away by trying again later: network trouble, GitHub busy or rate limiting. */
+	static boolean isPassingError(Throwable t) {
+		Throwable c = Retry.unwrap(t);
+		if (c instanceof IOException) return true;
+		if (c instanceof Http.HttpError h) return h.status == 429 || h.status == 403 || h.status >= 500;
+		return c instanceof AttestationUnavailable;
+	}
+
+	/** A short reason for chat. */
+	private static String friendly(Throwable t) {
+		if (t instanceof java.net.http.HttpTimeoutException) return "GitHub took too long to answer";
+		if (t instanceof IOException) return "couldn't reach GitHub";
+		if (t instanceof Http.HttpError h) return h.status == 429 || h.status == 403 ? "GitHub is rate limiting, try later" : "GitHub said " + h.status;
+		String m = t.getMessage();
+		return m == null || m.isBlank() ? t.getClass().getSimpleName() : m;
+	}
+
+	private static String megabytes(long bytes) {
+		return String.format(Locale.ROOT, "%.1f MB", bytes / (1024.0 * 1024.0));
+	}
+
+	private static MutableComponent link(String text, String url) {
+		return Component.literal(text).withStyle(s -> s.withColor(ChatFormatting.AQUA)
+				.withClickEvent(new ClickEvent.OpenUrl(URI.create(url))));
 	}
 
 	/**
@@ -189,6 +309,10 @@ public final class AutoUpdater {
 		if (mc != null && !MC_VERSION.matcher(mc).matches()) throw new Refused("unexpected Minecraft version " + mc, false);
 		if (bool(release, "draft") || bool(release, "prerelease")) throw new Refused("not a full release", false);
 		String tag = str(release, "tag_name");
+		if (tag != null && tag.startsWith("V") && VERSION.matcher(tag.substring(1)).matches()) {
+			// The release workflow only builds lowercase "v" tags, so this release has no verified jars.
+			throw new Refused("tag " + tag + " should start with a lowercase v", false);
+		}
 		if (tag == null || !tag.startsWith("v") || !VERSION.matcher(tag.substring(1)).matches()) {
 			throw new Refused("unexpected tag " + tag, false);
 		}
@@ -224,22 +348,31 @@ public final class AutoUpdater {
 		}
 		String digest = str(jarAsset, "digest");
 		String githubDigest = digest != null && digest.startsWith("sha256:") ? digest.substring(7).toLowerCase(Locale.ROOT) : null;
-		return new Plan(version, jarName, jarUrl, sumsUrl, githubDigest, publishedAt);
+		List<String> notes = ReleaseNotes.summary(str(release, "body"), NOTES_LINES, 90);
+		return new Plan(version, jarName, jarUrl, sumsUrl, githubDigest, publishedAt, size.getAsLong(), notes);
 	}
 
 	/** Downloads and checks the jar; completes with its bytes only if every check passes. Public for the self-test. */
 	public static CompletableFuture<byte[]> verify(Plan plan) {
-		return Http.downloadRelease(plan.sumsUrl(), MAX_SUMS_BYTES)
+		return verify(plan, null);
+	}
+
+	/** {@link #verify(Plan)}, reporting the jar download's progress in bytes to {@code progress} (may be null). */
+	public static CompletableFuture<byte[]> verify(Plan plan, java.util.function.LongConsumer progress) {
+		return retried(() -> Http.downloadRelease(plan.sumsUrl(), MAX_SUMS_BYTES))
 				.thenCompose(sums -> {
 					String expected = expectedHash(new String(sums, StandardCharsets.UTF_8), plan.jarName());
 					if (expected == null) throw new IllegalStateException("no checksum listed for " + plan.jarName());
-					return Http.downloadRelease(plan.jarUrl(), MAX_JAR_BYTES).thenCompose(jar -> {
+					return retried(() -> progress == null ? Http.downloadRelease(plan.jarUrl(), MAX_JAR_BYTES)
+							: Http.downloadRelease(plan.jarUrl(), MAX_JAR_BYTES, progress)).thenCompose(jar -> {
 						String actual = sha256(jar);
 						if (!actual.equals(expected)) throw new IllegalStateException("checksum mismatch");
 						if (plan.githubDigest() != null && !actual.equals(plan.githubDigest())) {
 							throw new IllegalStateException("GitHub digest mismatch");
 						}
-						checkJar(jar, plan.version());
+						JsonObject meta = checkJar(jar, plan.version());
+						String missing = unmetDependency(meta);
+						if (missing != null) throw new IllegalStateException("it needs " + missing);
 						return attested(actual).thenApply(ok -> {
 							if (!ok) throw new IllegalStateException("no GitHub build attestation for this file");
 							return jar;
@@ -248,14 +381,34 @@ public final class AutoUpdater {
 				});
 	}
 
-	/** Asks GitHub whether this repository's workflow attested (built) a file with this SHA-256. */
+	private static <T> CompletableFuture<T> retried(java.util.function.Supplier<CompletableFuture<T>> step) {
+		return Retry.withBackoff(step, DOWNLOAD_TRIES, 2_000, AutoUpdater::isPassingError);
+	}
+
+	/** GitHub couldn't be asked about the attestation (network/rate limit): try again later rather than refuse for good. */
+	static final class AttestationUnavailable extends RuntimeException {
+		AttestationUnavailable(Throwable cause) {
+			super("couldn't check GitHub's build record", cause);
+		}
+	}
+
+	/**
+	 * Asks GitHub whether this repository's workflow attested (built) a file with this SHA-256. Completes false
+	 * if it didn't; fails with {@link AttestationUnavailable} if GitHub couldn't be asked.
+	 */
 	private static CompletableFuture<Boolean> attested(String sha256) {
 		URI uri = URI.create("https://api.github.com/repos/" + REPO + "/attestations/sha256:" + sha256);
-		return Http.get(uri).thenApply(body -> attestedBy(JsonParser.parseString(body).getAsJsonObject(), sha256))
-				.exceptionally(e -> {
-					SkyTools.LOGGER.warn("Auto-update: could not check the build attestation: {}", e.toString());
-					return false;
-				});
+		return retried(() -> Http.get(uri)).handle((body, e) -> {
+			if (e != null) {
+				Throwable c = Retry.unwrap(e);
+				SkyTools.LOGGER.warn("Auto-update: could not check the build attestation: {}", c.toString());
+				// 404 = GitHub has no attestation for this file: a real "no".
+				if (c instanceof Http.HttpError h && h.status == 404) return false;
+				if (isPassingError(c)) throw new AttestationUnavailable(c);
+				return false;
+			}
+			return attestedBy(JsonParser.parseString(body).getAsJsonObject(), sha256);
+		});
 	}
 
 	/** The release workflow: the only one allowed to have built an auto-installed jar. */
@@ -324,8 +477,11 @@ public final class AutoUpdater {
 		return null;
 	}
 
-	/** Throws unless the bytes are a jar whose fabric.mod.json says id "sbrat" and this version. Public for the self-test. */
-	public static void checkJar(byte[] jar, String version) {
+	/**
+	 * Throws unless the bytes are a jar whose fabric.mod.json says id "sbrat" and this version; returns that
+	 * fabric.mod.json. Public for the self-test.
+	 */
+	public static JsonObject checkJar(byte[] jar, String version) {
 		JsonObject meta = null;
 		try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(jar))) {
 			ZipEntry e;
@@ -343,6 +499,47 @@ public final class AutoUpdater {
 		if (meta == null) throw new IllegalStateException("not a mod jar");
 		if (!SkyTools.MOD_ID.equals(str(meta, "id"))) throw new IllegalStateException("not an SB-Rat jar");
 		if (!version.equals(str(meta, "version"))) throw new IllegalStateException("jar version doesn't match the release");
+		return meta;
+	}
+
+	/**
+	 * Checks the new jar's "depends" against what's installed now. Returns null if everything it needs is
+	 * there in a version it accepts, else what's missing, e.g. "Fabric Loader >=0.21.0 (you have 0.20.1)".
+	 * Public for the self-test.
+	 */
+	public static String unmetDependency(JsonObject meta) {
+		JsonElement deps = meta.get("depends");
+		if (deps == null || !deps.isJsonObject()) return null;
+		for (Map.Entry<String, JsonElement> e : deps.getAsJsonObject().entrySet()) {
+			String id = e.getKey();
+			List<String> wanted = new ArrayList<>();
+			if (e.getValue().isJsonPrimitive()) wanted.add(e.getValue().getAsString());
+			else if (e.getValue().isJsonArray()) for (JsonElement w : e.getValue().getAsJsonArray()) if (w.isJsonPrimitive()) wanted.add(w.getAsString());
+			if (wanted.isEmpty()) continue;
+			Optional<ModContainer> mod = FabricLoader.getInstance().getModContainer(id);
+			if (mod.isEmpty()) return displayName(id, null) + " (not installed)";
+			Version have = mod.get().getMetadata().getVersion();
+			boolean ok = false;
+			for (String w : wanted) {
+				try {
+					if (VersionPredicate.parse(w).test(have)) ok = true;
+				} catch (VersionParsingException ex) {
+					return displayName(id, mod.get()) + " " + w + " (can't read that requirement)";
+				}
+			}
+			if (!ok) return displayName(id, mod.get()) + " " + String.join(" or ", wanted) + " (you have " + have.getFriendlyString() + ")";
+		}
+		return null;
+	}
+
+	private static String displayName(String id, ModContainer mod) {
+		return switch (id) {
+			case "minecraft" -> "Minecraft";
+			case "fabricloader" -> "Fabric Loader";
+			case "fabric-api" -> "Fabric API";
+			case "java" -> "Java";
+			default -> mod != null ? mod.getMetadata().getName() : id;
+		};
 	}
 
 	/** Saves the verified jar as a pending update and arranges for it to be swapped in when the game closes. */
@@ -361,62 +558,50 @@ public final class AutoUpdater {
 			Path tmp = dir.resolve(plan.jarName() + FinishUpdate.PENDING_SUFFIX + ".part");
 			Files.write(tmp, jar);
 			Files.move(tmp, pending, StandardCopyOption.REPLACE_EXISTING);
-			queueSwap(oldJar, pending, finalJar);
+			// Remember what's being replaced, so a bad update can be undone (see UpdateGuard).
+			UpdateState state = UpdateState.load(UpdateGuard.stateFile());
+			state.fromVersion = UpdateChecker.currentVersion();
+			state.fromJar = oldJar.getFileName().toString();
+			state.toVersion = plan.version();
+			state.launches = 0;
+			state.confirmed = false;
+			state.rolledBackFrom = "";
+			state.save(UpdateGuard.stateFile());
+			UpdateSwaps.queue(oldJar, pending, finalJar, UpdateSwaps.backupDir());
 		} catch (IOException e) {
 			SkyTools.LOGGER.warn("Auto-update: could not save the update: {}", e.toString());
 			return;
 		}
 		staged = true;
-		Notify.chatLater(Component.literal("SB-Rat " + plan.version() + " is ready to go. ").withStyle(ChatFormatting.GREEN)
-				.append(Component.literal("It'll install itself when you close Minecraft.").withStyle(ChatFormatting.GRAY)));
+		String notesUrl = "https://github.com/" + REPO + "/releases/tag/v" + plan.version();
+		MutableComponent ready = Component.literal("SB-Rat " + plan.version() + " is ready to go. ").withStyle(ChatFormatting.GREEN)
+				.append(Component.literal("It'll install itself when you close Minecraft.").withStyle(ChatFormatting.GRAY));
+		if (!plan.notes().isEmpty()) {
+			ready.append(Component.literal("\nWhat's new:").withStyle(ChatFormatting.YELLOW));
+			for (String line : plan.notes()) ready.append(Component.literal("\n  • " + line).withStyle(ChatFormatting.GRAY));
+			ready.append(Component.literal("\n"));
+		} else {
+			ready.append(Component.literal(" "));
+		}
+		ready.append(Component.literal("[Full changelog]").withStyle(s -> s.withColor(ChatFormatting.AQUA)
+				.withClickEvent(new ClickEvent.OpenUrl(URI.create(notesUrl)))
+				.withHoverEvent(new HoverEvent.ShowText(Component.literal("Open the release page")))));
+		Notify.chatLater(ready);
+		net.minecraft.client.Minecraft.getInstance().execute(() -> Notify.actionBar(
+				Component.literal("SB-Rat " + plan.version() + " downloaded ✔").withStyle(ChatFormatting.GREEN)));
 	}
 
 	/** Copies FinishUpdate.class out of our jar so it can run on its own after the game exits. Public for the self-test. */
 	public static Path extractHelper() throws IOException {
-		Path dir = FabricLoader.getInstance().getConfigDir().resolve("sbrat").resolve("updater");
-		Path cls = dir.resolve("com").resolve("sbrat").resolve("update").resolve("FinishUpdate.class");
-		Files.createDirectories(cls.getParent());
-		try (InputStream in = FinishUpdate.class.getResourceAsStream("FinishUpdate.class")) {
-			if (in == null) throw new IOException("updater helper missing");
-			Files.copy(in, cls, StandardCopyOption.REPLACE_EXISTING);
-		}
-		return dir;
+		return UpdateSwaps.extractHelper();
 	}
 
 	/**
 	 * Arranges for {@code pending} to replace {@code oldJar} as {@code finalJar} once the game closes. The
-	 * pending file must already be saved and verified. Also used by {@link LibraryUpdater}.
+	 * pending file must already be saved and verified. Used by {@link LibraryUpdater}.
 	 */
-	static synchronized void queueSwap(Path oldJar, Path pending, Path finalJar) throws IOException {
-		if (helperDir == null) helperDir = extractHelper();
-		boolean first = swaps.isEmpty();
-		swaps.add(new Path[]{oldJar, pending, finalJar});
-		if (first) Runtime.getRuntime().addShutdownHook(new Thread(AutoUpdater::finishOnExit, "SB-Rat updater"));
-	}
-
-	private static void finishOnExit() {
-		boolean windows = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
-		List<String> args = new java.util.ArrayList<>();
-		for (Path[] s : swaps) {
-			if (!windows && FinishUpdate.apply(s[0], s[1], s[2], 3)) continue; // other systems can swap right away
-			args.add(s[0].toString());
-			args.add(s[1].toString());
-			args.add(s[2].toString());
-		}
-		if (args.isEmpty()) return;
-		try {
-			String java = ProcessHandle.current().info().command()
-					.orElse(Path.of(System.getProperty("java.home"), "bin", windows ? "javaw.exe" : "java").toString());
-			List<String> cmd = new java.util.ArrayList<>(List.of(java, "-cp", helperDir.toString(), FinishUpdate.class.getName(),
-					Long.toString(ProcessHandle.current().pid())));
-			cmd.addAll(args);
-			new ProcessBuilder(cmd)
-					.redirectErrorStream(true)
-					.redirectOutput(helperDir.resolve("last-update.log").toFile())
-					.start();
-		} catch (IOException | RuntimeException e) {
-			// The pending file stays; next launch cleans it up and tries again.
-		}
+	static void queueSwap(Path oldJar, Path pending, Path finalJar) throws IOException {
+		UpdateSwaps.queue(oldJar, pending, finalJar, null);
 	}
 
 	static String sha256(byte[] data) {

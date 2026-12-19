@@ -199,8 +199,10 @@ Interactions), **F4** wiki lookup on the hovered item, **O** crafting menu (over
 - SB-Rat never reads or sends your Microsoft/Minecraft session, access token, or Discord, and it never will.
 - **Safe auto-updates:** a new version is only installed if it's 12+ hours old, comes from this repository's
   GitHub releases over HTTPS, matches its SHA-256 checksum, has GitHub's build-provenance record (built by this
-  repo's release workflow, not uploaded by hand), and really is SB-Rat. It's swapped in after you close the game.
-  Turn it off in Settings › Misc › Commands & updates.
+  repo's release workflow, not uploaded by hand), really is SB-Rat, and everything it needs (Minecraft, Fabric
+  Loader, Fabric API, Java) is already installed. It's swapped in after you close the game, and you get a short
+  "What's new" in chat. The old version is kept: if the new one fails to start three times in a row SB-Rat goes back
+  by itself, and Tools › Undo last update does it by hand. Turn it off in Settings › Misc › Commands & updates.
 - **Library updates:** Fabric API and the bundled libraries (Fabric Language Kotlin, Catharsis) are kept up to date
   for the Minecraft version you're running. A library update is only installed if Modrinth lists it for your exact
   Minecraft version, it's 12+ hours old, it comes from `cdn.modrinth.com` over HTTPS, it matches Modrinth's SHA-512,
@@ -242,7 +244,7 @@ SB-Rat only downloads public data. Downloads start once you're on SkyBlock:
 | `raw.githubusercontent.com/SkyblockerMod/Skyblocker/<pinned commit>/...` | Dungeon room data for secret waypoints (about 16 MB, each file checked by SHA-256) | once, the first time you meet each room shape |
 | `api.mojang.com/users/profiles/minecraft/<name>` | Player name → UUID for `/pv` | when you open `/pv` |
 | SB-Rat's profile backend (Cloudflare Worker) | SkyBlock profiles for `/pv` | when you open `/pv` (cached) |
-| `api.github.com` / `github.com` (this repo) | Update check, and the verified jar for auto-update | once per session / when updating |
+| `api.github.com` / `github.com` (this repo) | Update check, and the verified jar for auto-update | when you join SkyBlock, then every 3 hours / when updating |
 | `api.modrinth.com` / `cdn.modrinth.com` | Library update check (Fabric API, Fabric Language Kotlin, Catharsis), and the verified jar | once per session / when updating |
 
 Hypixel's `/locraw` is run once per server (reply hidden) so SB-Rat knows which island you're on.

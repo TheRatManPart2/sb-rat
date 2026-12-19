@@ -24,7 +24,8 @@
 	"environment": "client",
 	"entrypoints": {
 		"preLaunch": [
-			"com.sbrat.feature.safety.RatGuard"
+			"com.sbrat.feature.safety.RatGuard",
+			"com.sbrat.update.UpdateGuard"
 		],
 		"client": [
 			"com.sbrat.SkyTools"
