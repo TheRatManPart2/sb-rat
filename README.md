@@ -61,7 +61,7 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 
 **HUD & look** (move, resize, or Delete+click to hide in `/sbr hud`)
 - Custom scoreboard with K / M / B / T money that stays where you put it, cooldowns,
-  commissions, skill tracker, health/mana bars, pet, calendar & events, mayor, clock, fishing timer and more.
+  commissions, skill tracker, health/mana bars, pet (plus pet luck, growth and XP), calendar & events, mayor, clock, fishing timer and more.
 - **Fonts:** switch the game's font to Inter, Nunito, Rubik, Open Sans or Unifont (or keep Minecraft's).
 - **Compact tab list** on SkyBlock, and HUD boxes step aside while you hold Tab.
 - **Themes** with soft gradients and two-tone accents (Original, Ocean, Forest, Ember, Rose, Mono, Midnight, Aurora,
@@ -83,7 +83,8 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 - **Craft cost** on Shift: what the ingredients cost, and whether crafting beats buying.
 - **Accessory helper:** the cheapest accessories you're still missing (Tools).
 - **Recipe browser:** search any item, see its recipe and what it costs, click through ingredients (Tools).
-- **Museum helper:** "Not in your museum yet" on items you haven't donated, and the cheapest ones in Tools.
+- **Museum helper:** "Not in your museum yet" on items you haven't donated, and the cheapest ones in Tools. On your
+  museum's pages, hover an item for its price, museum XP and coins per XP.
 - **Item customisation** (Tools): give your items a name, another item's look, an armor dye, a trim or a glint.
   Only you see it.
 - **Inventory tabs:** buttons around every inventory (below, above, left or right, in three sizes); right-click
