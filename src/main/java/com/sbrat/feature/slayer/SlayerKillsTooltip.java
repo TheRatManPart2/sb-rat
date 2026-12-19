@@ -25,7 +25,8 @@ import java.util.regex.Pattern;
 /**
  * Slayer menu tooltips: how many kills of each tier you still need for your next slayer level, e.g.
  * "Kills to LVL 8: 8,000 T1 · 1,600 T2 · 400 T3 · 80 T4 · 27 T5". On a tier item ("Revenant Horror IV") only that
- * tier's count is shown.
+ * tier's count is shown. Holding Shift lists each tier on its own line with what those quests cost, using the fees
+ * on the menu's tier items (so Aatrox discounts count) or the usual coin fees until they've been seen.
  *
  * <p>The XP left comes from the menu's own "Zombie XP to LVL 8:" / "431,000/1,000,000" lore, and otherwise from the
  * last "Zombie Slayer LVL 7 - Next LVL in 12,345 XP!" chat line. Counts use the base XP per kill, without the
@@ -39,6 +40,15 @@ public final class SlayerKillsTooltip {
 			+ "|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend|Bloodfiend)(?:\\s+(V|IV|III|II|I))?$");
 	private static final int[] XP = {5, 25, 100, 500, 1500};
 	private static final int[] VAMPIRE_XP = {10, 25, 60, 120, 150};
+	/** Usual quest start fees in coins, used until the menu's own tier items have been seen. */
+	private static final long[] COST = {2_000, 7_500, 20_000, 50_000, 100_000};
+	/** "2,000 Coins" / "Cost: 7,500 Coins" in a tier item's lore. */
+	public static final Pattern COST_LINE = Pattern.compile("^(?:Cost:?\\s*)?([\\d,.]+[kKmM]?) (Coins|Motes)$");
+
+	/** Fee per tier as shown in Maddox's menu (so discounts count), per slayer ("zombie"). */
+	private static final Map<String, Fee[]> fees = new ConcurrentHashMap<>();
+
+	public record Fee(long amount, String currency) {}
 
 	/** What we know per slayer ("zombie"): {next level, XP left}. XP left 0 means maxed. */
 	private static final Map<String, int[]> known = new ConcurrentHashMap<>();
@@ -53,12 +63,17 @@ public final class SlayerKillsTooltip {
 			// learn from every progress item in the menu, so tier items in the same menu can use it
 			for (Slot s : screen.getMenu().slots) {
 				ItemStack it = s.getItem();
-				if (!it.isEmpty()) learn(SkyblockItems.lore(it));
+				if (it.isEmpty()) continue;
+				List<String> l = SkyblockItems.lore(it);
+				learn(l);
+				learnFee(SkyblockItems.name(it).trim(), l);
 			}
+			boolean shift = Minecraft.getInstance().hasShiftDown();
 			List<String> lore = SkyblockItems.lore(stack);
 			Progress own = progress(lore);
 			if (own != null) {
-				lines.addAll(lines(own.type(), own.nextLevel(), own.left(), 0));
+				lines.addAll(lines(own.type(), own.nextLevel(), own.left(), 0, shift));
+				if (!shift && own.left() > 0) com.sbrat.feature.tooltip.ShiftHint.more(stack);
 				return;
 			}
 			if (!title.equals("Slayer") && !TIER_ITEM.matcher(title).matches()) return;
@@ -68,7 +83,8 @@ public final class SlayerKillsTooltip {
 			int[] k = known.get(type);
 			if (k == null) return;
 			int tier = item.group(2) == null ? 0 : Numbers.roman(item.group(2));
-			lines.addAll(lines(type, k[0], k[1], tier));
+			lines.addAll(lines(type, k[0], k[1], tier, shift));
+			if (!shift && k[1] > 0) com.sbrat.feature.tooltip.ShiftHint.more(stack);
 		});
 	}
 
@@ -98,6 +114,40 @@ public final class SlayerKillsTooltip {
 	private static void learn(List<String> lore) {
 		Progress p = progress(lore);
 		if (p != null) known.put(p.type(), new int[]{p.nextLevel(), p.left()});
+	}
+
+	/** Remembers a tier item's start fee ("Revenant Horror IV" with "Cost" / "50,000 Coins" in its lore). */
+	private static void learnFee(String name, List<String> lore) {
+		Matcher item = TIER_ITEM.matcher(name);
+		if (!item.matches() || item.group(2) == null) return;
+		Fee f = fee(lore);
+		if (f == null) return;
+		int tier = Numbers.roman(item.group(2));
+		if (tier < 1 || tier > 5) return;
+		fees.computeIfAbsent(type(item.group(1)), t -> new Fee[5])[tier - 1] = f;
+	}
+
+	/** The start fee in a tier item's lore: a "Cost" line, then "2,000 Coins" (or both on one line). Public for the self-test. */
+	public static Fee fee(List<String> lore) {
+		for (int i = 0; i < lore.size(); i++) {
+			String line = lore.get(i).trim();
+			if (!line.startsWith("Cost")) continue;
+			for (int j = i; j < Math.min(lore.size(), i + 3); j++) {
+				Matcher m = COST_LINE.matcher(lore.get(j).trim());
+				if (!m.matches()) continue;
+				double v = Numbers.parse(m.group(1));
+				if (Double.isNaN(v) || v <= 0) break;
+				return new Fee((long) v, m.group(2).toLowerCase(Locale.ROOT));
+			}
+		}
+		return null;
+	}
+
+	/** Fee for one tier: what the menu showed, else the usual coin fee (none known for Vampire, which costs motes). */
+	public static Fee feeFor(String type, int tier) {
+		Fee[] seen = fees.get(type);
+		if (seen != null && seen[tier - 1] != null) return seen[tier - 1];
+		return type.equals("vampire") ? null : new Fee(COST[tier - 1], "coins");
 	}
 
 	/** "zombie" from "Revenant Horror". */
@@ -134,7 +184,7 @@ public final class SlayerKillsTooltip {
 		return String.join(" · ", parts);
 	}
 
-	private static List<Component> lines(String type, int nextLevel, int left, int tier) {
+	private static List<Component> lines(String type, int nextLevel, int left, int tier, boolean shift) {
 		List<Component> out = new ArrayList<>();
 		if (left <= 0) {
 			out.add(Component.literal("Slayer level maxed").withStyle(ChatFormatting.GREEN));
@@ -142,10 +192,31 @@ public final class SlayerKillsTooltip {
 		}
 		String c = counts(type, left, tier);
 		if (c.isEmpty()) return out;
-		MutableComponent line = Component.literal("Kills to LVL " + nextLevel + ": ").withStyle(ChatFormatting.GRAY)
-				.append(Component.literal(c).withStyle(ChatFormatting.LIGHT_PURPLE));
 		out.add(Component.empty());
-		out.add(line);
+		if (!shift) {
+			out.add(Component.literal("Kills to LVL " + nextLevel + ": ").withStyle(ChatFormatting.GRAY)
+					.append(Component.literal(c).withStyle(ChatFormatting.LIGHT_PURPLE)));
+			return out;
+		}
+		// Shift: one line per tier with kills and what the quests cost
+		out.add(Component.literal("Cost to LVL " + nextLevel + ":").withStyle(ChatFormatting.GRAY));
+		int from = tier > 0 ? tier : 1, to = tier > 0 ? tier : maxTier(type);
+		for (int t = from; t <= Math.min(to, maxTier(type)); t++) {
+			int k = kills(type, t, left);
+			MutableComponent row = Component.literal(" T" + t + ": ").withStyle(ChatFormatting.GRAY)
+					.append(Component.literal(Numbers.full(k) + " kills").withStyle(ChatFormatting.LIGHT_PURPLE));
+			Fee f = feeFor(type, t);
+			if (f != null) {
+				row.append(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY))
+						.append(Component.literal(costText(f, k)).withStyle(f.currency().equals("motes") ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GOLD));
+			}
+			out.add(row);
+		}
 		return out;
+	}
+
+	/** "8M coins" for k quests at fee f. Public for the self-test. */
+	public static String costText(Fee f, int k) {
+		return Numbers.coins((double) f.amount() * k) + " " + f.currency();
 	}
 }

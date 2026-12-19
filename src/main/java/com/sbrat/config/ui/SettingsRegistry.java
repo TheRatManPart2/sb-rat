@@ -414,7 +414,7 @@ public final class SettingsRegistry {
 						t("Kill time in chat", "\"Boss killed in 23.4s\" after each kill.", c -> c.slayer.killTime, (c, v) -> c.slayer.killTime = v),
 						t("Boss mechanics", "Voidgloom beacons outlined, Inferno attunement, Bloodfiend twinclaws / mania / stake warnings.",
 								c -> c.slayer.bossMechanics, (c, v) -> c.slayer.bossMechanics = v),
-						t("Kills to next level", "Slayer menu tooltips: how many T1, T2, T3… kills until your next slayer level.",
+						t("Kills to next level", "Slayer menu tooltips: how many T1, T2, T3… kills until your next slayer level. Hold Shift for what it costs.",
 								c -> c.slayer.killsToLevel, (c, v) -> c.slayer.killsToLevel = v)),
 				master("Fishing", "", seaAlert,
 						s("Alert from rarity", "The lowest sea creature rarity that gets the alert.", 0, 5, 1, v -> com.sbrat.feature.fishing.Fishing.RARITY[v],

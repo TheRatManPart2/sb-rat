@@ -28,4 +28,18 @@ class SlayerKillsTooltipTest {
 		assertEquals("zombie", SlayerKillsTooltip.type("Atoned Horror"));
 		assertEquals("vampire", SlayerKillsTooltip.type("Riftstalker Bloodfiend"));
 	}
+
+	@Test
+	void questFees() {
+		var f = SlayerKillsTooltip.fee(List.of("Reward: 500 Slayer XP", "", "Cost", "50,000 Coins", "", "Click to slay!"));
+		assertNotNull(f);
+		assertEquals(50_000, f.amount());
+		assertEquals("coins", f.currency());
+		var inline = SlayerKillsTooltip.fee(List.of("Cost: 2,000 Motes"));
+		assertEquals("motes", inline.currency());
+		assertNull(SlayerKillsTooltip.fee(List.of("Reward: 500 Slayer XP")));
+		assertEquals(100_000, SlayerKillsTooltip.feeFor("zombie", 5).amount());
+		assertNull(SlayerKillsTooltip.feeFor("vampire", 1));
+		assertEquals("4M coins", SlayerKillsTooltip.costText(new SlayerKillsTooltip.Fee(50_000, "coins"), 80));
+	}
 }
