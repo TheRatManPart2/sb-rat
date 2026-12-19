@@ -15,6 +15,10 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   icons, and hovering one shows a Hypixel-style tooltip: starts in (or "Happening now!"), start – end time, and
   the SkyBlock date. In a month's view, every day's tooltip lists the ones on that day the way Hypixel writes its
   own ("9:00 pm-3:00 am: Dark Auction"). Setting: Misc › More events in /calendar.
+- **Museum price estimates show for every item:** the hover line is now "Est. price (BIN)", using the lowest BIN
+  (bazaar buy price only for things not sold on the auction house). Items nobody is selling say so instead of
+  showing nothing, armor sets with a piece missing from the AH still show the pieces you can buy, and starred or
+  skinned versions of an item count as the item itself.
 
 ### Fixed
 - The Spooky Festival countdown pointed at Late Autumn; it's on Autumn 29th–31st.
