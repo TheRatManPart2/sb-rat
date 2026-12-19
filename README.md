@@ -71,7 +71,7 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 **Chat & party**
 - Channel buttons (All / Party / Guild / Co-op / Officer) and colored channel tags.
 - Spam filters that actually hide messages, your own filters and chat rules, Ctrl+click to copy a message.
-- **Party Panel (P):** members with online status; transfer, promote, kick, warp, invite, leave, disband.
+- **Party Panel (P):** members with online status and dungeon class (duplicate classes flagged); transfer, promote, kick, warp, invite, leave, disband.
 - Party members can type `!pt` (transfer) or `!w` (warp). Shortcuts `/f1`–`/f7`, `/m1`–`/m7`, `/t1`–`/t5`, `/pd`.
 - Item autofill for `/bz` (bazaar items) and `/ahs` (any item). It only suggests items, never player names.
 - **Search short names** in the Auction House / Bazaar search sign, `/ahs` and `/bz`: `aotv` searches Aspect of
@@ -180,7 +180,7 @@ the rest open from the **Tools** page at the top of `/sbr`. Every `/sbr` command
 |---|---|
 | `/sbr` | **Tools** (storage, recipes, waypoints, inventory tabs, item customisation, lists) and settings |
 | `/sbr hud` | Move, resize or hide HUD boxes |
-| **P** or `/sbr party` | Party Panel |
+| **P** or `/sbr party` | Party Panel (members, classes, duplicate class warning) |
 | `/sbr price <item>` | Bazaar, lowest BIN and NPC price |
 | `/sbr sendcoords [party]` | Post your coordinates |
 | `/sbr reload` · `/sbr debug` | Reload settings · what SB-Rat reads |

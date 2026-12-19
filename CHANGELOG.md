@@ -10,6 +10,12 @@ Everything since 0.20.11 (0.20.12, 0.21.0, 0.22.0 and 0.22.1 were never released
 - **Party slayer boss alerts:** when a party member's slayer boss spawns near you, you get a title, a ping and a
   chat line saying whose boss it is ("Bob's Revenant Horror spawned!"). SB-Rat keeps the party list up to date in
   the background. Setting: Skills › Slayer › Party boss spawn alert.
+- **Duplicate class detection:** the party panel (P) now shows each member's dungeon class and flags anyone
+  sharing one ("⚠ 2× Mage" in the header, a ⚠ tag on each of them), or which classes nobody has yet once
+  everyone's is known. When someone joins your Party Finder group on a class that's already taken you also get a
+  chat warning. Classes come from Party Finder messages, the dungeon tab list, or the class selected on their
+  profile (looked up only when you open the panel, cached 10 minutes). Setting: Dungeons › Party classes ›
+  Duplicate class warning.
 - **Rat protection:** each time Minecraft starts, before other mods' start-up code runs, SB-Rat checks your mods
   for what account-stealing "rat" mods do (reading Discord or browser token storage or saved passwords, or sending
   your session token or other launchers' accounts to a Discord webhook or Telegram bot). If one matches, Minecraft
