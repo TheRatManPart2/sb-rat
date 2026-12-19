@@ -84,6 +84,15 @@ public final class Slayers extends HudWidget {
 		super("slayer", "Slayer", 4, 175);
 	}
 
+	/** /sbr reset slayer: starts the session over (kills, kill times, XP gained). */
+	public static void resetSession() {
+		kills = 0;
+		sessionStart = 0;
+		totalKillMs = 0;
+		bestKillMs = 0;
+		xpGained = 0;
+	}
+
 	public static void init() {
 		HudManager.add(new Slayers());
 		ChatBus.onChat((message, plain) -> onChat(plain.trim()));

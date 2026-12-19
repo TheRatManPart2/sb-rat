@@ -2,6 +2,24 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Every Tools entry has a command again.** `/sbr calendar`, `/sbr mayor`, `/sbr museum`, `/sbr accessories`,
+  `/sbr hunting`, `/sbr flips [count]`, `/sbr storage`, `/sbr waypoints`, `/sbr customise`, `/sbr souls`,
+  `/sbr update`, `/sbr refresh` and `/sbr discord` do the same as their button under Tools, so the commands the
+  README and older versions mention work again.
+- **`/sbr crafting [item]`** (also `/sbr recipe`) opens the crafting menu, straight on that item's recipe when the
+  name matches (Tab fills in names).
+- **`/sbr calc <sum>`:** the search bar's calculator in chat (`/sbr calc 1.5m*64 - 20k`), with decimals when the
+  answer has them.
+- **`/sbr reset <tracker>`** starts the slayer, fishing, Diana, powder, shard or foraging tracker over (or `all`),
+  without having to rejoin.
+
+### Improved
+- `/sbr help` lists the new commands. `/sbr price` with no match tells you Tab picks from the list, and
+  `/sbr flips` says when there are no flips you can afford instead of "none found".
+
 ## 0.24.0
 
 ### Added

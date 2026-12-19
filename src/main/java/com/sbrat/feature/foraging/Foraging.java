@@ -49,6 +49,13 @@ public final class Foraging extends HudWidget {
 
 	public static int trees() { return trees; }
 
+	/** /sbr reset foraging: starts the trees-per-hour count over. */
+	public static void reset() {
+		trees = 0;
+		firstAt = 0;
+		lastAt = 0;
+	}
+
 	@Override
 	public boolean enabled() {
 		return SkyToolsConfig.get().foraging.hud;
