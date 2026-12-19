@@ -361,6 +361,18 @@ public final class Commissions {
 	 *  or an Emissary when you have one to claim) are green. */
 	public static final int IDLE_COLOR = 0xFFFF55;
 	public static final int ACTIVE_COLOR = 0x55FF55;
+	/** The Emissary to claim at, once a commission is done. */
+	public static final int EMISSARY_COLOR = 0xFFAA00;
+
+	/** The Emissary closest to {@code from} (by its known spot). */
+	private static Spot closestEmissary(Vec3 from) {
+		return EMISSARIES.stream().min(Comparator.comparingDouble(e -> Vec3.atCenterOf(e.pos()).distanceToSqr(from))).orElseThrow();
+	}
+
+	/** Name of the Emissary closest to {@code from}. Public for the self-test. */
+	public static String closestEmissaryName(Vec3 from) {
+		return closestEmissary(from).name();
+	}
 
 	/**
 	 * Area waypoint label for each area that has an active (not done) commission, by area name. With two active
@@ -392,8 +404,9 @@ public final class Commissions {
 				else Waypoints.drawMarker(mc, s.name(), Vec3.atCenterOf(s.pos()), IDLE_COLOR);
 			}
 		}
-		if (cfg.emissaryWaypoints) {
-			for (Spot s : EMISSARIES) drawEmissary(mc, s, anyDone ? ACTIVE_COLOR : IDLE_COLOR);
+		// Only once a commission is done: the nearest Emissary, in a gold box, so you know where to claim.
+		if (cfg.emissaryWaypoints && anyDone && mc.player != null) {
+			drawEmissary(mc, closestEmissary(mc.player.position()), EMISSARY_COLOR);
 		}
 		if (cfg.gemstoneWaypoints) {
 			for (Spot s : GEMSTONES) Waypoints.drawMarker(mc, s.name(), Vec3.atCenterOf(s.pos()), s.color());
@@ -401,8 +414,8 @@ public final class Commissions {
 	}
 
 	/**
-	 * Emissaries: when the NPC is loaded nearby, outline the NPC itself (found by its "Emissary ..." name
-	 * tag) and use its real name; otherwise show a marker at the known spot.
+	 * An Emissary in a gold box: around the NPC itself when it's loaded nearby (found by its "Emissary ..." name tag,
+	 * labelled with its real name), otherwise a two-block box at its known spot.
 	 */
 	private static void drawEmissary(Minecraft mc, Spot s, int color) {
 		if (mc.level != null) {
@@ -418,14 +431,17 @@ public final class Commissions {
 						tag.getBoundingBox().inflate(0.8, 3.0, 0.8), b -> !(b instanceof ArmorStand) && b != mc.player);
 				if (!bodies.isEmpty()) {
 					bodies.sort(Comparator.comparingDouble(b -> b.position().distanceToSqr(tag.position())));
-					Waypoints.drawEntity(mc, name, bodies.get(0), color);
-				} else {
-					Waypoints.drawMarker(mc, name, tag.position(), color);
+					Waypoints.drawBox(mc, name, Waypoints.lerpedBox(bodies.get(0)), color, color);
+					return;
 				}
-				return;
 			}
 		}
-		Waypoints.drawMarker(mc, s.name(), Vec3.atCenterOf(s.pos()), color);
+		Waypoints.drawBox(mc, s.name(), standingBox(s.pos()), color, color);
+	}
+
+	/** A one-wide, two-tall box from the block an NPC stands in. */
+	private static AABB standingBox(BlockPos feet) {
+		return new AABB(feet).expandTowards(0, 1, 0);
 	}
 
 	/**

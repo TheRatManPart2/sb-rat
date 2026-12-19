@@ -2,6 +2,13 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Changed
+- **Emissary waypoint shows where to claim.** Once you finish a commission, the closest Emissary gets a gold box
+  (around the NPC when it's nearby). Until then no Emissary markers are shown. Setting: Mining › Waypoints ›
+  Emissaries.
+
 ## 0.24.0
 
 ### Added

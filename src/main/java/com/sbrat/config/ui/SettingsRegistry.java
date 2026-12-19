@@ -265,7 +265,7 @@ public final class SettingsRegistry {
 								c -> c.mining.commissionAsCount, (c, v) -> c.mining.commissionAsCount = v)),
 				sec("Waypoints", "Yellow everywhere; green where you need to go.",
 						commWaypoints,
-						t("Emissaries", "Where to claim. Green when you have a commission to claim; outlines the Emissary itself when it's nearby.", c -> c.mining.emissaryWaypoints, (c, v) -> c.mining.emissaryWaypoints = v),
+						t("Emissaries", "Once a commission is done, the closest Emissary (where you claim it) gets a gold box.", c -> c.mining.emissaryWaypoints, (c, v) -> c.mining.emissaryWaypoints = v),
 						t("Glacite gemstones", "Aquamarine, Onyx, Peridot and Citrine spots in the Glacite Tunnels.", c -> c.mining.gemstoneWaypoints, (c, v) -> c.mining.gemstoneWaypoints = v)),
 				sec("Commission mobs", "",
 						t("Fossil Excavator solver", "The chance of fossil under each covered tile (from what you've dug) and the best tile to dig next.", c -> c.mining.fossilSolver, (c, v) -> c.mining.fossilSolver = v),

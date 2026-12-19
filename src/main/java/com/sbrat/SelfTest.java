@@ -845,6 +845,10 @@ public final class SelfTest {
 			return upper != null && upper.contains("Upper Mines Mithril 40%") && upper.contains("Treasure Hoarder Puncher 20%")
 					&& "Goblin Burrows · 10%".equals(labels.get("Goblin Burrows")) && !labels.containsKey("Lava Springs");
 		});
+		check("closest Emissary picked for claiming", () ->
+				"Emissary · Dwarven Base Camp".equals(com.sbrat.feature.mining.Commissions.closestEmissaryName(new net.minecraft.world.phys.Vec3(0, 125, 230)))
+						&& "Emissary · Royal Mines".equals(com.sbrat.feature.mining.Commissions.closestEmissaryName(new net.minecraft.world.phys.Vec3(160, 150, 30)))
+						&& "Emissary · Lava Springs".equals(com.sbrat.feature.mining.Commissions.closestEmissaryName(new net.minecraft.world.phys.Vec3(60, 197, -15))));
 		check("commission at 100% counts as done", () -> com.sbrat.feature.mining.Commissions.parse(
 				List.of("Commissions:", "Mithril Miner: 100%")).get(0).done());
 		check("inventory calculator", () -> {
