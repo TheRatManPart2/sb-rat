@@ -56,6 +56,8 @@ public final class JerryWorkshop {
 	 */
 	private static final java.util.Set<Long> caveCells = new java.util.HashSet<>();
 	private static int giftsFound = -1;
+	/** Gifts you right-clicked this visit, hidden until Hypixel confirms them or you leave the island. */
+	private static final java.util.Set<BlockPos> opened = new java.util.HashSet<>();
 	private static final Set<String> ICE = Set.of("ice", "packed_ice", "blue_ice");
 
 	/** Catch message -> creature name and color. */
@@ -108,28 +110,35 @@ public final class JerryWorkshop {
 					Component.literal("Rare sea creature spawned").withStyle(ChatFormatting.GRAY), 60);
 			Notify.sound(SoundEvents.ENDER_DRAGON_GROWL, 1.0f);
 		});
-		// Right-clicking a White Gift opens it: hide it straight away.
+		// Right-clicking a White Gift opens it: hide it straight away. Only a click on the gift itself counts:
+		// right-clicking near one (Aspect of the Void, a wand, a door...) leaves it be.
 		net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-			if (level.isClientSide()) giftClicked(new net.minecraft.world.phys.Vec3(entity.getX(), entity.getEyeY(), entity.getZ()));
+			if (level.isClientSide() && entity instanceof ArmorStand stand && wearsWhiteGift(stand))
+				giftClicked(BlockPos.containing(headCentre(stand)));
 			return net.minecraft.world.InteractionResult.PASS;
 		});
 		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
-			if (level.isClientSide()) giftClicked(net.minecraft.world.phys.Vec3.atCenterOf(hit.getBlockPos()));
+			if (level.isClientSide() && level.getBlockEntity(hit.getBlockPos()) instanceof net.minecraft.world.level.block.entity.SkullBlockEntity skull
+					&& WHITE_GIFT.equals(com.sbrat.util.SkyblockItems.profileTexture(skull.getOwnerProfile())))
+				giftClicked(hit.getBlockPos());
 			return net.minecraft.world.InteractionResult.PASS;
 		});
 	}
 
-	/** You right-clicked something: if it's a White Gift (or right by one), it's opened, so stop showing it. */
-	private static void giftClicked(net.minecraft.world.phys.Vec3 at) {
+	/**
+	 * You right-clicked a White Gift: hide it until you leave the island. It's only remembered for good once
+	 * Hypixel says you found a hidden gift (a gift a player placed for someone looks just the same).
+	 */
+	private static void giftClicked(BlockPos at) {
 		if (!onIsland() || !SkyToolsConfig.get().winter.giftFinder) return;
-		BlockPos gift = nearestGift(at, 2.5);
-		if (gift == null) return;
-		var found = SkyToolsConfig.get().winter.whiteGiftsFound;
-		String key = gift.getX() + "," + gift.getY() + "," + gift.getZ();
-		if (!found.contains(key)) {
-			found.add(key);
-			SkyToolsConfig.save();
-		}
+		BlockPos gift = clickedGift(gifts, at);
+		if (gift != null) opened.add(gift);
+	}
+
+	/** The shown gift at a clicked gift's spot (or the block next to it), or null. Public for the self-test. */
+	public static BlockPos clickedGift(java.util.List<BlockPos> shown, BlockPos at) {
+		for (BlockPos p : shown) if (p.distManhattan(at) <= 1) return p;
+		return null;
 	}
 
 	/** The White Gift closest to a spot, within {@code range} blocks, or null. */
@@ -185,21 +194,21 @@ public final class JerryWorkshop {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;
 		long now = System.currentTimeMillis();
-		BlockPos opened = null;
+		BlockPos gift = null;
 		double best = 6 * 6;
 		for (var e : recentGifts.entrySet()) {
 			double d = e.getKey().distToCenterSqr(mc.player.position());
 			if (now - e.getValue() < 10_000 && d < best) {
 				best = d;
-				opened = e.getKey();
+				gift = e.getKey();
 			}
 		}
-		if (opened == null) opened = nearestGift(mc.player.position(), 8);
-		if (opened == null) {
+		if (gift == null) gift = nearestGift(mc.player.position(), 8);
+		if (gift == null) {
 			SkyToolsConfig.save();
 			return;
 		}
-		String key = key(opened);
+		String key = key(gift);
 		if (!found.contains(key)) found.add(key);
 		if (!cfg.whiteGiftSpots.contains(key) && cfg.whiteGiftSpots.size() < 30) cfg.whiteGiftSpots.add(key);
 		SkyToolsConfig.save();
@@ -228,6 +237,7 @@ public final class JerryWorkshop {
 			gifts = java.util.List.of();
 			firstSeen = java.util.Map.of();
 			recentGifts.clear();
+			opened.clear();
 			return;
 		}
 		// Every White Gift in view (but not the ones frozen in the Glacial Cave's ice), and which of them are
@@ -355,7 +365,7 @@ public final class JerryWorkshop {
 		if (cfg.giftFinder) {
 			String label = "White Gift" + (giftsFound >= 0 ? " (" + giftsFound + "/20)" : "");
 			for (BlockPos p : gifts) {
-				if (cfg.whiteGiftsFound.contains(p.getX() + "," + p.getY() + "," + p.getZ())) continue;
+				if (opened.contains(p) || cfg.whiteGiftsFound.contains(key(p))) continue;
 				Waypoints.draw(mc, label, p, GIFT);
 			}
 		}

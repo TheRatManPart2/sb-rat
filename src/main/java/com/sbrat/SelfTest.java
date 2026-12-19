@@ -2717,6 +2717,13 @@ public final class SelfTest {
 					&& !com.sbrat.feature.winter.JerryWorkshop.nearCave(cells, new BlockPos(130, 60, -40))
 					&& !com.sbrat.feature.winter.JerryWorkshop.nearCave(java.util.Set.of(), new BlockPos(100, 60, -40));
 		});
+		check("only clicking the gift itself hides it", () -> {
+			var shown = java.util.List.of(new BlockPos(10, 70, 10));
+			return new BlockPos(10, 70, 10).equals(com.sbrat.feature.winter.JerryWorkshop.clickedGift(shown, new BlockPos(10, 70, 10)))
+					&& new BlockPos(10, 70, 10).equals(com.sbrat.feature.winter.JerryWorkshop.clickedGift(shown, new BlockPos(10, 69, 10)))
+					&& com.sbrat.feature.winter.JerryWorkshop.clickedGift(shown, new BlockPos(11, 69, 10)) == null
+					&& com.sbrat.feature.winter.JerryWorkshop.clickedGift(shown, new BlockPos(12, 70, 10)) == null;
+		});
 		check("placed gifts aren't hidden White Gifts", () -> {
 			// Real spots: hidden gifts far apart, plus a pile of gifts players placed at a gifting spot.
 			java.util.List<BlockPos> seen = java.util.List.of(new BlockPos(-34, 76, 81), new BlockPos(-59, 82, 10),
