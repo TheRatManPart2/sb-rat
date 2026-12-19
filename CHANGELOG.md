@@ -40,6 +40,14 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 ### Improved
 - `/sbr help` lists the new commands. `/sbr price` with no match tells you Tab picks from the list, and
   `/sbr flips` says when there are no flips you can afford instead of "none found".
+### Added
+- **Goblin ESP.** Every goblin in the Dwarven Mines and Crystal Hollows (Goblins, Weaklings, Knifethrowers,
+  Fireslingers) gets an outline you can see through walls. Golden Goblins are gold and Diamond Goblins aqua; pick
+  the color for the rest. Setting: Mining › Commission mobs › Goblin ESP.
+
+### Changed
+- **Starred mob ESP is back.** Starred (✯) dungeon mob outlines show through walls again, on by default. Turn it
+  off in Dungeons › Starred mobs › Through walls to only outline the ones you can see.
 
 ## 0.24.0
 

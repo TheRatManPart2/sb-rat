@@ -772,6 +772,13 @@ public final class SelfTest {
 		check("starred mob tags", () -> com.sbrat.feature.dungeon.StarredMobs.isStarredTag("✯ Zombie Commander 1.2M❤")
 				&& !com.sbrat.feature.dungeon.StarredMobs.isStarredTag("Zombie Soldier 50k❤")
 				&& !com.sbrat.feature.dungeon.StarredMobs.isStarredTag("✯ Skeleton Master 0❤"));
+		check("goblin esp tags", () -> com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv25] Goblin 2,000❤", 1) == 1
+				&& com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv20] Weakling 500❤", 1) == 1
+				&& com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv50] Golden Goblin 1M❤", 1) == com.sbrat.feature.mining.GoblinEsp.GOLDEN
+				&& com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv50] Diamond Goblin 1M❤", 1) == com.sbrat.feature.mining.GoblinEsp.DIAMOND
+				&& com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv25] Goblin 0❤", 1) == -1
+				&& com.sbrat.feature.mining.GoblinEsp.colorFor("Goblin Burrows", 1) == -1
+				&& com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv10] Ice Walker 800❤", 1) == -1);
 		check("crystal hollows zones", () -> com.sbrat.feature.mining.CrystalHollowsMap.zoneAt(300, 120, 300).equals("Jungle")
 				&& com.sbrat.feature.mining.CrystalHollowsMap.zoneAt(700, 120, 300).equals("Mithril Deposits")
 				&& com.sbrat.feature.mining.CrystalHollowsMap.zoneAt(300, 120, 700).equals("Goblin Holdout")

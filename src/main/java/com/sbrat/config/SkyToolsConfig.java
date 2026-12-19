@@ -252,6 +252,8 @@ public final class SkyToolsConfig {
 		public boolean corpseGlow = true;
 		/** Mobs your commissions ask for glow (Goblins, Ice Walkers, Treasure Hoarders…). */
 		public boolean commissionMobGlow = true;
+		/** Goblin ESP: outline every goblin in the Dwarven Mines and Crystal Hollows, through walls. */
+		public boolean goblinEsp = true;
 		/** HUD: Mithril / Gemstone / Glacite powder, gained and per hour. */
 		public boolean powderTracker = true;
 		/** Waypoints at the commission areas in the Dwarven Mines. */
@@ -305,6 +307,8 @@ public final class SkyToolsConfig {
 	public static final class Dungeons {
 		/** Outline starred (✯) mobs in dungeons. */
 		public boolean starredMobs = true;
+		/** Starred mob outlines show through walls (ESP). */
+		public boolean starredMobsThroughWalls = true;
 		/** Dungeon mini-map HUD (Hypixel's map, always visible). */
 		public boolean dungeonMap = true;
 		/** Highlight wither (black) and blood (red) doors; green once you have the key; gone once opened. */
@@ -606,6 +610,7 @@ public final class SkyToolsConfig {
 		/** The game's font: Minecraft, Inter, Open Sans or Unifont. */
 		public String font = "Minecraft";
 		public int starredMobs = 0xFFAA00;
+		public int goblins = 0x55FF55;
 		public int witherDoor = 0x111111;
 		public int bloodDoor = 0xFF2222;
 		public int etherwarp = 0xB04DFF;

@@ -103,6 +103,7 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 **Mining**
 - **Powder tracker:** Mithril, Gemstone and Glacite powder per hour.
 - **Titanium glow** when you have a titanium commission for the area you're in.
+- **Goblin ESP:** every goblin in the Dwarven Mines and Crystal Hollows is outlined through walls (Golden and Diamond Goblins in their own colors).
 - **Metal detector** helper (Mines of Divan), **wishing compass** solver and **Fossil Excavator** solver.
 - Commission tracker (counts completions, `45%` or `157/350`), every Dwarven Mines area in red, the
   ones you need in green and the current event in gold, the closest Emissary in a gold box once a commission is
@@ -126,7 +127,7 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 - **Secret waypoints:** SB-Rat recognises the room you're in from its blocks and boxes every secret in it
   (chests, items, bats, wither essence, redstone keys), plus the superboom / stonk / entrance spots that lead to
   them. Each one goes away once you've found it.
-- Hypixel's **dungeon map** always on your HUD, **starred mob** outlines, and **door highlights** (wither = black,
+- Hypixel's **dungeon map** always on your HUD, **starred mob** outlines (through walls), and **door highlights** (wither = black,
   blood = red, green when you have the key, gone once opened).
 - Blood room alerts, a **Livid finder** (F5/M5) and a live **score estimate** with S / S+ alerts (and, if you
   want, "270 score" / "Blood done" in party chat).
