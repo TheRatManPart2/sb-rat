@@ -171,7 +171,19 @@ public class SkyTools implements ClientModInitializer {
 		}
 	}
 
+	/** Client ticks so far, to tell when an update has started properly (see UpdateGuard). */
+	private static int ticksRun;
+
 	private static void onTick(Minecraft mc) {
+		if (ticksRun < 600) {
+			ticksRun++;
+			// Running 30 s, or in a world: this version works, so a fresh update counts as good.
+			if (ticksRun == 600 || mc.player != null) {
+				ticksRun = 600;
+				com.sbrat.update.UpdateGuard.confirmStarted();
+			}
+		}
+		com.sbrat.feature.misc.UpdateChecker.tickRecheck();
 		Commands.tick(mc);
 		tickSafely("rat warnings", () -> com.sbrat.feature.safety.RatWarnings.tick(mc));
 		SkyblockState.tick(mc);

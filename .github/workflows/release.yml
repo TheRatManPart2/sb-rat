@@ -5,7 +5,9 @@ name: Release
 # come from here, so players can verify a jar really came from this repository.
 on:
   push:
-    tags: [ 'v*' ]
+    # 'V*' is only here to fail loudly: a capital-V tag would otherwise do nothing, and the release would have
+    # no jars. Auto-update only trusts jars built from lowercase 'v' tags.
+    tags: [ 'v*', 'V*' ]
 
 permissions:
   contents: read
@@ -20,6 +22,12 @@ jobs:
     outputs:
       mcs: ${{ steps.build.outputs.mcs }}
     steps:
+      - name: Check the tag starts with a lowercase v
+        run: |
+          case "$GITHUB_REF_NAME" in
+            v[0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "::error::Tag $GITHUB_REF_NAME must look like v1.2.3 (lowercase v). Delete the tag and the release, then create v${GITHUB_REF_NAME#[vV]} instead."; exit 1 ;;
+          esac
       # Actions are pinned to exact commits (version in the comment) so a moved tag can't change what runs.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

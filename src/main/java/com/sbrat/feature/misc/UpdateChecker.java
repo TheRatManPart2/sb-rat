@@ -1,5 +1,6 @@
 package com.sbrat.feature.misc;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sbrat.SkyTools;
@@ -16,16 +17,24 @@ import java.net.URI;
 import java.util.Locale;
 
 /**
- * Checks GitHub for a newer release once per session and, if there is one, says so in chat with a
+ * Checks GitHub for a newer release when you first join SkyBlock and then every few hours while you play, and,
+ * if there is one, says so in chat (once per version) with a
  * clickable download link, then hands it to {@link AutoUpdater} (which verifies it before installing, and
  * can be turned off in settings). Only talks to the public GitHub API. Library updates (Fabric API, Kotlin,
  * Catharsis) are checked separately by {@link LibraryUpdater}, against Modrinth.
  */
 public final class UpdateChecker {
-	private static final URI LATEST = URI.create("https://api.github.com/repos/TheRatManPart2/sb-rat/releases/latest");
+	/** The newest few releases: the newest proper one is picked from these, so one mis-tagged release can't hide it. */
+	private static final URI RELEASES = URI.create("https://api.github.com/repos/TheRatManPart2/sb-rat/releases?per_page=10");
 	private static final String RELEASES_PAGE = "https://github.com/TheRatManPart2/sb-rat/releases";
+	/** How often to look again during a long session (a release must also be 12 h old before it auto-installs). */
+	private static final long RECHECK_MS = 3 * 60 * 60 * 1000L;
+	private static final java.util.regex.Pattern TAG = java.util.regex.Pattern.compile("^v\\d{1,4}\\.\\d{1,4}\\.\\d{1,4}$");
 
 	private static boolean checkedThisSession;
+	private static long lastCheck;
+	/** Newer versions already announced this session. */
+	private static final java.util.Set<String> announced = new java.util.HashSet<>();
 
 	private UpdateChecker() {}
 
@@ -33,10 +42,19 @@ public final class UpdateChecker {
 	public static void checkOnce() {
 		if (checkedThisSession) return;
 		checkedThisSession = true;
+		lastCheck = System.currentTimeMillis();
 		announceIfJustUpdated();
+		AutoUpdater.announceRollback();
 		LibraryUpdater.check(false);
 		if (!SkyToolsConfig.get().misc.checkUpdates) return;
 		run(false);
+	}
+
+	/** Called every tick: after the first check, looks again every few hours (quietly unless there's news). */
+	public static void tickRecheck() {
+		if (!checkedThisSession || System.currentTimeMillis() - lastCheck < RECHECK_MS) return;
+		lastCheck = System.currentTimeMillis();
+		if (SkyToolsConfig.get().misc.checkUpdates) run(false);
 	}
 
 	/** Says "Updated to X" once, the first time a new version runs. */
@@ -68,7 +86,7 @@ public final class UpdateChecker {
 	}
 
 	private static void run(boolean announceUpToDate) {
-		Http.get(LATEST)
+		Http.get(RELEASES)
 				.thenAccept(body -> handle(body, announceUpToDate))
 				.exceptionally(e -> {
 					// 404 = no releases published yet; anything else = offline / rate limited. Stay quiet
@@ -79,9 +97,38 @@ public final class UpdateChecker {
 				});
 	}
 
+	/**
+	 * The newest full release (not a draft or pre-release) with a proper "vX.Y.Z" tag from GitHub's release list,
+	 * or null. Releases with any other tag (such as "V1.2.3") are skipped: the release workflow never built them.
+	 * Public for the self-test.
+	 */
+	public static JsonObject newestRelease(com.google.gson.JsonArray releases) {
+		JsonObject best = null;
+		for (JsonElement e : releases) {
+			if (!e.isJsonObject()) continue;
+			JsonObject r = e.getAsJsonObject();
+			if (flag(r, "draft") || flag(r, "prerelease")) continue;
+			String tag = r.has("tag_name") && r.get("tag_name").isJsonPrimitive() ? r.get("tag_name").getAsString() : "";
+			if (!TAG.matcher(tag).matches()) {
+				if (!tag.isEmpty()) SkyTools.LOGGER.warn("Ignoring release with unexpected tag {} (tags must look like v1.2.3)", tag);
+				continue;
+			}
+			if (best == null || isNewer(tag, best.get("tag_name").getAsString())) best = r;
+		}
+		return best;
+	}
+
+	private static boolean flag(JsonObject o, String key) {
+		return o.has(key) && o.get(key).isJsonPrimitive() && o.get(key).getAsBoolean();
+	}
+
 	private static void handle(String body, boolean announceUpToDate) {
-		JsonObject o = JsonParser.parseString(body).getAsJsonObject();
-		if (!o.has("tag_name")) return;
+		JsonElement parsed = JsonParser.parseString(body);
+		JsonObject o = parsed.isJsonArray() ? newestRelease(parsed.getAsJsonArray()) : parsed.getAsJsonObject();
+		if (o == null || !o.has("tag_name")) {
+			if (announceUpToDate) Notify.chatLater(Component.literal("You're all up to date (" + currentVersion() + ").").withStyle(ChatFormatting.GREEN));
+			return;
+		}
 		String latest = o.get("tag_name").getAsString();
 		String rawUrl = o.has("html_url") && o.get("html_url").isJsonPrimitive() ? o.get("html_url").getAsString() : RELEASES_PAGE;
 		// Only ever link to this repository's releases page, whatever the response says.
@@ -89,7 +136,12 @@ public final class UpdateChecker {
 		String current = currentVersion();
 
 		if (isNewer(latest, current)) {
-			Notify.chatLater(Component.literal("A new SB-Rat is out: ").withStyle(ChatFormatting.YELLOW)
+			// Say it once per version per session (the periodic re-check stays quiet), unless asked.
+			boolean first;
+			synchronized (announced) {
+				first = announced.add(latest);
+			}
+			if (first || announceUpToDate) Notify.chatLater(Component.literal("A new SB-Rat is out: ").withStyle(ChatFormatting.YELLOW)
 					.append(Component.literal(current + " → " + strip(latest)).withStyle(ChatFormatting.WHITE))
 					.append(Component.literal("  [Download]").withStyle(s -> s
 							.withColor(ChatFormatting.GREEN).withBold(true)

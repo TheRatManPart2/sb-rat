@@ -707,6 +707,22 @@ public final class SelfTest {
 					&& refused(() -> com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v9.9.9",
 							java.time.Instant.ofEpochMilli(now - 3_600_000).toString(), good), "0.2.0", now, false), true);
 		});
+		check("update picks the newest proper release, skipping a capital-V tag", () -> {
+			var list = com.google.gson.JsonParser.parseString("[{\"tag_name\":\"V9.9.9\"},{\"tag_name\":\"v9.0.0\",\"prerelease\":true},"
+					+ "{\"tag_name\":\"v1.2.3\"},{\"tag_name\":\"v1.10.0\"},{\"tag_name\":\"v1.9.9\",\"draft\":true}]").getAsJsonArray();
+			var best = com.sbrat.feature.misc.UpdateChecker.newestRelease(list);
+			return best != null && best.get("tag_name").getAsString().equals("v1.10.0")
+					&& refused(() -> com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("V9.9.9", "2020-01-01T00:00:00Z",
+							"https://github.com/TheRatManPart2/sb-rat/releases/download/V9.9.9/sbrat-9.9.9.jar", "sbrat-9.9.9.jar"), "0.2.0", System.currentTimeMillis(), false), false);
+		});
+		check("update refuses a jar that needs things you don't have", () -> {
+			var ok = com.google.gson.JsonParser.parseString("{\"depends\":{\"fabricloader\":\">=0.1.0\",\"java\":[\">=1\"]}}").getAsJsonObject();
+			var newLoader = com.google.gson.JsonParser.parseString("{\"depends\":{\"fabricloader\":\">=999.0.0\"}}").getAsJsonObject();
+			var missing = com.google.gson.JsonParser.parseString("{\"depends\":{\"no-such-mod-xyz\":\"*\"}}").getAsJsonObject();
+			return com.sbrat.feature.misc.AutoUpdater.unmetDependency(ok) == null
+					&& String.valueOf(com.sbrat.feature.misc.AutoUpdater.unmetDependency(newLoader)).startsWith("Fabric Loader")
+					&& String.valueOf(com.sbrat.feature.misc.AutoUpdater.unmetDependency(missing)).contains("not installed");
+		});
 		check("checksum file parsing", () -> {
 			String hex = "981b5912f5e10b2ec989dcf0621b8e2a96840802b794f40a8f6ee06437eb74eb";
 			return hex.equals(com.sbrat.feature.misc.AutoUpdater.expectedHash(hex + "  sbrat-0.2.0.jar\n", "sbrat-0.2.0.jar"))

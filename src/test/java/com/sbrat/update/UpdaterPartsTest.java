@@ -1,0 +1,119 @@
+package com.sbrat.update;
+
+import com.sbrat.util.Retry;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class UpdaterPartsTest {
+	@Test
+	void releaseNotesKeepBulletsAsPlainText() {
+		String md = """
+				## What's new
+				- **Auto-update** retries [downloads](https://example.com) now
+				* Shows `progress` §cabove the hotbar
+				Some paragraph.
+				1. Numbered item
+				- fifth
+				""";
+		assertEquals(List.of("Auto-update retries downloads now", "Shows progress above the hotbar", "Numbered item"),
+				ReleaseNotes.summary(md, 3, 90));
+		assertEquals(List.of("Just a sentence."), ReleaseNotes.summary("# Title\n\nJust a sentence.\n", 4, 90));
+		assertTrue(ReleaseNotes.summary(null, 4, 90).isEmpty());
+		String cut = ReleaseNotes.clean("x".repeat(200), 20);
+		assertEquals(20, cut.length());
+		assertTrue(cut.endsWith("…"));
+	}
+
+	@Test
+	void retryOnlyRetriesPassingErrors() throws Exception {
+		AtomicInteger calls = new AtomicInteger();
+		String ok = Retry.withBackoff(() -> calls.incrementAndGet() < 3
+				? CompletableFuture.<String>failedFuture(new IOException("flaky"))
+				: CompletableFuture.completedFuture("done"), 3, 1, e -> e instanceof IOException).get(5, TimeUnit.SECONDS);
+		assertEquals("done", ok);
+		assertEquals(3, calls.get());
+
+		AtomicInteger bad = new AtomicInteger();
+		ExecutionException e = assertThrows(ExecutionException.class, () -> Retry.withBackoff(() -> {
+			bad.incrementAndGet();
+			return CompletableFuture.<String>failedFuture(new IllegalStateException("checksum mismatch"));
+		}, 3, 1, x -> x instanceof IOException).get(5, TimeUnit.SECONDS));
+		assertEquals(1, bad.get());
+		assertInstanceOf(IllegalStateException.class, Retry.unwrap(e));
+
+		AtomicInteger gaveUp = new AtomicInteger();
+		assertThrows(ExecutionException.class, () -> Retry.withBackoff(() -> {
+			gaveUp.incrementAndGet();
+			return CompletableFuture.<String>failedFuture(new IOException("offline"));
+		}, 3, 1, x -> x instanceof IOException).get(5, TimeUnit.SECONDS));
+		assertEquals(3, gaveUp.get());
+	}
+
+	@Test
+	void stateRoundTripsAndCountsCrashes(@TempDir Path dir) throws IOException {
+		Path file = dir.resolve("state.properties");
+		UpdateState s = new UpdateState();
+		s.fromVersion = "0.23.0";
+		s.fromJar = "sbrat-0.23.0-mc26.2.jar";
+		s.toVersion = "0.24.0";
+		s.save(file);
+		UpdateState back = UpdateState.load(file);
+		assertEquals("sbrat-0.23.0-mc26.2.jar", back.fromJar);
+		assertFalse(back.countLaunch("0.23.0", 3), "other versions aren't counted");
+		assertFalse(back.countLaunch("0.24.0", 3));
+		assertFalse(back.countLaunch("0.24.0", 3));
+		assertTrue(back.countLaunch("0.24.0", 3), "third start without getting going rolls back");
+		back.confirmed = true;
+		assertFalse(back.countLaunch("0.24.0", 3), "a confirmed update is never rolled back by itself");
+		assertEquals("", UpdateState.load(dir.resolve("missing")).toVersion);
+	}
+
+	@Test
+	void swapKeepsTheOldJarInTheBackupFolder(@TempDir Path dir) throws IOException {
+		Path mods = Files.createDirectories(dir.resolve("mods"));
+		Path backup = dir.resolve("updater").resolve(FinishUpdate.BACKUP_DIR_NAME);
+		Files.createDirectories(backup);
+		Files.writeString(backup.resolve("sbrat-0.1.0.jar"), "ancient");
+		Path old = mods.resolve("sbrat-0.23.0-mc26.2.jar");
+		Path fin = mods.resolve("sbrat-0.24.0-mc26.2.jar");
+		Path pending = mods.resolve("sbrat-0.24.0-mc26.2.jar" + FinishUpdate.PENDING_SUFFIX);
+		Files.writeString(old, "old");
+		Files.writeString(pending, "new");
+		assertTrue(FinishUpdate.apply(old, pending, fin, 1, backup));
+		assertEquals("new", Files.readString(fin));
+		assertFalse(Files.exists(old));
+		assertFalse(Files.exists(pending));
+		assertEquals("old", Files.readString(backup.resolve("sbrat-0.23.0-mc26.2.jar")));
+		assertFalse(Files.exists(backup.resolve("sbrat-0.1.0.jar")), "only one previous version is kept");
+	}
+
+	@Test
+	void swapRefusesOddBackupFolderAndStillUpdates(@TempDir Path dir) throws IOException {
+		Path old = dir.resolve("sbrat-0.23.0.jar");
+		Path fin = dir.resolve("sbrat-0.24.0.jar");
+		Path pending = dir.resolve("sbrat-0.24.0.jar" + FinishUpdate.PENDING_SUFFIX);
+		Files.writeString(old, "old");
+		Files.writeString(pending, "new");
+		assertTrue(FinishUpdate.apply(old, pending, fin, 1, dir.resolve("elsewhere")));
+		assertFalse(Files.exists(dir.resolve("elsewhere")));
+		assertFalse(Files.exists(old));
+	}
+
+	@Test
+	void mcSuffixComesFromTheJarName() {
+		assertEquals("-mc26.2", UpdateGuard.mcSuffix("sbrat-0.24.0-mc26.2.jar"));
+		assertEquals("", UpdateGuard.mcSuffix("sbrat-0.24.0.jar"));
+		assertEquals("", UpdateGuard.mcSuffix("SBRat.jar"));
+	}
+}
