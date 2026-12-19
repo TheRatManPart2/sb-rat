@@ -34,6 +34,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Mob highlights by name (Zealots, Special Zealots, Arachne's Keepers, Corleone… plus your own)
 - [x] Chat filters for boss dialogue, fire sale reminders, other players' deaths
 - [x] Chat peek key · damage number hider · recently visited server note
+- [x] Chat stacking (repeated messages become one line with a count) · longer chat history (100 to 5000 messages)
 - [x] Known scammer / ratter warnings (SkyblockZ list: chat, party invites, trades, friend requests) · `/sbr scamcheck`
 - [x] Rat mod protection (blocks start-up if a mod acts like an account stealer)
 

@@ -118,6 +118,10 @@ public final class SkyToolsConfig {
 		public boolean chatWaypointsRemoveOnArrival = true;
 		/** Only show a chat waypoint on the island it was posted on. */
 		public boolean chatWaypointsSameIsland = true;
+		/** The same message twice in a row becomes one line with "(x2)", "(x3)"... */
+		public boolean stackMessages = true;
+		/** How many messages chat keeps to scroll back through (vanilla: 100). */
+		public int chatHistory = 1000;
 		/** Hold Ctrl and click a chat message to copy it. */
 		public boolean copyOnClick = true;
 		/** All / Party / Guild / Co-op / Officer buttons above the chat box. */
@@ -798,6 +802,7 @@ public final class SkyToolsConfig {
 			configVersion = 5;
 		}
 		items.priceRefreshMinutes = Math.max(1, items.priceRefreshMinutes);
+		chat.chatHistory = com.sbrat.feature.chat.ChatStack.clampHistory(chat.chatHistory);
 	}
 
 	public static void save() {
