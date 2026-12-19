@@ -2,6 +2,14 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Changed
+- **Museum price estimates show for every item:** the hover line is now "Est. price (BIN)", using the lowest BIN
+  (bazaar buy price only for things not sold on the auction house). Items nobody is selling say so instead of
+  showing nothing, armor sets with a piece missing from the AH still show the pieces you can buy, and starred or
+  skinned versions of an item count as the item itself.
+
 ## 0.23.0
 
 Everything since 0.20.11 (0.20.12, 0.21.0, 0.22.0 and 0.22.1 were never released on their own).

@@ -8,7 +8,7 @@ import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.Notify;
 import com.sbrat.data.Http;
 import com.sbrat.data.ItemRepo;
-import com.sbrat.data.Recipes;
+import com.sbrat.data.Prices;
 import com.sbrat.util.Numbers;
 import com.sbrat.util.SkyblockItems;
 import com.sbrat.util.SkyblockState;
@@ -39,9 +39,9 @@ public final class Museum {
 	private static final String DATA = "https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/museum.json";
 	/** NEU's museum list: set id -> pieces, piece -> set id, renamed sets, and the museum XP of each item or set. */
 	public record Data(Map<String, List<String>> sets, Map<String, String> pieceToSet, Map<String, String> setExceptions,
-					   Map<String, Integer> xp) {}
+					   Map<String, Integer> xp, Map<String, String> mappedIds) {}
 
-	private static volatile Data data = new Data(Map.of(), Map.of(), Map.of(), Map.of());
+	private static volatile Data data = new Data(Map.of(), Map.of(), Map.of(), Map.of(), Map.of());
 	private static volatile boolean loading;
 
 	private Museum() {}
@@ -71,25 +71,62 @@ public final class Museum {
 		return screen instanceof AbstractContainerScreen<?> && isMuseum(Text.strip(screen.getTitle()));
 	}
 
-	/** On a museum page: what the hovered item (or whole armor set) costs to buy, its museum XP and coins per XP. */
+	/** On a museum page: the hovered item's (or whole armor set's) estimated lowest BIN, its museum XP and coins per XP. */
 	private static void priceLines(ItemStack stack, List<Component> lines) {
 		if (stack.isEmpty()) return;
 		load();
 		String id = idFor(stack, SkyblockItems.name(stack).trim());
 		if (id.isEmpty()) return;
-		double cost = price(id);
-		int xp = data.xp().getOrDefault(id, 0);
-		lines.addAll(estimateLines(cost, xp, data.sets().containsKey(id) ? data.sets().get(id).size() : 0));
+		Data d = data;
+		boolean museumItem = d.xp().containsKey(id) || d.sets().containsKey(id);
+		Estimate est = estimate(id);
+		if (Double.isNaN(est.cost()) && !museumItem) return; // a menu button, not something you donate
+		lines.addAll(estimateLines(est, d.xp().getOrDefault(id, 0)));
 	}
 
-	/** The tooltip lines for a museum item's estimate; empty if it has no price. Public for the self-test. */
-	public static List<Component> estimateLines(double cost, int xp, int setPieces) {
-		if (Double.isNaN(cost) || cost <= 0) return List.of();
+	/** A museum item's (or armor set's) estimated price, and for a set how many of its pieces have a price. */
+	public record Estimate(double cost, int pricedPieces, int pieces) {}
+
+	/** Lowest BIN, or the bazaar buy price for things only sold there; NaN if neither. */
+	private static double binPrice(String id) {
+		double bin = Prices.lowestBin(id);
+		if (!Double.isNaN(bin) && bin > 0) return bin;
+		Prices.Bazaar bz = Prices.bazaar(id);
+		return bz != null && bz.instaBuy() > 0 ? bz.instaBuy() : Double.NaN;
+	}
+
+	private static Estimate estimate(String id) {
+		List<String> pieces = data.sets().get(id);
+		if (pieces == null) return new Estimate(binPrice(id), 0, 0);
+		double total = 0;
+		int priced = 0;
+		for (String piece : pieces) {
+			double p = binPrice(piece);
+			if (Double.isNaN(p)) continue;
+			total += p;
+			priced++;
+		}
+		return new Estimate(priced == 0 ? Double.NaN : total, priced, pieces.size());
+	}
+
+	/** The tooltip lines for a museum item's estimate. Public for the self-test. */
+	public static List<Component> estimateLines(Estimate est, int xp) {
 		List<Component> out = new ArrayList<>();
 		out.add(Component.empty());
-		out.add(Component.literal("Museum estimate: ").withStyle(ChatFormatting.GRAY)
+		double cost = est.cost();
+		if (Double.isNaN(cost) || cost <= 0) {
+			out.add(Component.literal("Est. price (BIN): ").withStyle(ChatFormatting.GRAY)
+					.append(Component.literal("not on the AH or bazaar").withStyle(ChatFormatting.DARK_GRAY)));
+			if (xp > 0) out.add(Component.literal("Museum XP: ").withStyle(ChatFormatting.GRAY)
+					.append(Component.literal(String.valueOf(xp)).withStyle(ChatFormatting.AQUA)));
+			return out;
+		}
+		String setNote = est.pieces() == 0 ? ""
+				: est.pricedPieces() == est.pieces() ? " (" + est.pieces() + " pieces)"
+				: " (" + est.pricedPieces() + " of " + est.pieces() + " pieces for sale)";
+		out.add(Component.literal("Est. price (BIN): ").withStyle(ChatFormatting.GRAY)
 				.append(Component.literal(Numbers.coins(cost)).withStyle(ChatFormatting.GOLD))
-				.append(Component.literal(setPieces > 0 ? " (" + setPieces + " pieces)" : "").withStyle(ChatFormatting.DARK_GRAY)));
+				.append(Component.literal(setNote).withStyle(ChatFormatting.DARK_GRAY)));
 		if (xp > 0) {
 			out.add(Component.literal("Museum XP: ").withStyle(ChatFormatting.GRAY)
 					.append(Component.literal(String.valueOf(xp)).withStyle(ChatFormatting.AQUA))
@@ -132,7 +169,13 @@ public final class Museum {
 				if (e.getValue().isJsonPrimitive() && e.getValue().getAsJsonPrimitive().isNumber()) xp.put(e.getKey(), e.getValue().getAsInt());
 			}
 		}
-		return new Data(Map.copyOf(s), Map.copyOf(p), Map.copyOf(ex), Map.copyOf(xp));
+		Map<String, String> mapped = new HashMap<>();
+		if (o.has("mapped_ids")) {
+			for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("mapped_ids").entrySet()) {
+				if (e.getValue().isJsonPrimitive()) mapped.put(e.getKey(), e.getValue().getAsString());
+			}
+		}
+		return new Data(Map.copyOf(s), Map.copyOf(p), Map.copyOf(ex), Map.copyOf(xp), Map.copyOf(mapped));
 	}
 
 	/** The set id for an armor set's name on the museum page ("Superior Dragon Armor" -> SUPERIOR_DRAGON_ARMOR), or "". Public for the self-test. */
@@ -152,10 +195,10 @@ public final class Museum {
 	private static String idFor(ItemStack stack, String name) {
 		Data d = data;
 		String id = SkyblockItems.skyblockId(stack);
-		if (!id.isEmpty()) return d.pieceToSet().getOrDefault(id, id);
-		String byName = ItemRepo.idByName(name);
-		if (!byName.isEmpty()) return d.pieceToSet().getOrDefault(byName, byName);
-		return setId(name, d);
+		if (id.isEmpty()) id = ItemRepo.idByName(name);
+		if (id.isEmpty()) return setId(name, d);
+		id = d.mappedIds().getOrDefault(id, id); // STARRED_ / skin variants count as the base item
+		return d.pieceToSet().getOrDefault(id, id);
 	}
 
 	private static void read(AbstractContainerScreen<?> container) {
@@ -195,18 +238,6 @@ public final class Museum {
 		return missing.contains(id) || missing.contains(data.pieceToSet().getOrDefault(id, ""));
 	}
 
-	private static double price(String id) {
-		List<String> pieces = data.sets().get(id);
-		if (pieces == null) return Recipes.buyPrice(id);
-		double total = 0;
-		for (String piece : pieces) {
-			double p = Recipes.buyPrice(piece);
-			if (Double.isNaN(p)) return Double.NaN;
-			total += p;
-		}
-		return total;
-	}
-
 	private static String nameOf(String id) {
 		if (!data.sets().containsKey(id)) return ItemRepo.displayName(id);
 		StringBuilder out = new StringBuilder();
@@ -228,8 +259,8 @@ public final class Museum {
 		record Priced(String id, double price) {}
 		List<Priced> priced = new ArrayList<>();
 		for (String id : missing) {
-			double p = price(id);
-			if (!Double.isNaN(p)) priced.add(new Priced(id, p));
+			Estimate e = estimate(id);
+			if (!Double.isNaN(e.cost()) && e.pricedPieces() == e.pieces()) priced.add(new Priced(id, e.cost()));
 		}
 		priced.sort((a, b) -> Double.compare(a.price(), b.price()));
 		Notify.chat(Component.literal("Cheapest museum donations you're missing").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
