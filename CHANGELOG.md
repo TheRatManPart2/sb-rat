@@ -2,6 +2,13 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Rat pet celebration.** When you get a Rat pet, SB-Rat throws a party: a rainbow "RAT PET!!!" title, a bell
+  fanfare, fireworks bursting around you, falling confetti and a line in chat, for about 5 seconds. Only you see
+  it. Turn it off in Settings › Chat › Alerts & tweaks, or try it any time with `/sbr ratparty`.
+
 ## 0.24.0
 
 ### Added

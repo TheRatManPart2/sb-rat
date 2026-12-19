@@ -97,6 +97,8 @@ public final class SkyToolsConfig {
 		/** Hover the item's name in a RARE DROP! line for its tooltip. */
 		public boolean dropTooltips = true;
 		public boolean serverRestartAlert = true;
+		/** Getting a Rat pet throws a party: rainbow title, fanfare, fireworks and confetti. */
+		public boolean ratPetCelebration = true;
 		/** Coordinates posted in chat become waypoints (listed in Tools › Waypoints). */
 		public boolean coordsToWaypoint = true;
 		public int coordsWaypointSeconds = 180;
