@@ -19,6 +19,16 @@ public abstract class ParticleMixin {
 	@Inject(method = "handleParticleEvent", at = @At("HEAD"))
 	private void sbrat$particle(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
 		if (!Minecraft.getInstance().isSameThread()) return; // the handler runs again on the game thread
+		// runs inside packet handling: an exception here would disconnect you, so a helper bug is only logged
+		try {
+			sbrat$onParticle(packet);
+		} catch (RuntimeException e) {
+			com.sbrat.SkyTools.LOGGER.error("Particle helper failed", e);
+		}
+	}
+
+	@org.spongepowered.asm.mixin.Unique
+	private static void sbrat$onParticle(ClientboundLevelParticlesPacket packet) {
 		Compat.Particle p = Compat.particle(packet);
 		ParticleType<?> type = p.type();
 		WishingCompass.onParticle(type == ParticleTypes.HAPPY_VILLAGER, p.x(), p.y(), p.z());

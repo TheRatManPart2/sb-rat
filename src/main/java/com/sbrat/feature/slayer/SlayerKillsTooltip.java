@@ -56,17 +56,21 @@ public final class SlayerKillsTooltip {
 	private SlayerKillsTooltip() {}
 
 	public static void init() {
-		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+		com.sbrat.core.SafeTooltip.register((stack, context, flag, lines) -> {
 			if (!SkyToolsConfig.get().slayer.killsToLevel || !SkyblockState.inSkyblock()) return;
 			if (!(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen)) return;
 			String title = Text.strip(screen.getTitle()).trim();
-			// learn from every progress item in the menu, so tier items in the same menu can use it
-			for (Slot s : screen.getMenu().slots) {
-				ItemStack it = s.getItem();
-				if (it.isEmpty()) continue;
-				List<String> l = SkyblockItems.lore(it);
-				learn(l);
-				learnFee(SkyblockItems.name(it).trim(), l);
+			boolean slayerMenu = title.equals("Slayer") || TIER_ITEM.matcher(title).matches();
+			// learn from every progress item in a slayer menu, so tier items in the same menu can use it
+			// (only there: this runs every frame a tooltip is up)
+			if (slayerMenu) {
+				for (Slot s : screen.getMenu().slots) {
+					ItemStack it = s.getItem();
+					if (it.isEmpty()) continue;
+					List<String> l = SkyblockItems.lore(it);
+					learn(l);
+					learnFee(SkyblockItems.name(it).trim(), l);
+				}
 			}
 			boolean shift = Minecraft.getInstance().hasShiftDown();
 			List<String> lore = SkyblockItems.lore(stack);
@@ -76,7 +80,7 @@ public final class SlayerKillsTooltip {
 				if (!shift && own.left() > 0) com.sbrat.feature.tooltip.ShiftHint.more(stack);
 				return;
 			}
-			if (!title.equals("Slayer") && !TIER_ITEM.matcher(title).matches()) return;
+			if (!slayerMenu) return;
 			Matcher item = TIER_ITEM.matcher(SkyblockItems.name(stack).trim());
 			if (!item.matches()) return;
 			String type = type(item.group(1));

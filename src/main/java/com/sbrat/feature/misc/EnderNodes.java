@@ -76,7 +76,7 @@ public final class EnderNodes {
 			nodes.clear();
 			return;
 		}
-		if (mc.player == null || mc.player.tickCount % 20 != 0) return;
+		if (mc.player == null || mc.level == null || mc.player.tickCount % 20 != 0) return;
 		long now = System.currentTimeMillis();
 		for (Iterator<Map.Entry<BlockPos, Node>> it = nodes.entrySet().iterator(); it.hasNext(); ) {
 			Map.Entry<BlockPos, Node> e = it.next();

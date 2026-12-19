@@ -155,7 +155,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.tooltip.ShiftHint.init(); // last, so the hint is the bottom line
 
 		ClientTickEvents.END_CLIENT_TICK.register(SkyTools::onTick);
-		ClientTickEvents.START_CLIENT_TICK.register(com.sbrat.core.Keybinds::suppressSocialMenu);
+		ClientTickEvents.START_CLIENT_TICK.register(mc -> tickSafely("key clash", () -> com.sbrat.core.Keybinds.suppressSocialMenu(mc)));
 		com.sbrat.core.WorldOverlays.register();
 		com.sbrat.core.ScreenOverlays.init();
 		com.sbrat.feature.misc.Zoom.init();
@@ -187,21 +187,21 @@ public class SkyTools implements ClientModInitializer {
 				com.sbrat.update.UpdateGuard.confirmStarted();
 			}
 		}
-		com.sbrat.feature.misc.UpdateChecker.tickRecheck();
-		Commands.tick(mc);
+		tickSafely("update check", com.sbrat.feature.misc.UpdateChecker::tickRecheck);
+		tickSafely("commands", () -> Commands.tick(mc));
 		tickSafely("rat warnings", () -> com.sbrat.feature.safety.RatWarnings.tick(mc));
-		SkyblockState.tick(mc);
-		com.sbrat.feature.chat.ChatChannels.tick(mc);
+		tickSafely("skyblock state", () -> SkyblockState.tick(mc));
+		tickSafely("chat channels", () -> com.sbrat.feature.chat.ChatChannels.tick(mc));
 
 		if (SkyblockState.inSkyblock() && !dataLoaded) {
 			// Only start downloading once you're actually on SkyBlock.
 			dataLoaded = true;
-			Prices.loadCache();
-			ItemRepo.load();
-			com.sbrat.feature.item.MissingEnchants.load();
-			com.sbrat.feature.misc.FairySouls.load();
-			Election.refresh();
-			com.sbrat.feature.misc.UpdateChecker.checkOnce();
+			tickSafely("price cache", Prices::loadCache);
+			tickSafely("item repo", ItemRepo::load);
+			tickSafely("missing enchants", com.sbrat.feature.item.MissingEnchants::load);
+			tickSafely("fairy souls", com.sbrat.feature.misc.FairySouls::load);
+			tickSafely("election", Election::refresh);
+			tickSafely("update check", com.sbrat.feature.misc.UpdateChecker::checkOnce);
 		}
 		// P: party panel. Minecraft's Social Interactions screen is also on P by default and opens first in the
 		// same tick, so replace it when both fired together.
@@ -217,16 +217,16 @@ public class SkyTools implements ClientModInitializer {
 			while (Keybinds.craftingMenu.consumeClick()) Commands.openLater(p -> new com.sbrat.feature.item.RecipeBrowserScreen(p, ""));
 		}
 
-		Prices.tick();
-		Election.tick();
-		FireSales.tick();
-		Alerts.tick();
+		tickSafely("prices", Prices::tick);
+		tickSafely("election", Election::tick);
+		tickSafely("fire sales", FireSales::tick);
+		tickSafely("alerts", Alerts::tick);
 		tickSafely("rat party", () -> com.sbrat.feature.chat.RatCelebration.tick(mc));
-		com.sbrat.feature.calendar.CalendarEvents.tick();
+		tickSafely("calendar", com.sbrat.feature.calendar.CalendarEvents::tick);
 		tickSafely("ender nodes", () -> com.sbrat.feature.misc.EnderNodes.tick(mc));
 		tickSafely("storage memory", () -> com.sbrat.feature.item.StoragePreview.tick(mc));
-		AutoTip.tick(mc);
-		FishingHelper.tick(mc);
+		tickSafely("auto tip", () -> AutoTip.tick(mc));
+		tickSafely("fishing helper", () -> FishingHelper.tick(mc));
 		tickSafely("solvers", () -> com.sbrat.feature.solver.ContainerSolvers.tick(mc));
 		tickSafely("puzzles", () -> com.sbrat.feature.dungeon.Puzzles.tick(mc));
 		tickSafely("room puzzles", () -> com.sbrat.feature.dungeon.RoomPuzzles.tick(mc));
@@ -263,10 +263,10 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("reminders", () -> com.sbrat.feature.misc.Reminders.tick(mc));
 		tickSafely("cookie", () -> com.sbrat.feature.misc.CookieWarning.tick(mc));
 		tickSafely("rift", () -> com.sbrat.feature.rift.Rift.tick(mc));
-		com.sbrat.feature.mining.Commissions.tick(mc);
-		com.sbrat.feature.item.CooldownHud.tick(mc);
-		com.sbrat.feature.mining.CrystalHollowsMap.tick(mc);
-		com.sbrat.feature.dungeon.DungeonDoors.tick(mc);
-		com.sbrat.util.Locraw.tick(mc);
+		tickSafely("commissions", () -> com.sbrat.feature.mining.Commissions.tick(mc));
+		tickSafely("cooldown hud", () -> com.sbrat.feature.item.CooldownHud.tick(mc));
+		tickSafely("crystal hollows map", () -> com.sbrat.feature.mining.CrystalHollowsMap.tick(mc));
+		tickSafely("dungeon doors", () -> com.sbrat.feature.dungeon.DungeonDoors.tick(mc));
+		tickSafely("locraw", () -> com.sbrat.util.Locraw.tick(mc));
 	}
 }

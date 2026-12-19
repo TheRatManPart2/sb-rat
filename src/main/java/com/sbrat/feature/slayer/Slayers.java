@@ -51,6 +51,8 @@ public final class Slayers extends HudWidget {
 	private static final Set<Integer> seenMinibossTags = new HashSet<>();
 	/** Slayer minibosses near you, for the through-walls outline. */
 	private static List<Entity> minibosses = List.of();
+	/** The world {@link #minibosses} were found in, so a world change never outlines mobs from the old one. */
+	private static net.minecraft.client.multiplayer.ClientLevel minibossLevel;
 	private static long lastMinibossAlert;
 	/** False until the first scan of a quest, which only notes the tags already around (other players' minibosses). */
 	private static boolean minibossScanPrimed;
@@ -178,12 +180,16 @@ public final class Slayers extends HudWidget {
 	}
 
 	public static void tick(Minecraft mc) {
-		if (mc.player == null || mc.level == null || !SkyblockState.inSkyblock()) return;
+		if (mc.player == null || mc.level == null || !SkyblockState.inSkyblock()) {
+			minibosses = List.of(); // don't keep outlining mobs from a world you've left
+			return;
+		}
 		readSidebar(SkyblockState.sidebar());
 		if (SkyToolsConfig.get().slayer.partySpawnAlert && mc.player.tickCount % 10 == 0) tickPartyBosses(mc);
 		if (mc.player.tickCount % 5 == 0) {
 			tickMinibosses(mc);
 			minibosses = SkyToolsConfig.get().slayer.minibossEsp ? findMinibosses(mc) : List.of();
+			minibossLevel = mc.level;
 		}
 		if (!bossAlive) {
 			mechanic = "";
@@ -476,7 +482,7 @@ public final class Slayers extends HudWidget {
 	}
 
 	public static void render(Minecraft mc) {
-		if (SkyToolsConfig.get().slayer.minibossEsp) {
+		if (SkyToolsConfig.get().slayer.minibossEsp && minibossLevel == mc.level) {
 			for (Entity e : minibosses) {
 				if (e.isAlive() && !e.isRemoved()) Waypoints.outline(Waypoints.lerpedBox(e).inflate(0.1), SkyToolsConfig.get().look.slayerMiniboss, true);
 			}

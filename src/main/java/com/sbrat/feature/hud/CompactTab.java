@@ -50,7 +50,7 @@ public final class CompactTab {
 		return bold[0];
 	}
 
-		/** Draws the compact list; false means "draw the normal one" (turned off, or not on SkyBlock). */
+	/** Draws the compact list; false means "draw the normal one" (turned off, or not on SkyBlock). */
 	public static boolean draw(PlayerTabOverlay overlay, GuiGraphicsExtractor g, int screenWidth) {
 		if (!SkyToolsConfig.get().hud.compactTab || !SkyblockState.inSkyblock()) return false;
 		List<PlayerInfo> infos = ((TabOverlayAccessor) overlay).sbrat$playerInfos();

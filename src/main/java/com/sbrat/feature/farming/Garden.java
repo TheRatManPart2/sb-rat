@@ -73,7 +73,7 @@ public final class Garden extends HudWidget {
 				Notify.ping();
 			}
 		});
-		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+		com.sbrat.core.SafeTooltip.register((stack, context, flag, lines) -> {
 			if (!SkyToolsConfig.get().farming.visitorProfit || !SkyblockState.inSkyblock()) return;
 			if (!SkyblockItems.name(stack).trim().equals("Accept Offer")) return;
 			lines.addAll(visitorLines(SkyblockItems.lore(stack)));

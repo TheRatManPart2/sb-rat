@@ -52,7 +52,7 @@ public final class Museum {
 			load();
 			ScreenEvents.afterTick(screen).register(s -> read(container));
 		});
-		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+		com.sbrat.core.SafeTooltip.register((stack, context, flag, lines) -> {
 			if (!SkyToolsConfig.get().items.museumTooltip || !SkyblockState.inSkyblock()) return;
 			if (notDonated(SkyblockItems.skyblockId(stack))) {
 				lines.add(Component.literal("Not in your museum yet").withStyle(ChatFormatting.DARK_AQUA));
