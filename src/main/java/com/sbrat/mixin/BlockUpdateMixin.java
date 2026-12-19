@@ -13,11 +13,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class BlockUpdateMixin {
 	@Inject(method = "setServerVerifiedBlockState", at = @At("HEAD"))
 	private void sbrat$blockUpdate(BlockPos pos, BlockState state, int flags, CallbackInfo ci) {
-		com.sbrat.feature.crimson.Dojo.onBlockUpdate(pos, state);
-		com.sbrat.feature.events.Carnival.onBlockUpdate(pos, state);
-		com.sbrat.feature.mining.TreasureChests.onBlockUpdate((ClientLevel) (Object) this, pos, state);
-		if (pos.getY() == com.sbrat.feature.events.FruitDigging.Y) {
-			com.sbrat.feature.events.FruitDigging.onBlockUpdate(pos, ((ClientLevel) (Object) this).getBlockState(pos), state);
+		// runs inside packet handling: an exception here would disconnect you, so a helper bug is only logged
+		try {
+			com.sbrat.feature.crimson.Dojo.onBlockUpdate(pos, state);
+			com.sbrat.feature.events.Carnival.onBlockUpdate(pos, state);
+			com.sbrat.feature.mining.TreasureChests.onBlockUpdate((ClientLevel) (Object) this, pos, state);
+			if (pos.getY() == com.sbrat.feature.events.FruitDigging.Y) {
+				com.sbrat.feature.events.FruitDigging.onBlockUpdate(pos, ((ClientLevel) (Object) this).getBlockState(pos), state);
+			}
+		} catch (RuntimeException e) {
+			com.sbrat.SkyTools.LOGGER.error("Block update helper failed", e);
 		}
 	}
 }

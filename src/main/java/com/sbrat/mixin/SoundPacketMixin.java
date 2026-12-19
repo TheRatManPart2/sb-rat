@@ -16,12 +16,22 @@ public abstract class SoundPacketMixin {
 	@Inject(method = "handleSoundEvent", at = @At("HEAD"))
 	private void sbrat$sound(ClientboundSoundPacket packet, CallbackInfo ci) {
 		if (!Minecraft.getInstance().isSameThread()) return; // the handler runs again on the game thread
-		NetworkRelay.onSound(packet.getPitch());
+		sbrat$hear(packet.getPitch());
 	}
 
 	@Inject(method = "handleSoundEntityEvent", at = @At("HEAD"))
 	private void sbrat$entitySound(ClientboundSoundEntityPacket packet, CallbackInfo ci) {
 		if (!Minecraft.getInstance().isSameThread()) return;
-		NetworkRelay.onSound(packet.getPitch());
+		sbrat$hear(packet.getPitch());
+	}
+
+	/** Inside packet handling an exception would disconnect you, so a solver bug is only logged. */
+	@org.spongepowered.asm.mixin.Unique
+	private static void sbrat$hear(float pitch) {
+		try {
+			NetworkRelay.onSound(pitch);
+		} catch (RuntimeException e) {
+			com.sbrat.SkyTools.LOGGER.error("Network Relay sound helper failed", e);
+		}
 	}
 }

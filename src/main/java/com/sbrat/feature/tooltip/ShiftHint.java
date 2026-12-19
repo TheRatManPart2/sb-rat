@@ -24,7 +24,7 @@ public final class ShiftHint {
 
 	/** Register after every other tooltip feature, so the hint is the last line. */
 	public static void init() {
-		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+		com.sbrat.core.SafeTooltip.register((stack, context, flag, lines) -> {
 			boolean show = offered == stack && SkyToolsConfig.get().items.shiftHint && !Minecraft.getInstance().hasShiftDown();
 			offered = null;
 			if (show) lines.add(Component.literal(TEXT).withStyle(ChatFormatting.DARK_GRAY));

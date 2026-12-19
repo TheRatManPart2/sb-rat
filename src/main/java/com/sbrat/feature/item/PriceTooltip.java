@@ -31,7 +31,7 @@ public final class PriceTooltip {
 	private PriceTooltip() {}
 
 	public static void init() {
-		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+		com.sbrat.core.SafeTooltip.register((stack, context, flag, lines) -> {
 			lastHovered = stack;
 			lastHoveredAt = System.currentTimeMillis();
 			if (SkyblockState.inSkyblock()) append(stack, lines);

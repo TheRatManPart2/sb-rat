@@ -24,7 +24,7 @@ public final class ShopValue {
 	private ShopValue() {}
 
 	public static void init() {
-		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+		com.sbrat.core.SafeTooltip.register((stack, context, flag, lines) -> {
 			if (!SkyToolsConfig.get().misc.currencyValue || !SkyblockState.inSkyblock()) return;
 			String id = SkyblockItems.priceId(stack);
 			if (id.isEmpty()) id = ItemRepo.idByName(SkyblockItems.name(stack).trim());

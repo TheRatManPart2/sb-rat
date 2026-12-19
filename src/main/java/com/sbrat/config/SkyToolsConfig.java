@@ -761,6 +761,7 @@ public final class SkyToolsConfig {
 		if (mining == null) mining = d.mining;
 		if (dungeons == null) dungeons = d.dungeons;
 		if (winter == null) winter = d.winter;
+		if (end == null) end = d.end;
 		if (solvers == null) solvers = d.solvers;
 		if (slayer == null) slayer = d.slayer;
 		if (fishing == null) fishing = d.fishing;

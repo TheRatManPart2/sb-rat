@@ -23,7 +23,7 @@ public final class CraftCost {
 	private CraftCost() {}
 
 	public static void init() {
-		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+		com.sbrat.core.SafeTooltip.register((stack, context, flag, lines) -> {
 			if (!SkyToolsConfig.get().items.craftCost || !SkyblockState.inSkyblock()) return;
 			if (!Minecraft.getInstance().hasShiftDown()) {
 				Map<String, Integer> known = Recipes.cached(SkyblockItems.priceId(stack));

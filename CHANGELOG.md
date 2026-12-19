@@ -54,6 +54,12 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **The ✕ on the search bar above chests now clears it.** Clicking it did nothing before.
 - **No more "BOSS SPAWNED" when you die.** The sidebar still says "Slay the boss!" after you die and respawn,
   which set off the spawn alert again. It now only alerts once per quest.
+- **Fewer ways for a helper to crash the game or kick you.** A bug in one of SB-Rat's per-tick helpers, item
+  tooltips, or the block, particle and sound listeners is now logged and skipped instead of crashing Minecraft
+  or disconnecting you from the server.
+- **Miniboss outlines no longer linger** on mobs from a world you've just left.
+- **Slayer kill counts only read the slayer menus**, instead of re-reading every item in any open chest each
+  frame while a tooltip was up.
 
 ## 0.25.1
 

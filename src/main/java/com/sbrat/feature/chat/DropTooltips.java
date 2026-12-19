@@ -53,7 +53,7 @@ public final class DropTooltips {
 			if (at < 0) return message.copy().withStyle(s -> s.getHoverEvent() == null ? s.withHoverEvent(hover) : s);
 			return Text.restyle(message, at, at + name.length(), s -> s.withHoverEvent(hover));
 		});
-		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+		com.sbrat.core.SafeTooltip.register((stack, context, flag, lines) -> {
 			if (!SkyblockItems.customData(stack).contains(MARKER)) return;
 			ItemStack real = newestInInventory(SkyblockItems.skyblockId(stack));
 			if (real.isEmpty()) return;

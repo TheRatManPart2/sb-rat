@@ -48,7 +48,7 @@ public final class Shards {
 	private Shards() {}
 
 	public static void init() {
-		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+		com.sbrat.core.SafeTooltip.register((stack, context, flag, lines) -> {
 			if (!SkyToolsConfig.get().hunting.shardPrices || !SkyblockState.inSkyblock()) return;
 			Screen screen = Minecraft.getInstance().gui.screen();
 			if (screen == null || !MENU.matcher(Text.strip(screen.getTitle()).trim()).matches()) return;

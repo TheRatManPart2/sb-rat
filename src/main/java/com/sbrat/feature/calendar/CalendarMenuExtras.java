@@ -69,7 +69,7 @@ public final class CalendarMenuExtras {
 				}
 			});
 		});
-		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+		com.sbrat.core.SafeTooltip.register((stack, context, flag, lines) -> {
 			if (!on()) return;
 			var screen = Minecraft.getInstance().gui.screen();
 			if (screen == null) return;

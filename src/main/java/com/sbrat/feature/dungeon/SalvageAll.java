@@ -81,7 +81,7 @@ public final class SalvageAll {
 			});
 		});
 		// The sign's tooltip replaces whatever Hypixel keeps in that slot (a glass pane).
-		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+		com.sbrat.core.SafeTooltip.register((stack, context, flag, lines) -> {
 			AbstractContainerScreen<?> s = open;
 			if (s == null || Minecraft.getInstance().gui.screen() != s || !enabled()) return;
 			if (stack != s.getMenu().slots.get(BUTTON_SLOT).getItem()) return;
