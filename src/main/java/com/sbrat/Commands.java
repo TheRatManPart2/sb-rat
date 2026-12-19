@@ -253,8 +253,9 @@ public final class Commands {
 		}
 		for (com.sbrat.feature.calendar.CalendarEvents.Upcoming u : up) {
 			Notify.chat(Component.literal("  " + u.name()).withStyle(ChatFormatting.WHITE)
-					.append(Component.literal(" in " + com.sbrat.feature.calendar.SkyblockTime.durationShort(u.atRealMs() - now))
-							.withStyle(ChatFormatting.YELLOW)));
+					.append(Component.literal(u.ongoing(now) ? " now" : " in " + com.sbrat.feature.calendar.SkyblockTime.durationShort(u.atRealMs() - now))
+							.withStyle(u.ongoing(now) ? ChatFormatting.GREEN : ChatFormatting.YELLOW))
+					.append(Component.literal(" (" + com.sbrat.feature.calendar.CalendarEvents.range(u) + ")").withStyle(ChatFormatting.GRAY)));
 		}
 		if (!com.sbrat.feature.calendar.CalendarEvents.hasMenuData()) {
 			Notify.chat(Component.literal("  (open the in-game /calendar for Hypixel's full list)").withStyle(ChatFormatting.DARK_GRAY));

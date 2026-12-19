@@ -10,8 +10,16 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   labelled "Great Ice Wall", where they spawn, and lights up for Glacite Walker Slayer as before. There's also an
   Emissary marker for Lissandra at the Dwarven Base Camp. Commissions you can do anywhere (Mithril Miner, Titanium
   Miner, Star Sentry Puncher, raid and raffle events) still have no area marker.
+- **Start – end times for events.** The calendar HUD, `/sbr calendar` and the calendar's tooltips now show when
+  each event starts and ends in your own time ("Dark Auction 12m 3:55 PM – 4:00 PM"), and say "now" while one
+  is on instead of dropping it. Harvest Feast is listed too.
 
 ### Changed
+- **Extra events live inside Hypixel's /calendar.** The box beside the calendar is gone. Dark Auction, Jacob's
+  Farming Contest and the Cult of the Fallen Star now fill empty slots on the calendar's bottom row with their own
+  icons, and hovering one shows a Hypixel-style tooltip: starts in (or "Happening now!"), start – end time, and
+  the SkyBlock date. In a month's view, every day's tooltip lists the ones on that day the way Hypixel writes its
+  own ("9:00 pm-3:00 am: Dark Auction"). Setting: Misc › More events in /calendar.
 - **Museum price estimates show for every item:** the hover line is now "Est. price (BIN)", using the lowest BIN
   (bazaar buy price only for things not sold on the auction house). Items nobody is selling say so instead of
   showing nothing, armor sets with a piece missing from the AH still show the pieces you can buy, and starred or
@@ -74,6 +82,9 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   many shards you still need to syphon to max the attribute, and how many more that is after the ones you own
   ("You own enough to max it!" when you do). Maxed attributes say "✔ Maxed". The shard counts now show even when
   the bazaar price isn't known. Setting: Hunting › Shard prices.
+
+### Fixed
+- The Spooky Festival countdown pointed at Late Autumn; it's on Autumn 29th–31st.
 
 ## 0.23.0
 

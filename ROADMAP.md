@@ -73,7 +73,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 
 ## Events & islands
 - [x] Jerry's Workshop (sea creature popup, frozen treasure, White Gifts #/20), fairy souls, experiments
-- [x] Calendar: Dark Auction, Jacob's, Cult of the Fallen Star, Spooky Festival, Season of Jerry, elections · extra events beside Hypixel's /calendar
+- [x] Calendar: Dark Auction, Jacob's, Cult of the Fallen Star, Spooky Festival, Season of Jerry, elections · extra events inside Hypixel's /calendar, start – end times
 - [x] Diana tracker, Inquisitor alert, Griffin burrow waypoints + next-burrow guess
 - [x] Chocolate factory best upgrade + stray rabbits · Rift Enigma Souls + effigies
 - [x] Kuudra waypoints + danger warning · Crimson miniboss timers · faction quests HUD

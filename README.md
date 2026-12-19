@@ -168,7 +168,7 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
   remembers where you found them, so next SkyBlock year it shows those spots from anywhere on the island.
 
 **Also**
-- **Zoom** on V (scroll to adjust), auto tip (every 15 minutes, lined up with booster waves), fire sale and event reminders, a SkyBlock calendar (plus Dark Auction, Jacob's and Star Cult times beside Hypixel's /calendar),
+- **Zoom** on V (scroll to adjust), auto tip (every 15 minutes, lined up with booster waves), fire sale and event reminders, a SkyBlock calendar with each event's start – end time (Dark Auction, Jacob's and Star Cult are added right inside Hypixel's /calendar),
   a profile viewer (`/pv`), scam warnings, and **Catharsis built in** so SkyBlock texture packs just work.
 - **Century Cakes** on your island: green when you can eat one for its buff, red with the time left while it's on.
 
