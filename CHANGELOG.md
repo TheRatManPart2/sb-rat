@@ -11,6 +11,9 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   from the last "Next LVL in … XP!" chat line, at base XP per kill (no Aatrox bonus). Setting: Skills › Slayer ›
   Kills to next level. Hold **Shift** for each tier on its own line with what those quests cost, e.g.
   "T4: 80 kills · 4M coins". Fees are read from the tier items in Maddox's menu, so discounts count.
+- **Miniboss ESP.** Slayer minibosses (Revenant Champion, Sven Alpha, Voidling Radical, Burningsoul Demon…)
+  within 48 blocks get an orange outline you can see through walls. Settings: Skills › Slayer › Miniboss ESP and
+  Miniboss outline color.
 
 ### Changed
 - **Miniboss spawned alert.** When a slayer miniboss spawns you now get a big "MINIBOSS SPAWNED" title with its

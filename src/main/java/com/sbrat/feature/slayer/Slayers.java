@@ -49,6 +49,8 @@ public final class Slayers extends HudWidget {
 			+ "|Tarantula Vermin|Tarantula Beast|Mutant Tarantula|Pack Enforcer|Sven Follower|Sven Alpha|Voidling Devotee|Voidling Radical"
 			+ "|Voidcrazed Maniac|Flare Demon|Kindleheart Demon|Burningsoul Demon)\\b");
 	private static final Set<Integer> seenMinibossTags = new HashSet<>();
+	/** Slayer minibosses near you, for the through-walls outline. */
+	private static List<Entity> minibosses = List.of();
 	private static long lastMinibossAlert;
 	/** False until the first scan of a quest, which only notes the tags already around (other players' minibosses). */
 	private static boolean minibossScanPrimed;
@@ -179,7 +181,10 @@ public final class Slayers extends HudWidget {
 		if (mc.player == null || mc.level == null || !SkyblockState.inSkyblock()) return;
 		readSidebar(SkyblockState.sidebar());
 		if (SkyToolsConfig.get().slayer.partySpawnAlert && mc.player.tickCount % 10 == 0) tickPartyBosses(mc);
-		if (mc.player.tickCount % 5 == 0) tickMinibosses(mc);
+		if (mc.player.tickCount % 5 == 0) {
+			tickMinibosses(mc);
+			minibosses = SkyToolsConfig.get().slayer.minibossEsp ? findMinibosses(mc) : List.of();
+		}
 		if (!bossAlive) {
 			mechanic = "";
 			beacons.clear();
@@ -271,6 +276,26 @@ public final class Slayers extends HudWidget {
 		}
 		seenMinibossTags.retainAll(present);
 		minibossScanPrimed = true;
+	}
+
+	/** The mob under each slayer miniboss name tag within 48 blocks. */
+	private static List<Entity> findMinibosses(Minecraft mc) {
+		List<Entity> out = new ArrayList<>();
+		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(48), ArmorStand::hasCustomName)) {
+			if (minibossName(Text.strip(tag.getCustomName())) == null) continue;
+			Entity body = null;
+			double best = 9;
+			for (Entity e : mc.level.getEntities(tag, tag.getBoundingBox().inflate(1, 3, 1),
+					e -> e instanceof LivingEntity && !(e instanceof ArmorStand) && e != mc.player && e.isAlive())) {
+				double d = e.distanceToSqr(tag.getX(), tag.getY() - 1.5, tag.getZ());
+				if (d < best) {
+					best = d;
+					body = e;
+				}
+			}
+			if (body != null && !out.contains(body)) out.add(body);
+		}
+		return out;
 	}
 
 	/** "Revenant Champion" from a miniboss name tag, or null. Public for the self-test. */
@@ -451,6 +476,11 @@ public final class Slayers extends HudWidget {
 	}
 
 	public static void render(Minecraft mc) {
+		if (SkyToolsConfig.get().slayer.minibossEsp) {
+			for (Entity e : minibosses) {
+				if (e.isAlive() && !e.isRemoved()) Waypoints.outline(Waypoints.lerpedBox(e).inflate(0.1), SkyToolsConfig.get().look.slayerMiniboss, true);
+			}
+		}
 		if (!bossAlive || bossEntity == null || !SkyToolsConfig.get().slayer.highlightBoss) return;
 		Waypoints.outline(Waypoints.lerpedBox(bossEntity).inflate(0.1), SkyToolsConfig.get().look.slayerBoss, true);
 		for (BlockPos b : beacons) {

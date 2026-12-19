@@ -411,6 +411,8 @@ public final class SettingsRegistry {
 						t("Miniboss alert", "\"MINIBOSS SPAWNED\" title, a chat line and a sound when a slayer miniboss spawns near you.", c -> c.slayer.minibossAlert, (c, v) -> c.slayer.minibossAlert = v),
 						t("Outline my boss", "Your own boss (the one \"Spawned by\" you), through walls.", c -> c.slayer.highlightBoss, (c, v) -> c.slayer.highlightBoss = v),
 						col("Boss outline color", "Click for the next color, right-click to reset.", c -> c.look.slayerBoss, (c, v) -> c.look.slayerBoss = v),
+						t("Miniboss ESP", "Outline slayer minibosses through walls.", c -> c.slayer.minibossEsp, (c, v) -> c.slayer.minibossEsp = v),
+						col("Miniboss outline color", "Click for the next color, right-click to reset.", c -> c.look.slayerMiniboss, (c, v) -> c.look.slayerMiniboss = v),
 						t("Kill time in chat", "\"Boss killed in 23.4s\" after each kill.", c -> c.slayer.killTime, (c, v) -> c.slayer.killTime = v),
 						t("Boss mechanics", "Voidgloom beacons outlined, Inferno attunement, Bloodfiend twinclaws / mania / stake warnings.",
 								c -> c.slayer.bossMechanics, (c, v) -> c.slayer.bossMechanics = v),

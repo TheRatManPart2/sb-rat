@@ -381,6 +381,8 @@ public final class SkyToolsConfig {
 		public boolean partySpawnAlert = true;
 		/** Title when a slayer miniboss spawns. */
 		public boolean minibossAlert = true;
+		/** Outline slayer minibosses through walls. */
+		public boolean minibossEsp = true;
 		/** Outline your own boss (through walls). */
 		public boolean highlightBoss = true;
 		/** "Boss killed in 23.4s" in chat. */
@@ -632,6 +634,7 @@ public final class SkyToolsConfig {
 		public int fairySouls = 0xFF77E0;
 		public int pests = 0xFF5555;
 		public int slayerBoss = 0xFF3355;
+		public int slayerMiniboss = 0xFFAA00;
 		public int placement = 0x55FFFF;
 		public int teleport = 0xB04DFF;
 		/** Beacon beams over waypoints: your own, and ones from chat. */
