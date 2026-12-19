@@ -61,7 +61,7 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 
 **HUD & look** (move, resize, or Delete+click to hide in `/sbr hud`)
 - Custom scoreboard with K / M / B / T money that stays where you put it, cooldowns,
-  commissions, skill tracker, health/mana bars, pet (plus pet luck, growth and XP), calendar & events, mayor, clock, fishing timer and more.
+  commissions, skill tracker, health/mana bars, pet (plus pet growth and XP), calendar & events, mayor, clock, fishing timer and more.
 - **Fonts:** switch the game's font to Inter, Nunito, Rubik, Open Sans or Unifont (or keep Minecraft's).
 - **Compact tab list** on SkyBlock, and HUD boxes step aside while you hold Tab.
 - **Themes** with soft gradients and two-tone accents (Original, Ocean, Forest, Ember, Rose, Mono, Midnight, Aurora,

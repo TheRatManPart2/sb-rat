@@ -35,7 +35,7 @@ public final class FairySouls {
 
 	/** Island names in the tab list -> Hypixel's internal names, used until /locraw has answered. */
 	private static final Map<String, String> AREA_TO_MODE = Map.ofEntries(
-			Map.entry("hub", "hub"), Map.entry("gold mine", "mining_1"), Map.entry("deep caverns", "mining_2"),
+			Map.entry("hub", "hub"), Map.entry("golemforge", "mining_1"), Map.entry("gold mine", "mining_1"), Map.entry("deep caverns", "mining_2"),
 			Map.entry("dwarven mines", "mining_3"), Map.entry("spider's den", "combat_1"), Map.entry("the end", "combat_3"),
 			Map.entry("the farming islands", "farming_1"), Map.entry("the park", "foraging_1"),
 			Map.entry("jerry's workshop", "winter"), Map.entry("dungeon hub", "dungeon_hub"),

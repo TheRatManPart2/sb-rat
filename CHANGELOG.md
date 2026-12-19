@@ -42,6 +42,9 @@ Everything since 0.20.11 (0.20.12, 0.21.0, 0.22.0 and 0.22.1 were never released
   their own switch: HUD › Widgets › Pet details (on by default).
 
 ### Changed
+- **SkyBlock 0.28 (Dec 8) catch-up:** Pet Luck is now Pet Growth, so the Streamer's Century Cake timer tracks
+  Pet Growth and the pet box settings say "pet growth". The rebuilt Gold Mine, now the Golemforge, is recognised
+  for fairy souls and the Trivia fairy soul question.
 - Your own slayer boss spawn alert now also puts a line in chat ("Your Revenant Horror IV spawned!") next to the
   title and ping.
 - **Scam warnings only flag known scammers and ratters.** No more guessing from links or "free coins" phrases.
