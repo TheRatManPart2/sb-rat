@@ -175,8 +175,8 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 
 ## Commands
 
-Only a few: storage, recipes, waypoints, the museum and accessory lists, the hunting guide, the calendar and
-the rest open from the **Tools** page at the top of `/sbr`. Every `/sbr` command also works as `/sbrat`.
+Everything on the **Tools** page at the top of `/sbr` (storage, crafting, waypoints, the museum and accessory
+lists, the hunting guide, the calendar…) also has its own command below. Every `/sbr` command also works as `/sbrat`.
 
 | Command | What it does |
 |---|---|
@@ -186,6 +186,15 @@ the rest open from the **Tools** page at the top of `/sbr`. Every `/sbr` command
 | `/sbr price <item>` | Bazaar, lowest BIN and NPC price |
 | `/sbr sendcoords [party]` | Post your coordinates |
 | `/sbr remind <time> <message>` | Remind you later: `10m`, `1h30m`, `at 18:30`, `every 20m`. `/sbr remind list` to see or cancel them |
+| `/sbr crafting [item]` | Crafting menu, open on that item's recipe (also `/sbr recipe`, or **O**) |
+| `/sbr storage` · `/sbr waypoints` · `/sbr customise` | Storage overlay · your waypoints · item customisation |
+| `/sbr calendar` · `/sbr mayor` | Upcoming events with start – end times · the mayor and minister |
+| `/sbr museum` · `/sbr accessories` | Cheapest museum donations · cheapest accessories you're missing |
+| `/sbr hunting` · `/sbr flips [count]` | Hunting guide · best bazaar flips right now |
+| `/sbr calc <sum>` | Quick math with k / m / b (`/sbr calc 1.5m*64 - 20k`) |
+| `/sbr souls` | Fairy souls found on this island |
+| `/sbr reset <tracker>` | Start a tracker over: `slayer`, `fishing`, `diana`, `powder`, `shards`, `foraging` or `all` |
+| `/sbr update` · `/sbr refresh` | Check for an update now · download prices and item data again |
 | `/sbr reload` · `/sbr debug` | Reload settings · what SB-Rat reads |
 | `/pv [player]` | Profile viewer |
 | `/bz <item>` · `/ahs <item>` | Bazaar / auction search with Tab autofill |
