@@ -2,6 +2,17 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Security
+- **Your own chat rules and filters can't freeze the game.** Chat text comes from other players, and a badly
+  written regex could hang Minecraft on a crafted message. Each match now gets a 20 ms budget; a rule that runs
+  out is skipped for that message and you're told once which one.
+- **Data downloads only follow redirects to known hosts** (same host, or the Hypixel, Coflnet, GitHub, Mojang and
+  Modrinth APIs), HTTPS only. Requests carrying your Hypixel API key still never follow redirects.
+- **Calculator input is length-capped**, so a huge "((((…" in a sign or search box can't crash the game.
+- The profile viewer checks a player's UUID before putting it in a request URL.
+
 ## 0.23.0
 
 Everything since 0.20.11 (0.20.12, 0.21.0, 0.22.0 and 0.22.1 were never released on their own).

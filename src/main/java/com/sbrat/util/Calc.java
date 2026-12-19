@@ -12,7 +12,14 @@ public final class Calc {
 		this.input = input.replace(",", "").replace(" ", "").toLowerCase();
 	}
 
+	/**
+	 * Longest expression accepted. The parser is recursive, so this also caps how deep "((((..." or "----..."
+	 * can nest: no input can overflow the stack and crash the game.
+	 */
+	public static final int MAX_LENGTH = 256;
+
 	public static double eval(String expression) {
+		if (expression == null || expression.length() > MAX_LENGTH) throw new IllegalArgumentException("Expression too long");
 		Calc calc = new Calc(expression);
 		double value = calc.expression();
 		if (calc.pos < calc.input.length()) {
