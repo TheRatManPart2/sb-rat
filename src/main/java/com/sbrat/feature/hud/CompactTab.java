@@ -73,24 +73,20 @@ public final class CompactTab {
 		g.pose().pushMatrix();
 		g.pose().translate((screenWidth - total * scale) / 2f, 8);
 		g.pose().scale(scale, scale);
-		// shadow, a body that fades from the accent's tint into the second color's, hairline border, accent top edge
-		Theme.panel(g, -2, -1, total + 4, height + 4, 0x18000000);
-		Theme.panel(g, -1, 0, total + 2, height + 2, 0x30000000);
-		Theme.panel(g, 0, 0, total, height, Theme.withAlpha(Theme.BG_BOTTOM, 0xE6));
-		Theme.vgrad(g, 1, 1, total - 2, height - 2, Theme.withAlpha(Theme.BG_TOP, 0xE6), Theme.withAlpha(Theme.BG_BOTTOM, 0xE6));
-		Theme.outline(g, 0, 0, total, height, 0x26FFFFFF);
-		Theme.hgrad(g, 1, 0, total - 2, 1, Theme.ACCENT, Theme.TEAL);
+		// frosted glass, with a glowing line along the top
+		Theme.glass(g, 0, 0, total, height, Theme.withAlpha(Theme.BG_BOTTOM, 0xCC));
+		Theme.glowLine(g, 4, 0, total - 8);
 		int x = pad;
 		for (int i = 0; i < cols.size(); i++) {
-			if (i > 0) Theme.vgrad(g, x - gap / 2, pad, 1, height - pad * 2, Theme.withAlpha(Theme.ACCENT, 0x40), 0x08FFFFFF);
+			if (i > 0) Theme.vgrad(g, x - gap / 2, pad, 1, height - pad * 2, 0x00FFFFFF, 0x18FFFFFF);
 			int y = pad;
 			List<Component> col = cols.get(i);
 			for (int r = 0; r < col.size(); r++) {
 				// Hypixel's section headers ("Players (24)", "Info", "Skills: ...") are bold; give them a tinted band
 				if (isHeader(col.get(r))) {
-					Theme.hgrad(g, x - 3, y - 1, widths[i] + 6, line, Theme.withAlpha(Theme.ACCENT, 0x30), Theme.withAlpha(Theme.TEAL, 0x00));
+					Theme.soft(g, x - 3, y - 1, widths[i] + 6, line, Theme.withAlpha(Theme.ACCENT, 0x24));
 				} else if (r % 2 == 1) {
-					g.fill(x - 3, y - 1, x + widths[i] + 3, y + line - 1, 0x08FFFFFF); // faint zebra rows
+					g.fill(x - 3, y - 1, x + widths[i] + 3, y + line - 1, 0x06FFFFFF); // faint zebra rows
 				}
 				g.text(font, col.get(r), x, y, 0xFFFFFFFF, false);
 				y += line;

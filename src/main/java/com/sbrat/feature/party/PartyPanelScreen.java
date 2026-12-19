@@ -153,7 +153,7 @@ public final class PartyPanelScreen extends Screen {
 		int y = listTop - (int) scroll;
 		for (Party.Member m : members) {
 			boolean hov = mx >= rx - 4 && mx < rx + rw + 4 && my >= y && my < y + ROW && my >= listTop && my < actionsTop - 4;
-			if (hov) Theme.panel(g, rx - 4, y, rw + 8, ROW - 1, Theme.ROW_HOVER);
+			if (hov) Theme.soft(g, rx - 4, y, rw + 8, ROW - 1, 0x12FFFFFF);
 			int dot = m.online() == null ? Theme.FAINT : m.online() ? Theme.GOOD : Theme.BAD;
 			Theme.panel(g, rx - 1, y + 5, 7, 7, Theme.withAlpha(dot, 0x30)); // soft halo
 			Theme.panel(g, rx, y + 6, 5, 5, dot);
@@ -219,8 +219,8 @@ public final class PartyPanelScreen extends Screen {
 		// invite
 		int iy = y0 + h - 26;
 		boolean focused = invite.isFocused();
-		Theme.panel(g, x0 + PAD, iy, w - PAD * 2 - 58, 16, focused ? Theme.ROW_HOVER : Theme.ROW);
-		Theme.outline(g, x0 + PAD, iy, w - PAD * 2 - 58, 16, focused ? Theme.withAlpha(Theme.ACCENT, 0xCC) : 0x22FFFFFF);
+		Theme.soft(g, x0 + PAD, iy, w - PAD * 2 - 58, 16, focused ? 0x1EFFFFFF : 0x10FFFFFF);
+		Theme.softOutline(g, x0 + PAD, iy, w - PAD * 2 - 58, 16, focused ? Theme.withAlpha(Theme.ACCENT, 0xCC) : 0x22FFFFFF);
 		if (focused) Theme.accentLine(g, x0 + PAD + 1, iy + 15, w - PAD * 2 - 60);
 		pills.add(new Pill(new int[]{x0 + w - PAD - 54, iy, 54, 16}, "Invite", Theme.GOOD, true, this::inviteTyped));
 
@@ -281,19 +281,20 @@ public final class PartyPanelScreen extends Screen {
 
 	private static void pillBody(GuiGraphicsExtractor g, int[] r, int color, boolean enabled, boolean hov) {
 		if (!enabled) {
-			Theme.panel(g, r[0], r[1], r[2], r[3], 0xFF1A1A22);
-			Theme.outline(g, r[0], r[1], r[2], r[3], 0x14FFFFFF);
+			Theme.soft(g, r[0], r[1], r[2], r[3], 0x10FFFFFF);
+			Theme.softOutline(g, r[0], r[1], r[2], r[3], 0x12FFFFFF);
 			return;
 		}
 		if (hov) {
-			Theme.panel(g, r[0], r[1], r[2], r[3], color);
-			Theme.vgrad(g, r[0] + 1, r[1] + 1, r[2] - 2, r[3] - 2, Theme.mix(color, 0xFFFFFFFF, 0.22f), color);
-			g.fill(r[0] + 1, r[1], r[0] + r[2] - 1, r[1] + 1, 0x80FFFFFF);
+			Theme.soft(g, r[0], r[1], r[2], r[3], color);
+			Theme.vgrad(g, r[0] + 1, r[1] + 1, r[2] - 2, r[3] / 2, Theme.mix(color, 0xFFFFFFFF, 0.25f), color);
+			g.fill(r[0] + 2, r[1], r[0] + r[2] - 2, r[1] + 1, 0x90FFFFFF);
 		} else {
-			Theme.panel(g, r[0], r[1], r[2], r[3], Theme.ROW);
-			Theme.vgrad(g, r[0] + 1, r[1] + 1, r[2] - 2, r[3] - 2, Theme.withAlpha(color, 0x30), Theme.withAlpha(color, 0x10));
-			Theme.outline(g, r[0], r[1], r[2], r[3], Theme.withAlpha(color, 0x8C));
-			g.fill(r[0] + 1, r[1] + 1, r[0] + r[2] - 1, r[1] + 2, 0x18FFFFFF);
+			// frosted glass with a tint of the pill's color
+			Theme.soft(g, r[0], r[1], r[2], r[3], Theme.withAlpha(color, 0x1E));
+			Theme.vgrad(g, r[0] + 1, r[1] + 1, r[2] - 2, r[3] / 2, 0x14FFFFFF, 0x00FFFFFF);
+			Theme.softOutline(g, r[0], r[1], r[2], r[3], Theme.withAlpha(color, 0x70));
+			g.fill(r[0] + 2, r[1], r[0] + r[2] - 2, r[1] + 1, 0x38FFFFFF);
 		}
 	}
 
@@ -308,10 +309,11 @@ public final class PartyPanelScreen extends Screen {
 		if (hov || spinning) {
 			Theme.accentButton(g, r[0], r[1], r[2], r[3], hov);
 		} else {
-			Theme.panel(g, r[0], r[1], r[2], r[3], Theme.ROW);
-			Theme.hgrad(g, r[0] + 1, r[1] + 1, r[2] - 2, r[3] - 2, Theme.withAlpha(Theme.ACCENT, 0x38), Theme.withAlpha(Theme.TEAL, 0x24));
-			Theme.outline(g, r[0], r[1], r[2], r[3], Theme.withAlpha(Theme.mix(Theme.ACCENT, Theme.TEAL, 0.5f), 0xAA));
-			g.fill(r[0] + 1, r[1] + 1, r[0] + r[2] - 1, r[1] + 2, 0x1CFFFFFF);
+			Theme.soft(g, r[0], r[1], r[2], r[3], 0x14FFFFFF);
+			Theme.hgrad(g, r[0] + 2, r[1] + 1, r[2] - 4, r[3] - 2, Theme.withAlpha(Theme.ACCENT, 0x30), Theme.withAlpha(Theme.TEAL, 0x20));
+			Theme.vgrad(g, r[0] + 1, r[1] + 1, r[2] - 2, r[3] / 2, 0x16FFFFFF, 0x00FFFFFF);
+			Theme.softOutline(g, r[0], r[1], r[2], r[3], Theme.withAlpha(Theme.mix(Theme.ACCENT, Theme.TEAL, 0.5f), 0x99));
+			g.fill(r[0] + 2, r[1], r[0] + r[2] - 2, r[1] + 1, 0x44FFFFFF);
 		}
 		int fg = hov || spinning ? 0xFF0E0E14 : Theme.TEXT;
 		String icon = "↻";
