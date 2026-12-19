@@ -31,7 +31,7 @@ import java.util.regex.Pattern;
  * Farming Contest, Cult of the Fallen Star). Instead of a box beside it, SB-Rat puts them inside the calendar
  * itself so it still looks exactly like Hypixel's:
  * <ul>
- *   <li>In "Calendar and Events" each one takes an empty glass-pane slot on the bottom row, with its own icon and a
+ *   <li>In the full calendar each one takes an empty glass-pane slot on the bottom row, with its own icon and a
  *   Hypixel-style tooltip: how long until it starts (or that it's on now), and its start – end time.</li>
  *   <li>In a month's view, each day's tooltip lists the extra events that fall on it with their SkyBlock
  *   "start-end" times, written the same way Hypixel writes its own ("9:00 pm-3:00 am: Dark Auction").</li>
@@ -40,6 +40,7 @@ import java.util.regex.Pattern;
 public final class CalendarMenuExtras {
 	private static final Pattern MONTH_VIEW = Pattern.compile("^((?:Early |Late )?(?:Spring|Summer|Autumn|Winter)), Year (\\d+)$");
 	private static final Pattern DAY = Pattern.compile("^Day (\\d+)$");
+	private static final Pattern YEAR_VIEW = Pattern.compile("^(?:SkyBlock )?Year \\d+$");
 	private static final String MAIN = "Calendar and Events";
 	private static final String CULT = "Cult of the Fallen Star";
 
@@ -56,7 +57,7 @@ public final class CalendarMenuExtras {
 	public static void init() {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (!(screen instanceof AbstractContainerScreen<?> container)) return;
-			if (!Text.strip(screen.getTitle()).trim().equals(MAIN)) return;
+			if (!fullCalendar(Text.strip(screen.getTitle()).trim())) return;
 			ScreenOverlays.add(screen, (s, g, mx, my, delta) -> {
 				if (on()) drawSlots(container, g, mx, my);
 				else placed.clear();
@@ -78,8 +79,8 @@ public final class CalendarMenuExtras {
 				if (u != null && hovered.getItem() == stack) {
 					lines.clear();
 					lines.addAll(tooltip(u, System.currentTimeMillis()));
+					return;
 				}
-				return;
 			}
 			Matcher month = MONTH_VIEW.matcher(Text.strip(screen.getTitle()).trim());
 			if (!month.matches()) return;
@@ -90,6 +91,16 @@ public final class CalendarMenuExtras {
 			List<Component> extra = dayLines(Integer.parseInt(month.group(2)), m, Integer.parseInt(day.group(1)), SkyblockItems.lore(stack));
 			lines.addAll(Math.min(lines.size(), 1), extra);
 		});
+	}
+
+	/**
+	 * The full calendar ("View Full Calendar" and the month pages), where the icons go. Not the "Calendar and Events"
+	 * menu before it: icons there looked like Hypixel items that do nothing. Public for the self-test.
+	 */
+	public static boolean fullCalendar(String title) {
+		if (title.equals(MAIN)) return false;
+		return MONTH_VIEW.matcher(title).matches() || YEAR_VIEW.matcher(title).matches()
+				|| title.toLowerCase(Locale.ROOT).contains("calendar");
 	}
 
 	private static int monthIndex(String name) {
@@ -146,7 +157,12 @@ public final class CalendarMenuExtras {
 			int x = acc.sbrat$left() + slot.x, y = acc.sbrat$top() + slot.y;
 			g.fill(x, y, x + 16, y + 16, 0xFF8B8B8B); // vanilla's empty-slot grey, covering the pane
 			g.item(icon(u.name()), x, y);
-			if (mx >= x - 1 && mx < x + 17 && my >= y - 1 && my < y + 17) g.fill(x, y, x + 16, y + 16, 0x80FFFFFF);
+			if (mx >= x - 1 && mx < x + 17 && my >= y - 1 && my < y + 17) {
+				g.fill(x, y, x + 16, y + 16, 0x80FFFFFF);
+				// Hypixel hides the filler pane's tooltip, so the item tooltip hook never runs: draw ours directly.
+				g.setTooltipForNextFrame(Minecraft.getInstance().font,
+						tooltip(u, now).stream().map(Component::getVisualOrderText).toList(), mx, my);
+			}
 		}
 	}
 

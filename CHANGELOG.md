@@ -13,6 +13,11 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   with the event's name.
 - **The ✕ in search boxes is always there now**, not only once you've typed something, so it's easy to spot. It
   stays dim while the box is empty and lights up when there's text to clear.
+### Fixed
+- **Calendar event icons do something now.** The Dark Auction, Jacob's and Star Cult icons showed up in the
+  "Calendar and Events" menu with no tooltip, so they looked like dead buttons. They've moved into the full
+  calendar (View Full Calendar and the month pages), and hovering one now shows when it starts, its start – end
+  time and the SkyBlock date.
 
 ## 0.24.0
 
