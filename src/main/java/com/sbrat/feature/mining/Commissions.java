@@ -362,23 +362,33 @@ public final class Commissions {
 	public static final int IDLE_COLOR = 0xFFFF55;
 	public static final int ACTIVE_COLOR = 0x55FF55;
 
+	/**
+	 * Area waypoint label for each area that has an active (not done) commission, by area name. With two active
+	 * commissions in one area (say Upper Mines Mithril and Treasure Hoarder Puncher) both are listed. Public for the
+	 * self-test.
+	 */
+	public static Map<String, String> activeAreaLabels(List<Commission> commissions) {
+		Map<String, String> out = new java.util.LinkedHashMap<>();
+		for (Commission c : commissions) {
+			if (c.done()) continue;
+			Spot s = areaFor(c.name());
+			if (s == null) continue;
+			String part = commissions.stream().filter(o -> !o.done() && areaFor(o.name()) == s).count() > 1
+					? c.name() + " " + display(c) : display(c);
+			out.merge(s.name(), s.name() + " · " + part, (a, b) -> a + ", " + part);
+		}
+		return out;
+	}
+
 	private static void drawWaypoints(Minecraft mc) {
 		SkyToolsConfig.Mining cfg = SkyToolsConfig.get().mining;
-		boolean anyDone = false;
-		Map<Spot, Commission> active = new HashMap<>();
-		for (Commission c : current) {
-			if (c.done()) {
-				anyDone = true;
-				continue;
-			}
-			Spot s = areaFor(c.name());
-			if (s != null) active.putIfAbsent(s, c);
-		}
+		boolean anyDone = current.stream().anyMatch(Commission::done);
 		// Areas and gemstone patches are only roughly known, so they get a marker, not a block box.
 		if (cfg.commissionWaypoints) {
+			Map<String, String> labels = activeAreaLabels(current);
 			for (Spot s : AREA_SPOTS) {
-				Commission c = active.get(s);
-				if (c != null) Waypoints.drawMarker(mc, s.name() + " · " + display(c), Vec3.atCenterOf(s.pos()), ACTIVE_COLOR);
+				String label = labels.get(s.name());
+				if (label != null) Waypoints.drawMarker(mc, label, Vec3.atCenterOf(s.pos()), ACTIVE_COLOR);
 				else Waypoints.drawMarker(mc, s.name(), Vec3.atCenterOf(s.pos()), IDLE_COLOR);
 			}
 		}

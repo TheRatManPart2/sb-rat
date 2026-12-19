@@ -819,6 +819,16 @@ public final class SelfTest {
 					&& com.sbrat.feature.mining.Commissions.areaNameFor("Goblin Raid Slayer") == null
 					&& com.sbrat.feature.mining.Commissions.areaNameFor("Mithril Miner") == null;
 		});
+		check("two commissions in one area both show on its waypoint", () -> {
+			var labels = com.sbrat.feature.mining.Commissions.activeAreaLabels(List.of(
+					new com.sbrat.feature.mining.Commissions.Commission("Upper Mines Mithril", "40%", 0.4, false),
+					new com.sbrat.feature.mining.Commissions.Commission("Treasure Hoarder Puncher", "20%", 0.2, false),
+					new com.sbrat.feature.mining.Commissions.Commission("Lava Springs Titanium", "DONE", 1, true),
+					new com.sbrat.feature.mining.Commissions.Commission("Goblin Slayer", "10%", 0.1, false)));
+			String upper = labels.get("Upper Mines");
+			return upper != null && upper.contains("Upper Mines Mithril 40%") && upper.contains("Treasure Hoarder Puncher 20%")
+					&& "Goblin Burrows · 10%".equals(labels.get("Goblin Burrows")) && !labels.containsKey("Lava Springs");
+		});
 		check("commission at 100% counts as done", () -> com.sbrat.feature.mining.Commissions.parse(
 				List.of("Commissions:", "Mithril Miner: 100%")).get(0).done());
 		check("inventory calculator", () -> {
