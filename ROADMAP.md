@@ -34,6 +34,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Mob highlights by name (Zealots, Special Zealots, Arachne's Keepers, Corleone… plus your own)
 - [x] Chat filters for boss dialogue, fire sale reminders, other players' deaths
 - [x] Chat peek key · damage number hider · recently visited server note
+- [x] Chat stacking (repeated messages become one line with a count) · longer chat history (100 to 5000 messages) · Alt+click a message to party that player
 - [x] Known scammer / ratter warnings (SkyblockZ list: chat, party invites, trades, friend requests) · `/sbr scamcheck`
 - [x] Rat mod protection (blocks start-up if a mod acts like an account stealer)
 
@@ -72,7 +73,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Shard prices in the Hunting Box and Attribute Menu (worth, next level, max level)
 
 ## Events & islands
-- [x] Jerry's Workshop (sea creature popup, frozen treasure, White Gifts #/20), fairy souls, experiments
+- [x] Jerry's Workshop (sea creature popup, frozen treasure, White Gifts #/20), fairy souls, fairy puzzle (9f™ Network Relay), experiments
 - [x] Calendar: Dark Auction, Jacob's, Cult of the Fallen Star, Spooky Festival, Season of Jerry, elections · extra events inside Hypixel's /calendar, start – end times
 - [x] Diana tracker, Inquisitor alert, Griffin burrow waypoints + next-burrow guess
 - [x] Chocolate factory best upgrade + stray rabbits · Rift Enigma Souls + effigies

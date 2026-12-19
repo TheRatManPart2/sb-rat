@@ -36,7 +36,21 @@ public final class CompactTab {
 		return out;
 	}
 
-	/** Draws the compact list; false means "draw the normal one" (turned off, or not on SkyBlock). */
+	/** True for a bold line, which is how Hypixel marks the top of each tab-list section. */
+	private static boolean isHeader(Component c) {
+		// read through Minecraft's formatter so legacy § codes count as styles too
+		boolean[] bold = {false};
+		c.getVisualOrderText().accept((index, style, codepoint) -> {
+			if (!Character.isWhitespace(codepoint) && style.isBold()) {
+				bold[0] = true;
+				return false;
+			}
+			return true;
+		});
+		return bold[0];
+	}
+
+		/** Draws the compact list; false means "draw the normal one" (turned off, or not on SkyBlock). */
 	public static boolean draw(PlayerTabOverlay overlay, GuiGraphicsExtractor g, int screenWidth) {
 		if (!SkyToolsConfig.get().hud.compactTab || !SkyblockState.inSkyblock()) return false;
 		List<PlayerInfo> infos = ((TabOverlayAccessor) overlay).sbrat$playerInfos();
@@ -59,14 +73,22 @@ public final class CompactTab {
 		g.pose().pushMatrix();
 		g.pose().translate((screenWidth - total * scale) / 2f, 8);
 		g.pose().scale(scale, scale);
-		Theme.panel(g, 0, 0, total, height, Theme.withAlpha(Theme.BG, 0xE6));
-		Theme.outline(g, 0, 0, total, height, 0x26FFFFFF);
+		// frosted glass, with a glowing line along the top
+		Theme.glass(g, 0, 0, total, height, Theme.withAlpha(Theme.BG_BOTTOM, 0xCC));
+		Theme.glowLine(g, 4, 0, total - 8);
 		int x = pad;
 		for (int i = 0; i < cols.size(); i++) {
-			if (i > 0) g.fill(x - gap / 2, pad, x - gap / 2 + 1, height - pad, 0x14FFFFFF);
+			if (i > 0) Theme.vgrad(g, x - gap / 2, pad, 1, height - pad * 2, 0x00FFFFFF, 0x18FFFFFF);
 			int y = pad;
-			for (Component c : cols.get(i)) {
-				g.text(font, c, x, y, 0xFFFFFFFF, false);
+			List<Component> col = cols.get(i);
+			for (int r = 0; r < col.size(); r++) {
+				// Hypixel's section headers ("Players (24)", "Info", "Skills: ...") are bold; give them a tinted band
+				if (isHeader(col.get(r))) {
+					Theme.soft(g, x - 3, y - 1, widths[i] + 6, line, Theme.withAlpha(Theme.ACCENT, 0x24));
+				} else if (r % 2 == 1) {
+					g.fill(x - 3, y - 1, x + widths[i] + 3, y + line - 1, 0x06FFFFFF); // faint zebra rows
+				}
+				g.text(font, col.get(r), x, y, 0xFFFFFFFF, false);
 				y += line;
 			}
 			x += widths[i] + gap;

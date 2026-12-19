@@ -130,20 +130,69 @@ public final class Theme {
 		g.fill(x + w - 1, y + 1, x + w, y + h - 1, color);
 	}
 
-	/**
-	 * HUD box: a dark panel that lifts a little toward the top, a hairline border, and an accent edge on the left
-	 * that runs from the theme's accent into its second color.
-	 */
-	public static void hudBox(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		panel(g, x, y, w, h, HUD_BG);
-		if (h > 6) vgrad(g, x + 1, y + 1, w - 2, Math.min(h - 2, 12), withAlpha(mix(HUD_BG, ACCENT, 0.12f), 0x40), withAlpha(HUD_BG, 0x00));
-		outline(g, x, y, w, h, 0x1CFFFFFF);
-		vgrad(g, x, y + 2, 1, Math.max(1, h - 4), withAlpha(ACCENT, 0xDD), withAlpha(TEAL, 0x99));
+	/** A filled box with 2px-rounded corners (a softer, glassier corner than {@link #panel}). */
+	public static void soft(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
+		if (w <= 4 || h <= 4) {
+			panel(g, x, y, w, h, color);
+			return;
+		}
+		g.fill(x + 2, y, x + w - 2, y + 1, color);
+		g.fill(x + 1, y + 1, x + w - 1, y + 2, color);
+		g.fill(x, y + 2, x + w, y + h - 2, color);
+		g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, color);
+		g.fill(x + 2, y + h - 1, x + w - 2, y + h, color);
 	}
 
-	/** A faint line under a HUD box's title, tinted with the accent and fading out to the right. */
+	/** A 1px outline that follows {@link #soft}'s rounded corners. */
+	public static void softOutline(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
+		if (w <= 4 || h <= 4) {
+			outline(g, x, y, w, h, color);
+			return;
+		}
+		g.fill(x + 2, y, x + w - 2, y + 1, color);
+		g.fill(x + 2, y + h - 1, x + w - 2, y + h, color);
+		g.fill(x, y + 2, x + 1, y + h - 2, color);
+		g.fill(x + w - 1, y + 2, x + w, y + h - 2, color);
+		g.fill(x + 1, y + 1, x + 2, y + 2, color);
+		g.fill(x + w - 2, y + 1, x + w - 1, y + 2, color);
+		g.fill(x + 1, y + h - 2, x + 2, y + h - 1, color);
+		g.fill(x + w - 2, y + h - 2, x + w - 1, y + h - 1, color);
+	}
+
+	/**
+	 * Frosted glass: a soft shadow, a translucent body tinted faintly with the accent, a white sheen across the
+	 * top half, a light rim along the top edge and a thin hairline border. Used by HUD boxes, the scoreboard
+	 * and the tab list.
+	 */
+	public static void glass(GuiGraphicsExtractor g, int x, int y, int w, int h, int body) {
+		soft(g, x - 1, y, w + 2, h + 2, 0x16000000);
+		soft(g, x, y + 1, w, h + 1, 0x22000000);
+		soft(g, x, y, w, h, body);
+		if (h > 6) vgrad(g, x + 1, y + 1, w - 2, Math.max(2, Math.min(h / 2, 16)), 0x14FFFFFF, 0x00FFFFFF);
+		softOutline(g, x, y, w, h, 0x24FFFFFF);
+		g.fill(x + 2, y, x + w - 2, y + 1, 0x40FFFFFF);
+	}
+
+	/** HUD box: frosted glass over the theme's HUD tint. */
+	public static void hudBox(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+		glass(g, x, y, w, h, (HUD_BG & 0xFF000000) | (mix(HUD_BG, ACCENT, 0.06f) & 0x00FFFFFF));
+	}
+
+	/**
+	 * A HUD box's title underline: a soft glow in the accent that's brightest in the middle and fades out at
+	 * both ends.
+	 */
 	public static void hudHeader(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		hgrad(g, x + 4, y + h, Math.max(1, w - 8), 1, withAlpha(ACCENT, 0x50), 0x08FFFFFF);
+		glowLine(g, x + 3, y + h, w - 6);
+	}
+
+	/** A 1px line that's brightest (accent into second color) in the middle and fades out at both ends. */
+	public static void glowLine(GuiGraphicsExtractor g, int x, int y, int w) {
+		if (w <= 1) return;
+		int half = w / 2;
+		int mid = mix(ACCENT, TEAL, 0.5f);
+		hgrad(g, x, y, half, 1, withAlpha(ACCENT, 0x00), withAlpha(mid, 0xB0));
+		hgrad(g, x + half, y, w - half, 1, withAlpha(mid, 0xB0), withAlpha(TEAL, 0x00));
 	}
 
 	/** Left-to-right gradient (drawn in thin strips). */
