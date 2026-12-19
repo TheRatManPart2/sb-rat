@@ -11,7 +11,7 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   search box opens the first match, and searching a category name ("dungeons") lists everything in it. Tab and
   Shift+Tab switch category, Ctrl+↑ / Ctrl+↓ jump between sections, and Home / End go to the top or bottom. Each
   category remembers how far down you were, also after closing the menu, and clearing a search takes you back
-  there. The sidebar scrolls on small screens instead of squashing.
+  there. The sidebar scrolls when the list is too long for your screen.
 
 ## 0.25.0
 
