@@ -133,7 +133,16 @@ public final class SelfTest {
 					}
 					check("new settings renders every category", mc.gui.screen() instanceof com.sbrat.config.ui.SettingsScreen
 							&& settingsCat == 12, "categories shown " + settingsCat + ", screen " + mc.gui.screen());
-					if (mc.gui.screen() instanceof com.sbrat.config.ui.SettingsScreen s) s.searchFor("tip");
+					if (mc.gui.screen() instanceof com.sbrat.config.ui.SettingsScreen s) {
+						// jump to the last section of the category with the most sections, like clicking it in the sidebar
+						var cats = com.sbrat.config.ui.SettingsRegistry.categories();
+						int best = 0;
+						for (int i = 1; i < cats.size(); i++) if (cats.get(i).sections().size() > cats.get(best).sections().size()) best = i;
+						int last = cats.get(best).sections().size() - 1;
+						s.showSection(best, last);
+						check("settings sidebar jumps to a section", s.shownSection() == last, "shown " + s.shownSection() + ", wanted " + last);
+						s.searchFor("tip");
+					}
 					waitTicks = 3;
 				}
 				case 5 -> {

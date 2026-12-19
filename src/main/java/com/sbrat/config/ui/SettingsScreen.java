@@ -34,6 +34,11 @@ import java.util.Map;
  * SB-Rat's settings: a compact dark window with categories on the left, a search box, one slim row per
  * option (toggle pills, sliders, list editors), and a footer that explains whatever you're hovering.
  * Right-click a row to reset it. Opened with /sbr (or /sbrat), Mod Menu, or the keybind.
+ *
+ * <p>Getting around: the open category lists its sections under it in the sidebar (click one to jump there, the
+ * one you're reading is lit up), search result headings open that section in its page, Tab / Shift+Tab switch
+ * category, Ctrl+↑ / Ctrl+↓ jump between sections, Home / End go to the top or bottom, Enter in the search box
+ * opens the first match, and each category remembers how far down you were.
  */
 public final class SettingsScreen extends Screen {
 	private static final int HEADER = 26;
@@ -51,7 +56,13 @@ public final class SettingsScreen extends Screen {
 			"Tip: a small dot next to a name means you've changed it.",
 			"Tip: Shift+click a choice (like Theme) to go back one.",
 			"Tip: press R in game to open this screen any time.",
-			"Tip: Ctrl+F jumps to the search box."};
+			"Tip: Ctrl+F jumps to the search box.",
+			"Tip: Tab and Shift+Tab switch category.",
+			"Tip: click a section under the category on the left to jump to it.",
+			"Tip: Ctrl+↑ and Ctrl+↓ jump between sections; Home and End go to the top or bottom.",
+			"Tip: click a heading in the search results to open that section in its page."};
+	/** Height of a section entry under the open category in the sidebar. */
+	private static final int SUB_H = 12;
 	private static final int DESC_COLOR = 0xFF8C8CA4;
 	private static final int SECTION = 18;
 	private static final int PAD = 10;
@@ -59,14 +70,24 @@ public final class SettingsScreen extends Screen {
 
 	/** Category row height: shrinks a little on small screens so every category fits. */
 	private int catH() {
-		return Math.max(13, Math.min(CAT_H_MAX, (h - HEADER - 6 - 26) / Math.max(1, categories.size())));
+		return Math.max(13, Math.min(CAT_H_MAX, (sideBottom() - sideTop()) / Math.max(1, categories.size())));
 	}
 
 	private enum Kind { TITLE, SECTION, SETTING, EMPTY }
 
-	private record Row(Kind kind, Setting setting, String title, String subtitle, int y, int height) {}
+	/** One content row. For section headings, {@code cat} / {@code sec} say which category and section it is. */
+	private record Row(Kind kind, Setting setting, String title, String subtitle, int y, int height, int cat, int sec) {
+		Row(Kind kind, Setting setting, String title, String subtitle, int y, int height) {
+			this(kind, setting, title, subtitle, y, height, -1, -1);
+		}
+	}
+
+	/** One sidebar entry: a category ({@code sec == -1}) or one of the open category's sections. y is from the list's top. */
+	private record Side(int cat, int sec, int y, int height) {}
 
 	private static int lastCategory;
+	/** How far down each category was scrolled, so coming back (or reopening the screen) lands where you left off. */
+	private static final Map<Integer, Double> SAVED_SCROLL = new HashMap<>();
 
 	private final Screen parent;
 	private final List<Category> categories = SettingsRegistry.categories();
@@ -83,6 +104,13 @@ public final class SettingsScreen extends Screen {
 	private List<Row> rows = List.of();
 	private Slider dragging;
 	private Setting hovered;
+	/** True while the mouse is over a search result heading (the footer says what clicking it does). */
+	private boolean hoveredHeading;
+	private boolean searching;
+	private double sideScroll;
+	/** The section last jumped to; it stays lit in the sidebar until you scroll away (the last ones can't reach the top). */
+	private int jumpSec = -1;
+	private double jumpScroll = -1;
 
 	// layout
 	private int x0, y0, w, h;
@@ -90,6 +118,7 @@ public final class SettingsScreen extends Screen {
 	public SettingsScreen(Screen parent) {
 		super(Component.literal("SB-Rat Settings"));
 		this.parent = parent;
+		scroll = targetScroll = SAVED_SCROLL.getOrDefault(category, 0.0);
 	}
 
 	@Override
@@ -108,11 +137,16 @@ public final class SettingsScreen extends Screen {
 		search.setTextColor(Theme.TEXT);
 		search.setHint(Component.literal("Search settings…").withStyle(ChatFormatting.DARK_GRAY));
 		search.setValue(query);
+		searching = !query.trim().isEmpty();
 		search.setResponder(s -> {
-			scroll = 0;
-			targetScroll = 0;
+			boolean now = !s.trim().isEmpty();
+			if (now && !searching) SAVED_SCROLL.put(category, targetScroll);
+			searching = now;
+			// results start at the top; clearing the search goes back to where you were in the page
+			scroll = targetScroll = now ? 0 : SAVED_SCROLL.getOrDefault(category, 0.0);
 		});
 		addRenderableWidget(search);
+		revealCategoryInSidebar();
 	}
 
 	// ---------------------------------------------------------------- layout helpers
@@ -159,6 +193,93 @@ public final class SettingsScreen extends Screen {
 		return Math.max(0, contentHeight - contentH() + 6);
 	}
 
+	// ---------------------------------------------------------------- sidebar & jumping around
+
+	private int sideTop() { return y0 + HEADER + 6; }
+	private int sideBottom() { return y0 + h - 26; }
+
+	/** The categories, with the open one's sections listed under it (not while searching, or with only one section). */
+	private List<Side> sideItems() {
+		List<Side> out = new ArrayList<>();
+		int y = 0, ch = catH();
+		for (int i = 0; i < categories.size(); i++) {
+			out.add(new Side(i, -1, y, ch));
+			y += ch;
+			List<Section> secs = categories.get(i).sections();
+			if (i == category && !searching && secs.size() > 1) {
+				for (int j = 0; j < secs.size(); j++) {
+					out.add(new Side(i, j, y, SUB_H));
+					y += SUB_H;
+				}
+				y += 3;
+			}
+		}
+		return out;
+	}
+
+	private int maxSideScroll() {
+		List<Side> items = sideItems();
+		Side last = items.get(items.size() - 1);
+		return Math.max(0, last.y() + last.height() - (sideBottom() - sideTop()));
+	}
+
+	/** Scrolls the sidebar so the open category and as many of its sections as fit are in view. */
+	private void revealCategoryInSidebar() {
+		int area = sideBottom() - sideTop();
+		int top = -1, bottom = 0;
+		for (Side s : sideItems()) {
+			if (s.cat() != category) continue;
+			if (top < 0) top = s.y();
+			bottom = s.y() + s.height();
+		}
+		if (top < 0) return;
+		if (top < sideScroll) sideScroll = top;
+		else if (bottom > sideScroll + area) sideScroll = Math.min(top, bottom - area);
+		sideScroll = Math.max(0, Math.min(maxSideScroll(), sideScroll));
+	}
+
+	/** The section you're reading: the last heading at or above the top of the view (or the one you just jumped to). */
+	private int currentSection() {
+		if (jumpSec >= 0 && Math.abs(targetScroll - jumpScroll) < 1) return jumpSec;
+		jumpSec = -1;
+		int cur = 0;
+		for (Row r : rows) {
+			if (r.kind() == Kind.SECTION && r.sec() >= 0 && r.y() <= scroll + 14) cur = r.sec();
+		}
+		return cur;
+	}
+
+	private void selectCategory(int i) {
+		if (!searching) SAVED_SCROLL.put(category, targetScroll);
+		category = i;
+		lastCategory = i;
+		jumpSec = -1;
+		search.setValue("");
+		searching = false;
+		scroll = targetScroll = SAVED_SCROLL.getOrDefault(i, 0.0);
+		rows = buildRows();
+		targetScroll = scroll = Math.max(0, Math.min(maxScroll(), targetScroll));
+		revealCategoryInSidebar();
+	}
+
+	/** Opens a category scrolled to one of its sections (the first one shows the page's title too). */
+	private void jumpTo(int cat, int sec) {
+		if (cat != category || searching) selectCategory(cat);
+		rows = buildRows();
+		double to = 0;
+		if (sec > 0) {
+			for (Row r : rows) {
+				if (r.kind() == Kind.SECTION && r.sec() == sec) {
+					to = r.y() - 4;
+					break;
+				}
+			}
+		}
+		targetScroll = Math.max(0, Math.min(maxScroll(), to));
+		jumpSec = sec;
+		jumpScroll = targetScroll;
+	}
+
 	// ---------------------------------------------------------------- rows
 
 	private List<Row> buildRows() {
@@ -170,8 +291,9 @@ public final class SettingsScreen extends Screen {
 			int th = titleHeight(c.blurb());
 			out.add(new Row(Kind.TITLE, null, c.name(), c.blurb(), y, th));
 			y += th + 2;
-			for (Section sec : c.sections()) {
-				out.add(new Row(Kind.SECTION, null, sec.title(), sec.description(), y, SECTION));
+			for (int si = 0; si < c.sections().size(); si++) {
+				Section sec = c.sections().get(si);
+				out.add(new Row(Kind.SECTION, null, sec.title(), sec.description(), y, SECTION, category, si));
 				y += SECTION;
 				for (Setting s : sec.settings()) {
 					int rh = s instanceof Info ? infoHeight((Info) s) : rowHeight(s);
@@ -184,10 +306,13 @@ public final class SettingsScreen extends Screen {
 			int found = 0;
 			List<Row> results = new ArrayList<>();
 			int ry = y + 32;
-			for (Category c : categories) {
+			for (int ci = 0; ci < categories.size(); ci++) {
+				Category c = categories.get(ci);
 				if (c.name().equals("General")) continue; // its quick switches repeat other rows
-				for (Section sec : c.sections()) {
-					boolean secMatch = sec.title().toLowerCase(Locale.ROOT).contains(q);
+				boolean catMatch = c.name().toLowerCase(Locale.ROOT).contains(q);
+				for (int si = 0; si < c.sections().size(); si++) {
+					Section sec = c.sections().get(si);
+					boolean secMatch = catMatch || sec.title().toLowerCase(Locale.ROOT).contains(q);
 					List<Setting> hits = new ArrayList<>();
 					for (Setting s : sec.settings()) {
 						if (s instanceof Info) continue;
@@ -195,7 +320,7 @@ public final class SettingsScreen extends Screen {
 								|| s.description.toLowerCase(Locale.ROOT).contains(q)) hits.add(s);
 					}
 					if (hits.isEmpty()) continue;
-					results.add(new Row(Kind.SECTION, null, c.name() + " › " + sec.title(), "", ry, SECTION));
+					results.add(new Row(Kind.SECTION, null, c.name() + " › " + sec.title(), "", ry, SECTION, ci, si));
 					ry += SECTION;
 					for (Setting s : hits) {
 						int rh = rowHeight(s);
@@ -273,6 +398,7 @@ public final class SettingsScreen extends Screen {
 		if (Math.abs(targetScroll - scroll) < 0.5) scroll = targetScroll;
 		rows = buildRows();
 		targetScroll = Math.max(0, Math.min(maxScroll(), targetScroll));
+		sideScroll = Math.max(0, Math.min(maxSideScroll(), sideScroll));
 
 		// window: a soft shadow, a body tinted by the theme, a gradient header and sidebar
 		Theme.window(g, x0, y0, w, h);
@@ -302,7 +428,13 @@ public final class SettingsScreen extends Screen {
 		g.text(font, logo, lx, ty, Theme.TEXT, false);
 		int sepX = lx + font.width(logo) + 7;
 		g.fill(sepX, ty - 1, sepX + 1, ty + 9, Theme.LINE);
-		String where = query().isEmpty() ? categories.get(category).name() : "Search";
+		String where = "Search";
+		if (query().isEmpty()) {
+			Category c = categories.get(category);
+			where = c.name();
+			// once the page title has scrolled away, say which section you're in
+			if (scroll > 12 && c.sections().size() > 1) where += " › " + c.sections().get(currentSection()).title();
+		}
 		int[] srr = searchRect();
 		g.text(font, fit(where, Math.max(0, srr[0] - sepX - 14)), sepX + 7, ty, Theme.MUTED, false);
 
@@ -320,35 +452,68 @@ public final class SettingsScreen extends Screen {
 	}
 
 	private void drawSidebar(GuiGraphicsExtractor g, int mx, int my) {
-		boolean searching = !query().isEmpty();
-		int y = y0 + HEADER + 6;
-		for (int i = 0; i < categories.size(); i++) {
-			Category c = categories.get(i);
-			int[] r = {x0 + 5, y, SIDEBAR - 10, catH() - 2};
-			boolean sel = i == category && !searching;
-			boolean hov = in(r, mx, my);
-			if (sel) {
-				Theme.panel(g, r[0], r[1], r[2], r[3], Theme.ROW);
-				Theme.hgrad(g, r[0] + 1, r[1], r[2] - 2, r[3], Theme.withAlpha(Theme.ACCENT, 0x38), Theme.withAlpha(Theme.ACCENT, 0x00));
-				Theme.vgrad(g, r[0], r[1] + 3, 2, r[3] - 6, Theme.ACCENT, Theme.TEAL);
-			} else if (hov) {
-				Theme.panel(g, r[0], r[1], r[2], r[3], Theme.ROW);
+		int top = sideTop() - (int) Math.round(sideScroll), bottom = sideBottom();
+		int cur = searching ? -1 : currentSection();
+		boolean inSide = mx >= x0 && mx < x0 + SIDEBAR && my >= sideTop() && my < bottom;
+		g.enableScissor(x0 + 1, sideTop() - 2, x0 + SIDEBAR, bottom);
+		for (Side it : sideItems()) {
+			int[] r = it.sec() < 0 ? new int[]{x0 + 5, top + it.y(), SIDEBAR - 10, catH() - 2}
+					: new int[]{x0 + 5, top + it.y(), SIDEBAR - 10, it.height()};
+			if (r[1] + r[3] < sideTop() - 2 || r[1] > bottom) continue;
+			boolean hov = inSide && in(r, mx, my);
+			if (it.sec() < 0) {
+				Category c = categories.get(it.cat());
+				boolean sel = it.cat() == category && !searching;
+				if (sel) {
+					Theme.panel(g, r[0], r[1], r[2], r[3], Theme.ROW);
+					Theme.hgrad(g, r[0] + 1, r[1], r[2] - 2, r[3], Theme.withAlpha(Theme.ACCENT, 0x38), Theme.withAlpha(Theme.ACCENT, 0x00));
+					Theme.vgrad(g, r[0], r[1] + 3, 2, r[3] - 6, Theme.ACCENT, Theme.TEAL);
+				} else if (hov) {
+					Theme.panel(g, r[0], r[1], r[2], r[3], Theme.ROW);
+				}
+				int color = sel ? Theme.TEXT : hov ? 0xFFC8C8D4 : Theme.MUTED;
+				int ty = r[1] + Math.max(1, (r[3] - 8) / 2 + 1);
+				g.text(font, c.icon(), r[0] + 9, ty, sel ? Theme.ACCENT : Theme.FAINT, false);
+				g.text(font, c.name(), r[0] + 23, ty, color, false);
+			} else {
+				// the open category's sections, on a thin guide line; the one you're reading is lit
+				boolean now = it.sec() == cur;
+				if (hov) Theme.panel(g, r[0] + 14, r[1], r[2] - 14, r[3], Theme.ROW);
+				g.fill(r[0] + 11, r[1], r[0] + 12, r[1] + r[3], now ? Theme.ACCENT : Theme.LINE);
+				String t = fit(categories.get(it.cat()).sections().get(it.sec()).title(), r[2] - 22);
+				g.text(font, t, r[0] + 18, r[1] + (r[3] - 8) / 2, now ? Theme.TEXT : hov ? 0xFFC8C8D4 : Theme.FAINT, false);
 			}
-			int color = sel ? Theme.TEXT : hov ? 0xFFC8C8D4 : Theme.MUTED;
-			int ty = r[1] + Math.max(1, (r[3] - 8) / 2 + 1);
-			g.text(font, c.icon(), r[0] + 9, ty, sel ? Theme.ACCENT : Theme.FAINT, false);
-			g.text(font, c.name(), r[0] + 23, ty, color, false);
-			y += catH();
+		}
+		g.disableScissor();
+		int max = maxSideScroll();
+		if (max > 0) {
+			int area = bottom - sideTop();
+			int total = area + max;
+			int barH = Math.max(14, area * area / total);
+			int barY = sideTop() + (int) ((area - barH) * (sideScroll / max));
+			Theme.panel(g, x0 + SIDEBAR - 4, barY, 2, barH, 0x30FFFFFF);
 		}
 		int by = y0 + h - 22;
 		g.text(font, "v" + version + (MINECRAFT == null ? "" : " · MC " + MINECRAFT), x0 + 12, by, Theme.FAINT, false);
 		g.text(font, "by TheRatManPart2", x0 + 12, by + 10, 0xFF4A4A5C, false);
 	}
 
+	/** The sidebar entry under the mouse, or null. */
+	private Side sideAt(double mx, double my) {
+		if (mx < x0 + 5 || mx >= x0 + SIDEBAR - 5 || my < sideTop() || my >= sideBottom()) return null;
+		int top = sideTop() - (int) Math.round(sideScroll);
+		for (Side it : sideItems()) {
+			int hgt = it.sec() < 0 ? catH() - 2 : it.height();
+			if (my >= top + it.y() && my < top + it.y() + hgt) return it;
+		}
+		return null;
+	}
+
 	private void drawContent(GuiGraphicsExtractor g, int mx, int my) {
 		int cx = contentX(), cy = contentY(), cw = contentW(), ch = contentH();
 		int rx = rowX(), rw = rowW();
 		hovered = null;
+		hoveredHeading = false;
 		g.enableScissor(cx + 1, cy, cx + cw - 1, cy + ch);
 		int top = cy - (int) Math.round(scroll);
 		boolean mouseIn = inContent(mx, my);
@@ -366,8 +531,16 @@ public final class SettingsScreen extends Screen {
 				}
 				case SECTION -> {
 					String t = r.title().toUpperCase(Locale.ROOT);
-					g.text(font, t, rx, ry + 6, Theme.MUTED, false);
+					// in search results a heading opens that section in its page
+					boolean link = searching && r.cat() >= 0 && mouseIn && my >= ry && my < ry + r.height()
+							&& mx >= rx && mx < rx + font.width(t) + 14;
+					if (link) hoveredHeading = true;
+					g.text(font, t, rx, ry + 6, link ? Theme.ACCENT : Theme.MUTED, false);
 					int after = rx + font.width(t) + 6;
+					if (searching && r.cat() >= 0) {
+						g.text(font, "›", after, ry + 6, link ? Theme.ACCENT : Theme.FAINT, false);
+						after += font.width("›") + 6;
+					}
 					if (!r.subtitle().isEmpty()) {
 						String d = fit(r.subtitle(), Math.max(0, rx + rw - after - 10));
 						g.text(font, d, after, ry + 6, Theme.FAINT, false);
@@ -499,6 +672,7 @@ public final class SettingsScreen extends Screen {
 		int maxW = hud[0] - 8 - fx;
 		String about = hovered == null ? "" : hovered.shownDescription();
 		if (hovered != null && hovered.modified()) about = (about.isEmpty() ? "" : about + " ") + "(You've changed this. Right-click to undo.)";
+		if (hoveredHeading) about = "Click to open this section in its page.";
 		if (!about.isEmpty()) {
 			List<FormattedCharSequence> lines = font.split(Component.literal(about), maxW);
 			int y = lines.size() == 1 ? fy + 5 : fy;
@@ -561,22 +735,22 @@ public final class SettingsScreen extends Screen {
 			minecraft.setScreenAndShow(new HudEditorScreen(this));
 			return true;
 		}
-		// sidebar
-		int y = y0 + HEADER + 6;
-		for (int i = 0; i < categories.size(); i++) {
-			if (button == InputConstants.MOUSE_BUTTON_LEFT && in(new int[]{x0 + 5, y, SIDEBAR - 10, catH() - 2}, mx, my)) {
-				category = i;
-				lastCategory = i;
-				search.setValue("");
-				scroll = 0;
-				targetScroll = 0;
-				click();
-				return true;
-			}
-			y += catH();
+		// sidebar: a category, or one of the open category's sections
+		Side side = button == InputConstants.MOUSE_BUTTON_LEFT ? sideAt(mx, my) : null;
+		if (side != null) {
+			if (side.sec() < 0) selectCategory(side.cat());
+			else jumpTo(side.cat(), side.sec());
+			click();
+			return true;
 		}
 		// rows
 		Row r = rowAt(mx, my);
+		if (r != null && r.kind() == Kind.SECTION && searching && r.cat() >= 0 && button == InputConstants.MOUSE_BUTTON_LEFT
+				&& mx >= rowX() && mx < rowX() + font.width(r.title().toUpperCase(Locale.ROOT)) + 14) {
+			jumpTo(r.cat(), r.sec());
+			click();
+			return true;
+		}
 		if (r != null && r.setting() != null && !(r.setting() instanceof Info)) {
 			Setting s = r.setting();
 			if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
@@ -641,6 +815,10 @@ public final class SettingsScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+		if (mx >= x0 && mx < x0 + SIDEBAR && my >= sideTop() && my < sideBottom() && maxSideScroll() > 0) {
+			sideScroll = Math.max(0, Math.min(maxSideScroll(), sideScroll - dy * 20));
+			return true;
+		}
 		if (inContent(mx, my) || mx >= x0 && mx < x0 + w && my >= y0 && my < y0 + h) {
 			targetScroll = Math.max(0, Math.min(maxScroll(), targetScroll - dy * 28));
 			return true;
@@ -650,6 +828,39 @@ public final class SettingsScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
+		int key = event.key();
+		// Tab / Shift+Tab: next / previous category (not while a search is typed, so Tab can't throw it away)
+		if (key == InputConstants.KEY_TAB && !searching) {
+			int n = categories.size();
+			selectCategory((category + (minecraft.hasShiftDown() ? n - 1 : 1)) % n);
+			click();
+			return true;
+		}
+		// Enter in the search box: open the first match's section
+		if ((key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER) && search.isFocused() && searching) {
+			for (Row r : rows) {
+				if (r.kind() == Kind.SECTION && r.cat() >= 0) {
+					search.setFocused(false);
+					setFocused(null);
+					jumpTo(r.cat(), r.sec());
+					click();
+					return true;
+				}
+			}
+			return true;
+		}
+		if (!search.isFocused()) {
+			if (event.hasControlDown() && !searching && (key == InputConstants.KEY_DOWN || key == InputConstants.KEY_UP)) {
+				int n = categories.get(category).sections().size();
+				int to = Math.max(0, Math.min(n - 1, currentSection() + (key == InputConstants.KEY_DOWN ? 1 : -1)));
+				jumpTo(category, to);
+				return true;
+			}
+			if (key == InputConstants.KEY_HOME || key == InputConstants.KEY_END) {
+				targetScroll = key == InputConstants.KEY_HOME ? 0 : maxScroll();
+				return true;
+			}
+		}
 		if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_F && event.hasControlDown()) {
 			setFocused(search);
 			search.setFocused(true);
@@ -688,6 +899,7 @@ public final class SettingsScreen extends Screen {
 
 	@Override
 	public void onClose() {
+		if (!searching) SAVED_SCROLL.put(category, targetScroll);
 		SkyToolsConfig.save();
 		minecraft.setScreenAndShow(parent);
 	}
@@ -697,9 +909,20 @@ public final class SettingsScreen extends Screen {
 	public int categoryCount() { return categories.size(); }
 
 	public void showCategory(int i) {
-		category = i;
-		search.setValue("");
+		selectCategory(i);
 		scroll = targetScroll = 0;
+	}
+
+	/** Opens a category at one of its sections, like clicking it in the sidebar. */
+	public void showSection(int cat, int sec) {
+		jumpTo(cat, sec);
+		scroll = targetScroll;
+	}
+
+	/** Index of the section the screen says you're reading. */
+	public int shownSection() {
+		rows = buildRows();
+		return currentSection();
 	}
 
 	public void searchFor(String q) { search.setValue(q); }
