@@ -2,22 +2,14 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## Unreleased
-
-### Added
-- **Party slayer boss alerts:** when a party member's slayer boss spawns near you, you get a title, a ping and a
-  chat line saying whose boss it is ("Bob's Revenant Horror spawned!"). SB-Rat keeps the party list up to date in
-  the background. Setting: Skills › Slayer › Party boss spawn alert.
-
-### Changed
-- Your own boss spawn alert now also puts a line in chat ("Your Revenant Horror IV spawned!") next to the title
-  and ping.
-
 ## 0.23.0
 
 Everything since 0.20.11 (0.20.12, 0.21.0, 0.22.0 and 0.22.1 were never released on their own).
 
 ### Added
+- **Party slayer boss alerts:** when a party member's slayer boss spawns near you, you get a title, a ping and a
+  chat line saying whose boss it is ("Bob's Revenant Horror spawned!"). SB-Rat keeps the party list up to date in
+  the background. Setting: Skills › Slayer › Party boss spawn alert.
 - **Rat protection:** each time Minecraft starts, before other mods' start-up code runs, SB-Rat checks your mods
   for what account-stealing "rat" mods do (reading Discord or browser token storage or saved passwords, or sending
   your session token or other launchers' accounts to a Discord webhook or Telegram bot). If one matches, Minecraft
@@ -44,6 +36,8 @@ Everything since 0.20.11 (0.20.12, 0.21.0, 0.22.0 and 0.22.1 were never released
   their own switch: HUD › Widgets › Pet details (on by default).
 
 ### Changed
+- Your own slayer boss spawn alert now also puts a line in chat ("Your Revenant Horror IV spawned!") next to the
+  title and ping.
 - **Scam warnings only flag known scammers and ratters.** No more guessing from links or "free coins" phrases.
   SB-Rat downloads the SkyblockZ scammer list (players whose scams were proven to the SkyblockZ Discord's staff,
   refreshed every 6 hours) and warns you with a title, a sound and a chat line, with the list's reason, when a
