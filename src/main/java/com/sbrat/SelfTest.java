@@ -835,6 +835,21 @@ public final class SelfTest {
 					&& com.sbrat.feature.mining.Commissions.areaNameFor("Goblin Raid Slayer") == null
 					&& com.sbrat.feature.mining.Commissions.areaNameFor("Mithril Miner") == null;
 		});
+		check("event ready flash", () -> {
+			var e = com.sbrat.feature.mining.MiningEvents.parse(List.of("Commissions:", "Event: GOBLIN RAID", " Ends In: 12m"));
+			var soon = com.sbrat.feature.mining.MiningEvents.parse(List.of("Event: RAFFLE", "Starts In: 3m"));
+			var comms = List.of(new com.sbrat.feature.mining.Commissions.Commission("Mithril Miner", "40%", 0.4, false),
+					new com.sbrat.feature.mining.Commissions.Commission("Goblin Raid Slayer", "0%", 0, false));
+			boolean parsed = e != null && e.running() && e.name().equals("GOBLIN RAID") && e.time().equals("ends in 12m")
+					&& soon != null && !soon.running()
+					&& com.sbrat.feature.mining.MiningEvents.parse(List.of("Mithril: 5")) == null;
+			boolean match = "Goblin Raid Slayer".equals(com.sbrat.feature.mining.MiningEvents.commissionFor("GOBLIN RAID", comms))
+					&& com.sbrat.feature.mining.MiningEvents.commissionFor("RAFFLE", comms) == null;
+			var lines = com.sbrat.feature.mining.MiningEvents.contextLines(e, "Goblin Raid Slayer");
+			boolean text = lines.size() == 3 && lines.get(0).getString().startsWith("Goblin Raid")
+					&& lines.get(2).getString().contains("Goblin Raid Slayer");
+			return parsed && match && text;
+		});
 		check("two commissions in one area both show on its waypoint", () -> {
 			var labels = com.sbrat.feature.mining.Commissions.activeAreaLabels(List.of(
 					new com.sbrat.feature.mining.Commissions.Commission("Upper Mines Mithril", "40%", 0.4, false),

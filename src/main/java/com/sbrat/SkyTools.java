@@ -122,6 +122,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.dungeon.F7Roles.init();
 		com.sbrat.feature.mining.MetalDetector.init();
 		com.sbrat.feature.mining.MiningAlerts.init();
+		com.sbrat.feature.mining.MiningEvents.init();
 		com.sbrat.feature.mining.WishingCompass.init();
 		com.sbrat.feature.mining.TreasureChests.init();
 		com.sbrat.feature.rift.Rift.init();
@@ -236,6 +237,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("hunting", () -> com.sbrat.feature.hunting.Hunting.tick(mc));
 		tickSafely("market autofill", () -> com.sbrat.feature.misc.MarketCommands.tick(mc));
 		tickSafely("powder", () -> com.sbrat.feature.mining.PowderTracker.tick(mc));
+		tickSafely("mining events", () -> com.sbrat.feature.mining.MiningEvents.tick(mc));
 		tickSafely("mob highlights", () -> com.sbrat.feature.combat.MobHighlights.tick(mc));
 		tickSafely("dojo", () -> com.sbrat.feature.crimson.Dojo.tick(mc));
 		tickSafely("carnival", () -> com.sbrat.feature.events.Carnival.tick(mc));

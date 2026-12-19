@@ -2,6 +2,16 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **"EVENT READY" flash for mining events.** When a Dwarven Mines event starts (Goblin Raid, Raffle, 2x Powder,
+  Better Together, Gone with the Wind, Mithril Gourmand), a big "EVENT READY" flashes in the middle of the screen
+  with a sound, and underneath it says which event it is, how long it has left and what to do. If one of your
+  commissions is for that event (Goblin Raid Slayer, Lucky Raffle, 2x Mithril Powder Collector…) it names the
+  commission too, and it also flashes when you pick up such a commission while the event is already on. Setting:
+  Mining › Commissions › Event ready alert.
+
 ## 0.24.0
 
 ### Added

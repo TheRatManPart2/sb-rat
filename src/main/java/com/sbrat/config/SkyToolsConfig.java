@@ -258,6 +258,8 @@ public final class SkyToolsConfig {
 		/** Gemstone spots in the Glacite Tunnels. */
 		public boolean gemstoneWaypoints = false;
 		public boolean commissionDoneAlert = true;
+		/** A flashing "EVENT READY" with what it is (and the commission it's for) when a mining event starts. */
+		public boolean eventReadyAlert = true;
 		/** Show commission progress as counts ("157/350") instead of percent ("45%"). */
 		public boolean commissionAsCount = false;
 		/** Commission name -> how many it needs, learned from Hypixel's Commissions menu. */
