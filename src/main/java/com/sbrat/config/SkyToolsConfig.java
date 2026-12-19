@@ -233,6 +233,8 @@ public final class SkyToolsConfig {
 		public boolean cooldowns = true;
 		/** Title + sound when a tracked ability is ready again. */
 		public boolean cooldownReadyAlert = true;
+		/** Your /sbr remind reminders counting down. */
+		public boolean reminders = true;
 	}
 
 	public static final class Mining {
