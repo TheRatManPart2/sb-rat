@@ -68,6 +68,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.chat.ChatChannels.init();
 		com.sbrat.feature.chat.PartyCommands.init();
 		com.sbrat.feature.party.Party.init();
+		com.sbrat.feature.party.PartyClasses.init();
 		com.sbrat.util.Locraw.init();
 		SkyblockState.init();
 		com.sbrat.util.Profile.init();

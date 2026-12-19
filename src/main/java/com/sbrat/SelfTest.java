@@ -1718,6 +1718,36 @@ public final class SelfTest {
 			com.sbrat.feature.party.Party.resetForTest();
 			return shownNormally && hidden && otherChatKept && notInParty;
 		});
+		check("party duplicate class detection", () -> {
+			var pc = com.sbrat.feature.party.PartyClasses.class;
+			com.sbrat.feature.party.PartyClasses.resetForTest();
+			com.sbrat.feature.party.Party.resetForTest();
+			chat("§6Party Members (3)");
+			chat("§eParty Leader: §b[MVP§c+§b] Bob §a●");
+			chat("§eParty Members: §7Carl §a● §a[VIP] Dave §a●");
+			chat("§dParty Finder §f> §bCarl §ejoined the dungeon group! (§bMage Level 42§e)");
+			chat("Party Finder > Dave joined the dungeon group! (Mage Level 38)");
+			boolean read = "Mage".equals(com.sbrat.feature.party.PartyClasses.classOf("carl"))
+					&& "Mage".equals(com.sbrat.feature.party.PartyClasses.classOf("Dave"))
+					&& com.sbrat.feature.party.PartyClasses.classOf("Bob").isEmpty();
+			chat("Party Finder > Dave set their class to Healer Level 30");
+			boolean changed = "Healer".equals(com.sbrat.feature.party.PartyClasses.classOf("Dave"));
+			// a profile lookup never overrides what Party Finder said
+			com.sbrat.feature.party.PartyClasses.put("Carl", "Tank", 0, com.sbrat.feature.party.PartyClasses.Source.PROFILE);
+			boolean kept = "Mage".equals(com.sbrat.feature.party.PartyClasses.classOf("Carl"));
+			var map = new java.util.LinkedHashMap<String, String>();
+			map.put("Bob", "Mage"); map.put("Carl", "Mage"); map.put("Dave", "Healer"); map.put("Eve", ""); map.put("Finn", "Healer");
+			var d = com.sbrat.feature.party.PartyClasses.duplicates(map);
+			boolean dupes = d.size() == 2 && d.get("Mage").equals(java.util.List.of("Bob", "Carl"))
+					&& d.get("Healer").equals(java.util.List.of("Dave", "Finn"));
+			boolean none = com.sbrat.feature.party.PartyClasses.duplicates(java.util.Map.of("A", "Mage", "B", "Tank", "C", "")).isEmpty();
+			boolean missing = com.sbrat.feature.party.PartyClasses.missing(java.util.List.of("Mage", "Tank", "Archer"))
+					.equals(java.util.List.of("Berserk", "Healer"));
+			boolean ignored = com.sbrat.feature.party.PartyClasses.read("Party > Bob: joined the dungeon group! (Mage Level 1)") == null;
+			com.sbrat.feature.party.PartyClasses.resetForTest();
+			com.sbrat.feature.party.Party.resetForTest();
+			return pc != null && read && changed && kept && dupes && none && missing && ignored;
+		});
 		check("commission complete message recognised", () ->
 				"MITHRIL MINER".equals(com.sbrat.feature.mining.Commissions.completedName("MITHRIL MINER Commission Complete! Visit the King to claim your rewards!"))
 						&& "".equals(com.sbrat.feature.mining.Commissions.completedName("COMMISSION COMPLETE!"))

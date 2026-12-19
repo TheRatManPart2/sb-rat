@@ -40,6 +40,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Map, doors, starred mobs, every puzzle, terminals, devices, Livid, blood alerts, chest profit
 - [x] Secret waypoints (room recognition from blocks, every rotation; found secrets disappear)
 - [x] Score estimate with 270 / 300 alerts (optional party chat) · death counter
+- [x] Duplicate dungeon class warning (party panel + Party Finder joins)
 - [x] Dungeon spam filter · no rare drop titles mid-run · reward chest profit
 - [x] F7 / M7 role helper (standard ADG roles per class and phase, phase timer)
 - [x] Salvage All sign in the Blacksmith's salvage menu (common mob drops only; off by default)

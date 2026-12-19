@@ -326,6 +326,8 @@ public final class SkyToolsConfig {
 		public boolean secretRouteSpots = true;
 		/** F7 / M7: what your class does now and next (standard roles), with a phase timer. */
 		public boolean roleHelper = true;
+		/** Party panel shows each member's class and flags two people on the same class; chat warning when a Party Finder join doubles one up. */
+		public boolean dupeClassWarning = true;
 		/** A sign in the Blacksmith's salvage menu that adds every common dungeon mob drop. Off: one press makes several clicks. */
 		public boolean salvageAll = false;
 	}
