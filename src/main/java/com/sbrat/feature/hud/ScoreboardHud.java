@@ -167,7 +167,13 @@ public final class ScoreboardHud extends HudWidget {
 		int h = height(font, lines);
 		if (HudManager.backgrounds()) {
 			Theme.hudBox(g, x, y, w, h);
-			g.fill(x + 1, y + font.lineHeight + 4, x + w - 1, y + font.lineHeight + 5, Theme.LINE);
+			// a title band that glows from the middle out, with a centred accent line under it
+			int band = font.lineHeight + 4;
+			int half = (w - 2) / 2;
+			Theme.hgrad(g, x + 1, y + 1, half, band - 1, Theme.withAlpha(Theme.ACCENT, 0x00), Theme.withAlpha(Theme.ACCENT, 0x2A));
+			Theme.hgrad(g, x + 1 + half, y + 1, w - 2 - half, band - 1, Theme.withAlpha(Theme.ACCENT, 0x2A), Theme.withAlpha(Theme.TEAL, 0x00));
+			Theme.hgrad(g, x + 3, y + band, half - 2, 1, Theme.withAlpha(Theme.ACCENT, 0x00), Theme.withAlpha(Theme.ACCENT, 0xAA));
+			Theme.hgrad(g, x + 1 + half, y + band, w - 4 - half, 1, Theme.withAlpha(Theme.ACCENT, 0xAA), Theme.withAlpha(Theme.TEAL, 0x00));
 		}
 		Component title = lines.get(0);
 		g.text(font, title, x + (w - font.width(title)) / 2, y + 3, 0xFFFFFFFF, true);

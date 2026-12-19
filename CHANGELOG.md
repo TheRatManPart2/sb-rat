@@ -2,6 +2,19 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Changed
+- **Party menu refresh button.** Now a proper themed button with the accent gradient and a circular-arrow icon
+  that spins while the party list is re-read, then says "Party list updated". The rest of the party menu follows
+  your theme too: themed window and header, glassy tinted buttons that fill with their color on hover, a soft halo
+  on the online dots, and a glowing underline on the invite box when you're typing.
+- **HUD boxes look sharper.** Every HUD box gets a soft drop shadow, a light top edge and a tinted title band with
+  a gradient underline.
+- **Scoreboard.** The title sits in a band that glows from the middle out, with a centred accent line under it.
+- **Compact tab list.** Themed gradient body with a shadow and an accent top edge, gradient column dividers,
+  tinted bands behind Hypixel's section headers and faint zebra rows so long columns are easier to read.
+
 ## 0.25.1
 
 ### Added

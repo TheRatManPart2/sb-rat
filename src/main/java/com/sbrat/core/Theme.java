@@ -135,15 +135,23 @@ public final class Theme {
 	 * that runs from the theme's accent into its second color.
 	 */
 	public static void hudBox(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+		panel(g, x + 1, y + 1, w, h, 0x26000000); // a soft drop shadow, down and to the right
 		panel(g, x, y, w, h, HUD_BG);
-		if (h > 6) vgrad(g, x + 1, y + 1, w - 2, Math.min(h - 2, 12), withAlpha(mix(HUD_BG, ACCENT, 0.12f), 0x40), withAlpha(HUD_BG, 0x00));
+		if (h > 6) vgrad(g, x + 1, y + 1, w - 2, Math.min(h - 2, 14), withAlpha(mix(HUD_BG, ACCENT, 0.18f), 0x50), withAlpha(HUD_BG, 0x00));
 		outline(g, x, y, w, h, 0x1CFFFFFF);
-		vgrad(g, x, y + 2, 1, Math.max(1, h - 4), withAlpha(ACCENT, 0xDD), withAlpha(TEAL, 0x99));
+		g.fill(x + 2, y + 1, x + w - 2, y + 2, 0x0EFFFFFF); // a hint of light along the top edge
+		vgrad(g, x, y + 2, 1, Math.max(1, h - 4), withAlpha(ACCENT, 0xEE), withAlpha(TEAL, 0xAA));
 	}
 
-	/** A faint line under a HUD box's title, tinted with the accent and fading out to the right. */
+	/**
+	 * A HUD box's title band: a wash of the accent behind the title that fades out to the right, and a line
+	 * under it running from the accent into the second color.
+	 */
 	public static void hudHeader(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		hgrad(g, x + 4, y + h, Math.max(1, w - 8), 1, withAlpha(ACCENT, 0x50), 0x08FFFFFF);
+		hgrad(g, x + 1, y + 1, Math.max(1, w - 2), h - 1, withAlpha(ACCENT, 0x22), withAlpha(TEAL, 0x00));
+		int half = Math.max(1, (w - 8) / 2);
+		hgrad(g, x + 4, y + h, half, 1, withAlpha(ACCENT, 0x80), withAlpha(mix(ACCENT, TEAL, 0.5f), 0x50));
+		hgrad(g, x + 4 + half, y + h, Math.max(1, w - 8 - half), 1, withAlpha(mix(ACCENT, TEAL, 0.5f), 0x50), withAlpha(TEAL, 0x00));
 	}
 
 	/** Left-to-right gradient (drawn in thin strips). */
