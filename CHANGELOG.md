@@ -2,7 +2,7 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## Unreleased
+## 0.26.0
 
 ### Added
 - **Chat stacking.** When the same message comes in twice in a row ("You don't have enough mana!", ability
@@ -13,15 +13,15 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Alt+click to party.** Open chat, hold Alt and click a message with a player in it (their chat line, a party
   invite, "joined the party", a Party Finder join…) and SB-Rat sends `/party invite <name>` for you. Ctrl+click
   still copies. Setting: Chat › Channels › Alt+click to party.
-### Changed
-- **O always opens the crafting menu:** Minecraft's Friends screen (also on O) no longer opens instead of it. Rebind either one in Options › Controls and both work again.
-- The key is now just called "Crafting menu" in Options › Controls.
 - **Fairy puzzle solver (9f™ Network Relay).** Tia the Fairy's relays (the ones you fix in Fairy Armor for Abiphone
   contacts) make you click four tiles from lowest pitch to highest. Right-click each yellow tile to hear it: SB-Rat
   catches the pitch of the sound Hypixel plays back, marks tiles it hasn't heard with a `?`, and once all four are
   heard numbers them 1–4 with the next one to click in green. Bombs get a red box so you don't miss one. It never
   clicks for you. Settings: Solvers › Fairy puzzle.
+
 ### Changed
+- **O always opens the crafting menu:** Minecraft's Friends screen (also on O) no longer opens instead of it. Rebind either one in Options › Controls and both work again.
+- The key is now just called "Crafting menu" in Options › Controls.
 - **Party menu refresh button.** Now a proper themed button with the accent gradient and a circular-arrow icon
   that spins while the party list is re-read, then says "Party list updated". The rest of the party menu follows
   your theme too: themed window and header, frosted-glass buttons tinted with their color that fill on hover, a soft halo
