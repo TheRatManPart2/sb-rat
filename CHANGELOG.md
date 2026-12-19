@@ -35,6 +35,13 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   it. Turn it off in Settings › Chat › Alerts & tweaks, or try it any time with `/sbr ratparty`.
 
 ### Changed
+- **Easier to get around the settings menu.** The open category now lists its sections under it in the sidebar:
+  click one to jump straight there, and the one you're reading stays lit as you scroll (the header shows it too,
+  like "Misc › Safety"). Search result headings ("Mining › Powder ›") open that section in its page, Enter in the
+  search box opens the first match, and searching a category name ("dungeons") lists everything in it. Tab and
+  Shift+Tab switch category, Ctrl+↑ / Ctrl+↓ jump between sections, and Home / End go to the top or bottom. Each
+  category remembers how far down you were, also after closing the menu, and clearing a search takes you back
+  there. The sidebar scrolls when the list is too long for your screen.
 - **Emissary waypoint shows where to claim.** Once you finish a commission, the closest Emissary gets a gold box
   (around the NPC when it's nearby). Until then no Emissary markers are shown. Setting: Mining › Waypoints ›
   Emissaries.
