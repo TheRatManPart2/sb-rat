@@ -2,17 +2,6 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## Unreleased
-
-### Security
-- **Your own chat rules and filters can't freeze the game.** Chat text comes from other players, and a badly
-  written regex could hang Minecraft on a crafted message. Each match now gets a 20 ms budget; a rule that runs
-  out is skipped for that message and you're told once which one.
-- **Data downloads only follow redirects to known hosts** (same host, or the Hypixel, Coflnet, GitHub, Mojang and
-  Modrinth APIs), HTTPS only. Requests carrying your Hypixel API key still never follow redirects.
-- **Calculator input is length-capped**, so a huge "((((…" in a sign or search box can't crash the game.
-- The profile viewer checks a player's UUID before putting it in a request URL.
-
 ## 0.23.0
 
 Everything since 0.20.11 (0.20.12, 0.21.0, 0.22.0 and 0.22.1 were never released on their own).
@@ -40,6 +29,8 @@ Everything since 0.20.11 (0.20.12, 0.21.0, 0.22.0 and 0.22.1 were never released
   bit more depth: the settings window fades between the theme's two colors, the header and selected category
   glow softly, switches, sliders and the Done button use a gradient, and HUD boxes get a two-tone edge.
 - **Two new fonts:** Nunito (soft and rounded) and Rubik (slightly rounded, a little bolder).
+- **Pet details setting:** the pet box's extra tab-list lines (pet luck, growth, XP and the like) now have
+  their own switch: HUD › Widgets › Pet details (on by default).
 
 ### Changed
 - **Scam warnings only flag known scammers and ratters.** No more guessing from links or "free coins" phrases.
@@ -55,13 +46,14 @@ Everything since 0.20.11 (0.20.12, 0.21.0, 0.22.0 and 0.22.1 were never released
 - **HUD boxes stay where they are again.** Boxes no longer slide down or jump to another column to dodge each
   other; each one is drawn at its own spot (yours from the HUD editor, or its default), like before 0.14.0.
   If two boxes sit on top of each other, drag one away in the HUD editor.
-- **Pet details are back.** The pet box shows your pet's extra tab-list lines again (pet luck, growth, XP and the
-  like), now behind their own setting: HUD › Widgets › Pet details (on by default).
 - **Inter looks crisper:** it's now the Medium weight, which reads better at Minecraft's small text size.
 - **Messages sound more human.** SB-Rat's chat messages, update notes and setting descriptions were rewritten
   in plainer words (no more "master switch" or "insta-sell"), and `/sbr help` explains each command.
 
 ### Fixed
+- **White Gift waypoints vanished** in Jerry's Workshop whenever you right-clicked anything near one (an AOTV
+  next to a gift was enough), and stayed gone for good. Only clicking the gift itself hides it now, and it's only
+  saved as found once Hypixel confirms the find in chat.
 - **Clicks did nothing on Minecraft 26.3:** 26.3 numbers mouse buttons differently (left is 1, right is 3), so SB-Rat's
   menus ignored left clicks, and a left click on a settings row reset it to its default. The settings menu, HUD
   editor, waypoints, recipes, party panel, profile viewer, chat channel buttons, Ctrl+click copy, Salvage All and
@@ -75,6 +67,13 @@ Everything since 0.20.11 (0.20.12, 0.21.0, 0.22.0 and 0.22.1 were never released
 - The dungeon score box shows "Secrets 82%" instead of "Secrets 82.0%".
 
 ### Security
+- **Your own chat rules and filters can't freeze the game.** Chat text comes from other players, and a badly
+  written regex could hang Minecraft on a crafted message. Each match now gets a 20 ms budget; a rule that runs
+  out is skipped for that message and you're told once which one.
+- **Data downloads only follow redirects to known hosts** (same host, or the Hypixel, Coflnet, GitHub, Mojang and
+  Modrinth APIs), HTTPS only. Requests carrying your Hypixel API key still never follow redirects.
+- **Calculator input is length-capped**, so a huge "((((…" in a sign or search box can't crash the game.
+- The profile viewer checks a player's UUID before putting it in a request URL.
 - Releases are built in a job with read-only access; only a separate, build-free job can sign and publish them,
   and a release is refused unless its tag is on `main`.
 - The website now has a strict Content Security Policy.
