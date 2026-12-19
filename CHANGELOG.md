@@ -2,6 +2,11 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Fixed
+- **The ✕ on the search bar above chests now clears it.** Clicking it did nothing before.
+
 ## 0.26.0
 
 ### Added
