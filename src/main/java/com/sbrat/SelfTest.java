@@ -809,6 +809,16 @@ public final class SelfTest {
 			m.commissionRequirements.remove("Lava Springs Mithril");
 			return ok;
 		});
+		check("commission area waypoints", () -> {
+			return "Lava Springs".equals(com.sbrat.feature.mining.Commissions.areaNameFor("Lava Springs Mithril"))
+					&& "Royal Mines".equals(com.sbrat.feature.mining.Commissions.areaNameFor("Royal Mines Titanium"))
+					&& "Goblin Burrows".equals(com.sbrat.feature.mining.Commissions.areaNameFor("Goblin Slayer"))
+					&& "Great Ice Wall".equals(com.sbrat.feature.mining.Commissions.areaNameFor("Glacite Walker Slayer"))
+					&& "Upper Mines".equals(com.sbrat.feature.mining.Commissions.areaNameFor("Treasure Hoarder Puncher"))
+					&& com.sbrat.feature.mining.Commissions.areaNameFor("Elusive Goblin Slayer") == null
+					&& com.sbrat.feature.mining.Commissions.areaNameFor("Goblin Raid Slayer") == null
+					&& com.sbrat.feature.mining.Commissions.areaNameFor("Mithril Miner") == null;
+		});
 		check("commission at 100% counts as done", () -> com.sbrat.feature.mining.Commissions.parse(
 				List.of("Commissions:", "Mithril Miner: 100%")).get(0).done());
 		check("inventory calculator", () -> {
