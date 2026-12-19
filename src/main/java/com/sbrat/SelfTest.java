@@ -1901,6 +1901,28 @@ public final class SelfTest {
 			return m.equals(List.of("Diamond", "Diamond Block", "Enchanted Diamond", "Refined Diamond"))
 					&& com.sbrat.feature.misc.MarketCommands.matching("", names, 2).size() == 2;
 		});
+		check("/bz and /ahs autofill skips mid-word matches unless nothing else fits", () -> {
+			var names = List.of("Bartender Hat", "Ender Pearl", "Enchanted Ender Pearl");
+			return com.sbrat.feature.misc.MarketCommands.matching("ender", names, 10).equals(List.of("Ender Pearl", "Enchanted Ender Pearl"))
+					&& com.sbrat.feature.misc.MarketCommands.matching("tender", names, 10).equals(List.of("Bartender Hat"));
+		});
+		check("/ahs autofill only lists auction items", () -> {
+			var names = com.sbrat.feature.misc.MarketCommands.auctionNames(List.of("HYPERION", "ENDER_DRAGON;4", "ENCHANTED_DIAMOND"), List.of("ENCHANTED_DIAMOND"));
+			return names.contains("Hyperion") && names.contains("Ender Dragon") && !names.contains("Enchanted Diamond");
+		});
+		check("bazaar search: reforge name finds its stone", () -> "Precursor Gear".equals(com.sbrat.feature.misc.ReforgeStones.stoneFor(" Ancient "))
+				&& com.sbrat.feature.misc.ReforgeStones.stoneFor("ancient sword") == null
+				&& com.sbrat.feature.misc.ReforgeStones.stonesStartingWith("anc").contains("Precursor Gear")
+				&& com.sbrat.feature.misc.SearchAbbreviations.isBazaarMenu("Bazaar ➜ Mining")
+				&& !com.sbrat.feature.misc.SearchAbbreviations.isBazaarMenu("Auctions Browser"));
+		check("bazaar reforge stones are real bazaar items", () -> {
+			if (Prices.bazaarCount() == 0) return true;
+			var missing = new java.util.ArrayList<String>();
+			for (var e : com.sbrat.feature.misc.ReforgeStones.STONES.entrySet())
+				if (com.sbrat.feature.misc.MarketCommands.bazaarStoneFor(e.getKey()) == null) missing.add(e.getValue());
+			if (!missing.isEmpty()) com.sbrat.SkyTools.LOGGER.warn("Reforge stones not on the bazaar: {}", missing);
+			return missing.size() <= 5;
+		});
 		check("/ahs autofill finds real items", () -> com.sbrat.feature.misc.MarketCommands.matching("hyper", ItemRepo.allNames(), 10)
 				.stream().anyMatch(n -> n.equalsIgnoreCase("Hyperion")));
 		check("bazaar loaded", Prices.bazaarCount() > 1000, Prices.bazaarCount() + " products");
@@ -1969,7 +1991,7 @@ public final class SelfTest {
 				// whole item names, or an armor set's name every piece starts with
 				if (names.stream().noneMatch(n -> n.equalsIgnoreCase(to) || n.toLowerCase(java.util.Locale.ROOT).startsWith(to.toLowerCase(java.util.Locale.ROOT) + " "))) missing.add(to);
 			}
-			if (!missing.isEmpty()) SkyTools.LOGGER.info("[selftest] short names with no item: {}", missing);
+			if (!missing.isEmpty()) com.sbrat.SkyTools.LOGGER.info("[selftest] short names with no item: {}", missing);
 			return missing.isEmpty();
 		});
 		check("frozen treasure named from its texture", () -> "WHITE_GIFT".equals(com.sbrat.feature.winter.JerryWorkshop.headItemId(com.sbrat.feature.winter.JerryWorkshop.WHITE_GIFT))

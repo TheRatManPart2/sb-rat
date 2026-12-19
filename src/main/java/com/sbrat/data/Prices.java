@@ -60,6 +60,11 @@ public final class Prices {
 		return npc > 0 ? npc : Double.NaN;
 	}
 
+	/** Every lowest BIN, by NEU-style ID (pets as "ENDER_DRAGON;4"). */
+	public static Map<String, Double> allBins() {
+		return lowestBin;
+	}
+
 	public static int bazaarCount() { return bazaar.size(); }
 	public static int binCount() { return lowestBin.size(); }
 	public static long bazaarUpdatedAt() { return bazaarUpdatedAt; }

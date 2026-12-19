@@ -9,6 +9,20 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   (bazaar buy price only for things not sold on the auction house). Items nobody is selling say so instead of
   showing nothing, armor sets with a piece missing from the AH still show the pieces you can buy, and starred or
   skinned versions of an item count as the item itself.
+### Added
+- **Bazaar search finds reforge stones by reforge name:** search the Bazaar for a reforge like "Ancient" and it
+  searches for its stone, Precursor Gear (Fabled = Dragon Claw, Withered = Wither Blood, Renowned = Dragon Horn…).
+  Works on the search sign (it shows "Searches for: Precursor Gear (Ancient reforge stone)" before you press
+  Done) and in `/bz`, where typing part of a reforge ("anc") and pressing Tab offers the stone too. Only in the
+  Bazaar, so an Auction House search for "Ancient" still finds Ancient gear. Setting: Misc › Commands & updates ›
+  Search short names.
+
+### Fixed
+- **`/ahs` autofill suggested items you can't find on the Auction House** (NPC shop items, menu icons, bazaar
+  goods). It now only suggests items listed there right now, pets included.
+- **`/bz` and `/ahs` autofill looked random:** Minecraft sorts the Tab list A–Z, so names that only contained
+  what you typed mid-word crowded out the real matches. Now only names starting with it, or with a word
+  starting with it, are offered (mid-word matches only when there's nothing else).
 
 ## 0.23.0
 
