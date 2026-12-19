@@ -2,7 +2,7 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## 0.23.1
+## Unreleased
 
 ### Added
 - **More Dwarven Mines commission waypoints.** Goblin Slayer now points you to the Goblin Burrows, and Treasure
