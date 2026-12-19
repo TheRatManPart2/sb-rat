@@ -157,7 +157,7 @@ public final class MiningEvents {
 		long age = System.currentTimeMillis() - shownAt;
 		if (shownAt == 0 || age > SHOW_MS) return;
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.options.hideGui) return;
+		if (mc.player == null) return;
 		Font font = mc.font;
 		// Fade out over the last second.
 		int alpha = age > SHOW_MS - 1000 ? (int) (255 * (SHOW_MS - age) / 1000.0) : 255;
