@@ -12,7 +12,7 @@ import net.minecraft.world.phys.AABB;
 import java.util.List;
 
 /**
- * Outlines starred dungeon mobs. Hypixel marks them with a "✯" in the name tag floating over the mob
+ * Outlines starred dungeon mobs, through walls unless that's turned off. Hypixel marks them with a "✯" in the name tag floating over the mob
  * (an armor stand), so we find those tags and outline the mob standing under each one.
  */
 public final class StarredMobs {
@@ -33,7 +33,7 @@ public final class StarredMobs {
 				a -> a.hasCustomName() && isStarredTag(Text.strip(a.getCustomName())));
 		for (ArmorStand tag : tags) {
 			LivingEntity body = mobUnder(mc, tag);
-			if (body != null) Waypoints.outline(Waypoints.lerpedBox(body), SkyToolsConfig.get().look.starredMobs, false);
+			if (body != null) Waypoints.outline(Waypoints.lerpedBox(body), SkyToolsConfig.get().look.starredMobs, cfg.starredMobsThroughWalls);
 		}
 	}
 

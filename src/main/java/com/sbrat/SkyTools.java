@@ -76,6 +76,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.misc.CenturyCakes.init();
 		com.sbrat.feature.misc.FairySouls.init();
 		Alerts.init();
+		com.sbrat.feature.chat.RatCelebration.init(); // after Alerts, so its title wins over the rare drop one
 		CommandAliases.init();
 		AutoTip.init();
 		ScamGuard.init();
@@ -103,6 +104,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.calendar.CalendarMenuExtras.init();
 		com.sbrat.feature.dungeon.SalvageAll.init();
 		com.sbrat.feature.calendar.EventsHud.init();
+		com.sbrat.feature.misc.Reminders.init();
 
 		com.sbrat.feature.dungeon.DungeonMap.init();
 		com.sbrat.feature.dungeon.DungeonDoors.init();
@@ -122,6 +124,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.dungeon.F7Roles.init();
 		com.sbrat.feature.mining.MetalDetector.init();
 		com.sbrat.feature.mining.MiningAlerts.init();
+		com.sbrat.feature.mining.MiningEvents.init();
 		com.sbrat.feature.mining.WishingCompass.init();
 		com.sbrat.feature.mining.TreasureChests.init();
 		com.sbrat.feature.rift.Rift.init();
@@ -217,6 +220,7 @@ public class SkyTools implements ClientModInitializer {
 		Election.tick();
 		FireSales.tick();
 		Alerts.tick();
+		tickSafely("rat party", () -> com.sbrat.feature.chat.RatCelebration.tick(mc));
 		com.sbrat.feature.calendar.CalendarEvents.tick();
 		tickSafely("storage memory", () -> com.sbrat.feature.item.StoragePreview.tick(mc));
 		AutoTip.tick(mc);
@@ -236,6 +240,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("hunting", () -> com.sbrat.feature.hunting.Hunting.tick(mc));
 		tickSafely("market autofill", () -> com.sbrat.feature.misc.MarketCommands.tick(mc));
 		tickSafely("powder", () -> com.sbrat.feature.mining.PowderTracker.tick(mc));
+		tickSafely("mining events", () -> com.sbrat.feature.mining.MiningEvents.tick(mc));
 		tickSafely("mob highlights", () -> com.sbrat.feature.combat.MobHighlights.tick(mc));
 		tickSafely("dojo", () -> com.sbrat.feature.crimson.Dojo.tick(mc));
 		tickSafely("carnival", () -> com.sbrat.feature.events.Carnival.tick(mc));
@@ -253,6 +258,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("f7 roles", () -> com.sbrat.feature.dungeon.F7Roles.tick(mc));
 		tickSafely("secret waypoints", () -> com.sbrat.feature.dungeon.SecretWaypoints.tick(mc));
 		tickSafely("scam guard", () -> ScamGuard.tick(mc));
+		tickSafely("reminders", () -> com.sbrat.feature.misc.Reminders.tick(mc));
 		tickSafely("cookie", () -> com.sbrat.feature.misc.CookieWarning.tick(mc));
 		tickSafely("rift", () -> com.sbrat.feature.rift.Rift.tick(mc));
 		com.sbrat.feature.mining.Commissions.tick(mc);

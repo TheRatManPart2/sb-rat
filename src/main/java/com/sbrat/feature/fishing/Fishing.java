@@ -230,6 +230,17 @@ public final class Fishing extends HudWidget {
 	}
 
 	/** Name tags of sea creatures within 30 blocks. */
+	/** /sbr reset fishing: starts the tracker over (catches, trophies, time since each rare creature). */
+	public static void resetTracker() {
+		seaCreatures = 0;
+		doubleHooks = 0;
+		sessionStart = 0;
+		caught.clear();
+		lastRareAt.clear();
+		sinceRare.clear();
+		java.util.Arrays.fill(trophies, 0);
+	}
+
 	private static int countAlive(Minecraft mc) {
 		int n = 0;
 		for (var tag : mc.level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, mc.player.getBoundingBox().inflate(30),

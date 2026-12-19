@@ -311,7 +311,7 @@ public final class SettingsScreen extends Screen {
 		Theme.panel(g, sr[0], sr[1], sr[2], sr[3], Theme.ROW);
 		Theme.outline(g, sr[0], sr[1], sr[2], sr[3], focused ? Theme.withAlpha(Theme.ACCENT, 0xAA) : 0x1AFFFFFF);
 		g.text(font, "⌕", sr[0] + 4, sr[1] + 4, focused ? Theme.ACCENT : Theme.FAINT, false);
-		if (!search.getValue().isEmpty()) com.sbrat.core.SearchClear.draw(g, font, clearRect(), mx, my, 0);
+		com.sbrat.core.SearchClear.draw(g, font, clearRect(), mx, my, 0, !search.getValue().isEmpty());
 
 		int[] cr = closeRect();
 		boolean hc = in(cr, mx, my);

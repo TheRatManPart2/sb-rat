@@ -18,7 +18,6 @@ import com.sbrat.feature.misc.PriceCommands;
 import com.sbrat.feature.pv.ProfileApi;
 import com.sbrat.feature.pv.ProfileViewerScreen;
 import com.sbrat.data.ApiKey;
-import com.sbrat.util.Calc;
 import com.sbrat.util.Numbers;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.ChatFormatting;
@@ -93,6 +92,7 @@ public final class Commands {
 				.then(literal("help").executes(c -> ok(Commands::help)))
 				.then(literal("debug").executes(c -> ok(Commands::debug)))
 				.then(literal("ratok").executes(c -> ok(com.sbrat.feature.safety.RatWarnings::acknowledge)))
+				.then(literal("ratparty").executes(c -> ok(() -> com.sbrat.feature.chat.RatCelebration.start("Rat"))))
 				.then(literal("reload").executes(c -> ok(() -> {
 					SkyToolsConfig.load();
 					Notify.chat("Settings reloaded.");
@@ -100,6 +100,15 @@ public final class Commands {
 				.then(literal("price")
 						.then(argument("item", StringArgumentType.greedyString()).suggests(ITEM_NAMES)
 								.executes(c -> ok(() -> PriceCommands.price(StringArgumentType.getString(c, "item"))))))
+				.then(literal("remind")
+						.executes(c -> ok(com.sbrat.feature.misc.Reminders::showList))
+						.then(literal("list").executes(c -> ok(com.sbrat.feature.misc.Reminders::showList)))
+						.then(literal("clear").executes(c -> ok(com.sbrat.feature.misc.Reminders::clear)))
+						.then(literal("cancel")
+								.then(argument("number", IntegerArgumentType.integer(1))
+										.executes(c -> ok(() -> com.sbrat.feature.misc.Reminders.cancel(IntegerArgumentType.getInteger(c, "number"))))))
+						.then(argument("reminder", StringArgumentType.greedyString())
+								.executes(c -> ok(() -> com.sbrat.feature.misc.Reminders.add(StringArgumentType.getString(c, "reminder"))))))
 				.then(literal("sendcoords")
 						.executes(c -> ok(() -> sendCoords(false)))
 						.then(literal("party").executes(c -> ok(() -> sendCoords(true)))))
@@ -134,6 +143,8 @@ public final class Commands {
 						.then(argument("url", StringArgumentType.greedyString())
 								.executes(c -> ok(() -> setPvBackend(StringArgumentType.getString(c, "url")))))));
 
+		registerToolShortcuts(d);
+
 		// /sbr is a short alias for /sbrat (same subcommands).
 		d.register(literal("sbr").executes(c -> ok(Commands::openSettings)).redirect(root));
 
@@ -156,6 +167,101 @@ public final class Commands {
 		}
 	}
 
+	/**
+	 * Every Tools entry in /sbr also works from chat, so the commands the docs and older versions mention
+	 * (/sbr calendar, /sbr museum, /sbr crafting…) keep working. Registered on its own so /sbr picks them up too.
+	 */
+	private static void registerToolShortcuts(CommandDispatcher<FabricClientCommandSource> d) {
+		d.register(literal("sbrat")
+				.then(literal("settings").executes(c -> ok(Commands::openSettings)))
+				.then(literal("calendar").executes(c -> ok(Commands::printCalendar)))
+				.then(literal("mayor").executes(c -> ok(Commands::mayor)))
+				.then(literal("museum").executes(c -> ok(com.sbrat.feature.item.Museum::show)))
+				.then(literal("accessories").executes(c -> ok(com.sbrat.feature.item.Accessories::show)))
+				.then(literal("hunting").executes(c -> ok(com.sbrat.feature.hunting.Hunting::guide)))
+				.then(literal("flips")
+						.executes(c -> ok(() -> PriceCommands.bazaarFlips(10)))
+						.then(argument("count", IntegerArgumentType.integer(1, 30))
+								.executes(c -> ok(() -> PriceCommands.bazaarFlips(IntegerArgumentType.getInteger(c, "count"))))))
+				.then(crafting("crafting"))
+				.then(crafting("recipe"))
+				.then(crafting("recipes"))
+				.then(literal("storage").executes(c -> ok(() -> openLater(com.sbrat.feature.item.StorageOverlayScreen::new))))
+				.then(literal("waypoints").executes(c -> ok(() -> openLater(com.sbrat.core.WaypointsScreen::new))))
+				.then(literal("customise").executes(c -> ok(() -> openLater(com.sbrat.feature.item.ItemCustomiseScreen::new))))
+				.then(literal("souls").executes(c -> ok(com.sbrat.feature.misc.FairySouls::summary)))
+				.then(literal("calc")
+						.then(argument("expression", StringArgumentType.greedyString())
+								.executes(c -> ok(() -> calc(StringArgumentType.getString(c, "expression"))))))
+				.then(literal("update").executes(c -> ok(com.sbrat.feature.misc.UpdateChecker::manualCheck)))
+				.then(literal("refresh").executes(c -> ok(Commands::refresh)))
+				.then(literal("reset")
+						.executes(c -> ok(() -> Notify.chat("Start a tracker over: /sbr reset <" + String.join(" | ", TRACKERS.keySet()) + ">")))
+						.then(argument("tracker", StringArgumentType.word())
+								.suggests((ctx, b) -> {
+									String typed = b.getRemaining().toLowerCase(Locale.ROOT);
+									for (String k : TRACKERS.keySet()) if (k.startsWith(typed)) b.suggest(k);
+									return b.buildFuture();
+								})
+								.executes(c -> ok(() -> resetTracker(StringArgumentType.getString(c, "tracker"))))))
+				.then(literal("discord").executes(c -> ok(() -> openLater(parent -> com.sbrat.compat.Compat.confirmLinkScreen(open -> {
+					if (open) com.sbrat.compat.Compat.openUri(java.net.URI.create(com.sbrat.config.ui.SettingsRegistry.DISCORD_URL));
+					Minecraft.getInstance().setScreenAndShow(null);
+				}, java.net.URI.create(com.sbrat.config.ui.SettingsRegistry.DISCORD_URL)))))));
+	}
+
+	/** Trackers /sbr reset can start over, and what each one is called in chat. */
+	private static final java.util.Map<String, Runnable> TRACKERS = new java.util.LinkedHashMap<>();
+	static {
+		TRACKERS.put("all", () -> TRACKERS.forEach((k, r) -> { if (!k.equals("all")) r.run(); }));
+		TRACKERS.put("slayer", com.sbrat.feature.slayer.Slayers::resetSession);
+		TRACKERS.put("fishing", com.sbrat.feature.fishing.Fishing::resetTracker);
+		TRACKERS.put("diana", com.sbrat.feature.events.Diana::clear);
+		TRACKERS.put("powder", com.sbrat.feature.mining.PowderTracker::clear);
+		TRACKERS.put("shards", com.sbrat.feature.hunting.Hunting::clearShards);
+		TRACKERS.put("foraging", com.sbrat.feature.foraging.Foraging::reset);
+	}
+
+	private static void resetTracker(String name) {
+		Runnable r = TRACKERS.get(name.toLowerCase(Locale.ROOT));
+		if (r == null) {
+			Notify.chat(Component.literal("There's no \"" + name + "\" tracker. Pick one of: " + String.join(", ", TRACKERS.keySet()) + ".")
+					.withStyle(ChatFormatting.RED));
+			return;
+		}
+		r.run();
+		Notify.chat(name.equalsIgnoreCase("all") ? "Every tracker starts over from now." : "The " + name.toLowerCase(Locale.ROOT) + " tracker starts over from now.");
+	}
+
+	/** /sbr crafting [item]: the crafting menu, searching for {@code item} when one is given. */
+	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<FabricClientCommandSource> crafting(String name) {
+		return literal(name)
+				.executes(c -> ok(() -> openLater(p -> new com.sbrat.feature.item.RecipeBrowserScreen(p, ""))))
+				.then(argument("item", StringArgumentType.greedyString()).suggests(ITEM_NAMES)
+						.executes(c -> ok(() -> openCrafting(StringArgumentType.getString(c, "item")))));
+	}
+
+	/** Opens straight on the item's recipe when the name matches one exactly, otherwise searches for it. */
+	private static void openCrafting(String item) {
+		String query = item.trim();
+		String found = ItemRepo.idByName(query);
+		openLater(p -> new com.sbrat.feature.item.RecipeBrowserScreen(p, query, found));
+	}
+
+	/** /sbr calc 1.5m*64 - 20k: the same calculator as the inventory search bar. */
+	private static void calc(String expression) {
+		Double v = com.sbrat.feature.item.InventorySearch.calculate("=" + expression);
+		if (v == null) {
+			Notify.chat(Component.literal("Couldn't work that out. Try something like 1.5m*64 - 20k.").withStyle(ChatFormatting.RED));
+			return;
+		}
+		String exact = v == Math.rint(v) && Math.abs(v) < 1e15 ? Numbers.full(v)
+				: String.format(Locale.ROOT, "%,.4f", v).replaceAll("0+$", "").replaceAll("\\.$", "");
+		Notify.chat(Component.literal(expression.trim() + " = ").withStyle(ChatFormatting.GRAY)
+				.append(Component.literal(exact).withStyle(ChatFormatting.GOLD))
+				.append(Component.literal(Math.abs(v) >= 1000 ? " (" + Numbers.coins(v) + ")" : "").withStyle(ChatFormatting.GRAY)));
+	}
+
 	private static void help() {
 		String[] lines = {
 				"/sbr - open tools and settings (or just press R)",
@@ -163,11 +269,18 @@ public final class Commands {
 				"/sbr party - open the Party Panel (or press P)",
 				"/sbr price <item> - what something's worth right now",
 				"/sbr sendcoords [party] - post where you're standing",
+				"/sbr remind <time> <message> - remind me later (10m, 1h30m, at 18:30, every 20m); /sbr remind list",
+				"/sbr ratparty - preview the Rat pet drop celebration",
 				"/sbr scamcheck <player> - is this player a known scammer or ratter?",
 				"/pv [player] - look at someone's profile",
 				"/bz <item> · /ahs <item> - search the Bazaar or AH (Tab fills in names)",
 				"/wiki <term> - search the SkyBlock wiki",
 				"/pd - disband your party",
+				"/sbr calendar · mayor · museum · accessories · hunting · flips - the lists from Tools",
+				"/sbr crafting [item] · storage · waypoints · customise - open a Tools screen",
+				"/sbr calc <sum> - quick math with k / m / b (1.5m*64 - 20k)",
+				"/sbr reset <slayer|fishing|diana|powder|shards|foraging|all> - start a tracker over",
+				"/sbr souls · update · refresh · discord",
 				"Shortcuts: /f1-/f7 and /m1-/m7 for dungeons, /t1-/t5 for Kuudra, /w <place> to warp"};
 		Notify.chat(Component.literal("Here's what SB-Rat can do from chat:").withStyle(ChatFormatting.YELLOW));
 		for (String l : lines) Notify.chat(Component.literal("  " + l).withStyle(ChatFormatting.GRAY));

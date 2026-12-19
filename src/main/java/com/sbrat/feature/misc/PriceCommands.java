@@ -25,7 +25,7 @@ public final class PriceCommands {
 	public static void price(String query) {
 		List<ItemRepo.Info> found = ItemRepo.search(query, 5);
 		if (found.isEmpty()) {
-			Notify.chat("No item matches \"" + query + "\".");
+			Notify.chat("No item matches \"" + query + "\". Press Tab while typing to pick from the list.");
 			return;
 		}
 		ItemRepo.Info best = found.get(0);
@@ -91,7 +91,7 @@ public final class PriceCommands {
 	public static void bazaarFlips(int count) {
 		Map<String, Prices.Bazaar> all = Prices.allBazaar();
 		if (all.isEmpty()) {
-			Notify.chat("Bazaar prices haven't loaded yet. Give it a minute, or hit Refresh data in /sbr > Tools.");
+			Notify.chat("Bazaar prices haven't loaded yet. Give it a minute, or try /sbr refresh.");
 			return;
 		}
 		double tax = SkyToolsConfig.get().misc.bazaarTaxPercent / 100.0;
@@ -127,6 +127,9 @@ public final class PriceCommands {
 					.append(Component.literal(" +" + Numbers.coins(f.profit()) + " each").withStyle(ChatFormatting.GREEN))
 					.append(Component.literal(" · " + Numbers.coins(f.perHour()) + "/h").withStyle(ChatFormatting.GRAY)));
 		}
-		if (flips.isEmpty()) Notify.chat("No profitable flips found.");
+		if (flips.isEmpty()) {
+			Notify.chat(Double.isNaN(purse) ? "No profitable flips right now. Try again in a few minutes."
+					: "No profitable flips you can afford with your purse right now. Try again in a few minutes.");
+		}
 	}
 }

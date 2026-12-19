@@ -2,7 +2,37 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## Unreleased
+## 0.25.0
+
+### Added
+- **Reminders.** `/sbr remind 10m Check the minions` reminds you in chat when the time's up, with a title and a
+  bell, and a [Snooze 5m] button. Times can be `45s`, `10m`, `1h30m`, `2d`, a clock time (`at 18:30`, `6:30pm`),
+  or `every 20m` to repeat. `/sbr remind list` shows them with a [Cancel] button each, and `/sbr remind cancel <n>`
+  and `/sbr remind clear` remove them. They're saved, so one that came due while the game was closed goes off as
+  soon as you're back in a world. A new Reminders HUD box counts them down (hidden when you have none). Settings:
+  Misc › Reminders, and HUD › Reminders.
+- **Every Tools entry has a command again.** `/sbr calendar`, `/sbr mayor`, `/sbr museum`, `/sbr accessories`,
+  `/sbr hunting`, `/sbr flips [count]`, `/sbr storage`, `/sbr waypoints`, `/sbr customise`, `/sbr souls`,
+  `/sbr update`, `/sbr refresh` and `/sbr discord` do the same as their button under Tools, so the commands the
+  README and older versions mention work again.
+- **`/sbr crafting [item]`** (also `/sbr recipe`) opens the crafting menu, straight on that item's recipe when the
+  name matches (Tab fills in names).
+- **`/sbr calc <sum>`:** the search bar's calculator in chat (`/sbr calc 1.5m*64 - 20k`), with decimals when the
+  answer has them.
+- **`/sbr reset <tracker>`** starts the slayer, fishing, Diana, powder, shard or foraging tracker over (or `all`),
+  without having to rejoin.
+- **Goblin ESP.** Every goblin in the Dwarven Mines and Crystal Hollows (Goblins, Weaklings, Knifethrowers,
+  Fireslingers) gets an outline you can see through walls. Golden Goblins are gold and Diamond Goblins aqua; pick
+  the color for the rest. Setting: Mining › Commission mobs › Goblin ESP.
+- **"EVENT READY" flash for mining events.** When a Dwarven Mines event starts (Goblin Raid, Raffle, 2x Powder,
+  Better Together, Gone with the Wind, Mithril Gourmand), a big "EVENT READY" flashes in the middle of the screen
+  with a sound, and underneath it says which event it is, how long it has left and what to do. If one of your
+  commissions is for that event (Goblin Raid Slayer, Lucky Raffle, 2x Mithril Powder Collector…) it names the
+  commission too, and it also flashes when you pick up such a commission while the event is already on. Setting:
+  Mining › Commissions › Event ready alert.
+- **Rat pet celebration.** When you get a Rat pet, SB-Rat throws a party: a rainbow "RAT PET!!!" title, a bell
+  fanfare, fireworks bursting around you, falling confetti and a line in chat, for about 5 seconds. Only you see
+  it. Turn it off in Settings › Chat › Alerts & tweaks, or try it any time with `/sbr ratparty`.
 
 ### Changed
 - **Emissary waypoint shows where to claim.** Once you finish a commission, the closest Emissary gets a gold box
@@ -11,6 +41,20 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Commission area colors.** Areas you have no commission in are now red instead of yellow, areas with an active
   commission stay green, and the area hosting the current mining event (when the tab list names its zone) is gold
   with the event's name.
+- **The ✕ in search boxes is always there now**, not only once you've typed something, so it's easy to spot. It
+  stays dim while the box is empty and lights up when there's text to clear.
+- **Starred mob ESP is back.** Starred (✯) dungeon mob outlines show through walls again, on by default. Turn it
+  off in Dungeons › Starred mobs › Through walls to only outline the ones you can see.
+
+### Improved
+- `/sbr help` lists the new commands. `/sbr price` with no match tells you Tab picks from the list, and
+  `/sbr flips` says when there are no flips you can afford instead of "none found".
+
+### Fixed
+- **Calendar event icons do something now.** The Dark Auction, Jacob's and Star Cult icons showed up in the
+  "Calendar and Events" menu with no tooltip, so they looked like dead buttons. They've moved into the full
+  calendar (View Full Calendar and the month pages), and hovering one now shows when it starts, its start – end
+  time and the SkyBlock date.
 
 ## 0.24.0
 

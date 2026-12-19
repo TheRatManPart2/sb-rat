@@ -772,6 +772,13 @@ public final class SelfTest {
 		check("starred mob tags", () -> com.sbrat.feature.dungeon.StarredMobs.isStarredTag("✯ Zombie Commander 1.2M❤")
 				&& !com.sbrat.feature.dungeon.StarredMobs.isStarredTag("Zombie Soldier 50k❤")
 				&& !com.sbrat.feature.dungeon.StarredMobs.isStarredTag("✯ Skeleton Master 0❤"));
+		check("goblin esp tags", () -> com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv25] Goblin 2,000❤", 1) == 1
+				&& com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv20] Weakling 500❤", 1) == 1
+				&& com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv50] Golden Goblin 1M❤", 1) == com.sbrat.feature.mining.GoblinEsp.GOLDEN
+				&& com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv50] Diamond Goblin 1M❤", 1) == com.sbrat.feature.mining.GoblinEsp.DIAMOND
+				&& com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv25] Goblin 0❤", 1) == -1
+				&& com.sbrat.feature.mining.GoblinEsp.colorFor("Goblin Burrows", 1) == -1
+				&& com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv10] Ice Walker 800❤", 1) == -1);
 		check("crystal hollows zones", () -> com.sbrat.feature.mining.CrystalHollowsMap.zoneAt(300, 120, 300).equals("Jungle")
 				&& com.sbrat.feature.mining.CrystalHollowsMap.zoneAt(700, 120, 300).equals("Mithril Deposits")
 				&& com.sbrat.feature.mining.CrystalHollowsMap.zoneAt(300, 120, 700).equals("Goblin Holdout")
@@ -834,6 +841,21 @@ public final class SelfTest {
 					&& com.sbrat.feature.mining.Commissions.areaNameFor("Elusive Goblin Slayer") == null
 					&& com.sbrat.feature.mining.Commissions.areaNameFor("Goblin Raid Slayer") == null
 					&& com.sbrat.feature.mining.Commissions.areaNameFor("Mithril Miner") == null;
+		});
+		check("event ready flash", () -> {
+			var e = com.sbrat.feature.mining.MiningEvents.parse(List.of("Commissions:", "Event: GOBLIN RAID", " Ends In: 12m"));
+			var soon = com.sbrat.feature.mining.MiningEvents.parse(List.of("Event: RAFFLE", "Starts In: 3m"));
+			var comms = List.of(new com.sbrat.feature.mining.Commissions.Commission("Mithril Miner", "40%", 0.4, false),
+					new com.sbrat.feature.mining.Commissions.Commission("Goblin Raid Slayer", "0%", 0, false));
+			boolean parsed = e != null && e.running() && e.name().equals("GOBLIN RAID") && e.time().equals("ends in 12m")
+					&& soon != null && !soon.running()
+					&& com.sbrat.feature.mining.MiningEvents.parse(List.of("Mithril: 5")) == null;
+			boolean match = "Goblin Raid Slayer".equals(com.sbrat.feature.mining.MiningEvents.commissionFor("GOBLIN RAID", comms))
+					&& com.sbrat.feature.mining.MiningEvents.commissionFor("RAFFLE", comms) == null;
+			var lines = com.sbrat.feature.mining.MiningEvents.contextLines(e, "Goblin Raid Slayer");
+			boolean text = lines.size() == 3 && lines.get(0).getString().startsWith("Goblin Raid")
+					&& lines.get(2).getString().contains("Goblin Raid Slayer");
+			return parsed && match && text;
 		});
 		check("two commissions in one area both show on its waypoint", () -> {
 			var labels = com.sbrat.feature.mining.Commissions.activeAreaLabels(List.of(
@@ -1996,6 +2018,17 @@ public final class SelfTest {
 					&& !com.sbrat.feature.misc.SearchAbbreviations.isSearchSign(new String[]{"", "", "", ""});
 			return sa != null && swap && sign;
 		});
+		check("rat pet drop starts the party, other pets don't", () -> {
+			boolean found = "Rat".equals(com.sbrat.feature.chat.RatCelebration.ratPet("PET DROP! Rat (+250% ✯ Magic Find)"))
+					&& com.sbrat.feature.chat.RatCelebration.ratPet("RARE DROP! Legendary Rat") != null
+					&& com.sbrat.feature.chat.RatCelebration.ratPet("PET DROP! [Lvl 1] Rat") != null
+					&& com.sbrat.feature.chat.RatCelebration.ratPet("PET DROP! Rat Pet") != null;
+			boolean ignored = com.sbrat.feature.chat.RatCelebration.ratPet("PET DROP! Baby Yeti") == null
+					&& com.sbrat.feature.chat.RatCelebration.ratPet("RARE DROP! Pirate Rat Skin") == null
+					&& com.sbrat.feature.chat.RatCelebration.ratPet("RARE DROP! Ratatouille") == null
+					&& com.sbrat.feature.chat.RatCelebration.ratPet("[MVP+] Steve: PET DROP! Rat") == null;
+			return found && ignored;
+		});
 		check("drop lines: item name found, hover only on the name", () -> {
 			var dt = com.sbrat.feature.chat.DropTooltips.class;
 			boolean names = "Enchanted Diamond".equals(com.sbrat.feature.chat.DropTooltips.dropName("RARE DROP! Enchanted Diamond (+123% ✯ Magic Find)"))
@@ -2737,6 +2770,8 @@ public final class SelfTest {
 			String day14 = join.apply(com.sbrat.feature.calendar.CalendarMenuExtras.dayLines(300, 0, 14, java.util.List.of("All day: Traveling Zoo")));
 			String day15 = join.apply(com.sbrat.feature.calendar.CalendarMenuExtras.dayLines(300, 0, 15, java.util.List.of()));
 			return extras.size() == 3 && sorted
+					&& !com.sbrat.feature.calendar.CalendarMenuExtras.fullCalendar("Calendar and Events")
+					&& com.sbrat.feature.calendar.CalendarMenuExtras.fullCalendar("Late Winter, Year 412")
 					&& jacob.name().equals("Jacob's Farming Contest") && jacob.ongoing(now) && jacob.endRealMs() - jacob.atRealMs() == 20 * 60_000L
 					&& extras.stream().anyMatch(u -> u.name().equals("Dark Auction") && u.atRealMs() == java.time.Instant.parse("2026-12-06T10:55:00Z").toEpochMilli())
 					&& day14.contains("12:00 am-6:00 am: Cult of the Fallen Star")

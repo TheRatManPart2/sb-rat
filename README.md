@@ -103,6 +103,7 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 **Mining**
 - **Powder tracker:** Mithril, Gemstone and Glacite powder per hour.
 - **Titanium glow** when you have a titanium commission for the area you're in.
+- **Goblin ESP:** every goblin in the Dwarven Mines and Crystal Hollows is outlined through walls (Golden and Diamond Goblins in their own colors).
 - **Metal detector** helper (Mines of Divan), **wishing compass** solver and **Fossil Excavator** solver.
 - Commission tracker (counts completions, `45%` or `157/350`), every Dwarven Mines area in red, the
   ones you need in green and the current event in gold, the closest Emissary in a gold box once a commission is
@@ -126,7 +127,7 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 - **Secret waypoints:** SB-Rat recognises the room you're in from its blocks and boxes every secret in it
   (chests, items, bats, wither essence, redstone keys), plus the superboom / stonk / entrance spots that lead to
   them. Each one goes away once you've found it.
-- Hypixel's **dungeon map** always on your HUD, **starred mob** outlines, and **door highlights** (wither = black,
+- Hypixel's **dungeon map** always on your HUD, **starred mob** outlines (through walls), and **door highlights** (wither = black,
   blood = red, green when you have the key, gone once opened).
 - Blood room alerts, a **Livid finder** (F5/M5) and a live **score estimate** with S / S+ alerts (and, if you
   want, "270 score" / "Blood done" in party chat).
@@ -169,14 +170,14 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
   remembers where you found them, so next SkyBlock year it shows those spots from anywhere on the island.
 
 **Also**
-- **Zoom** on V (scroll to adjust), auto tip (every 15 minutes, lined up with booster waves), fire sale and event reminders, a SkyBlock calendar with each event's start – end time (Dark Auction, Jacob's and Star Cult are added right inside Hypixel's /calendar),
+- **Zoom** on V (scroll to adjust), auto tip (every 15 minutes, lined up with booster waves), fire sale and event reminders, your own reminders (`/sbr remind 10m Check the minions`, `at 18:30`, `every 20m`) with a countdown HUD, a SkyBlock calendar with each event's start – end time (Dark Auction, Jacob's and Star Cult are added right inside Hypixel's /calendar),
   a profile viewer (`/pv`), scam warnings, and **Catharsis built in** so SkyBlock texture packs just work.
 - **Century Cakes** on your island: green when you can eat one for its buff, red with the time left while it's on.
 
 ## Commands
 
-Only a few: storage, recipes, waypoints, the museum and accessory lists, the hunting guide, the calendar and
-the rest open from the **Tools** page at the top of `/sbr`. Every `/sbr` command also works as `/sbrat`.
+Everything on the **Tools** page at the top of `/sbr` (storage, crafting, waypoints, the museum and accessory
+lists, the hunting guide, the calendar…) also has its own command below. Every `/sbr` command also works as `/sbrat`.
 
 | Command | What it does |
 |---|---|
@@ -185,6 +186,16 @@ the rest open from the **Tools** page at the top of `/sbr`. Every `/sbr` command
 | **P** or `/sbr party` | Party Panel (members, classes, duplicate class warning) |
 | `/sbr price <item>` | Bazaar, lowest BIN and NPC price |
 | `/sbr sendcoords [party]` | Post your coordinates |
+| `/sbr remind <time> <message>` | Remind you later: `10m`, `1h30m`, `at 18:30`, `every 20m`. `/sbr remind list` to see or cancel them |
+| `/sbr crafting [item]` | Crafting menu, open on that item's recipe (also `/sbr recipe`, or **O**) |
+| `/sbr storage` · `/sbr waypoints` · `/sbr customise` | Storage overlay · your waypoints · item customisation |
+| `/sbr calendar` · `/sbr mayor` | Upcoming events with start – end times · the mayor and minister |
+| `/sbr museum` · `/sbr accessories` | Cheapest museum donations · cheapest accessories you're missing |
+| `/sbr hunting` · `/sbr flips [count]` | Hunting guide · best bazaar flips right now |
+| `/sbr calc <sum>` | Quick math with k / m / b (`/sbr calc 1.5m*64 - 20k`) |
+| `/sbr souls` | Fairy souls found on this island |
+| `/sbr reset <tracker>` | Start a tracker over: `slayer`, `fishing`, `diana`, `powder`, `shards`, `foraging` or `all` |
+| `/sbr update` · `/sbr refresh` | Check for an update now · download prices and item data again |
 | `/sbr reload` · `/sbr debug` | Reload settings · what SB-Rat reads |
 | `/pv [player]` | Profile viewer |
 | `/bz <item>` · `/ahs <item>` | Bazaar / auction search with Tab autofill |
