@@ -275,7 +275,10 @@ public final class SettingsRegistry {
 						t("Wishing compass solver", "Use a Wishing Compass twice from spots 8+ blocks apart; SB-Rat marks where the trails cross.", c -> c.mining.wishingCompass, (c, v) -> c.mining.wishingCompass = v),
 						t("Mineshaft corpses glow", "In Glacite Mineshafts, corpses glow by type: Lapis blue, Umber orange, Tungsten gray, Vanguard aqua.", c -> c.mining.corpseGlow, (c, v) -> c.mining.corpseGlow = v),
 						t("Commission mobs glow", "The mobs your unfinished commissions ask for glow aqua (Goblins, Ice Walkers, Treasure Hoarders, Star Sentries…).",
-								c -> c.mining.commissionMobGlow, (c, v) -> c.mining.commissionMobGlow = v)),
+								c -> c.mining.commissionMobGlow, (c, v) -> c.mining.commissionMobGlow = v),
+						t("Goblin ESP", "Every goblin in the Dwarven Mines and Crystal Hollows is outlined through walls (Goblins, Weaklings, Knifethrowers, Fireslingers). Golden Goblins are gold and Diamond Goblins aqua.",
+								c -> c.mining.goblinEsp, (c, v) -> c.mining.goblinEsp = v),
+						col("Goblin color", "Click for the next color, right-click to reset.", c -> c.look.goblins, (c, v) -> c.look.goblins = v)),
 				sec("Powder", "",
 						t("Powder tracker", "Mithril, Gemstone and Glacite powder: how much you have, gained this session and per hour.",
 								c -> c.mining.powderTracker, (c, v) -> c.mining.powderTracker = v)),
@@ -312,7 +315,7 @@ public final class SettingsRegistry {
 						new Action("Reset this island", "Show every soul on this island again.", "Reset",
 								s -> com.sbrat.feature.misc.FairySouls.reset()))));
 
-		Toggle starred = t("Highlight starred mobs", "Outline starred (✯) mobs in dungeons, only where you can see them (not through walls).", c -> c.dungeons.starredMobs, (c, v) -> c.dungeons.starredMobs = v);
+		Toggle starred = t("Highlight starred mobs", "Outline starred (✯) mobs in dungeons.", c -> c.dungeons.starredMobs, (c, v) -> c.dungeons.starredMobs = v);
 		out.add(cat("Dungeons", "☠", "Map, secret waypoints, door and starred mob highlights, blood alerts and the Livid finder. Puzzle helpers have their own page under Solvers.",
 				sec("Map & doors", "",
 						t("Dungeon mini-map", "Hypixel's dungeon map on your HUD, always visible. Move or resize it in the HUD layout editor.",
@@ -328,6 +331,8 @@ public final class SettingsRegistry {
 						t("Duplicate class warning", "The party panel (P) shows each member's dungeon class and flags anyone sharing a class, plus which classes nobody has. You also get a chat warning when someone joins your Party Finder group on a class that's already taken. Classes come from Party Finder messages, the dungeon tab list, or the class selected on their profile.",
 								c -> c.dungeons.dupeClassWarning, (c, v) -> c.dungeons.dupeClassWarning = v)),
 				sec("Starred mobs", "", starred,
+						t("Through walls", "Starred mob outlines show through walls (ESP). Off: only where you can see them.",
+								c -> c.dungeons.starredMobsThroughWalls, (c, v) -> c.dungeons.starredMobsThroughWalls = v),
 						col("Starred mob color", "Click for the next color, right-click to reset.", c -> c.look.starredMobs, (c, v) -> c.look.starredMobs = v)),
 				sec("Secret waypoints", "SB-Rat recognises the room you're in from its blocks, then boxes its secrets. The room data comes from Skyblocker and is downloaded once (about 16 MB).",
 						t("Secret waypoints", "Boxes each secret in the room you're in: chests, items, bats, wither essence and redstone keys. Each goes away once you've found it.",
