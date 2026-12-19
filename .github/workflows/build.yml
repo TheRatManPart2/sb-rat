@@ -49,13 +49,6 @@ jobs:
           MC: ${{ matrix.mc }}
         run: ./gradlew build --no-daemon -Pmc="$MC"
       # Mixins are only checked when the game starts, so check their targets against this Minecraft version now.
-      - name: TEMP dump chat classes
-        if: ${{ !cancelled() }}
-        env:
-          MC: ${{ matrix.mc }}
-        run: |
-          JAR=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged-deobf-$MC.jar" | head -1)
-          for c in net.minecraft.client.gui.components.ChatComponent 'net.minecraft.client.GuiMessage' 'net.minecraft.client.GuiMessage$Line' 'net.minecraft.client.multiplayer.chat.ChatListener'; do echo "=== $c"; javap -p -c -cp "$JAR" "$c" | grep -vE '^\s+[0-9]+: (aload|iload|astore|istore|dup|pop|return|areturn|ireturn|getfield|putfield|checkcast|goto|if)' ; done
       - name: Check mixin targets
         if: ${{ !cancelled() }}
         env:
