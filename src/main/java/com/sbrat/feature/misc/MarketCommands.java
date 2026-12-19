@@ -27,7 +27,8 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
 /**
  * Item-name autofill for Hypixel's /bz and /ahs: start typing an item and press Tab. /bz only suggests
- * things sold on the bazaar; /ahs suggests any item. The command itself still goes to Hypixel unchanged.
+ * things sold on the bazaar (and a reforge name offers its reforge stone); /ahs only suggests things listed on
+ * the auction house. The command itself still goes to Hypixel (with a short name or reforge swapped for the item).
  */
 public final class MarketCommands {
 	private static final int LIMIT = 40;
@@ -36,7 +37,8 @@ public final class MarketCommands {
 
 	private static List<String> bazaarNames = List.of();
 	private static List<String> auctionNames = List.of();
-	private static int builtFromBazaar = -1, builtFromItems = -1;
+	private static volatile Set<String> BAZAAR_LOWER = Set.of();
+	private static int builtFromBazaar = -1, builtFromBins = -1, builtFromItems = -1;
 	/** SB-Rat's own argument nodes for /bz and /ahs, re-attached if the server's command tree loses them. */
 	private static final Map<String, CommandNode<FabricClientCommandSource>> OURS = new java.util.HashMap<>();
 
@@ -44,7 +46,7 @@ public final class MarketCommands {
 
 	public static void register(CommandDispatcher<FabricClientCommandSource> d) {
 		var bz = argument(ARG, StringArgumentType.greedyString()).suggests(suggest(true))
-				.executes(c -> forward("bz " + SearchAbbreviations.expandCommand(StringArgumentType.getString(c, ARG)))).build();
+				.executes(c -> forward("bz " + bazaarSearch(StringArgumentType.getString(c, ARG)))).build();
 		var ahs = argument(ARG, StringArgumentType.greedyString()).suggests(suggest(false))
 				.executes(c -> forward("ahs " + SearchAbbreviations.expandCommand(StringArgumentType.getString(c, ARG)))).build();
 		OURS.put("bz", bz);
@@ -124,21 +126,47 @@ public final class MarketCommands {
 		return 1;
 	}
 
+	/** What a /bz search sends: a short name or a reforge name ("Ancient") swapped for the item ("Precursor Gear"). */
+	static String bazaarSearch(String search) {
+		String full = SearchAbbreviations.expandCommand(search);
+		if (!full.equals(search)) return full;
+		String stone = SkyToolsConfig.get().misc.searchAbbreviations ? bazaarStoneFor(search) : null;
+		return stone != null ? stone : search;
+	}
+
+	/**
+	 * The reforge stone a Bazaar search stands for ("Ancient" -> "Precursor Gear"), only if that stone is really
+	 * sold on the bazaar (or the bazaar list isn't loaded yet). Null if the search isn't a reforge name.
+	 */
+	public static String bazaarStoneFor(String search) {
+		String stone = ReforgeStones.stoneFor(search);
+		if (stone == null) return null;
+		rebuildIfNeeded();
+		return bazaarNames.isEmpty() || BAZAAR_LOWER.contains(stone.toLowerCase(Locale.ROOT)) ? stone : null;
+	}
+
 	private static SuggestionProvider<FabricClientCommandSource> suggest(boolean bazaar) {
 		return (ctx, builder) -> {
 			if (!SkyToolsConfig.get().misc.marketAutofill) return builder.buildFuture();
 			rebuildIfNeeded();
+			String typed = builder.getRemaining();
 			// A short name ("aotv") offers the item it stands for first.
-			String full = SkyToolsConfig.get().misc.searchAbbreviations ? SearchAbbreviations.expandOrNull(builder.getRemaining()) : null;
+			String full = SkyToolsConfig.get().misc.searchAbbreviations ? SearchAbbreviations.expandOrNull(typed) : null;
 			if (full != null) builder.suggest(full);
-			for (String name : matching(builder.getRemaining(), bazaar ? bazaarNames : auctionNames, LIMIT)) builder.suggest(name);
+			if (bazaar) {
+				// A reforge name ("anc", "Ancient") offers its reforge stone ("Precursor Gear").
+				for (String stone : ReforgeStones.stonesStartingWith(typed)) {
+					if (BAZAAR_LOWER.contains(stone.toLowerCase(Locale.ROOT))) builder.suggest(stone);
+				}
+			}
+			for (String name : matching(typed, bazaar ? bazaarNames : auctionNames, LIMIT)) builder.suggest(name);
 			return builder.buildFuture();
 		};
 	}
 
-	private static void rebuildIfNeeded() {
-		int bz = Prices.bazaarCount(), items = ItemRepo.count();
-		if (bz == builtFromBazaar && items == builtFromItems) return;
+	private static synchronized void rebuildIfNeeded() {
+		int bz = Prices.bazaarCount(), bins = Prices.binCount(), items = ItemRepo.count();
+		if (bz == builtFromBazaar && bins == builtFromBins && items == builtFromItems) return;
 		Set<String> b = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
 		for (String id : Prices.allBazaar().keySet()) {
 			if (id.startsWith("ENCHANTMENT_")) continue; // books are listed by enchant name below
@@ -151,14 +179,42 @@ public final class MarketCommands {
 			b.add(titleCase(n));
 		}
 		bazaarNames = List.copyOf(b);
-		auctionNames = List.copyOf(new TreeSet<>(ItemRepo.allNames()));
+		Set<String> lower = new java.util.HashSet<>();
+		for (String n : b) lower.add(n.toLowerCase(Locale.ROOT));
+		BAZAAR_LOWER = Set.copyOf(lower);
+		auctionNames = auctionNames(Prices.allBins().keySet(), Prices.allBazaar().keySet());
 		builtFromBazaar = bz;
+		builtFromBins = bins;
 		builtFromItems = items;
 	}
 
 	/**
-	 * Names matching what's typed: ones that start with it first, then ones with a word starting with it, then
-	 * ones containing it anywhere. Public for the self-test.
+	 * Names for /ahs: only items that are listed on the auction house right now (they have a lowest BIN), not the
+	 * whole item list (NPC shop items, menu icons, bazaar goods…). Pets ("ENDER_DRAGON;4") show as their name.
+	 * Falls back to every item while the BIN list hasn't loaded. Public for the self-test.
+	 */
+	public static List<String> auctionNames(Collection<String> binIds, Collection<String> bazaarIds) {
+		Set<String> out = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+		if (binIds.isEmpty()) {
+			out.addAll(ItemRepo.allNames());
+			return List.copyOf(out);
+		}
+		Set<String> bazaar = new java.util.HashSet<>(bazaarIds);
+		for (String key : binIds) {
+			if (bazaar.contains(key)) continue; // bought on the bazaar, not the auction house
+			int semi = key.indexOf(';');
+			String id = semi >= 0 ? key.substring(0, semi) : key;
+			String name = ItemRepo.displayName(id);
+			if (!name.equals(id)) out.add(name);
+			else if (semi >= 0 && id.matches("[A-Z_]+")) out.add(titleCase(id)); // pets aren't in the item list
+		}
+		return List.copyOf(out);
+	}
+
+	/**
+	 * Names matching what's typed: ones that start with it first, then ones with a word starting with it. Ones
+	 * that only contain it mid-word ("ender" in "Bartender…") come only when nothing else matches, because
+	 * Minecraft sorts the Tab list A–Z and they'd crowd out the real matches. Public for the self-test.
 	 */
 	public static List<String> matching(String typed, Collection<String> names, int limit) {
 		String t = typed.toLowerCase(Locale.ROOT).trim();
@@ -170,7 +226,7 @@ public final class MarketCommands {
 			else if (l.contains(t)) contains.add(n);
 		}
 		List<String> out = new ArrayList<>();
-		for (Set<String> group : List.of(starts, words, contains)) {
+		for (Set<String> group : starts.isEmpty() && words.isEmpty() ? List.of(contains) : List.of(starts, words)) {
 			for (String n : group) {
 				if (out.size() >= limit) return out;
 				out.add(n);
