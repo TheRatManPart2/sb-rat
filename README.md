@@ -135,8 +135,8 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
   never presses salvage. One press makes several clicks, which Hypixel may count as a macro, so it's your call.
 
 **Slayer, fishing, farming, foraging**
-- **Slayer HUD:** quest, progress, kill times, bosses/XP per hour, XP to next level. Boss spawn and
-  miniboss alerts, your boss outlined, and boss mechanics (Voidgloom beacons, Inferno attunement, Bloodfiend).
+- **Slayer HUD:** quest, progress, kill times, bosses/XP per hour, XP to next level. Boss spawn alerts (yours, and
+  optionally your party members', with whose boss it is), miniboss alerts, your boss outlined, and boss mechanics (Voidgloom beacons, Inferno attunement, Bloodfiend).
 - **Fishing:** rare sea creature alerts, double hook, **"You caught 2× Raw Salmon"** after each catch, and a
   tracker HUD (catches, rare-creature timers, trophy fish, your bait), and a warning when your bait changes or runs out.
 - **Garden:** blocks per second, crops per minute, crop milestone ETA, pest outlines and alerts, and visitor cost per copper.
