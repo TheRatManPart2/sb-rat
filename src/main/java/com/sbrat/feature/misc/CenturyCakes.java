@@ -48,7 +48,7 @@ public final class CenturyCakes {
 	private static final String[][] CAKES = {
 			{"crab", "Health"}, {"pet rock", "Defense"}, {"fruit", "Strength"}, {"apunch", "Strength"},
 			{"potato", "Speed"}, {"barry", "Intelligence"}, {"sea emperor", "Sea Creature Chance"},
-			{"next dungeon floor", "Magic Find"}, {"latest update", "Ferocity"}, {"streamer", "Pet Luck"},
+			{"next dungeon floor", "Magic Find"}, {"latest update", "Ferocity"}, {"streamer", "Pet Growth"},
 			{"chocolate", "Farming Fortune"}, {"cloudy", "Foraging Fortune"}, {"hype", "Mining Fortune"},
 			{"undead", "Vitality"}, {"not-a-lie", "True Defense"}, {"tfir", "Rift Time"},
 			{"corpse", "Cold Resistance"}, {"seven seas", "Treasure Chance"}, {"starborn", "Hunting Fortune"},

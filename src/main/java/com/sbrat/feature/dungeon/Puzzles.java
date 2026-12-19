@@ -192,7 +192,7 @@ public final class Puzzles {
 	private static final Map<String, String> SOUL_ISLANDS = Map.ofEntries(
 			Map.entry("Spider's Den", "combat_1"), Map.entry("The End", "combat_3"), Map.entry("The Farming Islands", "farming_1"),
 			Map.entry("Crimson Isle", "crimson_isle"), Map.entry("The Park", "foraging_1"), Map.entry("Jerry's Workshop", "winter"),
-			Map.entry("Hub", "hub"), Map.entry("The Hub", "hub"), Map.entry("Deep Caverns", "mining_2"), Map.entry("Gold Mine", "mining_1"),
+			Map.entry("Hub", "hub"), Map.entry("The Hub", "hub"), Map.entry("Deep Caverns", "mining_2"), Map.entry("Golemforge", "mining_1"), Map.entry("Gold Mine", "mining_1"),
 			Map.entry("Dungeon Hub", "dungeon_hub"), Map.entry("Dwarven Mines", "mining_3"));
 
 	/** The right answer(s) to a Trivia question, empty if unknown. Public for the self-test. */

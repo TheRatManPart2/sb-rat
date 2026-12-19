@@ -209,7 +209,7 @@ public final class SkyToolsConfig {
 		public boolean hideActionBarStats = false;
 		public boolean skillTracker = true;
 		public boolean pet = true;
-		/** Pet box also shows the pet's extra tab-list lines (pet luck, growth, XP and the like). */
+		/** Pet box also shows the pet's extra tab-list lines (pet growth, XP and the like). */
 		public boolean petDetails = true;
 		public boolean mayor = false;
 		public boolean clock = false;

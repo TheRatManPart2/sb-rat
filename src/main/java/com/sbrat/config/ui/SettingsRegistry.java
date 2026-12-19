@@ -238,7 +238,7 @@ public final class SettingsRegistry {
 						t("Health / mana bars", "Proper health and mana bars instead of the numbers above your hotbar.", c -> c.hud.statBars, (c, v) -> c.hud.statBars = v),
 						t("Hide action bar stats", "Hides the health / defense / mana text above your hotbar. Nice with the bars on.", c -> c.hud.hideActionBarStats, (c, v) -> c.hud.hideActionBarStats = v),
 						t("Current pet", "Your active pet.", c -> c.hud.pet, (c, v) -> c.hud.pet = v),
-						t("Pet details", "Under your pet, the extra lines Hypixel shows for it in the tab list: pet luck, growth, XP and the like.", c -> c.hud.petDetails, (c, v) -> c.hud.petDetails = v),
+						t("Pet details", "Under your pet, the extra lines Hypixel shows for it in the tab list: pet growth, XP and the like.", c -> c.hud.petDetails, (c, v) -> c.hud.petDetails = v),
 						t("Calendar & events", "SkyBlock date/time and the next events.", c -> c.hud.events, (c, v) -> c.hud.events = v),
 						t("Mayor & minister", "Current mayor, perks and minister.", c -> c.hud.mayor, (c, v) -> c.hud.mayor = v),
 						t("Fishing timer", "How long your bobber has been out.", c -> c.hud.fishingTimer, (c, v) -> c.hud.fishingTimer = v),
