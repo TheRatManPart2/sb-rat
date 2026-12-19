@@ -449,7 +449,7 @@ public final class SkyToolsConfig {
 		public boolean hud = true;
 		/** Title and sound when it's time to reel the lasso. */
 		public boolean lassoAlert = true;
-		/** Hunting Box / Attribute Menu: shard worth, next-level and max-level cost; Hunting Box total in the value box. */
+		/** Hunting Box / Attribute Menu: shard worth, shards (and cost) to next level and to max, or Maxed; Hunting Box total in the value box. */
 		public boolean shardPrices = true;
 	}
 

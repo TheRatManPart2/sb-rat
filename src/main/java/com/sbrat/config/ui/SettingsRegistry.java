@@ -428,7 +428,7 @@ public final class SettingsRegistry {
 						t("Line to the nearest", "A line from you to the closest huntable creature.", c -> c.hunting.guideLine, (c, v) -> c.hunting.guideLine = v),
 						t("Hunting HUD", "Creatures near you with distance and shard price, and your lasso's reel timer.", c -> c.hunting.hud, (c, v) -> c.hunting.hud = v),
 						t("Lasso reel alert", "Title and sound the moment you can reel.", c -> c.hunting.lassoAlert, (c, v) -> c.hunting.lassoAlert = v),
-						t("Shard prices", "In the Hunting Box and Attribute Menu: what each shard you own is worth, and what the next level and the max level cost at bazaar prices. The Hunting Box also gets a total value box.",
+						t("Shard prices", "In the Hunting Box and Attribute Menu: what each shard you own is worth, how many shards the next level and the max level need (and their bazaar cost), or Maxed. The Hunting Box also gets a total value box.",
 								c -> c.hunting.shardPrices, (c, v) -> c.hunting.shardPrices = v)),
 				sec("Foraging", "",
 						t("Foraging HUD", "Trees felled, trees per hour, the last tree and your last sweep.", c -> c.foraging.hud, (c, v) -> c.foraging.hud = v))));

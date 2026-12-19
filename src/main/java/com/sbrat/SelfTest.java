@@ -1153,6 +1153,7 @@ public final class SelfTest {
 					&& com.sbrat.feature.hunting.Shards.level("Grove", java.util.List.of("Nature Elemental IX (Forest)")) == 9
 					&& com.sbrat.feature.hunting.Shards.toMax(costs, 8, 2) == 2 + 24
 					&& com.sbrat.feature.hunting.Shards.toMax(costs, 0, 0) == 96 && com.sbrat.feature.hunting.Shards.toMax(costs, 10, 0) == 0
+					&& com.sbrat.feature.hunting.Shards.stillToBuy(96, 40) == 56 && com.sbrat.feature.hunting.Shards.stillToBuy(26, 30) == 0
 					&& com.sbrat.feature.hunting.Shards.MENU.matcher("(2/3) Hunting Box").matches() && com.sbrat.feature.hunting.Shards.MENU.matcher("Attribute Menu").matches()
 					&& com.sbrat.feature.hunting.Shards.OWNED.matcher("Owned: 1,729 Shards").matches()
 					&& com.sbrat.feature.hunting.Shards.SYPHON.matcher("Syphon 3 shards to level up!").matches();

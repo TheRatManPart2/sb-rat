@@ -62,6 +62,11 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
     workflow now fails with a clear message on a capital-V tag instead of silently doing nothing.
   - Roll-back and the kept backup start working from the update after this one (this version's own install is
     done by the previous version's updater).
+### Added
+- **Shards to max on attribute shards:** in the Hunting Box and Attribute Menu, every shard's tooltip now says how
+  many shards you still need to syphon to max the attribute, and how many more that is after the ones you own
+  ("You own enough to max it!" when you do). Maxed attributes say "✔ Maxed". The shard counts now show even when
+  the bazaar price isn't known. Setting: Hunting › Shard prices.
 
 ## 0.23.0
 

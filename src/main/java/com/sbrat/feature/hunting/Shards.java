@@ -27,8 +27,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Attribute shards: what the shards in your Hunting Box are worth, and what the next level and the max level
- * of an attribute would cost at bazaar prices. Shard names, rarities and level costs come from the
+ * Attribute shards: what the shards in your Hunting Box are worth, how many shards the next level and the max level
+ * of an attribute still need (and what they cost at bazaar prices), or that it's already maxed. Shard names, rarities and level costs come from the
  * NotEnoughUpdates repo.
  */
 public final class Shards {
@@ -141,8 +141,7 @@ public final class Shards {
 		Shard s = find(name, lore, d);
 		if (s == null) return List.of();
 		var bz = Prices.bazaar(s.bazaarId());
-		if (bz == null) return List.of();
-		double sell = bz.instaSell(), buy = bz.instaBuy();
+		double sell = bz != null ? bz.instaSell() : 0, buy = bz != null ? bz.instaBuy() : 0;
 		List<Component> out = new java.util.ArrayList<>();
 		int owned = 0, toNext = 0;
 		for (String line : lore) {
@@ -156,13 +155,31 @@ public final class Shards {
 		}
 		int level = level(name, lore);
 		int[] costs = d.levels().get(s.rarity());
-		if (costs != null && buy > 0 && level < costs.length) {
-			int next = toNext > 0 ? toNext : costs[level];
-			int max = toMax(costs, level, toNext);
-			out.add(Component.literal("Next level: " + next + " shard" + (next == 1 ? "" : "s") + " ≈ " + Numbers.coins(next * buy)).withStyle(ChatFormatting.AQUA));
-			out.add(Component.literal("To max: " + max + " shards ≈ " + Numbers.coins(max * buy)).withStyle(ChatFormatting.DARK_AQUA));
+		if (costs == null) return out;
+		if (level >= costs.length) {
+			out.add(Component.literal("✔ Maxed").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));
+			return out;
+		}
+		int next = toNext > 0 ? toNext : costs[level];
+		int max = toMax(costs, level, toNext);
+		out.add(Component.literal("Next level: " + plural(next) + (buy > 0 ? " ≈ " + Numbers.coins(next * buy) : "")).withStyle(ChatFormatting.AQUA));
+		out.add(Component.literal("To max: " + plural(max) + " to syphon" + (buy > 0 ? " ≈ " + Numbers.coins(max * buy) : "")).withStyle(ChatFormatting.DARK_AQUA));
+		int buyMore = stillToBuy(max, owned);
+		if (owned > 0) {
+			out.add(buyMore == 0
+					? Component.literal("  You own enough to max it!").withStyle(ChatFormatting.GREEN)
+					: Component.literal("  " + buyMore + " more after the " + owned + " you own" + (buy > 0 ? " ≈ " + Numbers.coins(buyMore * buy) : "")).withStyle(ChatFormatting.GRAY));
 		}
 		return out;
+	}
+
+	private static String plural(int n) {
+		return n + " shard" + (n == 1 ? "" : "s");
+	}
+
+	/** Shards left to get after syphoning the ones you own. Public for the self-test. */
+	public static int stillToBuy(int toMax, int owned) {
+		return Math.max(0, toMax - Math.max(0, owned));
 	}
 
 	/** For the chest value box: a Hunting Box shard's bazaar id and owned count, or null. */
