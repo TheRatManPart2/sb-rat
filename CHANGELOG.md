@@ -23,6 +23,9 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 ### Fixed
 - **No more "BOSS SPAWNED" when you die.** The sidebar still says "Slay the boss!" after you die and respawn,
   which set off the spawn alert again. It now only alerts once per quest.
+- **Ender node ESP.** In The End, Ender Nodes get a purple box you can see through walls, so you can find them from
+  across the island. A node shows once SB-Rat has seen its particles for a second or two and fades a few seconds
+  after they stop (mined, or out of range). Pick the color too. Setting: Islands › The End › Ender node ESP.
 
 ## 0.26.0
 

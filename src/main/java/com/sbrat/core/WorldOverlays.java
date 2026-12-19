@@ -21,6 +21,7 @@ public final class WorldOverlays {
 			run("mining", () -> com.sbrat.feature.mining.Commissions.render(mc));
 			run("crystal hollows", () -> com.sbrat.feature.mining.CrystalHollowsMap.render(mc));
 			run("goblin esp", () -> com.sbrat.feature.mining.GoblinEsp.render(mc));
+			run("ender nodes", () -> com.sbrat.feature.misc.EnderNodes.render(mc));
 			run("starred mobs", () -> com.sbrat.feature.dungeon.StarredMobs.render(mc));
 			run("dungeon doors", () -> com.sbrat.feature.dungeon.DungeonDoors.render(mc));
 			run("etherwarp", () -> com.sbrat.feature.item.EtherwarpHighlight.render(mc));
