@@ -13,7 +13,7 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   softer rounded corners, a translucent body with a light sheen across the top, a bright rim along the top edge
   and a soft shadow. Titles get a glowing line under them that fades out at both ends. Pairs nicely with the
   Frost theme (Settings › General).
-- **HUD settings icon** is a little old CRT TV again (antennas, screen, knobs and all), drawn pixel by pixel.
+- **HUD settings icon** is now a little old CRT TV (antennas, screen, knobs and all), drawn pixel by pixel.
 - **Scoreboard.** A soft glow behind the title with a centred glowing line under it.
 - **Compact tab list.** Glass panel with a glowing top line, faint column dividers, tinted pills behind Hypixel's
   section headers and faint zebra rows so long columns are easier to read.
