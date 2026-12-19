@@ -781,6 +781,13 @@ public final class SelfTest {
 		check("starred mob tags", () -> com.sbrat.feature.dungeon.StarredMobs.isStarredTag("✯ Zombie Commander 1.2M❤")
 				&& !com.sbrat.feature.dungeon.StarredMobs.isStarredTag("Zombie Soldier 50k❤")
 				&& !com.sbrat.feature.dungeon.StarredMobs.isStarredTag("✯ Skeleton Master 0❤"));
+		check("ender node particle faces", () -> {
+			var up = com.sbrat.feature.misc.EnderNodes.faceOf(10.5, 65.25, -3.5);
+			var west = com.sbrat.feature.misc.EnderNodes.faceOf(9.75, 64.5, -3.5);
+			return up != null && up.getKey().equals(new net.minecraft.core.BlockPos(10, 64, -4)) && up.getValue() == net.minecraft.core.Direction.UP
+					&& west != null && west.getKey().equals(new net.minecraft.core.BlockPos(10, 64, -4)) && west.getValue() == net.minecraft.core.Direction.WEST
+					&& com.sbrat.feature.misc.EnderNodes.faceOf(10.5, 64.5, -3.5) == null;
+		});
 		check("goblin esp tags", () -> com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv25] Goblin 2,000❤", 1) == 1
 				&& com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv20] Weakling 500❤", 1) == 1
 				&& com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv50] Golden Goblin 1M❤", 1) == com.sbrat.feature.mining.GoblinEsp.GOLDEN

@@ -42,6 +42,7 @@ public final class SkyToolsConfig {
 	public Mining mining = new Mining();
 	public Dungeons dungeons = new Dungeons();
 	public Winter winter = new Winter();
+	public End end = new End();
 	public Solvers solvers = new Solvers();
 	public Slayer slayer = new Slayer();
 	public Fishing fishing = new Fishing();
@@ -286,6 +287,11 @@ public final class SkyToolsConfig {
 		public boolean treasureChestHud = true;
 		/** While Pickobulus is ready and you hold a tool with it: the blocks it would mine where you're looking. */
 		public boolean pickobulusPreview = true;
+	}
+
+	public static final class End {
+		/** Ender node ESP: box Ender Nodes in The End through walls. */
+		public boolean enderNodeEsp = true;
 	}
 
 	public static final class Winter {
@@ -623,6 +629,7 @@ public final class SkyToolsConfig {
 		public String font = "Minecraft";
 		public int starredMobs = 0xFFAA00;
 		public int goblins = 0x55FF55;
+		public int enderNodes = 0xAA00FF;
 		public int witherDoor = 0x111111;
 		public int bloodDoor = 0xFF2222;
 		public int etherwarp = 0xB04DFF;

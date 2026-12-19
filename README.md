@@ -100,6 +100,7 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
   delete; plus your own saved waypoints. Labels stay readable at any distance, and an optional beacon beam
   (its own color for chat and for your waypoints) shows them from far away.
 - **Fairy soul finder** for the island you're on (off by default; Settings › Islands).
+- **Ender node ESP** in The End: Ender Nodes are boxed through walls (Settings › Islands › The End).
 
 **Mining**
 - **Powder tracker:** Mithril, Gemstone and Glacite powder per hour.

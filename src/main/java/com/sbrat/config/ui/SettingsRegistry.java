@@ -308,7 +308,7 @@ public final class SettingsRegistry {
 
 		Toggle souls = t("Fairy soul finder", "Waypoints to every fairy soul you haven't found on the island you're on. Found ones tick off automatically.",
 				c -> c.fairySouls.enabled, (c, v) -> c.fairySouls.enabled = v);
-		out.add(cat("Islands", "❄", "Helpers for Jerry's Workshop and a fairy soul finder for whichever island you're on.",
+		out.add(cat("Islands", "❄", "Helpers for Jerry's Workshop, ender node ESP for The End and a fairy soul finder for whichever island you're on.",
 				sec("Jerry's Workshop", "",
 						t("Rare sea creature popup", "Big title and sound when a Reindrake, Yeti or Nutcracker appears.",
 								c -> c.winter.seaCreatureAlert, (c, v) -> c.winter.seaCreatureAlert = v),
@@ -316,6 +316,10 @@ public final class SettingsRegistry {
 								c -> c.winter.frozenTreasure, (c, v) -> c.winter.frozenTreasure = v),
 						t("White Gift finder", "Boxes hidden White Gifts in Jerry's Workshop that you haven't opened yet, with how many you've found (#/20). Gifts players place for each other are skipped. Every gift you find is remembered, and since they're in the same places each year, those spots show up again (from anywhere on the island) when the gifts come back.",
 								c -> c.winter.giftFinder, (c, v) -> c.winter.giftFinder = v)),
+				sec("The End", "",
+						t("Ender node ESP", "Ender Nodes (the end stone and obsidian blocks giving off purple particles) get a box you can see through walls. It shows once SB-Rat has seen the node's particles for a second or two, and fades a few seconds after they stop.",
+								c -> c.end.enderNodeEsp, (c, v) -> c.end.enderNodeEsp = v),
+						col("Ender node color", "Click for the next color, right-click to reset.", c -> c.look.enderNodes, (c, v) -> c.look.enderNodes = v)),
 				master("Fairy souls", "Needs Misc › Waypoints on.", souls,
 						s("Labelled souls", "How many of the nearest souls get a name label; the rest are dots.", 0, 10, 1, Integer::toString,
 								c -> c.fairySouls.labelled, (c, v) -> c.fairySouls.labelled = v),

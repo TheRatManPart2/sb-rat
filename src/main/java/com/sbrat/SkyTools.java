@@ -222,6 +222,7 @@ public class SkyTools implements ClientModInitializer {
 		Alerts.tick();
 		tickSafely("rat party", () -> com.sbrat.feature.chat.RatCelebration.tick(mc));
 		com.sbrat.feature.calendar.CalendarEvents.tick();
+		tickSafely("ender nodes", () -> com.sbrat.feature.misc.EnderNodes.tick(mc));
 		tickSafely("storage memory", () -> com.sbrat.feature.item.StoragePreview.tick(mc));
 		AutoTip.tick(mc);
 		FishingHelper.tick(mc);
