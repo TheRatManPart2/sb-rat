@@ -2,6 +2,39 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.26.0
+
+### Added
+- **Chat stacking.** When the same message comes in twice in a row ("You don't have enough mana!", ability
+  cooldowns, sack notices…), the old copy goes and the new one gets a gray (x2), (x3)… on the end, so spam takes one
+  line instead of a screenful. Blank lines never stack. Setting: Chat › Channels › Stack repeated messages.
+- **Longer chat history.** Chat now keeps 1000 messages to scroll back through instead of Minecraft's 100. Pick
+  anything from 100 to 5000 in Chat › Channels › Chat history.
+- **Alt+click to party.** Open chat, hold Alt and click a message with a player in it (their chat line, a party
+  invite, "joined the party", a Party Finder join…) and SB-Rat sends `/party invite <name>` for you. Ctrl+click
+  still copies. Setting: Chat › Channels › Alt+click to party.
+- **Fairy puzzle solver (9f™ Network Relay).** Tia the Fairy's relays (the ones you fix in Fairy Armor for Abiphone
+  contacts) make you click four tiles from lowest pitch to highest. Right-click each yellow tile to hear it: SB-Rat
+  catches the pitch of the sound Hypixel plays back, marks tiles it hasn't heard with a `?`, and once all four are
+  heard numbers them 1–4 with the next one to click in green. Bombs get a red box so you don't miss one. It never
+  clicks for you. Settings: Solvers › Fairy puzzle.
+
+### Changed
+- **O always opens the crafting menu:** Minecraft's Friends screen (also on O) no longer opens instead of it. Rebind either one in Options › Controls and both work again.
+- The key is now just called "Crafting menu" in Options › Controls.
+- **Party menu refresh button.** Now a proper themed button with the accent gradient and a circular-arrow icon
+  that spins while the party list is re-read, then says "Party list updated". The rest of the party menu follows
+  your theme too: themed window and header, frosted-glass buttons tinted with their color that fill on hover, a soft halo
+  on the online dots, and a glowing underline on the invite box when you're typing.
+- **Frosted-glass HUD.** HUD boxes, the scoreboard and the compact tab list now look like frosted glass:
+  softer rounded corners, a translucent body with a light sheen across the top, a bright rim along the top edge
+  and a soft shadow. Titles get a glowing line under them that fades out at both ends. Pairs nicely with the
+  Frost theme (Settings › General).
+- **HUD settings icon** is now a little old CRT TV (antennas, screen, knobs and all), drawn pixel by pixel.
+- **Scoreboard.** A soft glow behind the title with a centred glowing line under it.
+- **Compact tab list.** Glass panel with a glowing top line, faint column dividers, tinted pills behind Hypixel's
+  section headers and faint zebra rows so long columns are easier to read.
+
 ## 0.25.1
 
 ### Added

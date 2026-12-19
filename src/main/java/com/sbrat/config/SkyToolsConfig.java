@@ -118,8 +118,14 @@ public final class SkyToolsConfig {
 		public boolean chatWaypointsRemoveOnArrival = true;
 		/** Only show a chat waypoint on the island it was posted on. */
 		public boolean chatWaypointsSameIsland = true;
+		/** The same message twice in a row becomes one line with "(x2)", "(x3)"... */
+		public boolean stackMessages = true;
+		/** How many messages chat keeps to scroll back through (vanilla: 100). */
+		public int chatHistory = 1000;
 		/** Hold Ctrl and click a chat message to copy it. */
 		public boolean copyOnClick = true;
+		/** Hold Alt and click a chat message that names a player to invite them to your party. */
+		public boolean altClickParty = true;
 		/** All / Party / Guild / Co-op / Officer buttons above the chat box. */
 		public boolean channelButtons = true;
 		/** Colored tag in front of party, guild, co-op and officer messages. */
@@ -362,6 +368,8 @@ public final class SkyToolsConfig {
 		public boolean chestProfit = true;
 		public boolean puzzler = true;
 		public boolean fetchur = true;
+		/** Tia the Fairy's 9f™ Network Relay: tiles numbered from lowest pitch to highest, bombs boxed. */
+		public boolean networkRelay = true;
 	}
 
 	public static final class Slayer {
@@ -798,6 +806,7 @@ public final class SkyToolsConfig {
 			configVersion = 5;
 		}
 		items.priceRefreshMinutes = Math.max(1, items.priceRefreshMinutes);
+		chat.chatHistory = com.sbrat.feature.chat.ChatStack.clampHistory(chat.chatHistory);
 	}
 
 	public static void save() {

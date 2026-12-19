@@ -6,6 +6,7 @@
 	"client": [
 		"BlindnessFogMixin",
 		"BlockUpdateMixin",
+		"ChatHistoryMixin",
 		"ChatPeekMixin",
 		"CompactTabMixin",
 		"ContainerDropMixin",
@@ -24,6 +25,7 @@
 		"ScreenOverlayMixin",
 		"SignEditScreenAccessor",
 		"SignSearchMixin",
+		"SoundPacketMixin",
 		"TabOverlayAccessor",
 		"ZoomMixin",
 		"ZoomMouseMixin"

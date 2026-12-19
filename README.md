@@ -70,7 +70,8 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 
 **Chat & party**
 - Channel buttons (All / Party / Guild / Co-op / Officer) and colored channel tags.
-- Spam filters that actually hide messages, your own filters and chat rules, Ctrl+click to copy a message.
+- Spam filters that actually hide messages, your own filters and chat rules, Ctrl+click to copy a message, Alt+click a message to party the player in it.
+- Repeated messages stack into one line with (x2), (x3)…, and chat keeps 1000 messages of history (up to 5000).
 - **Party Panel (P):** members with online status and dungeon class (duplicate classes flagged); transfer, promote, kick, warp, invite, leave, disband.
 - Party members can type `!pt` (transfer) or `!w` (warp). Shortcuts `/f1`–`/f7`, `/m1`–`/m7`, `/t1`–`/t5`, `/pd`.
 - Item autofill for `/bz` (bazaar items) and `/ahs` (any item). It only suggests items, never player names.
@@ -122,6 +123,8 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
   Simon Says, Lights On and Arrow Align.
 - **Dungeon chest profit** in Croesus and the end-of-run chests.
 - **Puzzler** and **Fetchur** in the Dwarven Mines.
+- **Fairy puzzle (9f™ Network Relay):** right-click each tile to hear it and SB-Rat numbers them from lowest
+  pitch to highest, with bombs boxed in red.
 
 **Dungeons**
 - **Secret waypoints:** SB-Rat recognises the room you're in from its blocks and boxes every secret in it
@@ -204,7 +207,7 @@ lists, the hunting guide, the calendar…) also has its own command below. Every
 | `/wiki <term>` | Search the Hypixel SkyBlock Wiki (hypixelskyblock.minecraft.wiki) |
 
 Keys (Options → Controls → SB-Rat): **R** settings, **V** zoom (hold, scroll to adjust), **Z** peek at chat (hold), **J** accept the trapper's quest, **P** party panel (instead of Minecraft's Social
-Interactions), **F4** wiki lookup on the hovered item, **O** crafting menu (over an item: its recipe); the HUD editor and price lookup can be bound too.
+Interactions), **F4** wiki lookup on the hovered item, **O** crafting menu (over an item: its recipe; takes priority over Minecraft's Friends screen); the HUD editor and price lookup can be bound too.
 
 ## Safety
 
