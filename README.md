@@ -180,7 +180,7 @@ the rest open from the **Tools** page at the top of `/sbr`. Every `/sbr` command
 |---|---|
 | `/sbr` | **Tools** (storage, recipes, waypoints, inventory tabs, item customisation, lists) and settings |
 | `/sbr hud` | Move, resize or hide HUD boxes |
-| **P** or `/sbr party` | Party Panel |
+| **P** or `/sbr party` | Party Panel (members, classes, duplicate class warning) |
 | `/sbr price <item>` | Bazaar, lowest BIN and NPC price |
 | `/sbr sendcoords [party]` | Post your coordinates |
 | `/sbr reload` · `/sbr debug` | Reload settings · what SB-Rat reads |
