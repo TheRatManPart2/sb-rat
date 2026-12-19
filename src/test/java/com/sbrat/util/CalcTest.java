@@ -25,4 +25,11 @@ class CalcTest {
 		assertThrows(IllegalArgumentException.class, () -> Calc.eval("abc"));
 		assertThrows(IllegalArgumentException.class, () -> Calc.eval(""));
 	}
+
+	@Test
+	void hugeInputIsRefusedNotACrash() {
+		assertThrows(IllegalArgumentException.class, () -> Calc.eval("(".repeat(100_000) + "1" + ")".repeat(100_000)));
+		assertThrows(IllegalArgumentException.class, () -> Calc.eval("-".repeat(100_000) + "1"));
+		assertEquals(1, Calc.eval("(".repeat(100) + "1" + ")".repeat(100)), 1e-9);
+	}
 }

@@ -20,10 +20,6 @@ import java.util.concurrent.CompletableFuture;
  * public endpoints listed in {@link Endpoints}. No account or session data is ever sent.
  */
 public final class Http {
-	private static final HttpClient CLIENT = HttpClient.newBuilder()
-			.connectTimeout(Duration.ofSeconds(10))
-			.followRedirects(HttpClient.Redirect.NORMAL)
-			.build();
 	private static final Path CACHE_DIR = FabricLoader.getInstance().getConfigDir().resolve("sbrat").resolve("cache");
 
 	private Http() {}
@@ -85,7 +81,22 @@ public final class Http {
 	/** Largest normal API/data response we'll accept (the full item list and bazaar are a few MB). */
 	private static final int MAX_RESPONSE_BYTES = 32 * 1024 * 1024;
 
+	/** Most redirects a normal data request follows. */
+	private static final int MAX_REDIRECTS = 3;
+
+	/**
+	 * Hosts a data request may be redirected to (besides the host it asked). Everything here is a public data
+	 * source the mod already uses; a redirect anywhere else is refused rather than followed.
+	 */
+	private static final java.util.Set<String> DATA_HOSTS = java.util.Set.of(
+			"api.hypixel.net", "sky.coflnet.com", "raw.githubusercontent.com", "api.mojang.com",
+			"api.github.com", "api.modrinth.com");
+
 	private static CompletableFuture<String> send(URI uri, String hypixelKey) {
+		return send(uri, hypixelKey, 0);
+	}
+
+	private static CompletableFuture<String> send(URI uri, String hypixelKey, int hops) {
 		if (uri == null || !"https".equals(uri.getScheme()) || uri.getHost() == null || uri.getUserInfo() != null) {
 			return CompletableFuture.failedFuture(new IllegalArgumentException("Only plain https:// URLs are allowed"));
 		}
@@ -95,11 +106,50 @@ public final class Http {
 				.header("Accept", "application/json")
 				.GET();
 		if (hypixelKey != null) builder.header("API-Key", hypixelKey);
-		// A request carrying the player's API key never follows redirects, so the key can't be forwarded
-		// to another host. Other requests use the normal client (which never downgrades HTTPS to HTTP).
-		HttpClient client = hypixelKey != null ? NO_REDIRECTS : CLIENT;
-		return client.sendAsync(builder.build(), HttpResponse.BodyHandlers.ofInputStream())
-				.thenApply(response -> readText(response, uri.getHost(), MAX_RESPONSE_BYTES));
+		// Redirects are followed by hand so each hop can be checked. A request carrying the player's API key
+		// never follows one, so the key can't be forwarded anywhere; others only go on to a known data host.
+		return NO_REDIRECTS.sendAsync(builder.build(), HttpResponse.BodyHandlers.ofInputStream()).thenCompose(response -> {
+			int code = response.statusCode();
+			if (hypixelKey == null && isRedirect(code)) {
+				closeQuietly(response.body());
+				URI next = redirectTarget(uri, response.headers().firstValue("location").orElse(null));
+				if (next == null || hops >= MAX_REDIRECTS) {
+					return CompletableFuture.failedFuture(new IllegalStateException("Refused a redirect from " + uri.getHost()));
+				}
+				return send(next, null, hops + 1);
+			}
+			return CompletableFuture.completedFuture(readText(response, uri.getHost(), MAX_RESPONSE_BYTES));
+		});
+	}
+
+	private static boolean isRedirect(int code) {
+		return code == 301 || code == 302 || code == 303 || code == 307 || code == 308;
+	}
+
+	/**
+	 * Where a data request may be redirected: HTTPS only, no user info, default port, and either the same host
+	 * or a known data host. Null if the redirect isn't allowed. Public for the self-test.
+	 */
+	public static URI redirectTarget(URI from, String location) {
+		if (from == null || location == null || location.isBlank()) return null;
+		URI next;
+		try {
+			next = from.resolve(location.trim());
+		} catch (IllegalArgumentException e) {
+			return null;
+		}
+		String host = next.getHost() == null ? null : next.getHost().toLowerCase(java.util.Locale.ROOT);
+		if (!"https".equals(next.getScheme()) || host == null || next.getUserInfo() != null
+				|| (next.getPort() != -1 && next.getPort() != 443)) return null;
+		return host.equalsIgnoreCase(from.getHost()) || DATA_HOSTS.contains(host) ? next : null;
+	}
+
+	private static void closeQuietly(java.io.InputStream in) {
+		try {
+			in.close();
+		} catch (IOException ignored) {
+			// nothing to do
+		}
 	}
 
 	/** Reads a response as UTF-8 text, stopping (not buffering) once it passes {@code maxBytes}. */

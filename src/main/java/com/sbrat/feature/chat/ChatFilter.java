@@ -107,7 +107,7 @@ public final class ChatFilter {
 		for (String r : SkyToolsConfig.get().chat.customFilters) {
 			if (r == null || r.isBlank()) continue;
 			try {
-				out.add(Pattern.compile(r));
+				out.add(com.sbrat.util.SafeRegex.compile(r));
 			} catch (PatternSyntaxException e) {
 				SkyTools.LOGGER.warn("Ignoring invalid chat filter: {}", r);
 			}
@@ -124,8 +124,9 @@ public final class ChatFilter {
 				if (p.matcher(plain).find()) return true;
 			}
 		}
+		// Your own filters run with a time budget: chat text comes from other players (see SafeRegex).
 		for (Pattern p : custom) {
-			if (p.matcher(plain).find()) return true;
+			if (com.sbrat.util.SafeRegex.find(p, plain)) return true;
 		}
 		return false;
 	}

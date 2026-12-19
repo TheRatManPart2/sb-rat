@@ -81,12 +81,21 @@ public final class Widgets {
 			if (pet.isEmpty()) return List.of();
 			List<Component> out = new ArrayList<>();
 			out.add(kv("Pet", pet, ChatFormatting.GREEN));
+			if (SkyToolsConfig.get().hud.petDetails) {
+				// Everything Hypixel lists under the pet in the tab list (pet luck, growth, XP, …), a few lines at most.
+				for (int i = 2; i < widget.size() && out.size() < 5; i++) {
+					String line = widget.get(i).trim();
+					if (!line.isEmpty()) out.add(Component.literal(line).withStyle(ChatFormatting.GRAY));
+				}
+			}
 			return out;
 		}
 
 		@Override
 		public List<Component> exampleLines() {
-			return List.of(kv("Pet", "[Lvl 100] Golden Dragon", ChatFormatting.GREEN));
+			if (!SkyToolsConfig.get().hud.petDetails) return List.of(kv("Pet", "[Lvl 100] Golden Dragon", ChatFormatting.GREEN));
+			return List.of(kv("Pet", "[Lvl 100] Golden Dragon", ChatFormatting.GREEN),
+					Component.literal("MAX LEVEL").withStyle(ChatFormatting.GRAY));
 		}
 	}
 

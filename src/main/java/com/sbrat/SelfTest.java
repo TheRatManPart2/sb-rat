@@ -668,6 +668,18 @@ public final class SelfTest {
 				&& !com.sbrat.data.Http.isReleaseHost(java.net.URI.create("http://github.com/a/b"))
 				&& !com.sbrat.data.Http.isReleaseHost(java.net.URI.create("https://github.com.evil.example/x"))
 				&& !com.sbrat.data.Http.isReleaseHost(java.net.URI.create("https://evil@github.com/x")));
+		check("data redirects stay on known hosts", () -> {
+			java.net.URI from = java.net.URI.create("https://sky.coflnet.com/api/prices/neu");
+			return com.sbrat.data.Http.redirectTarget(from, "/api/prices/neu2") != null
+					&& com.sbrat.data.Http.redirectTarget(from, "https://raw.githubusercontent.com/x") != null
+					&& com.sbrat.data.Http.redirectTarget(from, "http://sky.coflnet.com/x") == null
+					&& com.sbrat.data.Http.redirectTarget(from, "https://evil.example/x") == null
+					&& com.sbrat.data.Http.redirectTarget(from, "https://u:p@sky.coflnet.com/x") == null
+					&& com.sbrat.data.Http.redirectTarget(from, "https://sky.coflnet.com:8443/x") == null
+					&& com.sbrat.data.Http.redirectTarget(from, null) == null;
+		});
+		check("slow chat rule can't freeze the game", () ->
+				!com.sbrat.util.SafeRegex.find(com.sbrat.util.SafeRegex.compile("(.*a){20}c"), "a".repeat(40)));
 		check("update plan accepts a proper release", () -> {
 			var p = com.sbrat.feature.misc.AutoUpdater.plan(fakeRelease("v9.9.9", "2020-01-01T00:00:00Z",
 					"https://github.com/TheRatManPart2/sb-rat/releases/download/v9.9.9/sbrat-9.9.9.jar"), "0.2.0", System.currentTimeMillis(), false);
@@ -2712,6 +2724,13 @@ public final class SelfTest {
 					&& !com.sbrat.feature.winter.JerryWorkshop.nearCave(cells, new BlockPos(100, 90, -40))
 					&& !com.sbrat.feature.winter.JerryWorkshop.nearCave(cells, new BlockPos(130, 60, -40))
 					&& !com.sbrat.feature.winter.JerryWorkshop.nearCave(java.util.Set.of(), new BlockPos(100, 60, -40));
+		});
+		check("only clicking the gift itself hides it", () -> {
+			var shown = java.util.List.of(new BlockPos(10, 70, 10));
+			return new BlockPos(10, 70, 10).equals(com.sbrat.feature.winter.JerryWorkshop.clickedGift(shown, new BlockPos(10, 70, 10)))
+					&& new BlockPos(10, 70, 10).equals(com.sbrat.feature.winter.JerryWorkshop.clickedGift(shown, new BlockPos(10, 69, 10)))
+					&& com.sbrat.feature.winter.JerryWorkshop.clickedGift(shown, new BlockPos(11, 69, 10)) == null
+					&& com.sbrat.feature.winter.JerryWorkshop.clickedGift(shown, new BlockPos(12, 70, 10)) == null;
 		});
 		check("placed gifts aren't hidden White Gifts", () -> {
 			// Real spots: hidden gifts far apart, plus a pile of gifts players placed at a gifting spot.

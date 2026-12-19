@@ -63,6 +63,9 @@ public final class ProfileApi {
 
 	/** Via the mod's backend if configured (the published path), otherwise the owner's own key (dev). */
 	private static CompletableFuture<String> fetchProfiles(String uuid, boolean backend) {
+		if (uuid == null || !uuid.matches("[0-9a-f]{32}")) {
+			return CompletableFuture.failedFuture(new IllegalArgumentException("Not a UUID"));
+		}
 		if (backend) {
 			return Http.getFromBackend(java.net.URI.create(Backend.url() + "/v1/profiles?uuid=" + uuid));
 		}

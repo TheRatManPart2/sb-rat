@@ -54,6 +54,13 @@ public class SkyTools implements ClientModInitializer {
 		HudManager.register();
 
 		// Chat
+		// Your own chat rules/filters get a time budget per line; tell you once if one keeps running out of it.
+		com.sbrat.util.SafeRegex.onSlowPattern(pattern -> {
+			LOGGER.warn("Chat rule/filter took too long and was skipped for a message: {}", pattern);
+			com.sbrat.core.Notify.chatLater(net.minecraft.network.chat.Component.literal(
+					"One of your chat rules or filters is too slow and was skipped for a message: " + pattern)
+					.withStyle(net.minecraft.ChatFormatting.RED));
+		});
 		ChatFilter.init();
 		ChatRules.init();
 		PlayerChat.init();

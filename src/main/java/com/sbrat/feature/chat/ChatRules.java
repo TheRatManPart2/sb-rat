@@ -4,6 +4,7 @@ import com.sbrat.SkyTools;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.ChatBus;
 import com.sbrat.core.Notify;
+import com.sbrat.util.SafeRegex;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
@@ -17,6 +18,8 @@ import java.util.regex.PatternSyntaxException;
  * User-defined chat rules, one per line: {@code regex => action}.
  * Actions: {@code hide}, {@code sound}, {@code title: Text}, {@code title+sound: Text}, {@code replace: Text}.
  * In titles and replacements, & or § start colour codes and $1, $2... insert regex groups.
+ * Chat text comes from other players, so every match runs through {@link SafeRegex} (a time budget), and a
+ * badly written rule can't freeze the game.
  */
 public final class ChatRules {
 	private enum Action { HIDE, SOUND, TITLE, TITLE_SOUND, REPLACE }
@@ -33,15 +36,15 @@ public final class ChatRules {
 
 		ChatBus.filter((message, plain) -> {
 			for (Rule r : rules) {
-				if (r.action() == Action.HIDE && r.pattern().matcher(plain).find()) return true;
+				if (r.action() == Action.HIDE && SafeRegex.find(r.pattern(), plain)) return true;
 			}
 			return false;
 		});
 		ChatBus.onChat((message, plain) -> {
 			for (Rule r : rules) {
 				if (r.action() != Action.SOUND && r.action() != Action.TITLE && r.action() != Action.TITLE_SOUND) continue;
-				Matcher m = r.pattern().matcher(plain);
-				if (!m.find()) continue;
+				Matcher m = SafeRegex.matcher(r.pattern(), plain);
+				if (!SafeRegex.find(m)) continue;
 				if (r.action() != Action.SOUND) Notify.title(Component.literal(expand(r.text(), m)), null, 40);
 				if (r.action() != Action.TITLE) Notify.ping();
 			}
@@ -49,8 +52,8 @@ public final class ChatRules {
 		ChatBus.modifyChat((message, plain) -> {
 			for (Rule r : rules) {
 				if (r.action() != Action.REPLACE) continue;
-				Matcher m = r.pattern().matcher(plain);
-				if (m.find()) return Component.literal(expand(r.text(), m));
+				Matcher m = SafeRegex.matcher(r.pattern(), plain);
+				if (SafeRegex.find(m)) return Component.literal(expand(r.text(), m));
 			}
 			return message;
 		});
@@ -93,7 +96,7 @@ public final class ChatRules {
 				continue;
 			}
 			try {
-				out.add(new Rule(Pattern.compile(regex), action, text));
+				out.add(new Rule(SafeRegex.compile(regex), action, text));
 			} catch (PatternSyntaxException e) {
 				SkyTools.LOGGER.warn("Ignoring chat rule with invalid regex: {}", line);
 			}
