@@ -2,6 +2,15 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Fairy puzzle solver (9f™ Network Relay).** Tia the Fairy's relays (the ones you fix in Fairy Armor for Abiphone
+  contacts) make you click four tiles from lowest pitch to highest. Right-click each yellow tile to hear it: SB-Rat
+  catches the pitch of the sound Hypixel plays back, marks tiles it hasn't heard with a `?`, and once all four are
+  heard numbers them 1–4 with the next one to click in green. Bombs get a red box so you don't miss one. It never
+  clicks for you. Settings: Solvers › Fairy puzzle.
+
 ## 0.25.1
 
 ### Added
