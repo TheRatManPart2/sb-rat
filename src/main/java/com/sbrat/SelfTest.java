@@ -2725,6 +2725,8 @@ public final class SelfTest {
 			String day14 = join.apply(com.sbrat.feature.calendar.CalendarMenuExtras.dayLines(300, 0, 14, java.util.List.of("All day: Traveling Zoo")));
 			String day15 = join.apply(com.sbrat.feature.calendar.CalendarMenuExtras.dayLines(300, 0, 15, java.util.List.of()));
 			return extras.size() == 3 && sorted
+					&& !com.sbrat.feature.calendar.CalendarMenuExtras.fullCalendar("Calendar and Events")
+					&& com.sbrat.feature.calendar.CalendarMenuExtras.fullCalendar("Late Winter, Year 412")
 					&& jacob.name().equals("Jacob's Farming Contest") && jacob.ongoing(now) && jacob.endRealMs() - jacob.atRealMs() == 20 * 60_000L
 					&& extras.stream().anyMatch(u -> u.name().equals("Dark Auction") && u.atRealMs() == java.time.Instant.parse("2026-12-06T10:55:00Z").toEpochMilli())
 					&& day14.contains("12:00 am-6:00 am: Cult of the Fallen Star")
