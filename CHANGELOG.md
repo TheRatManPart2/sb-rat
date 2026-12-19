@@ -10,6 +10,9 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   line instead of a screenful. Blank lines never stack. Setting: Chat › Channels › Stack repeated messages.
 - **Longer chat history.** Chat now keeps 1000 messages to scroll back through instead of Minecraft's 100. Pick
   anything from 100 to 5000 in Chat › Channels › Chat history.
+- **Alt+click to party.** Open chat, hold Alt and click a message with a player in it (their chat line, a party
+  invite, "joined the party", a Party Finder join…) and SB-Rat sends `/party invite <name>` for you. Ctrl+click
+  still copies. Setting: Chat › Channels › Alt+click to party.
 
 ## 0.25.1
 

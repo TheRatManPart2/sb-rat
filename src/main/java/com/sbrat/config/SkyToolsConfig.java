@@ -124,6 +124,8 @@ public final class SkyToolsConfig {
 		public int chatHistory = 1000;
 		/** Hold Ctrl and click a chat message to copy it. */
 		public boolean copyOnClick = true;
+		/** Hold Alt and click a chat message that names a player to invite them to your party. */
+		public boolean altClickParty = true;
 		/** All / Party / Guild / Co-op / Officer buttons above the chat box. */
 		public boolean channelButtons = true;
 		/** Colored tag in front of party, guild, co-op and officer messages. */
