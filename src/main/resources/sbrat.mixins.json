@@ -25,6 +25,7 @@
 		"ScreenOverlayMixin",
 		"SignEditScreenAccessor",
 		"SignSearchMixin",
+		"SoundPacketMixin",
 		"TabOverlayAccessor",
 		"ZoomMixin",
 		"ZoomMouseMixin"

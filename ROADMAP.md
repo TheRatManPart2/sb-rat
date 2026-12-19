@@ -73,7 +73,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Shard prices in the Hunting Box and Attribute Menu (worth, next level, max level)
 
 ## Events & islands
-- [x] Jerry's Workshop (sea creature popup, frozen treasure, White Gifts #/20), fairy souls, experiments
+- [x] Jerry's Workshop (sea creature popup, frozen treasure, White Gifts #/20), fairy souls, fairy puzzle (9f™ Network Relay), experiments
 - [x] Calendar: Dark Auction, Jacob's, Cult of the Fallen Star, Spooky Festival, Season of Jerry, elections · extra events inside Hypixel's /calendar, start – end times
 - [x] Diana tracker, Inquisitor alert, Griffin burrow waypoints + next-burrow guess
 - [x] Chocolate factory best upgrade + stray rabbits · Rift Enigma Souls + effigies

@@ -123,6 +123,8 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
   Simon Says, Lights On and Arrow Align.
 - **Dungeon chest profit** in Croesus and the end-of-run chests.
 - **Puzzler** and **Fetchur** in the Dwarven Mines.
+- **Fairy puzzle (9f™ Network Relay):** right-click each tile to hear it and SB-Rat numbers them from lowest
+  pitch to highest, with bombs boxed in red.
 
 **Dungeons**
 - **Secret waypoints:** SB-Rat recognises the room you're in from its blocks and boxes every secret in it

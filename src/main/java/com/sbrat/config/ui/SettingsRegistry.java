@@ -395,7 +395,10 @@ public final class SettingsRegistry {
 								c -> c.solvers.devices, (c, v) -> c.solvers.devices = v)),
 				sec("Dwarven Mines", "",
 						t("Puzzler", "Highlights the block his arrows lead to.", c -> c.solvers.puzzler, (c, v) -> c.solvers.puzzler = v),
-						t("Fetchur", "Adds the item he wants to his riddle.", c -> c.solvers.fetchur, (c, v) -> c.solvers.fetchur = v))));
+						t("Fetchur", "Adds the item he wants to his riddle.", c -> c.solvers.fetchur, (c, v) -> c.solvers.fetchur = v)),
+				sec("Fairy puzzle", "Tia the Fairy's 9f™ Network Relays (wear Fairy Armor).",
+						t("Network Relay", "Right-click each yellow tile to hear it (a ? marks ones not heard yet). Once all four are heard they're numbered from lowest pitch to highest, with the next one to click in green. Bombs get a red box.",
+								c -> c.solvers.networkRelay, (c, v) -> c.solvers.networkRelay = v))));
 
 		Toggle seaAlert = t("Rare sea creature alert", "Title and sound when you catch a rare sea creature.", c -> c.fishing.rareAlert, (c, v) -> c.fishing.rareAlert = v);
 		out.add(cat("Skills", "✪", "Helpers for slayer, fishing, farming, foraging and hunting.",

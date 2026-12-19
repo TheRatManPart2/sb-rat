@@ -32,7 +32,7 @@ public final class ContainerSolvers {
 			new DungeonChests.Croesus(), new DungeonChests.RewardChest(),
 			new MarketMenus.BazaarOrders(), new MarketMenus.Auctions(),
 			new MoreMenus.ChocolateFactory(), new MoreMenus.CropMilestones(), new MoreMenus.Anvil(), new MoreMenus.MuseumPages(),
-			new FossilSolver());
+			new FossilSolver(), new NetworkRelay());
 
 	private static ContainerSolver active;
 	private static AbstractContainerScreen<?> activeScreen;

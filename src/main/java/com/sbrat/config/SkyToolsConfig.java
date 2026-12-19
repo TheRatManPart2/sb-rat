@@ -368,6 +368,8 @@ public final class SkyToolsConfig {
 		public boolean chestProfit = true;
 		public boolean puzzler = true;
 		public boolean fetchur = true;
+		/** Tia the Fairy's 9f™ Network Relay: tiles numbered from lowest pitch to highest, bombs boxed. */
+		public boolean networkRelay = true;
 	}
 
 	public static final class Slayer {
