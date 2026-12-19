@@ -4,6 +4,13 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
 ## Unreleased
 
+### Added
+- **More Dwarven Mines commission waypoints.** Goblin Slayer now points you to the Goblin Burrows, and Treasure
+  Hoarder Puncher to the Upper Mines (the only place Treasure Hoarders spawn). The Glacite Walker marker is now
+  labelled "Great Ice Wall", where they spawn, and lights up for Glacite Walker Slayer as before. There's also an
+  Emissary marker for Lissandra at the Dwarven Base Camp. Commissions you can do anywhere (Mithril Miner, Titanium
+  Miner, Star Sentry Puncher, raid and raffle events) still have no area marker.
+
 ### Changed
 - **Museum price estimates show for every item:** the hover line is now "Est. price (BIN)", using the lowest BIN
   (bazaar buy price only for things not sold on the auction house). Items nobody is selling say so instead of

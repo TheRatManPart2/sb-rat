@@ -55,18 +55,28 @@ public final class Commissions {
 
 	private record Spot(String name, BlockPos pos, int color) {}
 
-	// Dwarven Mines commission areas.
+	/**
+	 * Dwarven Mines commission areas, keyed by the (lower-case) text a commission name contains. Several keys can
+	 * point at one spot ("Goblin Slayer" and "Goblin Burrows" both mean the Burrows).
+	 */
 	private static final Map<String, Spot> AREAS = new HashMap<>();
+	/** Each area once, in the order added, for drawing. */
+	private static final List<Spot> AREA_SPOTS = new ArrayList<>();
 	private static final List<Spot> EMISSARIES = new ArrayList<>();
 	private static final List<Spot> GEMSTONES = new ArrayList<>();
 
 	static {
+		// "[Area] Mithril" / "[Area] Titanium" commissions.
 		area("Lava Springs", 60, 197, -15);
 		area("Cliffside Veins", 40, 128, 40);
 		area("Rampart's Quarry", -100, 150, -20);
-		area("Upper Mines", -130, 174, -50);
+		// Treasure Hoarders only spawn in the Upper Mines.
+		area("Upper Mines", -130, 174, -50, "treasure hoarder");
 		area("Royal Mines", 130, 154, 30);
-		area("Glacite Walker", 0, 128, 150);
+		// Slayer commissions with a fixed spawn area. Glacite Walkers live by the Great Ice Wall ("Ice Walker" is
+		// the commission's old name); Goblin Slayer means the Goblin Burrows.
+		area("Great Ice Wall", 0, 128, 150, "glacite walker", "ice walker");
+		area("Goblin Burrows", -138, 143, 150, "goblin slayer");
 
 		emissary("Emissary · Lava Springs", 58, 198, -8);
 		emissary("Emissary · Cliffside Veins", 42, 134, 22);
@@ -76,6 +86,8 @@ public final class Commissions {
 		// Two emissaries stand in the Dwarven Village: one on the west side, one on the east side.
 		emissary("Emissary · Dwarven Village (west)", -37, 200, -131);
 		emissary("Emissary · Dwarven Village (east)", 89, 198, -92);
+		// Lissandra, at the Dwarven Base Camp by the Glacite Tunnels.
+		emissary("Emissary · Dwarven Base Camp", 2, 121, 237);
 
 		gem("Aquamarine", 0x3E8EDE, new int[][]{{20, 136, 370}, {-14, 132, 386}, {6, 137, 411}, {50, 117, 302}});
 		gem("Onyx", 0x9A9A9A, new int[][]{{4, 127, 307}, {-3, 139, 434}, {77, 118, 411}, {-68, 130, 404}});
@@ -86,8 +98,12 @@ public final class Commissions {
 		GEMSTONES.add(new Spot("Base Camp", new BlockPos(-7, 126, 229), 0xFFFFFF));
 	}
 
-	private static void area(String name, int x, int y, int z) {
-		AREAS.put(name.toLowerCase(Locale.ROOT), new Spot(name, new BlockPos(x, y, z), 0xFFAA00));
+	/** An area waypoint, matched by its own name plus any extra commission-name keys. */
+	private static void area(String name, int x, int y, int z, String... alsoMatches) {
+		Spot spot = new Spot(name, new BlockPos(x, y, z), 0xFFAA00);
+		AREA_SPOTS.add(spot);
+		AREAS.put(name.toLowerCase(Locale.ROOT), spot);
+		for (String key : alsoMatches) AREAS.put(key, spot);
 	}
 
 	private static void emissary(String name, int x, int y, int z) {
@@ -360,7 +376,7 @@ public final class Commissions {
 		}
 		// Areas and gemstone patches are only roughly known, so they get a marker, not a block box.
 		if (cfg.commissionWaypoints) {
-			for (Spot s : AREAS.values()) {
+			for (Spot s : AREA_SPOTS) {
 				Commission c = active.get(s);
 				if (c != null) Waypoints.drawMarker(mc, s.name() + " · " + display(c), Vec3.atCenterOf(s.pos()), ACTIVE_COLOR);
 				else Waypoints.drawMarker(mc, s.name(), Vec3.atCenterOf(s.pos()), IDLE_COLOR);
@@ -402,13 +418,25 @@ public final class Commissions {
 		Waypoints.drawMarker(mc, s.name(), Vec3.atCenterOf(s.pos()), color);
 	}
 
-	/** The area a commission is about, from its name ("Lava Springs Mithril" -> Lava Springs). */
+	/**
+	 * The area a commission is about, from its name ("Lava Springs Mithril" -> Lava Springs, "Goblin Slayer" ->
+	 * Goblin Burrows), or null when it can be done anywhere. The longest matching key wins.
+	 */
 	static Spot areaFor(String commission) {
 		String n = commission.toLowerCase(Locale.ROOT);
-		for (Map.Entry<String, Spot> e : AREAS.entrySet()) {
-			if (n.contains(e.getKey())) return e.getValue();
+		// Golden/Diamond Goblins and raid Goblins aren't tied to the Burrows.
+		if (n.contains("elusive") || n.contains("raid")) return null;
+		String best = null;
+		for (String key : AREAS.keySet()) {
+			if (n.contains(key) && (best == null || key.length() > best.length())) best = key;
 		}
-		return null;
+		return best == null ? null : AREAS.get(best);
+	}
+
+	/** Name of the area waypoint a commission points at, or null. Public for the self-test. */
+	public static String areaNameFor(String commission) {
+		Spot s = areaFor(commission);
+		return s == null ? null : s.name();
 	}
 
 	/** HUD: each commission with a small progress bar, plus how many you've finished this session. */
