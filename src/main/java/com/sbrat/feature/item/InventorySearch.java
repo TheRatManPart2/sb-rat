@@ -181,7 +181,7 @@ public final class InventorySearch {
 			Theme.panel(g, bx, by, bw, bh, isFocused() ? 0xF01E1E2C : 0xE0141420);
 			Theme.outline(g, bx, by, bw, bh, isFocused() ? Theme.withAlpha(Theme.ACCENT, 0xCC) : 0x30FFFFFF);
 			g.text(font, "⌕", bx + (LEFT - font.width("⌕")) / 2, getY(), isFocused() ? Theme.ACCENT : Theme.FAINT, false);
-			if (!getValue().isEmpty()) com.sbrat.core.SearchClear.draw(g, font, clearRect(), mx, my, 0);
+			com.sbrat.core.SearchClear.draw(g, font, clearRect(), mx, my, 0, !getValue().isEmpty());
 			Double answer = calculate(getValue());
 			if (answer != null) {
 				String a = "= " + Numbers.coins(answer);

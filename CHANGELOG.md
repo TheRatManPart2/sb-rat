@@ -11,6 +11,8 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Commission area colors.** Areas you have no commission in are now red instead of yellow, areas with an active
   commission stay green, and the area hosting the current mining event (when the tab list names its zone) is gold
   with the event's name.
+- **The ✕ in search boxes is always there now**, not only once you've typed something, so it's easy to spot. It
+  stays dim while the box is empty and lights up when there's text to clear.
 
 ## 0.24.0
 
