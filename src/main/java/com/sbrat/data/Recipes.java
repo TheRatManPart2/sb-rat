@@ -6,7 +6,11 @@ import com.google.gson.JsonParser;
 import com.sbrat.SkyTools;
 
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -14,71 +18,132 @@ import java.util.regex.Pattern;
 
 /**
  * Crafting recipes from the NotEnoughUpdates item repo (one small file per item, fetched only when you ask for
- * it, then cached). Ingredients are added up per item ID.
+ * it, then cached). An item file has its recipe either in "recipe" or as a list under "recipes" (enchanted items
+ * and anything with more than one way to craft it); both are read.
  */
 public final class Recipes {
 	private static final Pattern SAFE_ID = Pattern.compile("^[A-Z0-9_\\-;]{1,64}$");
+	private static final Pattern SLOT = Pattern.compile("[ABC][123]");
 	private static final String BASE = "https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/items/";
-	/** Ingredients (ID -> count) per item; an empty map means "no crafting recipe". */
-	private static final Map<String, Map<String, Integer>> cache = new ConcurrentHashMap<>();
+	/** How deep "cheapest from scratch" breaks ingredients down. */
+	private static final int MAX_DEPTH = 4;
+
+	/** One ingredient stack in a crafting grid slot. */
+	public record Slot(String id, int count) {}
+
+	/**
+	 * One way to craft an item: the 3×3 grid (row by row, null for an empty slot), the ingredients added up per
+	 * item ID, and how many items one craft makes.
+	 */
+	public record Recipe(List<Slot> grid, Map<String, Integer> totals, int makes) {}
+
+	/** Recipes per item; an empty list means "no crafting recipe". */
+	private static final Map<String, List<Recipe>> cache = new ConcurrentHashMap<>();
 	private static final Set<String> inFlight = ConcurrentHashMap.newKeySet();
 	private static volatile long lastRequestAt;
 
 	private Recipes() {}
 
-	/** Cached ingredients for an item (empty = no recipe), or null while it's being fetched. */
+	/** Cached ingredients of an item's first recipe (empty = no recipe), or null while it's being fetched. */
 	public static Map<String, Integer> get(String id) {
-		if (id == null || !SAFE_ID.matcher(id).matches()) return Map.of();
-		Map<String, Integer> r = cache.get(id);
+		List<Recipe> all = all(id);
+		if (all == null) return null;
+		return all.isEmpty() ? Map.of() : all.get(0).totals();
+	}
+
+	/** Every crafting recipe for an item (empty = none), or null while it's being fetched. */
+	public static List<Recipe> all(String id) {
+		if (id == null || !SAFE_ID.matcher(id).matches()) return List.of();
+		List<Recipe> r = cache.get(id);
 		if (r == null) fetch(id);
 		return r;
 	}
 
 	/** Ingredients if already downloaded (never starts a download), else null. */
 	public static Map<String, Integer> cached(String id) {
-		return id == null ? null : cache.get(id);
+		List<Recipe> r = id == null ? null : cache.get(id);
+		if (r == null) return null;
+		return r.isEmpty() ? Map.of() : r.get(0).totals();
 	}
 
 	private static void fetch(String id) {
 		long now = System.currentTimeMillis();
-		if (now - lastRequestAt < 400 || !inFlight.add(id)) return;
+		if (now - lastRequestAt < 150 || !inFlight.add(id)) return;
 		lastRequestAt = now;
 		Http.get(URI.create(BASE + id + ".json"))
-				.thenAccept(body -> cache.put(id, parse(body)))
+				.thenAccept(body -> cache.put(id, parseAll(body, id)))
 				.exceptionally(e -> {
-					cache.put(id, Map.of()); // no such file: no recipe
+					cache.put(id, List.of()); // no such file: no recipe
 					SkyTools.LOGGER.debug("No recipe for {}: {}", id, e.toString());
 					return null;
 				})
 				.whenComplete((a, b) -> inFlight.remove(id));
 	}
 
-	/** Ingredients from an NEU item file's "recipe" (slots A1..C3 of "ID:count"). Public for the self-test. */
+	/** Ingredients of the first recipe in an NEU item file. Public for the self-test. */
 	public static Map<String, Integer> parse(String json) {
-		Map<String, Integer> out = new LinkedHashMap<>();
+		List<Recipe> all = parseAll(json, null);
+		return all.isEmpty() ? Map.of() : all.get(0).totals();
+	}
+
+	/**
+	 * Every crafting recipe in an NEU item file: "recipe" (slots A1..C3 of "ID:count") and the crafting entries
+	 * of "recipes". Entries that make a different item ("overrideOutputId") are skipped. Public for the self-test.
+	 */
+	public static List<Recipe> parseAll(String json, String itemId) {
+		List<Recipe> out = new ArrayList<>();
 		try {
 			JsonObject o = JsonParser.parseString(json).getAsJsonObject();
-			if (!o.has("recipe") || !o.get("recipe").isJsonObject()) return Map.of();
-			for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("recipe").entrySet()) {
-				if (!e.getValue().isJsonPrimitive()) continue;
-				String v = e.getValue().getAsString().trim();
-				if (v.isEmpty() || !e.getKey().matches("[ABC][123]")) continue;
-				int colon = v.lastIndexOf(':');
-				String ing = colon > 0 ? v.substring(0, colon) : v;
-				int n = 1;
-				if (colon > 0) {
-					try {
-						n = (int) Double.parseDouble(v.substring(colon + 1));
-					} catch (NumberFormatException ignored) {
-						// keep 1
-					}
+			if (o.has("recipe") && o.get("recipe").isJsonObject()) addRecipe(o.getAsJsonObject("recipe"), itemId, out);
+			if (o.has("recipes") && o.get("recipes").isJsonArray()) {
+				for (JsonElement e : o.getAsJsonArray("recipes")) {
+					if (!e.isJsonObject()) continue;
+					JsonObject r = e.getAsJsonObject();
+					String type = r.has("type") && r.get("type").isJsonPrimitive() ? r.get("type").getAsString() : "crafting";
+					if (type.equals("crafting")) addRecipe(r, itemId, out);
 				}
-				out.merge(ing, n, Integer::sum);
 			}
 		} catch (RuntimeException e) {
-			return Map.of();
+			return List.of();
 		}
-		return Map.copyOf(out);
+		return List.copyOf(out);
+	}
+
+	private static void addRecipe(JsonObject r, String itemId, List<Recipe> out) {
+		if (itemId != null && r.has("overrideOutputId") && r.get("overrideOutputId").isJsonPrimitive()
+				&& !itemId.equals(r.get("overrideOutputId").getAsString())) return;
+		Slot[] grid = new Slot[9];
+		Map<String, Integer> totals = new LinkedHashMap<>();
+		for (Map.Entry<String, JsonElement> e : r.entrySet()) {
+			if (!SLOT.matcher(e.getKey()).matches() || !e.getValue().isJsonPrimitive()) continue;
+			String v = e.getValue().getAsString().trim();
+			if (v.isEmpty()) continue;
+			int colon = v.lastIndexOf(':');
+			String ing = colon > 0 ? v.substring(0, colon) : v;
+			int n = 1;
+			if (colon > 0) {
+				try {
+					n = Math.max(1, (int) Double.parseDouble(v.substring(colon + 1)));
+				} catch (NumberFormatException ignored) {
+					// keep 1
+				}
+			}
+			int index = (e.getKey().charAt(0) - 'A') * 3 + (e.getKey().charAt(1) - '1');
+			grid[index] = new Slot(ing, n);
+			totals.merge(ing, n, Integer::sum);
+		}
+		if (totals.isEmpty()) return;
+		int makes = 1;
+		if (r.has("count") && r.get("count").isJsonPrimitive()) {
+			try {
+				makes = Math.max(1, (int) r.get("count").getAsDouble());
+			} catch (RuntimeException ignored) {
+				// keep 1
+			}
+		}
+		List<Slot> slots = new ArrayList<>(9);
+		Collections.addAll(slots, grid);
+		out.add(new Recipe(Collections.unmodifiableList(slots), Map.copyOf(totals), makes));
 	}
 
 	/** What it costs to buy one of an ingredient: bazaar buy price, else lowest BIN; NaN if unknown. */
@@ -98,5 +163,79 @@ public final class Recipes {
 			else total += each * e.getValue();
 		}
 		return new double[]{total, missing ? 1 : 0};
+	}
+
+	/**
+	 * The base materials for {@code amount} of an item made with {@code recipe}, crafting each ingredient
+	 * yourself whenever its own recipe is cheaper than buying it (or it can't be bought), up to a few levels deep.
+	 * Recipes that aren't downloaded yet are fetched, so the answer can change over the next few seconds.
+	 */
+	public static Map<String, Double> rawMaterials(Recipe recipe, double amount) {
+		Map<String, Double> out = new LinkedHashMap<>();
+		double crafts = Math.ceil(amount / recipe.makes());
+		Set<String> path = new HashSet<>();
+		for (Map.Entry<String, Integer> e : recipe.totals().entrySet()) {
+			expand(e.getKey(), e.getValue() * crafts, 1, path, out);
+		}
+		return out;
+	}
+
+	private static void expand(String id, double amount, int depth, Set<String> path, Map<String, Double> out) {
+		Recipe r = cheapestRecipe(id, depth, path);
+		if (r == null) {
+			out.merge(id, amount, Double::sum);
+			return;
+		}
+		path.add(id);
+		double crafts = Math.ceil(amount / r.makes());
+		for (Map.Entry<String, Integer> e : r.totals().entrySet()) expand(e.getKey(), e.getValue() * crafts, depth + 1, path, out);
+		path.remove(id);
+	}
+
+	/** The recipe worth crafting this item with, or null if buying it is cheaper (or there's no recipe). */
+	private static Recipe cheapestRecipe(String id, int depth, Set<String> path) {
+		if (depth > MAX_DEPTH || path.contains(id)) return null;
+		List<Recipe> rs = all(id);
+		if (rs == null || rs.isEmpty()) return null;
+		double buy = buyPrice(id);
+		Recipe best = null;
+		double bestCost = Double.NaN;
+		path.add(id);
+		for (Recipe r : rs) {
+			double c = unitCost(r, depth, path);
+			if (!Double.isNaN(c) && (best == null || c < bestCost)) {
+				best = r;
+				bestCost = c;
+			}
+		}
+		path.remove(id);
+		if (best == null) return Double.isNaN(buy) ? rs.get(0) : null;
+		return Double.isNaN(buy) || bestCost < buy ? best : null;
+	}
+
+	/** What one item costs made with this recipe, its ingredients bought or crafted, whichever is cheaper. */
+	private static double unitCost(Recipe r, int depth, Set<String> path) {
+		double total = 0;
+		for (Map.Entry<String, Integer> e : r.totals().entrySet()) {
+			double each = cheapestUnit(e.getKey(), depth + 1, path);
+			if (Double.isNaN(each)) return Double.NaN;
+			total += each * e.getValue();
+		}
+		return total / r.makes();
+	}
+
+	private static double cheapestUnit(String id, int depth, Set<String> path) {
+		double buy = buyPrice(id);
+		if (depth > MAX_DEPTH || path.contains(id)) return buy;
+		List<Recipe> rs = all(id);
+		if (rs == null || rs.isEmpty()) return buy;
+		double best = buy;
+		path.add(id);
+		for (Recipe r : rs) {
+			double c = unitCost(r, depth, path);
+			if (!Double.isNaN(c) && (Double.isNaN(best) || c < best)) best = c;
+		}
+		path.remove(id);
+		return best;
 	}
 }

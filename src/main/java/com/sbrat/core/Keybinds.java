@@ -23,6 +23,8 @@ public final class Keybinds {
 	public static KeyMapping trapperAccept;
 	public static KeyMapping zoom;
 	public static KeyMapping itemLock;
+	/** Opens the crafting menu (recipe browser); over an item in an inventory, opens that item's recipe. */
+	public static KeyMapping craftingMenu;
 
 	private Keybinds() {}
 
@@ -45,6 +47,8 @@ public final class Keybinds {
 				"key.sbrat.zoom", InputConstants.KEY_V, CATEGORY));
 		itemLock = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.sbrat.itemlock", InputConstants.KEY_L, CATEGORY));
+		craftingMenu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.sbrat.crafting", InputConstants.KEY_O, CATEGORY));
 	}
 
 	/**

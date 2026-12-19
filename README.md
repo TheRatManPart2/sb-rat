@@ -82,7 +82,8 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
   Hover a page in /storage to peek inside, or see them all on one screen with search (Tools › Storage).
 - **Craft cost** on Shift: what the ingredients cost, and whether crafting beats buying.
 - **Accessory helper:** the cheapest accessories you're still missing (Tools).
-- **Recipe browser:** search any item, see its recipe and what it costs, click through ingredients (Tools).
+- **Crafting menu (O):** search any item and see its 3×3 recipe, plan how many to make, see the cheapest way to craft
+  it from scratch, and click through ingredients. O over an item in an inventory opens its recipe.
 - **Museum helper:** "Not in your museum yet" on items you haven't donated, and the cheapest ones in Tools. On your
   museum's pages, hover an item for its price, museum XP and coins per XP.
 - **Item customisation** (Tools): give your items a name, another item's look, an armor dye, a trim or a glint.
@@ -191,7 +192,7 @@ the rest open from the **Tools** page at the top of `/sbr`. Every `/sbr` command
 | `/wiki <term>` | Search the Hypixel SkyBlock Wiki (hypixelskyblock.minecraft.wiki) |
 
 Keys (Options → Controls → SB-Rat): **R** settings, **V** zoom (hold, scroll to adjust), **Z** peek at chat (hold), **J** accept the trapper's quest, **P** party panel (instead of Minecraft's Social
-Interactions), **F4** wiki lookup on the hovered item; the HUD editor and price lookup can be bound too.
+Interactions), **F4** wiki lookup on the hovered item, **O** crafting menu (over an item: its recipe); the HUD editor and price lookup can be bound too.
 
 ## Safety
 
