@@ -52,6 +52,12 @@ public final class Slayers extends HudWidget {
 	private static int tier;
 	private static String progress = "";
 	private static boolean bossAlive;
+	/**
+	 * Whether the next "Slay the boss!" may alert. Spent when the boss spawns and only re-armed by a new quest
+	 * (quest started, or kill progress on the sidebar), so the sidebar still saying "Slay the boss!" after you die
+	 * or respawn doesn't alert again.
+	 */
+	private static boolean spawnAlertArmed = true;
 	private static long questStartAt, spawnAt;
 	private static Entity bossEntity;
 	private static String mechanic = "";
@@ -110,6 +116,7 @@ public final class Slayers extends HudWidget {
 		switch (plain) {
 			case "SLAYER QUEST STARTED!" -> {
 				questStartAt = now;
+				spawnAlertArmed = true;
 				spawnAt = 0;
 				return;
 			}
@@ -201,11 +208,14 @@ public final class Slayers extends HudWidget {
 		boss = foundBoss;
 		tier = foundTier;
 		progress = foundProgress;
+		if (!slay && !foundProgress.isEmpty() && !foundProgress.equals("slain")) spawnAlertArmed = true;
 		if (slay && !bossAlive) {
 			bossAlive = true;
 			spawnAt = System.currentTimeMillis();
 			bossEntity = null;
-			if (SkyToolsConfig.get().slayer.spawnAlert) {
+			boolean alert = spawnAlertArmed;
+			spawnAlertArmed = false;
+			if (alert && SkyToolsConfig.get().slayer.spawnAlert) {
 				Notify.title(Component.literal("BOSS SPAWNED").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
 						Component.literal(boss).withStyle(ChatFormatting.RED), 30);
 				Notify.chat(Component.literal("Your ").withStyle(ChatFormatting.GRAY)

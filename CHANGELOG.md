@@ -11,6 +11,10 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   from the last "Next LVL in … XP!" chat line, at base XP per kill (no Aatrox bonus). Setting: Skills › Slayer ›
   Kills to next level.
 
+### Fixed
+- **No more "BOSS SPAWNED" when you die.** The sidebar still says "Slay the boss!" after you die and respawn,
+  which set off the spawn alert again. It now only alerts once per quest.
+
 ## 0.26.0
 
 ### Added
