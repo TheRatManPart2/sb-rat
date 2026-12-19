@@ -41,6 +41,33 @@ import java.util.Map;
  * opens the first match, and each category remembers how far down you were.
  */
 public final class SettingsScreen extends Screen {
+	/** The HUD category's icon: drawn as a little old CRT television rather than a font glyph. */
+	static final String CRT_ICON = "\uD83D\uDCFA";
+
+	/**
+	 * An 11×10 pixel-art CRT TV: two antennas, a rounded cabinet with a bulging screen (with a glint of
+	 * light in its corner), two knobs on the side and little feet.
+	 */
+	private static void crt(GuiGraphicsExtractor g, int x, int y, int color) {
+		int dim = Theme.withAlpha(color, 0x55);
+		// antennas
+		g.fill(x + 3, y, x + 4, y + 1, color);
+		g.fill(x + 4, y + 1, x + 5, y + 2, color);
+		g.fill(x + 7, y, x + 8, y + 1, color);
+		g.fill(x + 6, y + 1, x + 7, y + 2, color);
+		// cabinet outline (rounded)
+		Theme.outline(g, x, y + 2, 11, 7, color);
+		// screen, slightly rounded, with a glint
+		Theme.panel(g, x + 2, y + 4, 5, 3, dim);
+		g.fill(x + 3, y + 4, x + 4, y + 5, color);
+		// knobs
+		g.fill(x + 8, y + 4, x + 9, y + 5, color);
+		g.fill(x + 8, y + 6, x + 9, y + 7, color);
+		// feet
+		g.fill(x + 2, y + 9, x + 3, y + 10, color);
+		g.fill(x + 8, y + 9, x + 9, y + 10, color);
+	}
+
 	private static final int HEADER = 26;
 	private static final int FOOTER = 28;
 	private static final int SIDEBAR = 112;
@@ -474,7 +501,8 @@ public final class SettingsScreen extends Screen {
 				}
 				int color = sel ? Theme.TEXT : hov ? 0xFFC8C8D4 : Theme.MUTED;
 				int ty = r[1] + Math.max(1, (r[3] - 8) / 2 + 1);
-				g.text(font, c.icon(), r[0] + 9, ty, sel ? Theme.ACCENT : Theme.FAINT, false);
+				if (CRT_ICON.equals(c.icon())) crt(g, r[0] + 8, ty - 1, sel ? Theme.ACCENT : Theme.FAINT);
+				else g.text(font, c.icon(), r[0] + 9, ty, sel ? Theme.ACCENT : Theme.FAINT, false);
 				g.text(font, c.name(), r[0] + 23, ty, color, false);
 			} else {
 				// the open category's sections, on a thin guide line; the one you're reading is lit
