@@ -104,8 +104,9 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 - **Powder tracker:** Mithril, Gemstone and Glacite powder per hour.
 - **Titanium glow** when you have a titanium commission for the area you're in.
 - **Metal detector** helper (Mines of Divan), **wishing compass** solver and **Fossil Excavator** solver.
-- Commission tracker (counts completions, `45%` or `157/350`), every Dwarven Mines area in yellow and the
-  ones you need in green, Emissaries outlined on the NPC, Glacite gemstone spots.
+- Commission tracker (counts completions, `45%` or `157/350`), every Dwarven Mines area in red, the
+  ones you need in green and the current event in gold, the closest Emissary in a gold box once a commission is
+  done, Glacite gemstone spots.
 - **Crystal Hollows mini-map** with zones, you, and the places you've found in your lobby.
 - **Treasure chests** you dig up glow green with a line to them and a 60-second countdown; **bedrock warning**
   when you get close to the Crystal Hollows border.

@@ -357,10 +357,43 @@ public final class Commissions {
 		missingReads = 0;
 	}
 
-	/** Every Dwarven Mines waypoint is yellow; the ones you need right now (an active commission's area,
-	 *  or an Emissary when you have one to claim) are green. */
-	public static final int IDLE_COLOR = 0xFFFF55;
+	/** Area markers: red with no commission there, green where an active commission is, gold where the current
+	 *  mining event is. The Emissary to claim at is gold too. */
+	public static final int IDLE_COLOR = 0xFF5555;
 	public static final int ACTIVE_COLOR = 0x55FF55;
+	public static final int EVENT_COLOR = 0xFFAA00;
+	public static final int EMISSARY_COLOR = EVENT_COLOR;
+
+	/**
+	 * Where the current mining event is, from the tab list's event lines ("Event: GOBLIN RAID", "Zone: Rampart's
+	 * Quarry"), or "" when there's no event or it doesn't name a zone. Public for the self-test.
+	 */
+	public static String eventZone(List<String> tab) {
+		boolean inEvent = false;
+		for (String raw : tab) {
+			String l = raw.trim();
+			if (l.startsWith("Event: ")) inEvent = true;
+			else if (inEvent && l.startsWith("Zone: ")) return l.substring(6).trim();
+		}
+		return "";
+	}
+
+	/** Marker color for an area: gold for the event's zone, then green for an active commission, else red.
+	 *  Public for the self-test. */
+	public static int areaColor(String area, boolean hasCommission, String eventZone) {
+		if (!eventZone.isEmpty() && eventZone.equalsIgnoreCase(area)) return EVENT_COLOR;
+		return hasCommission ? ACTIVE_COLOR : IDLE_COLOR;
+	}
+
+	/** The Emissary closest to {@code from} (by its known spot). */
+	private static Spot closestEmissary(Vec3 from) {
+		return EMISSARIES.stream().min(Comparator.comparingDouble(e -> Vec3.atCenterOf(e.pos()).distanceToSqr(from))).orElseThrow();
+	}
+
+	/** Name of the Emissary closest to {@code from}. Public for the self-test. */
+	public static String closestEmissaryName(Vec3 from) {
+		return closestEmissary(from).name();
+	}
 
 	/**
 	 * Area waypoint label for each area that has an active (not done) commission, by area name. With two active
@@ -386,14 +419,20 @@ public final class Commissions {
 		// Areas and gemstone patches are only roughly known, so they get a marker, not a block box.
 		if (cfg.commissionWaypoints) {
 			Map<String, String> labels = activeAreaLabels(current);
+			List<String> tab = SkyblockState.tabLines();
+			String zone = eventZone(tab);
+			String event = PowderTracker.miningEvent(tab);
 			for (Spot s : AREA_SPOTS) {
 				String label = labels.get(s.name());
-				if (label != null) Waypoints.drawMarker(mc, label, Vec3.atCenterOf(s.pos()), ACTIVE_COLOR);
-				else Waypoints.drawMarker(mc, s.name(), Vec3.atCenterOf(s.pos()), IDLE_COLOR);
+				int color = areaColor(s.name(), label != null, zone);
+				if (label == null) label = s.name();
+				if (color == EVENT_COLOR && !event.isEmpty()) label += " · " + event;
+				Waypoints.drawMarker(mc, label, Vec3.atCenterOf(s.pos()), color);
 			}
 		}
-		if (cfg.emissaryWaypoints) {
-			for (Spot s : EMISSARIES) drawEmissary(mc, s, anyDone ? ACTIVE_COLOR : IDLE_COLOR);
+		// Only once a commission is done: the nearest Emissary, in a gold box, so you know where to claim.
+		if (cfg.emissaryWaypoints && anyDone && mc.player != null) {
+			drawEmissary(mc, closestEmissary(mc.player.position()), EMISSARY_COLOR);
 		}
 		if (cfg.gemstoneWaypoints) {
 			for (Spot s : GEMSTONES) Waypoints.drawMarker(mc, s.name(), Vec3.atCenterOf(s.pos()), s.color());
@@ -401,8 +440,8 @@ public final class Commissions {
 	}
 
 	/**
-	 * Emissaries: when the NPC is loaded nearby, outline the NPC itself (found by its "Emissary ..." name
-	 * tag) and use its real name; otherwise show a marker at the known spot.
+	 * An Emissary in a gold box: around the NPC itself when it's loaded nearby (found by its "Emissary ..." name tag,
+	 * labelled with its real name), otherwise a two-block box at its known spot.
 	 */
 	private static void drawEmissary(Minecraft mc, Spot s, int color) {
 		if (mc.level != null) {
@@ -418,14 +457,17 @@ public final class Commissions {
 						tag.getBoundingBox().inflate(0.8, 3.0, 0.8), b -> !(b instanceof ArmorStand) && b != mc.player);
 				if (!bodies.isEmpty()) {
 					bodies.sort(Comparator.comparingDouble(b -> b.position().distanceToSqr(tag.position())));
-					Waypoints.drawEntity(mc, name, bodies.get(0), color);
-				} else {
-					Waypoints.drawMarker(mc, name, tag.position(), color);
+					Waypoints.drawBox(mc, name, Waypoints.lerpedBox(bodies.get(0)), color, color);
+					return;
 				}
-				return;
 			}
 		}
-		Waypoints.drawMarker(mc, s.name(), Vec3.atCenterOf(s.pos()), color);
+		Waypoints.drawBox(mc, s.name(), standingBox(s.pos()), color, color);
+	}
+
+	/** A one-wide, two-tall box from the block an NPC stands in. */
+	private static AABB standingBox(BlockPos feet) {
+		return new AABB(feet).expandTowards(0, 1, 0);
 	}
 
 	/**
