@@ -19,21 +19,22 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Storage preview (hover a page in /storage) · storage overlay (Tools, every page on one screen, with search) · remembered per profile across restarts
 - [x] Craft cost on Shift + `/sbr recipe <item>` + recipe browser (`/sbr recipes`; recipes from the NEU repo)
 - [x] Accessory helper (`/sbr accessories`: the cheapest accessories you're missing)
-- [x] Museum helper (not-donated tooltips, finished categories, `/sbr museum`) · anvil combine helper
+- [x] Museum helper (not-donated tooltips, finished categories, `/sbr museum`, price + coins per XP on hover) · anvil combine helper
 - [x] Drop protection (valuable items need Alt) · item lock (L: no drop, sell, salvage, auction, bazaar, trade)
 
 ## HUD & general
 - [x] Movable HUD, custom scoreboard, stat bars, skill tracker (+ level-up ETA), calendar, mayor
-- [x] Themes and highlight colors · Tools page in `/sbr` instead of one command per feature
+- [x] 12 themes and highlight colors · ✕ to clear any search box · Tools page in `/sbr` instead of one command per feature
 - [x] Zoom (hold V, scroll to adjust, smooth, slower mouse)
-- [x] Font picker (Inter, Open Sans, Unifont) · compact tab list · inventory tab position and size
+- [x] Font picker (Inter, Nunito, Rubik, Open Sans, Unifont) · compact tab list · inventory tab position and size
 - [x] Party panel, chat channel buttons + tags, chat waypoints, spam filters
 - [x] Waypoint beacon beams (own color for chat and saved waypoints)
 - [x] Quiver low warning · Booster Cookie warning · Century Cake buff boxes
 - [x] Mob highlights by name (Zealots, Special Zealots, Arachne's Keepers, Corleone… plus your own)
 - [x] Chat filters for boss dialogue, fire sale reminders, other players' deaths
 - [x] Chat peek key · damage number hider · recently visited server note
-- [x] Known scammer / ratter warnings (SkyblockZ list: chat, party invites, trades, friend requests)
+- [x] Known scammer / ratter warnings (SkyblockZ list: chat, party invites, trades, friend requests) · `/sbr scamcheck`
+- [x] Rat mod protection (blocks start-up if a mod acts like an account stealer)
 
 ## Dungeons
 - [x] Map, doors, starred mobs, every puzzle, terminals, devices, Livid, blood alerts, chest profit
@@ -52,6 +53,7 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Mineshaft corpse glow · metal detector helper · wishing compass solver · fossil excavator solver
 - [x] Commission mob glow · titanium glow for titanium commissions
 - [x] Crystal Hollows treasure chest glow, line and timer · bedrock warning
+- [x] Pickobulus preview (blocks it would break, only while ready)
 - [x] Mining alerts (Mineshaft portal, Suspicious Scrap, Golden / Diamond Goblin, worms) · mining event
 
 ## Farming
