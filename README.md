@@ -52,7 +52,7 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 - **Auction details** (median, sales per day, 2nd-lowest BIN, resale after tax) and **bazaar details** (spread,
   flip profit after tax, volume) in those menus, or anywhere with Shift.
 - **Missing enchants:** hold Shift over a weapon, tool or armor piece.
-- **Search & calculator bar** above every chest and inventory (type `1.5m*64` to calculate).
+- **Search & calculator bar** above every chest and inventory (type `1.5m*64` to calculate). Every SB-Rat search box has a ✕ to clear it.
 - Ability **cooldown countdowns** on the item (red → orange → yellow → green R), slot numbers (pet level,
   minion tier, book level, stars), rarity borders, scrollable tooltips, F4 wiki lookup.
 - **Etherwarp target:** sneak with an etherwarp item to see where you'd land (purple) or can't (red).
