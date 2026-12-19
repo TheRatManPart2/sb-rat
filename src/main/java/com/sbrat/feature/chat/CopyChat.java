@@ -6,6 +6,7 @@ import com.sbrat.core.ChatBus;
 import com.sbrat.core.Notify;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.components.ChatComponent;
@@ -15,7 +16,8 @@ import net.minecraft.network.chat.Style;
 
 
 /**
- * Hold Ctrl and click a chat message to copy its text to the clipboard.
+ * Hold Ctrl and click a chat message to copy its text to the clipboard. Hold Alt and click one that names a player
+ * to invite them to your party.
  *
  * How it works without a mixin: every incoming message gets its plain text stored on its style's
  * "insertion" field. When you Ctrl+click in the open chat, we ask vanilla's own clickable-text
@@ -27,14 +29,18 @@ public final class CopyChat {
 	public static void init() {
 		// Tag each message with its plain text so a Ctrl+click can read it back.
 		ChatBus.modifyChat((message, plain) -> {
-			if (!SkyToolsConfig.get().chat.copyOnClick || plain.isBlank()) return message;
+			SkyToolsConfig.Chat c = SkyToolsConfig.get().chat;
+			if (!(c.copyOnClick || c.altClickParty) || plain.isBlank()) return message;
 			return Component.empty().withStyle(Style.EMPTY.withInsertion(plain)).append(message);
 		});
 
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (!(screen instanceof ChatScreen)) return;
 			ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {
-				if (!SkyToolsConfig.get().chat.copyOnClick || event.button() != InputConstants.MOUSE_BUTTON_LEFT || !event.hasControlDown()) return true;
+				if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return true;
+				SkyToolsConfig.Chat c = SkyToolsConfig.get().chat;
+				if (c.altClickParty && event.hasAltDown() && !event.hasControlDown()) return !partyFrom(mc, messageAt(mc, (int) event.x(), (int) event.y()));
+				if (!c.copyOnClick || !event.hasControlDown()) return true;
 				String text = messageAt(mc, (int) event.x(), (int) event.y());
 				if (text == null) return true;
 				mc.keyboardHandler.setClipboard(text);
@@ -42,6 +48,25 @@ public final class CopyChat {
 				return false; // handled; don't also fire links/commands
 			});
 		});
+	}
+
+	/** Alt+click: invite the player the clicked line is about. True if the click was used. */
+	private static boolean partyFrom(Minecraft mc, String text) {
+		if (text == null) return false;
+		String name = ChatNames.playerIn(text);
+		var connection = mc.getConnection();
+		if (name == null) {
+			Notify.chat(Component.literal("No player name in that message.").withStyle(ChatFormatting.GRAY));
+			return true;
+		}
+		if (mc.player != null && name.equalsIgnoreCase(mc.player.getGameProfile().name())) {
+			Notify.chat(Component.literal("That's you!").withStyle(ChatFormatting.GRAY));
+			return true;
+		}
+		if (connection == null) return false;
+		connection.sendCommand("party invite " + name);
+		Notify.chat(Component.literal("Inviting " + name + " to your party...").withStyle(ChatFormatting.GRAY));
+		return true;
 	}
 
 	/**

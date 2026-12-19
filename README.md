@@ -70,7 +70,8 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 
 **Chat & party**
 - Channel buttons (All / Party / Guild / Co-op / Officer) and colored channel tags.
-- Spam filters that actually hide messages, your own filters and chat rules, Ctrl+click to copy a message.
+- Spam filters that actually hide messages, your own filters and chat rules, Ctrl+click to copy a message, Alt+click a message to party the player in it.
+- Repeated messages stack into one line with (x2), (x3)…, and chat keeps 1000 messages of history (up to 5000).
 - **Party Panel (P):** members with online status and dungeon class (duplicate classes flagged); transfer, promote, kick, warp, invite, leave, disband.
 - Party members can type `!pt` (transfer) or `!w` (warp). Shortcuts `/f1`–`/f7`, `/m1`–`/m7`, `/t1`–`/t5`, `/pd`.
 - Item autofill for `/bz` (bazaar items) and `/ahs` (any item). It only suggests items, never player names.
