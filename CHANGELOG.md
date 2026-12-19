@@ -2,6 +2,14 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Shards to max on attribute shards:** in the Hunting Box and Attribute Menu, every shard's tooltip now says how
+  many shards you still need to syphon to max the attribute, and how many more that is after the ones you own
+  ("You own enough to max it!" when you do). Maxed attributes say "✔ Maxed". The shard counts now show even when
+  the bazaar price isn't known. Setting: Hunting › Shard prices.
+
 ## 0.23.0
 
 Everything since 0.20.11 (0.20.12, 0.21.0, 0.22.0 and 0.22.1 were never released on their own).

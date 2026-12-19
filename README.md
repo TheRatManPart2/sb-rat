@@ -145,7 +145,7 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 - **Foraging HUD:** trees felled, trees per hour, last sweep.
 - **Hunting:** huntable creatures glow in their own color, a HUD with distance and shard prices, a lasso reel
   alert, a shard tracker, and a guide in Tools. In the Hunting Box and Attribute Menu: what your
-  shards are worth and what the next and max level cost.
+  shards are worth, how many shards the next and max level need (and what they cost), or that it's Maxed.
 
 **Crimson Isle & Kuudra**
 - Supply / fuel spots, ballista build spots, safe and pearl spots, and a danger warning.
