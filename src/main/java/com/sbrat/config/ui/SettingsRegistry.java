@@ -262,6 +262,8 @@ public final class SettingsRegistry {
 				sec("Commissions", "",
 						t("Commissions HUD", "Your commissions with progress bars and how many you finished this session.", c -> c.hud.commissions, (c, v) -> c.hud.commissions = v),
 						t("Done alert", "Title and sound when a commission is done (go claim it).", c -> c.mining.commissionDoneAlert, (c, v) -> c.mining.commissionDoneAlert = v),
+						t("Event ready alert", "A flashing \"EVENT READY\" in the middle of the screen when a Dwarven Mines event (Goblin Raid, Raffle, 2x Powder…) starts, or when you get a commission for the event that's running, with what it is and which commission it's for underneath.",
+								c -> c.mining.eventReadyAlert, (c, v) -> c.mining.eventReadyAlert = v),
 						t("Show as #/# instead of %", "\"157/350\" instead of \"45%\". SB-Rat learns each commission's amount the first time you open the Commissions menu; until then it shows %.",
 								c -> c.mining.commissionAsCount, (c, v) -> c.mining.commissionAsCount = v)),
 				sec("Waypoints", "Red: no commission there. Green: where your commissions are. Gold: the current event and where to claim.",
