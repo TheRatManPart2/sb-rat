@@ -167,8 +167,8 @@ public final class RatScan {
 			Set<String> reasons = new LinkedHashSet<>();
 			if (localStorage) reasons.add("reads Discord or browser private storage (where Discord tokens are kept)");
 			if (browserPasswords) reasons.add("reads your browser's saved passwords");
-			if (exfil && session && sessionClass) reasons.add("sends your Minecraft session token to a chat webhook or bot");
-			if (exfil && accounts) reasons.add("sends other launchers' saved Minecraft accounts to a chat webhook or bot");
+			if (exfil && session && sessionClass) reasons.add("reads your Minecraft session token and contains an address to send it to");
+			if (exfil && accounts) reasons.add("reads other launchers' saved Minecraft accounts and contains an address to send them to");
 			return new ArrayList<>(reasons);
 		}
 	}
