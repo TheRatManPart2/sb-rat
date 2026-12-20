@@ -103,6 +103,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.calendar.CalendarEvents.init();
 		com.sbrat.feature.calendar.CalendarMenuExtras.init();
 		com.sbrat.feature.dungeon.SalvageAll.init();
+		com.sbrat.feature.item.ShiftDrag.init();
 		com.sbrat.feature.calendar.EventsHud.init();
 		com.sbrat.feature.misc.Reminders.init();
 

@@ -1,5 +1,6 @@
 package com.sbrat.feature.item;
 
+import com.sbrat.compat.Keys;
 import com.sbrat.core.Theme;
 import com.sbrat.util.SkyblockItems;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -50,7 +51,7 @@ public final class StorageOverlayScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE) {
+		if (event.key() == com.sbrat.compat.Keys.KEY_ESCAPE) {
 			onClose();
 			return true;
 		}

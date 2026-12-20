@@ -4,9 +4,8 @@
     python -I tools/new_target.py 26.4 --stdout   # just print it
 
 It picks the newest Fabric API, Mod Menu, Catharsis and Fabric Language Kotlin builds for that Minecraft version
-and pins Catharsis and Kotlin by Modrinth version ID and SHA-512 (the build checks those hashes). The new version
-reuses the newest existing version's code (code=...); if it doesn't compile, copy src/mc<that>/java to
-src/mc<new>/java, fix it there, and set code=<new>. Then build and self-test with -Pmc=<new>.
+and pins Catharsis and Kotlin by Modrinth version ID and SHA-512 (the build checks those hashes). The one SB-Rat jar
+then supports it too; CI checks the code compiles to the same bytecode against it (see DEVELOPMENT.md).
 """
 import json
 import re
@@ -52,9 +51,6 @@ def main():
     if len(sys.argv) < 2 or not re.fullmatch(r"\d{1,3}(\.\d{1,3}){1,2}", sys.argv[1]):
         sys.exit(__doc__)
     mc, to_stdout = sys.argv[1], "--stdout" in sys.argv
-    existing = sorted((p.stem for p in Path("targets").glob("*.properties") if p.stem != mc), key=version_key)
-    code = existing[-1] if existing else mc
-
     fabric_api = newest("fabric-api", mc)
     modmenu = newest("modmenu", mc)
     catharsis = newest("catharsis", mc)
@@ -65,10 +61,9 @@ def main():
         kotlin = newest("fabric-language-kotlin", None)
         kotlin_note = " (not tagged for this Minecraft version; it isn't tied to one)"
 
-    text = f"""# Everything that changes between Minecraft versions. Build for this one with: ./gradlew build -Pmc={mc}
+    text = f"""# Everything that changes between Minecraft versions. The one jar supports every file in targets/.
+# Compile against this one with: ./gradlew build -Pmc={mc}
 fabric_api_version={fabric_api["version_number"]}
-# Version-specific code: src/mc<code>/java. A new Minecraft version with no API changes can reuse an older one.
-code={code}
 modmenu_version={modmenu["version_number"]}
 
 # Bundled mods: exact Modrinth version IDs and the SHA-512 Modrinth publishes for each file.
@@ -84,7 +79,7 @@ kotlin_sha512={primary_file(kotlin)["hashes"]["sha512"]}
         return
     out = Path("targets") / f"{mc}.properties"
     out.write_text(text, encoding="utf-8")
-    print(f"Wrote {out} (code from src/mc{code}/java). Next: ./gradlew build -Pmc={mc}, then the self-test,")
+    print(f"Wrote {out}. Next: push (CI checks the jar against {mc}), run the self-test with -Pmc={mc},")
     print("and add the bundled versions to THIRD_PARTY_NOTICES.md.")
 
 

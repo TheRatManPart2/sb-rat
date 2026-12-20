@@ -3,6 +3,7 @@
 	"minVersion": "0.8",
 	"package": "com.sbrat.mixin",
 	"compatibilityLevel": "JAVA_25",
+	"plugin": "com.sbrat.compat.MixinPlugin",
 	"client": [
 		"BlindnessFogMixin",
 		"BlockUpdateMixin",
@@ -13,6 +14,7 @@
 		"ContainerMenuMixin",
 		"ContainerScreenAccessor",
 		"DamageSplashMixin",
+		"DropProtectionGameModeMixin",
 		"DropProtectionMixin",
 		"FontMixin",
 		"GuiGraphicsExtractorMixin",

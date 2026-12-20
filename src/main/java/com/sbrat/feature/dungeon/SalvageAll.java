@@ -1,6 +1,6 @@
 package com.sbrat.feature.dungeon;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.sbrat.compat.Keys;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.Notify;
 import com.sbrat.core.ScreenOverlays;
@@ -69,7 +69,7 @@ public final class SalvageAll {
 			ScreenEvents.afterTick(screen).register(s -> tick(container));
 			ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {
 				if (!overButton(container, event.x(), event.y())) return true;
-				if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) press(container);
+				if (event.button() == Keys.MOUSE_BUTTON_LEFT) press(container);
 				return false;
 			});
 			ScreenMouseEvents.allowMouseRelease(screen).register((s, event) -> !overButton(container, event.x(), event.y()));

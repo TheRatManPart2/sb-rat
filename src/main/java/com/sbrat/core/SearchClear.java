@@ -1,6 +1,6 @@
 package com.sbrat.core;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.sbrat.compat.Keys;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -42,7 +42,7 @@ public final class SearchClear {
 
 	/** True when this click is a left click on the ✕ of a box that has text in it. */
 	public static boolean clicked(EditBox box, int[] r, MouseButtonEvent event) {
-		return box.visible && !box.getValue().isEmpty() && event.button() == InputConstants.MOUSE_BUTTON_LEFT && hit(r, event.x(), event.y());
+		return box.visible && !box.getValue().isEmpty() && event.button() == Keys.MOUSE_BUTTON_LEFT && hit(r, event.x(), event.y());
 	}
 
 	/** A normal bordered text box with the ✕ inside it on the right. */

@@ -1,5 +1,6 @@
 package com.sbrat;
 
+import com.sbrat.compat.Keys;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.HudEditorScreen;
 import com.sbrat.data.ItemRepo;
@@ -264,6 +265,10 @@ public final class SelfTest {
 	}
 
 	private static void logic() {
+		// One jar runs on several Minecraft versions: every version-dependent lookup must have found its target.
+		String compatMissing = com.sbrat.compat.Compat.missing();
+		check("compat lookups all found", compatMissing == null, String.valueOf(compatMissing));
+		check("key codes read from Minecraft", Keys.KEY_ESCAPE >= 0 && Keys.KEY_ESCAPE != Keys.KEY_RETURN, "escape=" + Keys.KEY_ESCAPE);
 		check("sidebar with Hypixel's hidden junk codes", () -> {
 			// Real lines from an F5 run: Hypixel hides "§" + a non-colour letter inside each line.
 			String floorLine = com.sbrat.util.SkyblockState.plainLine(" §cThe Catac§vombs §7(F5)");
@@ -1298,7 +1303,7 @@ public final class SelfTest {
 			boolean crafting = multi.size() == 1 && multi.get(0).makes() == 9
 					&& com.sbrat.feature.item.RecipeBrowserScreen.craftsFor(10, 9) == 2 && com.sbrat.feature.item.RecipeBrowserScreen.craftsFor(9, 9) == 1
 					&& com.sbrat.core.Keybinds.craftingMenu != null
-					&& com.sbrat.core.Keybinds.craftingMenu.getDefaultKey().getValue() == com.mojang.blaze3d.platform.InputConstants.KEY_O;
+					&& com.sbrat.core.Keybinds.craftingMenu.getDefaultKey().getValue() == com.sbrat.compat.Keys.KEY_O;
 			return parsed && crafting && line.startsWith("Craft cost: ") && line.contains("crafting saves") && cmds
 					&& com.sbrat.feature.item.StorageOverlayScreen.matches(net.minecraft.world.item.ItemStack.EMPTY, "");
 		});
@@ -1492,6 +1497,12 @@ public final class SelfTest {
 				&& "bp3".equals(com.sbrat.feature.item.StoragePreview.keyForItem("Backpack Slot 3"))
 				&& "ec2".equals(com.sbrat.feature.item.StoragePreview.keyForItem("Ender Chest Page 2"))
 				&& com.sbrat.feature.item.StoragePreview.keyForScreen("Storage") == null);
+		check("shift-drag storage titles", () -> com.sbrat.feature.item.ShiftDrag.isStorageTitle("Ender Chest (2/9)")
+				&& com.sbrat.feature.item.ShiftDrag.isStorageTitle("Large Backpack (Slot #3)")
+				&& com.sbrat.feature.item.ShiftDrag.isStorageTitle("Large Chest")
+				&& !com.sbrat.feature.item.ShiftDrag.isStorageTitle("Storage")
+				&& !com.sbrat.feature.item.ShiftDrag.isStorageTitle("SkyBlock Menu")
+				&& !com.sbrat.feature.item.ShiftDrag.isStorageTitle("Salvage Items"));
 		check("24h price trend", () -> {
 			double up = com.sbrat.data.AuctionStats.trend("[{\"avg\":110,\"time\":\"2026-11-28T10:00:00\"},{\"avg\":100,\"time\":\"2026-11-27T10:00:00\"}]");
 			var line = com.sbrat.feature.item.PriceTooltip.trendLine(up);
@@ -1682,7 +1693,10 @@ public final class SelfTest {
 					&& com.sbrat.feature.slayer.Slayers.xpFor("Riftstalker Bloodfiend", 3) == 60
 					&& com.sbrat.feature.slayer.Slayers.MINIBOSS.matcher("SLAYER MINI-BOSS Revenant Champion has spawned!").find()
 					&& "Revenant Champion".equals(com.sbrat.feature.slayer.Slayers.minibossName("[Lv460] Revenant Champion 1.2M❤"))
-					&& com.sbrat.feature.slayer.Slayers.minibossName("☠ Revenant Horror IV 1.5M❤") == null;
+					&& com.sbrat.feature.slayer.Slayers.minibossName("☠ Revenant Horror IV 1.5M❤") == null
+					&& com.sbrat.feature.slayer.Slayers.sameSlayer("Revenant Horror", "Atoned Champion")
+					&& com.sbrat.feature.slayer.Slayers.sameSlayer("Inferno Demonlord", "Kindleheart Demon")
+					&& !com.sbrat.feature.slayer.Slayers.sameSlayer("Voidgloom Seraph", "Pack Enforcer");
 		});
 		check("fishing: creatures, trophies, catches", () -> {
 			var jawbus = com.sbrat.feature.fishing.Fishing.creatureFor("You have angered a legendary creature... Lord Jawbus has arrived.");
@@ -1709,7 +1723,7 @@ public final class SelfTest {
 		});
 		check("keys: R opens settings, P skips social menu", () -> {
 			var mc = Minecraft.getInstance();
-			boolean rDefault = com.sbrat.core.Keybinds.openConfig.getDefaultKey().getValue() == com.mojang.blaze3d.platform.InputConstants.KEY_R;
+			boolean rDefault = com.sbrat.core.Keybinds.openConfig.getDefaultKey().getValue() == com.sbrat.compat.Keys.KEY_R;
 			var social = mc.options.keySocialInteractions;
 			if (!social.same(com.sbrat.core.Keybinds.partyPanel)) return rDefault;
 			while (social.consumeClick()) { }
@@ -2082,6 +2096,8 @@ public final class SelfTest {
 					&& "Griffin Feather".equals(com.sbrat.feature.chat.DropTooltips.dropName("RARE DROP! You dug out a Griffin Feather!"))
 					&& "Revenant Viscera".equals(com.sbrat.feature.chat.DropTooltips.dropName("RARE DROP! 2x Revenant Viscera"))
 					&& "Shadow Assassin Chestplate".equals(com.sbrat.feature.chat.DropTooltips.dropName("VERY RARE DROP! Shadow Assassin Chestplate"))
+					&& "Revenant Shard".equals(com.sbrat.feature.chat.DropTooltips.dropName("VERY RARE DROP! (Revenant Shard) (+105 ✯ Magic Find)"))
+					&& "Revenant Shard".equals(com.sbrat.feature.chat.DropTooltips.dropName("VERY RARE DROP! (Revenant Shard) (+105 Magic Find)"))
 					&& com.sbrat.feature.chat.DropTooltips.dropName("[MVP+] Steve: RARE DROP! Hyperion") == null
 					&& com.sbrat.feature.chat.DropTooltips.dropName("You picked up a Hyperion") == null;
 			boolean id = ItemRepo.count() == 0 || "ENCHANTED_DIAMOND".equals(com.sbrat.feature.chat.DropTooltips.idFor("Enchanted Diamond"));

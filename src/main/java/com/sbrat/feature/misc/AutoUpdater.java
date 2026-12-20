@@ -279,16 +279,19 @@ public final class AutoUpdater {
 	}
 
 	/**
-	 * The Minecraft version this jar was built for (fabric.mod.json "sbrat:minecraft", e.g. "26.2"), or null for
-	 * jars from before releases had one jar per Minecraft version.
+	 * Which Minecraft version's jar to download: the supported version (fabric.mod.json "sbrat:minecraft", e.g.
+	 * "26.2,26.3") that the game is running right now, so a 26.2 install never picks up a jar that won't load on
+	 * 26.2. Null for jars from before releases had one jar per Minecraft version.
 	 */
 	public static String targetMinecraft() {
-		return FabricLoader.getInstance().getModContainer(SkyTools.MOD_ID)
+		String supported = FabricLoader.getInstance().getModContainer(SkyTools.MOD_ID)
 				.map(m -> m.getMetadata().getCustomValue("sbrat:minecraft"))
 				.filter(v -> v.getType() == net.fabricmc.loader.api.metadata.CustomValue.CvType.STRING)
 				.map(v -> v.getAsString())
-				.filter(v -> MC_VERSION.matcher(v).matches())
 				.orElse(null);
+		String running = FabricLoader.getInstance().getModContainer("minecraft")
+				.map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("");
+		return com.sbrat.update.UpdateGuard.pickMinecraft(supported, running);
 	}
 
 	/** The release file for this version and Minecraft version: "sbrat-0.17.0-mc26.2.jar" (or "sbrat-0.17.0.jar" if mc is null). */

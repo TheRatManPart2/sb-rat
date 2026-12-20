@@ -53,21 +53,21 @@ jobs:
           if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
             echo "Tag $GITHUB_REF_NAME does not match version=$VERSION in gradle.properties"; exit 1
           fi
-      # One jar per Minecraft version: every targets/<mc>.properties file gets built (sbrat-X.Y.Z-mc<mc>.jar).
-      - name: Build every Minecraft version
+      # One jar for every Minecraft version in targets/, checked against each of them (see build.yml).
+      - name: Build
         id: build
         run: |
+          ./gradlew build --no-daemon
+          rm -rf build/compat && mkdir -p build/compat && cp -r build/classes/java/main build/compat/jar-classes
+          python3 -I tools/check_versions.py
           MCS=$(ls targets/*.properties | xargs -n1 basename | sed 's/\.properties$//' | sort -V)
-          for MC in $MCS; do
-            ./gradlew build --no-daemon -Pmc="$MC"
-            # Mixins are only checked when the game starts, so check their targets against this version now.
-            python3 -I tools/check_mixins.py "$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged-deobf-$MC.jar" | head -1)" "$MC"
-          done
           echo "mcs=$(echo $MCS | sed 's/ /, /g')" >> "$GITHUB_OUTPUT"
-          # Older SB-Rat versions (0.16.0 and before) only know how to auto-update to "sbrat-X.Y.Z.jar", and they
-          # all run on 26.2, so give them the 26.2 jar under that name.
+          # The same jar under the names older SB-Rat versions auto-update to: sbrat-X.Y.Z-mc<mc>.jar (0.17.0 to
+          # 0.26.x pick the one for their Minecraft) and sbrat-X.Y.Z.jar (0.16.0 and older). The universal jar
+          # itself is sbrat-X.Y.Z.jar, so that one needs no copy.
           VERSION=${GITHUB_REF_NAME#v}
-          if [ -f "build/libs/sbrat-$VERSION-mc26.2.jar" ]; then cp "build/libs/sbrat-$VERSION-mc26.2.jar" "build/libs/sbrat-$VERSION.jar"; fi
+          test -f "build/libs/sbrat-$VERSION.jar"
+          for MC in $MCS; do cp "build/libs/sbrat-$VERSION.jar" "build/libs/sbrat-$VERSION-mc$MC.jar"; done
           ls -l build/libs
       - name: Checksums
         run: cd build/libs && sha256sum sbrat-*.jar > SHA256SUMS.txt && cat SHA256SUMS.txt
@@ -106,13 +106,13 @@ jobs:
         with:
           subject-path: dist/sbrat-*.jar
       - name: Release notes from CHANGELOG
+        env:
+          MCS: ${{ needs.build.outputs.mcs }}
         run: |
           awk -v v="## ${GITHUB_REF_NAME#v}" '$0 ~ "^## " { if (p) exit; if (index($0, v) == 1) { p = 1; next } } p' CHANGELOG.md > notes.md
           echo "" >> notes.md
-          echo "**Which jar?** Pick the one for your Minecraft version: \`sbrat-${GITHUB_REF_NAME#v}-mc<version>.jar\` (for example \`-mc26.3\` for Minecraft 26.3)." >> notes.md
-          if [ -f "dist/sbrat-${GITHUB_REF_NAME#v}.jar" ]; then
-            echo "\`sbrat-${GITHUB_REF_NAME#v}.jar\` is the 26.2 jar under its old name, kept so older SB-Rat versions can still update themselves." >> notes.md
-          fi
+          echo "**Download \`sbrat-${GITHUB_REF_NAME#v}.jar\`**: one jar for Minecraft $MCS, so you can switch Minecraft versions without changing it." >> notes.md
+          echo "The \`-mc<version>\` files are the same jar under the names older SB-Rat versions auto-update to." >> notes.md
           echo "" >> notes.md
           echo "**Verify your download:** compare the jar's SHA-256 with \`SHA256SUMS.txt\`, or run \`gh attestation verify <jar> --repo $GITHUB_REPOSITORY\`." >> notes.md
       - name: Publish release
