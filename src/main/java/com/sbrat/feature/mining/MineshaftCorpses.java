@@ -78,7 +78,7 @@ public final class MineshaftCorpses {
 			double best = Double.MAX_VALUE;
 			for (Corpse c : corpses) {
 				if (c.looted || !c.type.equals(type)) continue;
-				double d = mc.player.distanceToSqr(c.pos.getCenter());
+				double d = mc.player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(c.pos));
 				if (d < best) {
 					best = d;
 					nearest = c;

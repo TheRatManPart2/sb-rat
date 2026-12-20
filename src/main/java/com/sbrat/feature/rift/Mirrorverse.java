@@ -15,7 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -41,6 +41,7 @@ public final class Mirrorverse {
 	private static final AABB DANCE_ROOM = new AABB(-267, 32, -110, -260, 40, -102);
 	private static final AABB CRAFT_ROOM = new AABB(-117, 51, -128, -108, 58, -106);
 	private static final double MIRROR_Z = -116.5;
+	private static final java.util.Set<String> CRAFT_MOBS = java.util.Set.of("zombie", "slime", "cave_spider");
 
 	/** The Dance Room's moves, in order (SkyHanni repo, constants/DanceRoomInstructions.json, MIT). */
 	static final List<String> DANCE = List.of(
@@ -175,7 +176,7 @@ public final class Mirrorverse {
 		if (!inDance && wasInDance) danceStep = 0;
 		if (SkyToolsConfig.get().rift.craftingRoom && CRAFT_ROOM.contains(mc.player.position())) {
 			for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, CRAFT_ROOM,
-					e -> (e.getType() == EntityType.ZOMBIE || e.getType() == EntityType.SLIME || e.getType() == EntityType.CAVE_SPIDER) && e.isAlive() && e.getZ() <= MIRROR_Z)) {
+					e -> CRAFT_MOBS.contains(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath()) && e.isAlive() && e.getZ() <= MIRROR_Z)) {
 				craftMobs.add(e);
 			}
 		}

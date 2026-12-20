@@ -3,6 +3,9 @@ package com.sbrat.feature.solver;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.data.ItemRepo;
 import com.sbrat.data.Prices;
+import com.sbrat.feature.solver.ContainerSolver.Board;
+import com.sbrat.feature.solver.ContainerSolver.Cell;
+import com.sbrat.feature.solver.ContainerSolver.Overlay;
 import com.sbrat.util.Numbers;
 import com.sbrat.util.SkyblockItems;
 
@@ -139,7 +142,7 @@ public final class DungeonChests {
 		double value = 0;
 		for (int i = 0; i < board.size(); i++) {
 			Cell s = board.get(i);
-			if (s.isEmpty() || path(s).endsWith("_stained_glass_pane")) continue;
+			if (s.isEmpty() || ContainerSolver.path(s).endsWith("_stained_glass_pane")) continue;
 			String name = s.name();
 			if (name.equals("Open Reward Chest") || name.equals("Close") || name.equals("Go Back")
 					|| name.startsWith("Reroll")) continue;
