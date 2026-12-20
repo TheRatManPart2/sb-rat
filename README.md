@@ -4,6 +4,8 @@
 
 # SB-Rat
 
+*Be a rat, NOT a ratter.*
+
 **Hypixel SkyBlock quality-of-life for Fabric, Minecraft 26.2 and 26.3**
 
 [![Latest release](https://img.shields.io/github/v/release/TheRatManPart2/sb-rat?label=download&color=8c6cff)](https://github.com/TheRatManPart2/sb-rat/releases/latest)
