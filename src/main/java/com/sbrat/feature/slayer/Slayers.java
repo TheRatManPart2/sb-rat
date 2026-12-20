@@ -54,6 +54,8 @@ public final class Slayers extends HudWidget {
 	/** The world {@link #minibosses} were found in, so a world change never outlines mobs from the old one. */
 	private static net.minecraft.client.multiplayer.ClientLevel minibossLevel;
 	private static long lastMinibossAlert;
+	/** The chat line and the name tag both report one spawn, and either can trail the other by a few seconds. */
+	private static final long MINIBOSS_DEDUPE_MS = 5000;
 	/** False until the first scan of a quest, which only notes the tags already around (other players' minibosses). */
 	private static boolean minibossScanPrimed;
 	private static final int[] XP = {5, 25, 100, 500, 1500};
@@ -163,7 +165,7 @@ public final class Slayers extends HudWidget {
 		}
 		Matcher m = MINIBOSS.matcher(plain);
 		if (m.find()) {
-			if (c.minibossAlert && now - lastMinibossAlert > 2000) minibossAlert(m.group(1));
+			if (c.minibossAlert && now - lastMinibossAlert > MINIBOSS_DEDUPE_MS) minibossAlert(m.group(1));
 			lastMinibossAlert = now;
 			return;
 		}
@@ -186,8 +188,8 @@ public final class Slayers extends HudWidget {
 		}
 		readSidebar(SkyblockState.sidebar());
 		if (SkyToolsConfig.get().slayer.partySpawnAlert && mc.player.tickCount % 10 == 0) tickPartyBosses(mc);
+		tickMinibosses(mc); // every tick: a miniboss alert a quarter second late is noticeable
 		if (mc.player.tickCount % 5 == 0) {
-			tickMinibosses(mc);
 			minibosses = SkyToolsConfig.get().slayer.minibossEsp ? findMinibosses(mc) : List.of();
 			minibossLevel = mc.level;
 		}
@@ -249,13 +251,10 @@ public final class Slayers extends HudWidget {
 
 	public static boolean bossAlive() { return bossAlive; }
 
-	/** "MINIBOSS SPAWNED" title, a chat line and a ping. */
+	/** "MINIBOSS SPAWNED" title and a ping. No chat line: Hypixel already posts one, and a second read as a double alert. */
 	private static void minibossAlert(String name) {
 		Notify.title(Component.literal("MINIBOSS SPAWNED").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
 				Component.literal(name).withStyle(ChatFormatting.YELLOW), 25);
-		Notify.chat(Component.literal("Miniboss ").withStyle(ChatFormatting.GRAY)
-				.append(Component.literal(name).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
-				.append(Component.literal(" spawned!").withStyle(ChatFormatting.GRAY)));
 		Notify.ping();
 	}
 
@@ -270,14 +269,15 @@ public final class Slayers extends HudWidget {
 			return;
 		}
 		Set<Integer> present = new HashSet<>();
-		// minibosses spawn where you killed the mob, so only close ones count
-		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(8), ArmorStand::hasCustomName)) {
+		// minibosses spawn where you killed the mob. With a Hyperion you're often 10+ blocks away by the time the tag shows,
+		// so look 20 blocks out, but only alert for tags that just appeared, not another player's miniboss walking up.
+		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(20), ArmorStand::hasCustomName)) {
 			String name = minibossName(Text.strip(tag.getCustomName()));
 			if (name == null) continue;
 			present.add(tag.getId());
-			if (!seenMinibossTags.add(tag.getId()) || !minibossScanPrimed) continue;
+			if (!seenMinibossTags.add(tag.getId()) || !minibossScanPrimed || tag.tickCount > 40) continue;
 			long now = System.currentTimeMillis();
-			if (now - lastMinibossAlert > 2000) minibossAlert(name);
+			if (now - lastMinibossAlert > MINIBOSS_DEDUPE_MS) minibossAlert(name);
 			lastMinibossAlert = now;
 		}
 		seenMinibossTags.retainAll(present);
