@@ -2093,6 +2093,8 @@ public final class SelfTest {
 					&& "Griffin Feather".equals(com.sbrat.feature.chat.DropTooltips.dropName("RARE DROP! You dug out a Griffin Feather!"))
 					&& "Revenant Viscera".equals(com.sbrat.feature.chat.DropTooltips.dropName("RARE DROP! 2x Revenant Viscera"))
 					&& "Shadow Assassin Chestplate".equals(com.sbrat.feature.chat.DropTooltips.dropName("VERY RARE DROP! Shadow Assassin Chestplate"))
+					&& "Revenant Shard".equals(com.sbrat.feature.chat.DropTooltips.dropName("VERY RARE DROP! (Revenant Shard) (+105 ✯ Magic Find)"))
+					&& "Revenant Shard".equals(com.sbrat.feature.chat.DropTooltips.dropName("VERY RARE DROP! (Revenant Shard) (+105 Magic Find)"))
 					&& com.sbrat.feature.chat.DropTooltips.dropName("[MVP+] Steve: RARE DROP! Hyperion") == null
 					&& com.sbrat.feature.chat.DropTooltips.dropName("You picked up a Hyperion") == null;
 			boolean id = ItemRepo.count() == 0 || "ENCHANTED_DIAMOND".equals(com.sbrat.feature.chat.DropTooltips.idFor("Enchanted Diamond"));
