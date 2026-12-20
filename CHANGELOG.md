@@ -5,16 +5,20 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 ## 0.26.1
 
 ### Changed
-- **Nothing hidden in the jar.** Community "rat scanners" flagged SB-Rat 0.26.0 (running an .exe, Telegram,
-  obfuscated code, binary data). All of it came from SB-Rat's own safety code, and it's now written so anyone can read it:
-  - The rat-mod blocker's signatures used to be stored scrambled (shifted by one letter) inside the jar. They're now
-    a plain, readable file in this repository, [`data/rat-signatures.json`](data/rat-signatures.json), downloaded
-    over HTTPS once a day and cached in `config/sbrat/rat-signatures.json`, like antivirus definitions. The very first
-    start after installing has no list yet, so mods are scanned in game as soon as it downloads (warning only).
-  - The "meaning of life" search easter egg was stored as hashes and Base64; it's now plain text.
-  - Its warnings say "chat webhook or bot" instead of naming Telegram.
-  - The updater's Windows helper no longer spells out `javaw.exe`; it still starts the same Java that runs Minecraft,
-    only to swap in a verified update after you close the game. README › "Why a scanner might flag SB-Rat" explains it.
+- **Clearer, fully readable safety code.** Community mod scanners reported SB-Rat 0.26.0 for starting a program,
+  mentioning Telegram, obfuscated code and binary data. Each report came from SB-Rat's own rat-mod blocker or
+  auto-updater. That code is now written so anyone can read exactly what it does:
+  - The rat-mod blocker's signatures are no longer stored inside the jar in encoded form. They are a plain file in
+    this repository, [`data/rat-signatures.json`](data/rat-signatures.json), downloaded over HTTPS once a day and
+    cached in `config/sbrat/rat-signatures.json`. On the first start after installing, mods are scanned in game
+    as soon as the list has downloaded (that one time it can warn but not block).
+  - Rat-mod warnings now describe what the mod does ("reads your Minecraft session token and contains an address
+    to send it to") without naming specific services.
+  - The updater's Windows helper is documented in the code and the README (see "Why a scanner might flag
+    SB-Rat"). It starts the same Java runtime Minecraft uses, only to install a verified update after the game closes.
+
+### Removed
+- The hidden search-bar easter egg.
 
 ## 0.26.0
 

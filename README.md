@@ -271,24 +271,28 @@ SB-Rat only downloads public data. Downloads start once you're on SkyBlock:
 Hypixel's `/locraw` is run once per server (reply hidden) so SB-Rat knows which island you're on.
 Responses are cached in `config/sbrat/cache/`. All requests live in `data/Http.java`.
 
-## Why a scanner might flag SB-Rat
+## Security scanners
 
-Community "rat scanners" search mod jars for patterns that account-stealing mods use. A few of SB-Rat's normal
-features use the same building blocks, so here's exactly what they are. All of it is in this repository to read.
+SB-Rat is open source and every release is built by GitHub Actions from this repository. You can verify any jar
+with `gh attestation verify <jar> --repo TheRatManPart2/sb-rat` or against `SHA256SUMS.txt` on the release.
 
-- **Starts a process:** after you close the game, the auto-updater starts the same Java runtime Minecraft runs on,
-  with SB-Rat's own `FinishUpdate` class, to swap in the new jar (Windows locks a running jar). It never runs
-  anything it downloaded. See `update/UpdateSwaps.java` and `update/FinishUpdate.java`. No update, no process.
-- **Downloads binary data:** the auto-updater downloads SB-Rat's own release jar from this repository's GitHub
-  releases (checked against SHA-256 and GitHub's build-provenance record, see "Safe auto-updates" above), and the
-  library updater downloads Fabric API / Fabric Language Kotlin / Catharsis from Modrinth (checked against SHA-512).
-- **Base64:** Hypixel sends item data as Base64, so the item and profile viewer code decodes it, and the
-  rat-mod blocker checks other jars for Base64-hidden webhook addresses.
-- **Bundled Kotlin:** the jar includes Fabric Language Kotlin (needed by Catharsis), the exact published files.
+**Hash-based checkers** (SkyCofl's Rat Checker, isthisarat.com) look up the jar's SHA-256 in a database of known
+mods. A new release shows as "not known" until it has been added to that database; this is expected for any new
+version of any mod and does not mean anything was found.
 
-SB-Rat never reads or sends your session token, Discord token or passwords, and its own jar contains no webhook or
-bot addresses: the strings the rat-mod blocker looks for are downloaded from
-[`data/rat-signatures.json`](data/rat-signatures.json), not shipped in the jar.
+**Pattern-based checkers** search the jar for code that account-stealing mods commonly use. SB-Rat's jar contains
+no webhook or bot addresses, no session-token access and no obfuscation. Some legitimate features use general
+building blocks that these checkers may still report:
+
+| What a checker may report | Where it comes from in SB-Rat |
+|---|---|
+| Starts a process | After you close the game, the auto-updater starts the Java runtime Minecraft is using, with SB-Rat's own `FinishUpdate` class, to replace the jar (Windows locks a jar while it is in use). It never runs downloaded code. Only happens when an update is installed. See `update/UpdateSwaps.java`. |
+| Downloads binary data | The auto-updater downloads SB-Rat's release jar from this repository's GitHub releases, verified by SHA-256 and GitHub build provenance. The library updater downloads Fabric API, Fabric Language Kotlin and Catharsis from Modrinth, verified by SHA-512. |
+| Base64 | Hypixel delivers item data Base64-encoded; the item and profile code decodes it. The rat-mod blocker also checks other jars for Base64-encoded addresses. |
+| Bundled jars | Fabric Language Kotlin and Catharsis are bundled unmodified (jar-in-jar), checked by hash at build time. Their own bundled libraries (Kotlin standard library and others) are included as published. |
+
+The strings the rat-mod blocker looks for are kept in [`data/rat-signatures.json`](data/rat-signatures.json) and
+downloaded at runtime, so they do not appear in the jar itself.
 
 ## Building
 

@@ -906,9 +906,6 @@ public final class SelfTest {
 					&& com.sbrat.feature.item.InventorySearch.calculate("64") == null
 					&& com.sbrat.feature.item.InventorySearch.calculate("axe") == null;
 		});
-		check("plain searches get no special reply", () -> com.sbrat.util.EasterEgg.reply("hyperion") == null
-				&& com.sbrat.util.EasterEgg.reply("") == null && com.sbrat.util.EasterEgg.reply(null) == null);
-		check("easter egg answers its question", () -> "Rats.".equals(com.sbrat.util.EasterEgg.reply("What's the meaning of life?")));
 		check("container screen accessor applies", () -> {
 			try {
 				Class.forName("net.minecraft.client.gui.screens.inventory.AbstractContainerScreen");
@@ -2258,10 +2255,10 @@ public final class SelfTest {
 				 "sessionClass": ["selftest/sessionholder"], "accounts": ["selftest/accounts.json"],
 				 "localStorage": ["selftest/private-storage"], "browserProfile": ["selftest-profile"],
 				 "browserPasswords": ["selftest-passwords"]}""");
-		String hook = "https://selftest.invalid/hook/1/x";
+		String exfilAddress = "https://selftest.invalid/hook/1/x";
 		String token = "selftest/SessionHolder selfTestSessionRead";
-		check("ratscan flags webhook + session token", () -> com.sbrat.feature.safety.RatScan.scanText(hook + " " + token, sigs).suspicious());
-		check("ratscan ignores a webhook alone", () -> !com.sbrat.feature.safety.RatScan.scanText(hook, sigs).suspicious());
+		check("ratscan flags send address + session token", () -> com.sbrat.feature.safety.RatScan.scanText(exfilAddress + " " + token, sigs).suspicious());
+		check("ratscan ignores a send address alone", () -> !com.sbrat.feature.safety.RatScan.scanText(exfilAddress, sigs).suspicious());
 		check("ratscan ignores the session token alone", () -> !com.sbrat.feature.safety.RatScan.scanText(token, sigs).suspicious());
 		check("ratscan flags private storage", () -> com.sbrat.feature.safety.RatScan.scanText("SelfTest\\Private-Storage", sigs).suspicious());
 		check("ratscan ignores a broken jar", () -> !com.sbrat.feature.safety.RatScan.scan(new byte[]{1, 2, 3}, sigs).suspicious());

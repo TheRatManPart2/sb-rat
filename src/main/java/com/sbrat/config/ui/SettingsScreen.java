@@ -359,8 +359,7 @@ public final class SettingsScreen extends Screen {
 				}
 			}
 			out.add(new Row(Kind.TITLE, null, "Search",
-					com.sbrat.util.EasterEgg.longReply(search.getValue()) != null ? com.sbrat.util.EasterEgg.longReply(search.getValue())
-							: found == 0 ? "Nothing matches \"" + search.getValue().trim() + "\". Try a shorter or different word."
+					found == 0 ? "Nothing matches \"" + search.getValue().trim() + "\". Try a shorter or different word."
 							: found + (found == 1 ? " setting matches" : " settings match") + " \"" + search.getValue().trim() + "\".", y, 32));
 			out.addAll(results);
 			y = ry;
