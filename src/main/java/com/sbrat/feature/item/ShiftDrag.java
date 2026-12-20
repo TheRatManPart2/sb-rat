@@ -4,7 +4,6 @@ import com.sbrat.compat.Keys;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.ScreenOverlays;
 import com.sbrat.mixin.ContainerScreenAccessor;
-import com.sbrat.util.SkyblockState;
 import com.sbrat.util.Text;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
@@ -26,12 +25,14 @@ import java.util.regex.Pattern;
  * Shift-drag: hold Shift, press the left mouse button on an item and keep holding it; every item the mouse passes
  * over is shift-clicked too, so it jumps between your inventory and the open chest, backpack or ender chest page.
  * One click per slot you pass over, sent at most one per tick. Only in storage (and your own inventory), so it
- * never presses SkyBlock menu buttons. Locked items are skipped.
+ * never presses menu buttons: not SkyBlock's, and not the item-button menus of lobbies, minigame shops or other
+ * servers, which are chest screens too. In singleplayer every container counts. Locked items are skipped.
  */
 public final class ShiftDrag {
-	/** Hypixel storage screens where moving items is all a click does. */
+	/** Storage screens (Hypixel's and vanilla's) where moving items is all a click does. */
 	private static final Pattern STORAGE = Pattern.compile(
-			"^(Ender Chest \\(\\d+/\\d+\\)|.*Backpack.*\\(Slot #\\d+\\)|Chest|Large Chest|Personal Vault|Trap(ped)? Chest|Large Trapped Chest)$");
+			"^(Ender Chest \\(\\d+/\\d+\\)|.*Backpack.*\\(Slot #\\d+\\)|Chest|Large Chest|Personal Vault|Trap(ped)? Chest|Large Trapped Chest"
+					+ "|Ender Chest|Barrel|Shulker Box)$");
 	/** How far apart (in GUI pixels) points on the mouse's path are checked, so a fast drag doesn't skip slots. */
 	private static final int STEP = 4;
 
@@ -77,7 +78,8 @@ public final class ShiftDrag {
 
 	private static boolean active(AbstractContainerScreen<?> screen) {
 		if (!SkyToolsConfig.get().items.shiftDrag) return false;
-		if (screen instanceof InventoryScreen || !SkyblockState.inSkyblock()) return true;
+		if (screen instanceof InventoryScreen || Minecraft.getInstance().hasSingleplayerServer()) return true;
+		// On a server any chest-like screen can be a menu (Bed Wars shop, lobby selectors), so only storage by its title.
 		return isStorageTitle(Text.strip(screen.getTitle()).trim());
 	}
 

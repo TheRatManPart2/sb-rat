@@ -8,6 +8,18 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Drop tooltips are hoverable more often.** Rare drops whose chat name doesn't match the item list exactly (pets
   with "[Lvl 1]", "Enchanted Book (...)", runes, "... Pet") now find their item. A drop SB-Rat still can't find
   gets a small hover with its name instead of nothing, and the hovered name keeps its colour.
+- **Party panel: no more accidental kicks.** When a member's row was half scrolled out of the list, the hidden
+  part of its Kick/Promote/Transfer buttons still took clicks, so clicking the close button could kick someone.
+- **SB-Rat forgets your party when you leave it.** Leaving, being kicked or the party being disbanded now clears the
+  member list right away, so party features (score and Inquisitor messages, carry mode) stop acting as if you're
+  still in one.
+- **Shift-drag only moves items in storage.** Outside SkyBlock it worked in every chest-like screen, so on Hypixel
+  lobbies, minigame shops or other servers it could click menu buttons. Now it's storage only (chests, barrels,
+  ender chests, backpacks) everywhere except singleplayer.
+- **Downloads recover from a bad connection.** Fairy souls and missing-enchant data are tried again a few minutes
+  after a failed download instead of staying off until you restart. The museum and shard lists no longer
+  re-download on every tooltip frame while offline, and a recipe that failed to download isn't remembered as
+  "no recipe".
 
 ## 0.27.1
 

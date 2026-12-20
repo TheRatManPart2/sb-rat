@@ -28,6 +28,11 @@ public final class Party {
 	private static final Pattern CHANGED = Pattern.compile(
 			"(?i)(joined the party|left the party|has been removed from the party|disbanded|transferred to|promoted|demoted|kicked)");
 
+	/** Lines that mean you're no longer in any party, so the old member list must go (party chat would fail). */
+	private static final Pattern GONE = Pattern.compile(
+			"^(You left the party\\.|You have been kicked from the party by .+|(?:\\[[^\\]]+] )?\\w{1,16} has disbanded the party!"
+					+ "|The party was disbanded .+|You are not in a party.*)$");
+
 	private static volatile List<Member> members = List.of();
 	private static volatile boolean inParty;
 	private static volatile long updatedAt;
@@ -65,7 +70,7 @@ public final class Party {
 	/** Reads one chat line. Public for the self-test. */
 	public static void read(Component message, String plain) {
 		String t = plain.trim();
-		if (t.equals("You are not currently in a party.")) {
+		if (t.equals("You are not currently in a party.") || (!t.contains(": ") && GONE.matcher(t).matches())) {
 			members = List.of();
 			inParty = false;
 			updatedAt = System.currentTimeMillis();

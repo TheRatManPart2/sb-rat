@@ -1509,6 +1509,8 @@ public final class SelfTest implements Runnable {
 		check("shift-drag storage titles", () -> com.sbrat.feature.item.ShiftDrag.isStorageTitle("Ender Chest (2/9)")
 				&& com.sbrat.feature.item.ShiftDrag.isStorageTitle("Large Backpack (Slot #3)")
 				&& com.sbrat.feature.item.ShiftDrag.isStorageTitle("Large Chest")
+				&& com.sbrat.feature.item.ShiftDrag.isStorageTitle("Barrel")
+				&& !com.sbrat.feature.item.ShiftDrag.isStorageTitle("Item Shop")
 				&& !com.sbrat.feature.item.ShiftDrag.isStorageTitle("Storage")
 				&& !com.sbrat.feature.item.ShiftDrag.isStorageTitle("SkyBlock Menu")
 				&& !com.sbrat.feature.item.ShiftDrag.isStorageTitle("Salvage Items"));
@@ -1863,6 +1865,25 @@ public final class SelfTest implements Runnable {
 			boolean notInParty = !com.sbrat.feature.party.Party.inParty();
 			com.sbrat.feature.party.Party.resetForTest();
 			return shownNormally && hidden && otherChatKept && notInParty;
+		});
+		check("leaving the party clears the member list", () -> {
+			com.sbrat.feature.party.Party.resetForTest();
+			boolean ok = true;
+			for (String gone : new String[]{"You left the party.", "[MVP+] Bob has disbanded the party!",
+					"You have been kicked from the party by [VIP] Carl", "The party was disbanded because all invites expired and the party was empty."}) {
+				chat("§6Party Members (2)");
+				chat("§eParty Leader: §b[MVP§c+§b] Bob §a●");
+				boolean was = com.sbrat.feature.party.Party.inParty();
+				chat(gone);
+				ok &= was && !com.sbrat.feature.party.Party.inParty() && com.sbrat.feature.party.Party.members().isEmpty();
+			}
+			// someone typing it in chat doesn't count
+			chat("§6Party Members (2)");
+			chat("§eParty Leader: §b[MVP§c+§b] Bob §a●");
+			chat("[287] Steve: You left the party.");
+			boolean spoofIgnored = com.sbrat.feature.party.Party.inParty();
+			com.sbrat.feature.party.Party.resetForTest();
+			return ok && spoofIgnored;
 		});
 		check("party duplicate class detection", () -> {
 			var pc = com.sbrat.feature.party.PartyClasses.class;
