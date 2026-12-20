@@ -23,6 +23,7 @@
 	"icon": "assets/sbrat/icon.png",
 	"environment": "client",
 	"entrypoints": {
+		"sbrat:selftest": ["com.sbrat.SelfTest"],
 		"preLaunch": [
 			"com.sbrat.feature.safety.RatGuard",
 			"com.sbrat.update.UpdateGuard"

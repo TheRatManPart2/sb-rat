@@ -135,6 +135,12 @@ jar {
 	from("THIRD_PARTY_NOTICES.md")
 	// Bundled mods, listed in fabric.mod.json "jars" (Fabric's jar-in-jar).
 	from(bundledJars) { into 'META-INF/jars' }
+	// The self-test (SelfTest.java) is a development tool with fake release URLs and test jars: keep it out of
+	// release jars, and drop its fabric.mod.json entrypoint line with it.
+	exclude 'com/sbrat/SelfTest.class', 'com/sbrat/SelfTest$*.class'
+	filesMatching('fabric.mod.json') {
+		filter { String line -> line.contains('"sbrat:selftest"') ? null : line }
+	}
 	manifest {
 		attributes(
 				'Implementation-Title': 'SB-Rat',

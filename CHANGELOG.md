@@ -2,6 +2,13 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.27.1
+
+### Changed
+- **Smaller, cleaner release jar.** The built-in self-test is a development tool, so it's no longer included in
+  release jars. It contained sample update URLs, test jars and a helper-process test that mod scanners could
+  mistake for real behaviour. Developers still run it with `./gradlew runClient -Pselftest`.
+
 ## 0.27.0
 
 ### Added
