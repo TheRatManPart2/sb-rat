@@ -50,18 +50,18 @@ public final class InventorySearch {
 			Screens.getWidgets(screen).add(bar);
 
 			ScreenKeyboardEvents.allowKeyPress(screen).register((s, event) -> {
-				if (event.key() == com.mojang.blaze3d.platform.Keys.KEY_F && event.hasControlDown()) {
+				if (event.key() == com.sbrat.compat.Keys.KEY_F && event.hasControlDown()) {
 					s.setFocused(bar);
 					bar.setFocused(true);
 					return false;
 				}
 				if (!bar.isFocused()) return true;
-				if (event.key() == com.mojang.blaze3d.platform.Keys.KEY_ESCAPE) {
+				if (event.key() == com.sbrat.compat.Keys.KEY_ESCAPE) {
 					bar.setFocused(false);
 					s.setFocused(null);
 					return false;
 				}
-				if (event.key() == com.mojang.blaze3d.platform.Keys.KEY_RETURN || event.key() == com.mojang.blaze3d.platform.Keys.KEY_NUMPADENTER) {
+				if (event.key() == com.sbrat.compat.Keys.KEY_RETURN || event.key() == com.sbrat.compat.Keys.KEY_NUMPADENTER) {
 					Double v = calculate(bar.getValue());
 					if (v != null) mc.keyboardHandler.setClipboard(plainNumber(v));
 					return false;

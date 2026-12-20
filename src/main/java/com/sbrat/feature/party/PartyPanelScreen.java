@@ -372,7 +372,7 @@ public final class PartyPanelScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (invite.isFocused() && (event.key() == com.mojang.blaze3d.platform.Keys.KEY_RETURN || event.key() == com.mojang.blaze3d.platform.Keys.KEY_NUMPADENTER)) {
+		if (invite.isFocused() && (event.key() == com.sbrat.compat.Keys.KEY_RETURN || event.key() == com.sbrat.compat.Keys.KEY_NUMPADENTER)) {
 			inviteTyped();
 			return true;
 		}

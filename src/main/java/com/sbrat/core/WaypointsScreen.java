@@ -442,7 +442,7 @@ public final class WaypointsScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (tab == 1 && (event.key() == com.mojang.blaze3d.platform.Keys.KEY_RETURN || event.key() == com.mojang.blaze3d.platform.Keys.KEY_NUMPADENTER)
+		if (tab == 1 && (event.key() == com.sbrat.compat.Keys.KEY_RETURN || event.key() == com.sbrat.compat.Keys.KEY_NUMPADENTER)
 				&& (name.isFocused() || bx.isFocused() || by.isFocused() || bz.isFocused())) {
 			addSaved();
 			return true;

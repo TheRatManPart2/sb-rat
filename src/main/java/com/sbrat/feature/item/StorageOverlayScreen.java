@@ -51,7 +51,7 @@ public final class StorageOverlayScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (event.key() == com.mojang.blaze3d.platform.Keys.KEY_ESCAPE) {
+		if (event.key() == com.sbrat.compat.Keys.KEY_ESCAPE) {
 			onClose();
 			return true;
 		}

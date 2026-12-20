@@ -890,22 +890,22 @@ public final class SettingsScreen extends Screen {
 				return true;
 			}
 		}
-		if (event.key() == com.mojang.blaze3d.platform.Keys.KEY_F && event.hasControlDown()) {
+		if (event.key() == com.sbrat.compat.Keys.KEY_F && event.hasControlDown()) {
 			setFocused(search);
 			search.setFocused(true);
 			return true;
 		}
-		if (event.key() == com.mojang.blaze3d.platform.Keys.KEY_ESCAPE && search.isFocused() && !search.getValue().isEmpty()) {
+		if (event.key() == com.sbrat.compat.Keys.KEY_ESCAPE && search.isFocused() && !search.getValue().isEmpty()) {
 			search.setValue("");
 			return true;
 		}
 		if (!search.isFocused()) {
-			if (event.key() == com.mojang.blaze3d.platform.Keys.KEY_DOWN || event.key() == com.mojang.blaze3d.platform.Keys.KEY_PAGEDOWN) {
-				targetScroll = Math.min(maxScroll(), targetScroll + (event.key() == com.mojang.blaze3d.platform.Keys.KEY_DOWN ? 28 : contentH() - 20));
+			if (event.key() == com.sbrat.compat.Keys.KEY_DOWN || event.key() == com.sbrat.compat.Keys.KEY_PAGEDOWN) {
+				targetScroll = Math.min(maxScroll(), targetScroll + (event.key() == com.sbrat.compat.Keys.KEY_DOWN ? 28 : contentH() - 20));
 				return true;
 			}
-			if (event.key() == com.mojang.blaze3d.platform.Keys.KEY_UP || event.key() == com.mojang.blaze3d.platform.Keys.KEY_PAGEUP) {
-				targetScroll = Math.max(0, targetScroll - (event.key() == com.mojang.blaze3d.platform.Keys.KEY_UP ? 28 : contentH() - 20));
+			if (event.key() == com.sbrat.compat.Keys.KEY_UP || event.key() == com.sbrat.compat.Keys.KEY_PAGEUP) {
+				targetScroll = Math.max(0, targetScroll - (event.key() == com.sbrat.compat.Keys.KEY_UP ? 28 : contentH() - 20));
 				return true;
 			}
 		}

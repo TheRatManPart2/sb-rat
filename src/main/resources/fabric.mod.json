@@ -34,13 +34,13 @@
 			"com.sbrat.config.ModMenuIntegration"
 		]
 	},
-	"jars": ${jars},
+	"jars": ["SBRAT_JARS"],
 	"mixins": [
 		"sbrat.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.20.1",
-		"minecraft": ${mcDepends},
+		"minecraft": ["SBRAT_MC_DEPENDS"],
 		"java": ">=25",
 		"fabric-api": "*"
 	},

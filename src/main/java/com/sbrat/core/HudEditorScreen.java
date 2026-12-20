@@ -85,8 +85,8 @@ public class HudEditorScreen extends Screen {
 	private long messageUntil;
 
 	private boolean deleteHeld() {
-		return com.sbrat.compat.Compat.isKeyDown(com.mojang.blaze3d.platform.Keys.KEY_DELETE)
-				|| com.sbrat.compat.Compat.isKeyDown(com.mojang.blaze3d.platform.Keys.KEY_BACKSPACE);
+		return com.sbrat.compat.Compat.isKeyDown(com.sbrat.compat.Keys.KEY_DELETE)
+				|| com.sbrat.compat.Compat.isKeyDown(com.sbrat.compat.Keys.KEY_BACKSPACE);
 	}
 
 	private void say(String text) {
@@ -96,7 +96,7 @@ public class HudEditorScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
-		if (event.key() == com.mojang.blaze3d.platform.Keys.KEY_Z && event.hasControlDown() && !hidden.isEmpty()) {
+		if (event.key() == com.sbrat.compat.Keys.KEY_Z && event.hasControlDown() && !hidden.isEmpty()) {
 			HudWidget w = hidden.pollLast();
 			w.setEnabled(true);
 			SkyToolsConfig.save();

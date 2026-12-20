@@ -122,8 +122,10 @@ processResources {
 	inputs.property "mcList", mcList
 	inputs.property "jars", nestedJson
 
+	// The placeholders are JSON strings so the source file stays valid JSON (Loom reads it too).
 	filesMatching("fabric.mod.json") {
-		expand "version": version, "mcDepends": mcDepends, "mcList": mcList, "jars": nestedJson
+		expand "version": version, "mcList": mcList
+		filter { String line -> line.replace('["SBRAT_JARS"]', nestedJson).replace('["SBRAT_MC_DEPENDS"]', mcDepends) }
 	}
 }
 

@@ -1303,7 +1303,7 @@ public final class SelfTest {
 			boolean crafting = multi.size() == 1 && multi.get(0).makes() == 9
 					&& com.sbrat.feature.item.RecipeBrowserScreen.craftsFor(10, 9) == 2 && com.sbrat.feature.item.RecipeBrowserScreen.craftsFor(9, 9) == 1
 					&& com.sbrat.core.Keybinds.craftingMenu != null
-					&& com.sbrat.core.Keybinds.craftingMenu.getDefaultKey().getValue() == com.mojang.blaze3d.platform.Keys.KEY_O;
+					&& com.sbrat.core.Keybinds.craftingMenu.getDefaultKey().getValue() == com.sbrat.compat.Keys.KEY_O;
 			return parsed && crafting && line.startsWith("Craft cost: ") && line.contains("crafting saves") && cmds
 					&& com.sbrat.feature.item.StorageOverlayScreen.matches(net.minecraft.world.item.ItemStack.EMPTY, "");
 		});
@@ -1714,7 +1714,7 @@ public final class SelfTest {
 		});
 		check("keys: R opens settings, P skips social menu", () -> {
 			var mc = Minecraft.getInstance();
-			boolean rDefault = com.sbrat.core.Keybinds.openConfig.getDefaultKey().getValue() == com.mojang.blaze3d.platform.Keys.KEY_R;
+			boolean rDefault = com.sbrat.core.Keybinds.openConfig.getDefaultKey().getValue() == com.sbrat.compat.Keys.KEY_R;
 			var social = mc.options.keySocialInteractions;
 			if (!social.same(com.sbrat.core.Keybinds.partyPanel)) return rDefault;
 			while (social.consumeClick()) { }
