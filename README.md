@@ -241,6 +241,9 @@ Interactions), **F4** wiki lookup on the hovered item, **O** crafting menu (over
   your account, and keeps reminding you each start until you confirm, even after the file is gone, since a rat that
   ran once may already have your login. This happens entirely on your computer: nothing is uploaded, nothing is
   deleted. It catches the common kinds of rat, not every possible one, so still only download mods from places you trust.
+  What it looks for is a plain list in this repo, [`data/rat-signatures.json`](data/rat-signatures.json), downloaded
+  once a day (so SB-Rat's own jar doesn't contain any of it). On the very first start there's no list yet, so the
+  scan runs in game as soon as it downloads and can only warn that time.
 - The Water Board lever timings come from Skyblocker (LGPL-3.0). The dungeon room data is downloaded from
   Skyblocker at runtime, not bundled (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 - Bundled mods (Catharsis, Fabric Language Kotlin) are the exact published files, checked by hash at build
@@ -262,10 +265,30 @@ SB-Rat only downloads public data. Downloads start once you're on SkyBlock:
 | `api.mojang.com/users/profiles/minecraft/<name>` | Player name → UUID for `/pv` | when you open `/pv` |
 | SB-Rat's profile backend (Cloudflare Worker) | SkyBlock profiles for `/pv` | when you open `/pv` (cached) |
 | `api.github.com` / `github.com` (this repo) | Update check, and the verified jar for auto-update | when you join SkyBlock, then every 3 hours / when updating |
+| `raw.githubusercontent.com/TheRatManPart2/sb-rat/main/data/rat-signatures.json` | What the rat-mod blocker looks for | once a day |
 | `api.modrinth.com` / `cdn.modrinth.com` | Library update check (Fabric API, Fabric Language Kotlin, Catharsis), and the verified jar | once per session / when updating |
 
 Hypixel's `/locraw` is run once per server (reply hidden) so SB-Rat knows which island you're on.
 Responses are cached in `config/sbrat/cache/`. All requests live in `data/Http.java`.
+
+## Why a scanner might flag SB-Rat
+
+Community "rat scanners" search mod jars for patterns that account-stealing mods use. A few of SB-Rat's normal
+features use the same building blocks, so here's exactly what they are. All of it is in this repository to read.
+
+- **Starts a process:** after you close the game, the auto-updater starts the same Java runtime Minecraft runs on,
+  with SB-Rat's own `FinishUpdate` class, to swap in the new jar (Windows locks a running jar). It never runs
+  anything it downloaded. See `update/UpdateSwaps.java` and `update/FinishUpdate.java`. No update, no process.
+- **Downloads binary data:** the auto-updater downloads SB-Rat's own release jar from this repository's GitHub
+  releases (checked against SHA-256 and GitHub's build-provenance record, see "Safe auto-updates" above), and the
+  library updater downloads Fabric API / Fabric Language Kotlin / Catharsis from Modrinth (checked against SHA-512).
+- **Base64:** Hypixel sends item data as Base64, so the item and profile viewer code decodes it, and the
+  rat-mod blocker checks other jars for Base64-hidden webhook addresses.
+- **Bundled Kotlin:** the jar includes Fabric Language Kotlin (needed by Catharsis), the exact published files.
+
+SB-Rat never reads or sends your session token, Discord token or passwords, and its own jar contains no webhook or
+bot addresses: the strings the rat-mod blocker looks for are downloaded from
+[`data/rat-signatures.json`](data/rat-signatures.json), not shipped in the jar.
 
 ## Building
 

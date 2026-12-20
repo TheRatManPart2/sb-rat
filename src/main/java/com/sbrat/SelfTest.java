@@ -906,8 +906,9 @@ public final class SelfTest {
 					&& com.sbrat.feature.item.InventorySearch.calculate("64") == null
 					&& com.sbrat.feature.item.InventorySearch.calculate("axe") == null;
 		});
-		check("plain searches get no special reply", () -> com.sbrat.util.Hush.reply("hyperion") == null
-				&& com.sbrat.util.Hush.reply("") == null && com.sbrat.util.Hush.reply(null) == null);
+		check("plain searches get no special reply", () -> com.sbrat.util.EasterEgg.reply("hyperion") == null
+				&& com.sbrat.util.EasterEgg.reply("") == null && com.sbrat.util.EasterEgg.reply(null) == null);
+		check("easter egg answers its question", () -> "Rats.".equals(com.sbrat.util.EasterEgg.reply("What's the meaning of life?")));
 		check("container screen accessor applies", () -> {
 			try {
 				Class.forName("net.minecraft.client.gui.screens.inventory.AbstractContainerScreen");
@@ -2251,15 +2252,27 @@ public final class SelfTest {
 		});
 		check("scamguard reads chat senders", () -> com.sbrat.feature.safety.ScamCheck.playerIn("Party > [MVP+] SelfTestRatter: hi").equals("SelfTestRatter")
 				&& com.sbrat.feature.safety.ScamCheck.playerIn("[MVP+] SelfTestRatter has invited you to join their party!").equals("SelfTestRatter"));
-		// Rat scanner. The test strings are joined at runtime (String.join, not "+", which the compiler would
-		// glue back together), so SB-Rat's jar never contains them and other rat checkers don't flag SB-Rat.
-		String hook = String.join("", "https://discord", ".com/api/web", "hooks/1/x");
-		String token = String.join("", "net/minecraft/client/User get", "AccessToken");
-		check("ratscan flags webhook + session token", () -> com.sbrat.feature.safety.RatScan.scanText(hook + " " + token).suspicious());
-		check("ratscan ignores a webhook alone", () -> !com.sbrat.feature.safety.RatScan.scanText(hook).suspicious());
-		check("ratscan ignores the session token alone", () -> !com.sbrat.feature.safety.RatScan.scanText(token).suspicious());
-		check("ratscan flags Discord token storage", () -> com.sbrat.feature.safety.RatScan.scanText(String.join("", "discord\\Local Stor", "age\\leveldb")).suspicious());
-		check("ratscan ignores a broken jar", () -> !com.sbrat.feature.safety.RatScan.scan(new byte[]{1, 2, 3}).suspicious());
+		// Rat scanner, with made-up signatures (the real list is data/rat-signatures.json in the repo, not in the jar).
+		com.sbrat.feature.safety.RatScan.Signatures sigs = com.sbrat.feature.safety.RatScan.Signatures.parse("""
+				{"version": 1, "exfil": ["selftest.invalid/hook"], "session": ["selfTestSessionRead"],
+				 "sessionClass": ["selftest/sessionholder"], "accounts": ["selftest/accounts.json"],
+				 "localStorage": ["selftest/private-storage"], "browserProfile": ["selftest-profile"],
+				 "browserPasswords": ["selftest-passwords"]}""");
+		String hook = "https://selftest.invalid/hook/1/x";
+		String token = "selftest/SessionHolder selfTestSessionRead";
+		check("ratscan flags webhook + session token", () -> com.sbrat.feature.safety.RatScan.scanText(hook + " " + token, sigs).suspicious());
+		check("ratscan ignores a webhook alone", () -> !com.sbrat.feature.safety.RatScan.scanText(hook, sigs).suspicious());
+		check("ratscan ignores the session token alone", () -> !com.sbrat.feature.safety.RatScan.scanText(token, sigs).suspicious());
+		check("ratscan flags private storage", () -> com.sbrat.feature.safety.RatScan.scanText("SelfTest\\Private-Storage", sigs).suspicious());
+		check("ratscan ignores a broken jar", () -> !com.sbrat.feature.safety.RatScan.scan(new byte[]{1, 2, 3}, sigs).suspicious());
+		check("ratscan refuses too-short signatures", () -> {
+			try {
+				com.sbrat.feature.safety.RatScan.Signatures.parse("{\"version\":1,\"exfil\":[\"abc\"],\"session\":[\"selfTestSessionRead\"]}");
+				return false;
+			} catch (IllegalArgumentException e) {
+				return true;
+			}
+		});
 		check("wiki lookup uses the new wiki", () -> com.sbrat.feature.item.ItemHotkeys.wikiSearchUrl("Wizard's Breadcrumbs")
 				.equals("https://hypixelskyblock.minecraft.wiki/w/Special:Search?search=Wizard%27s+Breadcrumbs"));
 
