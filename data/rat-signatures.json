@@ -1,0 +1,40 @@
+{
+  "about": "Signatures for SB-Rat's rat-mod blocker (feature/safety/RatScan). SB-Rat downloads this file from GitHub and checks other mod jars for these strings, entirely on your computer. Kept here instead of inside the jar so SB-Rat's own jar holds no webhook addresses or session-token names. Every entry must be at least 6 characters. Bump version whenever you change it.",
+  "version": 1,
+  "exfil": [
+    "discord.com/api/webhooks",
+    "discordapp.com/api/webhooks",
+    "api.telegram.org/bot"
+  ],
+  "session": [
+    "getAccessToken",
+    "method_1674",
+    "func_148254_d",
+    "field_148258_c"
+  ],
+  "sessionClass": [
+    "net/minecraft/client/user",
+    "class_320",
+    "net/minecraft/util/session"
+  ],
+  "accounts": [
+    "lunarclient/settings/game/accounts.json",
+    "launcher_accounts",
+    "feather/accounts.json",
+    "essential/microsoft_accounts.json",
+    "prismlauncher/accounts.json",
+    "multimc/accounts.json",
+    "polymc/accounts.json",
+    "atlauncher/accounts.json"
+  ],
+  "localStorage": [
+    "local storage/leveldb"
+  ],
+  "browserProfile": [
+    "user data"
+  ],
+  "browserPasswords": [
+    "login data",
+    "encrypted_key"
+  ]
+}
