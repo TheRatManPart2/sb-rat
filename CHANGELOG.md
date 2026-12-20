@@ -16,6 +16,18 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   same jar, under the names older versions auto-update to.) It bundles the Catharsis build for each version and
   Fabric picks the right one.
 - Auto-update now fetches the jar for the Minecraft version you're running, not the one the jar was built for.
+- **Slayer only shows your slayer.** Miniboss outlines and alerts now need an active quest and only count minibosses
+  of the slayer you're doing, so other people's Sven Alphas don't light up while you do Revenants. Party bosses no
+  longer alert or outline unless **Carry mode** is on (Skills › Slayer › Carry mode); with it on, party members'
+  bosses get the alert and the boss outline, and minibosses of any slayer show.
+- **Faster miniboss alert.** The name-tag check runs every tick and reaches 20 blocks (was 8), so flying around
+  with a Hyperion doesn't leave the spawn out of range. One spawn alerts once: no more title from both the chat line
+  and the tag, and no extra SB-Rat chat line next to Hypixel's.
+
+### Fixed
+- Hovering a rare drop's name in chat shows the item tooltip again with Hypixel's new Magic Find format (no `%` or `✯`),
+  and Hunting shard drops find their item.
+
 
 ## 0.26.0
 

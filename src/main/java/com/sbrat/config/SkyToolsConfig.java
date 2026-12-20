@@ -385,8 +385,10 @@ public final class SkyToolsConfig {
 		public boolean hud = true;
 		/** Title and sound when your boss spawns. */
 		public boolean spawnAlert = true;
-		/** Title, sound and chat line when a party member's slayer boss spawns near you. */
+		/** Title, sound and chat line when a party member's slayer boss spawns near you (carry mode only). */
 		public boolean partySpawnAlert = true;
+		/** Carrying: party members' bosses get alerts and outlines, and minibosses of any slayer count, not just yours. */
+		public boolean carryMode = false;
 		/** Title when a slayer miniboss spawns. */
 		public boolean minibossAlert = true;
 		/** Outline slayer minibosses through walls. */
