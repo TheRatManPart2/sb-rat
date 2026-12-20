@@ -91,6 +91,8 @@ public final class Slayers extends HudWidget {
 	// party bosses: "Spawned by" tags already alerted on, and the last alert per player
 	private static final Set<Integer> seenPartyTags = new HashSet<>();
 	private static final Map<String, Long> lastPartyAlert = new HashMap<>();
+	/** Party members' bosses near you, outlined only in carry mode. */
+	private static List<Entity> partyBosses = List.of();
 	private static long lastPartyRefresh;
 
 	// session
@@ -184,10 +186,12 @@ public final class Slayers extends HudWidget {
 	public static void tick(Minecraft mc) {
 		if (mc.player == null || mc.level == null || !SkyblockState.inSkyblock()) {
 			minibosses = List.of(); // don't keep outlining mobs from a world you've left
+			partyBosses = List.of();
 			return;
 		}
 		readSidebar(SkyblockState.sidebar());
-		if (SkyToolsConfig.get().slayer.partySpawnAlert && mc.player.tickCount % 10 == 0) tickPartyBosses(mc);
+		if (!SkyToolsConfig.get().slayer.carryMode) partyBosses = List.of();
+		else if (mc.player.tickCount % 10 == 0) tickPartyBosses(mc);
 		tickMinibosses(mc); // every tick: a miniboss alert a quarter second late is noticeable
 		if (mc.player.tickCount % 5 == 0) {
 			minibosses = SkyToolsConfig.get().slayer.minibossEsp ? findMinibosses(mc) : List.of();
@@ -273,7 +277,7 @@ public final class Slayers extends HudWidget {
 		// so look 20 blocks out, but only alert for tags that just appeared, not another player's miniboss walking up.
 		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(20), ArmorStand::hasCustomName)) {
 			String name = minibossName(Text.strip(tag.getCustomName()));
-			if (name == null) continue;
+			if (name == null || !minibossCounts(name)) continue;
 			present.add(tag.getId());
 			if (!seenMinibossTags.add(tag.getId()) || !minibossScanPrimed || tag.tickCount > 40) continue;
 			long now = System.currentTimeMillis();
@@ -288,7 +292,8 @@ public final class Slayers extends HudWidget {
 	private static List<Entity> findMinibosses(Minecraft mc) {
 		List<Entity> out = new ArrayList<>();
 		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(48), ArmorStand::hasCustomName)) {
-			if (minibossName(Text.strip(tag.getCustomName())) == null) continue;
+			String name = minibossName(Text.strip(tag.getCustomName()));
+			if (name == null || !minibossCounts(name)) continue;
 			Entity body = null;
 			double best = 9;
 			for (Entity e : mc.level.getEntities(tag, tag.getBoundingBox().inflate(1, 3, 1),
@@ -302,6 +307,33 @@ public final class Slayers extends HudWidget {
 			if (body != null && !out.contains(body)) out.add(body);
 		}
 		return out;
+	}
+
+	/**
+	 * Whether a miniboss is worth an alert or outline: it matches the slayer you're doing, or carry mode is on and
+	 * you're in a party (a party member's quest can be a different slayer). No quest, no minibosses.
+	 */
+	private static boolean minibossCounts(String miniboss) {
+		if (boss.isEmpty()) return false;
+		if (SkyToolsConfig.get().slayer.carryMode && Party.inParty()) return true;
+		return sameSlayer(boss, miniboss);
+	}
+
+	/** Whether a quest boss and a miniboss belong to the same slayer, e.g. Revenant Horror and Revenant Champion. Public for the self-test. */
+	public static boolean sameSlayer(String questBoss, String miniboss) {
+		String a = slayerFamily(questBoss);
+		return !a.isEmpty() && a.equals(slayerFamily(miniboss));
+	}
+
+	/** "zombie", "spider", ... from a slayer boss or miniboss name, or "". */
+	private static String slayerFamily(String name) {
+		if (name.contains("Revenant") || name.contains("Atoned")) return "zombie";
+		if (name.contains("Tarantula") || name.contains("Brood")) return "spider";
+		if (name.contains("Sven") || name.contains("Pack Enforcer")) return "wolf";
+		if (name.contains("Voidgloom") || name.contains("Voidling") || name.contains("Voidcrazed")) return "enderman";
+		if (name.contains("Inferno") || name.contains("Demon")) return "blaze";
+		if (name.contains("Bloodfiend")) return "vampire";
+		return "";
 	}
 
 	/** "Revenant Champion" from a miniboss name tag, or null. Public for the self-test. */
@@ -322,8 +354,10 @@ public final class Slayers extends HudWidget {
 		}
 		if (!Party.inParty() || Party.members().size() < 2) {
 			seenPartyTags.clear();
+			partyBosses = List.of();
 			return;
 		}
+		List<Entity> bodies = new ArrayList<>();
 		List<String> names = new ArrayList<>();
 		for (Party.Member m : Party.members()) names.add(m.name());
 		String me = mc.player.getName().getString();
@@ -332,7 +366,9 @@ public final class Slayers extends HudWidget {
 			String who = partySpawner(Text.strip(tag.getCustomName()), me, names);
 			if (who == null) continue;
 			present.add(tag.getId());
-			if (!seenPartyTags.add(tag.getId())) continue;
+			Entity body = bodyUnder(mc, tag);
+			if (body != null) bodies.add(body);
+			if (!seenPartyTags.add(tag.getId()) || !SkyToolsConfig.get().slayer.partySpawnAlert) continue;
 			Long last = lastPartyAlert.get(who.toLowerCase(Locale.ROOT));
 			if (last != null && now - last < 15_000) continue; // Hypixel sometimes re-sends the tag
 			lastPartyAlert.put(who.toLowerCase(Locale.ROOT), now);
@@ -346,6 +382,7 @@ public final class Slayers extends HudWidget {
 			Notify.ping();
 		}
 		seenPartyTags.retainAll(present);
+		partyBosses = bodies;
 	}
 
 	/**
@@ -380,19 +417,25 @@ public final class Slayers extends HudWidget {
 		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(40), ArmorStand::hasCustomName)) {
 			String n = Text.strip(tag.getCustomName());
 			if (!n.startsWith("Spawned by: ") || !n.substring(12).trim().equals(me)) continue;
-			Entity best = null;
-			double bestD = Double.MAX_VALUE;
-			AABB around = new AABB(tag.getX() - 1.5, tag.getY() - 4, tag.getZ() - 1.5, tag.getX() + 1.5, tag.getY() + 0.5, tag.getZ() + 1.5);
-			for (Entity e : mc.level.getEntities(tag, around, e -> e instanceof LivingEntity && !(e instanceof ArmorStand) && e != mc.player)) {
-				double d = e.distanceToSqr(tag);
-				if (d < bestD) {
-					bestD = d;
-					best = e;
-				}
-			}
+			Entity best = bodyUnder(mc, tag);
 			if (best != null) return best;
 		}
 		return null;
+	}
+
+	/** The mob just under a "Spawned by" tag, or null. */
+	private static Entity bodyUnder(Minecraft mc, ArmorStand tag) {
+		Entity best = null;
+		double bestD = Double.MAX_VALUE;
+		AABB around = new AABB(tag.getX() - 1.5, tag.getY() - 4, tag.getZ() - 1.5, tag.getX() + 1.5, tag.getY() + 0.5, tag.getZ() + 1.5);
+		for (Entity e : mc.level.getEntities(tag, around, e -> e instanceof LivingEntity && !(e instanceof ArmorStand) && e != mc.player)) {
+			double d = e.distanceToSqr(tag);
+			if (d < bestD) {
+				bestD = d;
+				best = e;
+			}
+		}
+		return best;
 	}
 
 	/** The boss's health from the name tag over it. */
@@ -485,6 +528,11 @@ public final class Slayers extends HudWidget {
 		if (SkyToolsConfig.get().slayer.minibossEsp && minibossLevel == mc.level) {
 			for (Entity e : minibosses) {
 				if (e.isAlive() && !e.isRemoved()) Waypoints.outline(Waypoints.lerpedBox(e).inflate(0.1), SkyToolsConfig.get().look.slayerMiniboss, true);
+			}
+		}
+		if (SkyToolsConfig.get().slayer.carryMode && SkyToolsConfig.get().slayer.highlightBoss && minibossLevel == mc.level) {
+			for (Entity e : partyBosses) {
+				if (e.isAlive() && !e.isRemoved()) Waypoints.outline(Waypoints.lerpedBox(e).inflate(0.1), SkyToolsConfig.get().look.slayerBoss, true);
 			}
 		}
 		if (!bossAlive || bossEntity == null || !SkyToolsConfig.get().slayer.highlightBoss) return;
