@@ -26,7 +26,7 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
 ### Fixed
 - Hovering a rare drop's name in chat shows the item tooltip again with Hypixel's new Magic Find format (no `%` or `✯`),
-  and Hunting shard drops find their item.
+  and shard drops find their item.
 
 
 ## 0.26.0
