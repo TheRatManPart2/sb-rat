@@ -793,6 +793,15 @@ public final class SelfTest {
 					&& west != null && west.getKey().equals(new net.minecraft.core.BlockPos(10, 64, -4)) && west.getValue() == net.minecraft.core.Direction.WEST
 					&& com.sbrat.feature.misc.EnderNodes.faceOf(10.5, 64.5, -3.5) == null;
 		});
+		check("ender node far boxes", () -> {
+			long t = 1_000_000;
+			return com.sbrat.feature.misc.EnderNodes.shows(t - 2000, t, 10, 96)        // recent, close
+					&& !com.sbrat.feature.misc.EnderNodes.shows(t - 10_000, t, 10, 96) // particles stopped while close: gone
+					&& com.sbrat.feature.misc.EnderNodes.shows(t - 10_000, t, 50, 96)  // out of particle range: kept
+					&& !com.sbrat.feature.misc.EnderNodes.shows(t - 10_000, t, 120, 96) // past the ESP range
+					&& !com.sbrat.feature.misc.EnderNodes.shows(t - 200_000, t, 50, 96) // too old
+					&& !com.sbrat.feature.misc.EnderNodes.shows(0, t, 50, 96);
+		});
 		check("goblin esp tags", () -> com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv25] Goblin 2,000❤", 1) == 1
 				&& com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv20] Weakling 500❤", 1) == 1
 				&& com.sbrat.feature.mining.GoblinEsp.colorFor("[Lv50] Golden Goblin 1M❤", 1) == com.sbrat.feature.mining.GoblinEsp.GOLDEN

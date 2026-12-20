@@ -45,7 +45,7 @@ public final class GoblinEsp {
 	public static void render(Minecraft mc) {
 		SkyToolsConfig cfg = SkyToolsConfig.get();
 		if (!cfg.mining.goblinEsp || mc.level == null || mc.player == null || !SkyblockState.inSkyblock() || !inMines()) return;
-		AABB area = mc.player.getBoundingBox().inflate(64, 32, 64);
+		AABB area = mc.player.getBoundingBox().inflate(cfg.misc.espRange(), 32, cfg.misc.espRange());
 		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, area, ArmorStand::hasCustomName)) {
 			int color = colorFor(Text.strip(tag.getCustomName()), cfg.look.goblins);
 			if (color == -1) continue;

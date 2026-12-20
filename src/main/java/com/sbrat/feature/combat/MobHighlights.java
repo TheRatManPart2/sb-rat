@@ -97,7 +97,7 @@ public final class MobHighlights {
 			return;
 		}
 		Int2IntOpenHashMap next = new Int2IntOpenHashMap();
-		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(48), ArmorStand::hasCustomName)) {
+		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(c.espRange()), ArmorStand::hasCustomName)) {
 			String text = Text.strip(tag.getCustomName());
 			int dojo = disciplineColor(text, com.sbrat.util.SkyblockItems.skyblockId(mc.player.getMainHandItem()));
 			if (dojo != -1 && SkyToolsConfig.get().crimson.disciplineDojo && com.sbrat.util.Locraw.mode().equalsIgnoreCase("crimson_isle")) {

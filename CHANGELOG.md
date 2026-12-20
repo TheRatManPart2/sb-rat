@@ -23,11 +23,16 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Faster miniboss alert.** The name-tag check runs every tick and reaches 20 blocks (was 8), so flying around
   with a Hyperion doesn't leave the spawn out of range. One spawn alerts once: no more title from both the chat line
   and the tag, and no extra SB-Rat chat line next to Hypixel's.
+- **ESP boxes reach farther.** Miniboss ESP, Goblin ESP and mob name highlights now look 96 blocks out by default
+  (was 48-64), and there's a new slider to pick 32-160: Misc › Highlights & shops › ESP range. Hypixel only sends
+  mobs within roughly 48-64 blocks, so a bigger number can't show mobs the server hasn't sent you.
+- **Ender nodes stay boxed when you walk away.** Hypixel only sends their particles within about 32 blocks, so the
+  box used to vanish a few seconds after you left. A node SB-Rat already found now keeps its box for up to two
+  minutes while you're out of particle range but inside the ESP range.
 
 ### Fixed
 - Hovering a rare drop's name in chat shows the item tooltip again with Hypixel's new Magic Find format (no `%` or `✯`),
   and shard drops find their item.
-
 
 ## 0.26.0
 

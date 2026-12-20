@@ -515,6 +515,13 @@ public final class SkyToolsConfig {
 		public boolean chatWaypointBeacons = true;
 		/** Waypoint label size in percent (50-200). Labels also shrink as you get close. */
 		public int waypointTextScale = 100;
+		/** How far out (blocks) ESP boxes and mob glows look for mobs: miniboss, goblin, mob highlights, far ender nodes. */
+		public int espRange = 96;
+
+		/** {@link #espRange} kept to the slider's 32-160, in case the file was edited by hand. */
+		public int espRange() {
+			return Math.max(32, Math.min(160, espRange));
+		}
 		public boolean wikiCommand = true;
 		/** On SkyBlock, /w hub = /warp hub (a /w with a player and a message still whispers). */
 		public boolean warpShortcut = true;
