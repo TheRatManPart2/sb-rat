@@ -10,12 +10,21 @@ Those would crash or misbehave at runtime on that version, so route them through
 looks the call up by name when the game runs.
 """
 import difflib
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 # Lines that name the file or its build, not what's in it.
 SKIP = ("Classfile ", "  Last modified ", "  SHA-256 checksum ", "  MD5 checksum ", "  Compiled from ")
+# An InnerClasses entry for someone else's nested class only records that class's modifiers (26.3 made
+# Direction.Axis final instead of abstract); the JVM never checks them, so compare those entries without them.
+FOREIGN_INNER = re.compile(r"^(\s+)[a-z ]*(#\d+= #\d+ of #\d+;\s+// \w+=class (?!com/sbrat/).*)$")
+
+
+def normalize(line):
+    m = FOREIGN_INNER.match(line)
+    return m.group(1) + m.group(2) if m else line
 
 
 def disassemble(root):
@@ -31,7 +40,7 @@ def disassemble(root):
                 current = Path(line[len("Classfile "):].strip()).resolve().relative_to(Path(root).resolve()).as_posix()
                 out[current] = []
             elif current is not None and not line.startswith(SKIP):
-                out[current].append(line)
+                out[current].append(normalize(line))
     return out
 
 
