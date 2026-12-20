@@ -29,12 +29,12 @@ class RatScanTest {
 
 	@Test
 	void needsStealingAndSendingTogether() {
-		String hook = "https://example.invalid/hook/1/abc";
+		String address = "https://example.invalid/hook/1/abc";
 		String token = "example/SessionHolder readSessionToken";
-		assertTrue(RatScan.scanText(hook + " " + token, SIGS).suspicious());
-		assertFalse(RatScan.scanText(hook, SIGS).suspicious());
+		assertTrue(RatScan.scanText(address + " " + token, SIGS).suspicious());
+		assertFalse(RatScan.scanText(address, SIGS).suspicious());
 		assertFalse(RatScan.scanText(token, SIGS).suspicious());
-		assertTrue(RatScan.scanText(hook + " OtherLauncher\\accounts.json", SIGS).suspicious());
+		assertTrue(RatScan.scanText(address + " OtherLauncher\\accounts.json", SIGS).suspicious());
 	}
 
 	@Test
