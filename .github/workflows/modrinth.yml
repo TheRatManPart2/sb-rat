@@ -1,0 +1,96 @@
+name: Publish to Modrinth
+
+# Uploads a released SB-Rat jar to Modrinth. release.yml calls this for every new v* tag; run it by hand
+# (Actions > Publish to Modrinth > Run workflow) to upload an older release that's already on GitHub.
+# The jar is the exact file from the GitHub release, checked against its SHA256SUMS.txt and build attestation,
+# so nothing is rebuilt here. Only the upload step sees the Modrinth token (the MODRINTH_PAT secret).
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish, like v0.27.1
+        required: true
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+    secrets:
+      MODRINTH_PAT:
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: modrinth-${{ inputs.tag }}
+
+jobs:
+  modrinth:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      attestations: read
+    env:
+      TAG: ${{ inputs.tag }}
+      MODRINTH_PROJECT: sb-rat          # Modrinth project slug
+      FABRIC_API: P7dR8mSH              # Fabric API's Modrinth project ID (required dependency)
+      UA: TheRatManPart2/sb-rat release workflow (https://github.com/TheRatManPart2/sb-rat)
+    steps:
+      - name: Check the tag
+        run: |
+          case "$TAG" in
+            v[0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "::error::Tag $TAG must look like v1.2.3 (lowercase v)"; exit 1 ;;
+          esac
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false   # only CHANGELOG.md and targets/ are needed from the code
+      - name: Download and verify the release jar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=${TAG#v}
+          mkdir dist && cd dist
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p "sbrat-$VERSION.jar" -p SHA256SUMS.txt
+          grep " sbrat-$VERSION.jar\$" SHA256SUMS.txt | sha256sum -c -
+          gh attestation verify "sbrat-$VERSION.jar" --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-ref "refs/tags/$TAG"
+      - name: Prepare Modrinth version
+        run: |
+          VERSION=${TAG#v}
+          # Tag every Minecraft version this release was built for. Each must be a game version Modrinth knows.
+          GAME_VERSIONS=$(ls targets/*.properties | xargs -n1 basename | sed 's/\.properties$//' | sort -V | jq -Rnc '[inputs]')
+          curl -fsS -A "$UA" https://api.modrinth.com/v2/tag/game_version > game_versions.json
+          UNKNOWN=$(jq -r --argjson want "$GAME_VERSIONS" '$want - [.[].version] | join(", ")' game_versions.json)
+          if [ -n "$UNKNOWN" ]; then echo "::error::Modrinth doesn't know Minecraft $UNKNOWN"; exit 1; fi
+          awk -v v="## $VERSION" '$0 ~ "^## " { if (p) exit; if (index($0, v) == 1) { p = 1; next } } p' CHANGELOG.md > changelog.md
+          jq -n --rawfile changelog changelog.md --argjson gv "$GAME_VERSIONS" \
+            --arg project "$MODRINTH_PROJECT" --arg version "$VERSION" --arg fabric "$FABRIC_API" '{
+              project_id: $project, version_number: $version, name: ("SB-Rat " + $version),
+              changelog: $changelog, version_type: "release", featured: true, status: "listed",
+              game_versions: $gv, loaders: ["fabric"],
+              dependencies: [{ project_id: $fabric, dependency_type: "required" }],
+              file_parts: ["jar"], primary_file: "jar" }' > data.json
+          cat data.json
+      - name: Upload to Modrinth
+        env:
+          MODRINTH_PAT: ${{ secrets.MODRINTH_PAT }}
+        run: |
+          if [ -z "$MODRINTH_PAT" ]; then echo "::error::The MODRINTH_PAT secret isn't set"; exit 1; fi
+          VERSION=${TAG#v}
+          # Skip if this version is already on Modrinth (e.g. the job was re-run).
+          curl -fsS -A "$UA" -H "Authorization: $MODRINTH_PAT" \
+            "https://api.modrinth.com/v2/project/$MODRINTH_PROJECT/version" > existing.json
+          if jq -e --arg v "$VERSION" 'any(.[]; .version_number == $v)' existing.json > /dev/null; then
+            echo "SB-Rat $VERSION is already on Modrinth; nothing to do"; exit 0
+          fi
+          # Only the universal jar: it works on every Minecraft version above, so one file tagged with all of them is
+          # what Modrinth players should see. The -mc<version> copies on GitHub exist only for old auto-updaters.
+          HTTP=$(curl -sS -o response.json -w '%{http_code}' -A "$UA" -H "Authorization: $MODRINTH_PAT" \
+            -F "data=<data.json;type=application/json" \
+            -F "jar=@dist/sbrat-$VERSION.jar;type=application/java-archive" \
+            https://api.modrinth.com/v2/version)
+          if [ "$HTTP" != "200" ]; then echo "::error::Modrinth upload failed (HTTP $HTTP)"; cat response.json; exit 1; fi
+          jq -r '"Published to Modrinth: https://modrinth.com/mod/\(.project_id)/version/\(.id)"' response.json
