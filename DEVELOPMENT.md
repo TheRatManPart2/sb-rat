@@ -82,7 +82,8 @@ built for their Minecraft.
    rate-limiting the runner: re-run the job (`gh run rerun <id> --failed`).
 5. Tag and push: `git tag vX.Y.Z` then `git push origin vX.Y.Z`. The release workflow builds the jar, checks it
    against every Minecraft version, publishes it with `SHA256SUMS.txt` and build attestations, titles the release with the Minecraft
-   versions, and marks it as latest.
+   versions, and marks it as latest. Then it uploads `sbrat-X.Y.Z.jar` to Modrinth (Fabric, tagged with every
+   Minecraft version in `targets/`, changelog from CHANGELOG.md) using the `MODRINTH_PAT` Actions secret.
 6. Check it: the release jar's SHA-256 matches your local `build/libs` jar, and
    `gh attestation verify <jar> --repo TheRatManPart2/sb-rat` passes.
 
