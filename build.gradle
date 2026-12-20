@@ -23,35 +23,50 @@ repositories {
 	}
 }
 
-configurations {
-	// Same files as the bundled `include`s, but resolvable so their hashes can be checked.
-	bundledCheck { canBeResolved = true; canBeConsumed = false; transitive = false }
+// One jar runs on every Minecraft version listed in targets/ (26.2, 26.3, ...). It is compiled against one of
+// them (-Pmc, default in gradle.properties: the oldest); CI also compiles against each of the others and checks
+// the bytecode comes out identical (tools/check_binary_compat.py), so nothing in it only works on one version.
+// The calls that really differ are looked up at runtime in com.sbrat.compat.Compat.
+def versionKey = { String v -> v.tokenize('.').collect { it as int } }
+def byVersion = { String a, String b ->
+	def x = versionKey(a), y = versionKey(b)
+	for (i in 0..<Math.min(x.size(), y.size())) { if (x[i] != y[i]) return x[i] <=> y[i] }
+	x.size() <=> y.size()
+}
+def targetVersions = file('targets').listFiles().findAll { it.name.endsWith('.properties') }
+		.collect { it.name - '.properties' }
+		.sort(byVersion)
+def targets = targetVersions.collectEntries { v ->
+	def p = new Properties()
+	file("targets/${v}.properties").withInputStream { p.load(it) }
+	[(v): p]
+}
+def mc = project.property('mc').toString()
+if (!targets.containsKey(mc)) throw new GradleException("No targets/${mc}.properties: SB-Rat isn't set up for Minecraft ${mc}")
+def target = targets[mc]
+
+// Jars are named sbrat-0.27.0.jar: the same file for every supported Minecraft version. A build against a
+// non-default version is only a compatibility check and says so in its name.
+def defaultMc = file('gradle.properties').readLines().find { it.startsWith('mc=') }?.substring(3)?.trim()
+tasks.withType(AbstractArchiveTask).configureEach {
+	archiveVersion = mc == defaultMc ? project.version.toString() : "${project.version}-checkonly-mc${mc}"
 }
 
-// The Minecraft version this build is for (-Pmc=26.3), and everything that goes with it from targets/<mc>.properties.
-def mc = project.property('mc').toString()
-def targetFile = file("targets/${mc}.properties")
-if (!targetFile.isFile()) throw new GradleException("No targets/${mc}.properties: SB-Rat isn't set up for Minecraft ${mc}")
-def target = new Properties()
-targetFile.withInputStream { target.load(it) }
-
-// The few calls that differ between Minecraft versions live in src/mc<version>/java (com.sbrat.compat.Compat and
-// any mixin whose target changed). A version whose API didn't change reuses an older one's with "code=26.3".
-def code = (target.code ?: mc).toString()
-if (!file("src/mc${code}/java").isDirectory()) throw new GradleException("No src/mc${code}/java for Minecraft ${mc} (set code= in targets/${mc}.properties)")
-sourceSets { main { java { srcDir "src/mc${code}/java" } } }
-
-// Jars are named for the Minecraft version they run on: sbrat-0.17.0-mc26.2.jar
-tasks.withType(AbstractArchiveTask).configureEach { archiveVersion = "${project.version}-mc${mc}" }
-
 // Bundled third-party mods, pinned to exact Modrinth version IDs and checked against the SHA-512 Modrinth
-// publishes for each file — the build fails if a download doesn't match (see verifyBundledMods).
-def bundled = [
+// publishes for each file — the build fails if a download doesn't match (see verifyBundledMods). Every target's
+// copy is bundled (Catharsis builds are per Minecraft version); Fabric Loader loads the one that fits the game.
+def bundledFor = { t -> [
 		// Catharsis (MIT): lets resource packs retexture SkyBlock items.
-		[id: 'catharsis', version: target.catharsis_version, sha512: target.catharsis_sha512],
+		[id: 'catharsis', version: t.catharsis_version, sha512: t.catharsis_sha512],
 		// Fabric Language Kotlin (Apache-2.0): Catharsis needs it.
-		[id: 'fabric-language-kotlin', version: target.kotlin_version, sha512: target.kotlin_sha512],
-]
+		[id: 'fabric-language-kotlin', version: t.kotlin_version, sha512: t.kotlin_sha512],
+] }
+def bundled = targetVersions.collectMany { bundledFor(targets[it]) }.unique { "${it.id}:${it.version}" }
+def bundledFiles = bundled.collect { m ->
+	configurations.detachedConfiguration(dependencies.create("maven.modrinth:${m.id}:${m.version}") { transitive = false })
+}
+def bundledJars = files(bundledFiles)
+def nestedJson = groovy.json.JsonOutput.toJson(bundled.collect { m -> [file: "META-INF/jars/${m.id}-${m.version}.jar".toString()] })
 
 dependencies {
 	minecraft "com.mojang:minecraft:${mc}"
@@ -62,13 +77,9 @@ dependencies {
 	// Mod Menu integration (optional at runtime: only used if Mod Menu is installed).
 	compileOnly("com.terraformersmc:modmenu:${target.modmenu_version}") { transitive = false }
 
-	// Catharsis + Fabric Language Kotlin, bundled inside our jar so SkyBlock texture packs just work.
-	// Also on the dev runtime so the self-test runs with them loaded.
-	bundled.each { m ->
-		include("maven.modrinth:${m.id}:${m.version}") { transitive = false }
-		localRuntime("maven.modrinth:${m.id}:${m.version}") { transitive = false }
-		bundledCheck("maven.modrinth:${m.id}:${m.version}") { transitive = false }
-	}
+	// Catharsis + Fabric Language Kotlin are bundled inside our jar (see the jar task) so SkyBlock texture packs
+	// just work. This version's copies are also on the dev runtime so the self-test runs with them loaded.
+	bundledFor(target).each { m -> localRuntime("maven.modrinth:${m.id}:${m.version}") { transitive = false } }
 
 	// Unit tests for the parts that don't need a running game (parsers, solvers, maths). `./gradlew test`;
 	// `build` runs them too, so CI fails on a broken one.
@@ -83,7 +94,6 @@ tasks.named('test') {
 }
 
 // Fails the build unless every bundled jar matches the SHA-512 pinned above.
-def bundledJars = configurations.bundledCheck
 def expectedHashes = bundled.collectEntries { m -> [("${m.id}-${m.version}.jar".toString()): m.sha512] }
 tasks.register('verifyBundledMods') {
 	inputs.files(bundledJars)
@@ -104,11 +114,18 @@ tasks.named('jar') { dependsOn 'verifyBundledMods' }
 
 processResources {
 	def version = project.version
+	// fabric.mod.json: "minecraft": ["~26.2", "~26.3"], "sbrat:minecraft": "26.2,26.3" (the updater reads it)
+	def mcDepends = groovy.json.JsonOutput.toJson(targetVersions.collect { "~${it}".toString() })
+	def mcList = targetVersions.join(',')
 	inputs.property "version", version
-	inputs.property "mc", mc
+	inputs.property "mcDepends", mcDepends
+	inputs.property "mcList", mcList
+	inputs.property "jars", nestedJson
 
+	// The placeholders are JSON strings so the source file stays valid JSON (Loom reads it too).
 	filesMatching("fabric.mod.json") {
-		expand "version": version, "mc": mc
+		expand "version": version, "mcList": mcList
+		filter { String line -> line.replace('["SBRAT_JARS"]', nestedJson).replace('["SBRAT_MC_DEPENDS"]', mcDepends) }
 	}
 }
 
@@ -116,11 +133,13 @@ jar {
 	// Ship the licence inside the jar, and stamp who built what.
 	from("LICENSE") { rename { "${it}_sbrat" } }
 	from("THIRD_PARTY_NOTICES.md")
+	// Bundled mods, listed in fabric.mod.json "jars" (Fabric's jar-in-jar).
+	from(bundledJars) { into 'META-INF/jars' }
 	manifest {
 		attributes(
 				'Implementation-Title': 'SB-Rat',
 				'Implementation-Version': project.version,
-				'Minecraft-Version': mc,
+				'Minecraft-Version': targetVersions.join(', '),
 				'Implementation-Vendor': 'TheRatManPart2'
 		)
 	}

@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 /** Titles and sounds for rare drops and server restarts. */
 public final class Alerts {
 	private static final Pattern RARE_DROP = Pattern.compile(
-			"^(RARE DROP!|VERY RARE DROP!|CRAZY RARE DROP!|INSANE DROP!|PRAY TO RNGESUS DROP!|RNGESUS INCARNATE DROP!) (.+?)(?: \\(\\+[\\d,]+% ✯ Magic Find\\))?$");
+			"^(RARE DROP!|VERY RARE DROP!|CRAZY RARE DROP!|INSANE DROP!|PRAY TO RNGESUS DROP!|RNGESUS INCARNATE DROP!) (.+?)(?: \\(\\+[\\d,.]+%? ?(?:✯ ?)?Magic Find\\))?$");
 	private static final Pattern RESTART = Pattern.compile("^\\[Important] This server will restart soon: (.+)$");
 
 	private static String warnedServer = "";

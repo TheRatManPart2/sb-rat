@@ -1,6 +1,6 @@
 package com.sbrat.config.ui;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.sbrat.compat.Keys;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.config.ui.Setting.Action;
 import com.sbrat.config.ui.Setting.Category;
@@ -747,24 +747,24 @@ public final class SettingsScreen extends Screen {
 			search.setFocused(false);
 			setFocused(null);
 		}
-		if (button == InputConstants.MOUSE_BUTTON_LEFT && in(closeRect(), mx, my)) {
+		if (button == Keys.MOUSE_BUTTON_LEFT && in(closeRect(), mx, my)) {
 			click();
 			onClose();
 			return true;
 		}
-		if (button == InputConstants.MOUSE_BUTTON_LEFT && in(doneRect(), mx, my)) {
+		if (button == Keys.MOUSE_BUTTON_LEFT && in(doneRect(), mx, my)) {
 			click();
 			onClose();
 			return true;
 		}
-		if (button == InputConstants.MOUSE_BUTTON_LEFT && in(hudRect(), mx, my)) {
+		if (button == Keys.MOUSE_BUTTON_LEFT && in(hudRect(), mx, my)) {
 			click();
 			SkyToolsConfig.save();
 			minecraft.setScreenAndShow(new HudEditorScreen(this));
 			return true;
 		}
 		// sidebar: a category, or one of the open category's sections
-		Side side = button == InputConstants.MOUSE_BUTTON_LEFT ? sideAt(mx, my) : null;
+		Side side = button == Keys.MOUSE_BUTTON_LEFT ? sideAt(mx, my) : null;
 		if (side != null) {
 			if (side.sec() < 0) selectCategory(side.cat());
 			else jumpTo(side.cat(), side.sec());
@@ -773,7 +773,7 @@ public final class SettingsScreen extends Screen {
 		}
 		// rows
 		Row r = rowAt(mx, my);
-		if (r != null && r.kind() == Kind.SECTION && searching && r.cat() >= 0 && button == InputConstants.MOUSE_BUTTON_LEFT
+		if (r != null && r.kind() == Kind.SECTION && searching && r.cat() >= 0 && button == Keys.MOUSE_BUTTON_LEFT
 				&& mx >= rowX() && mx < rowX() + font.width(r.title().toUpperCase(Locale.ROOT)) + 14) {
 			jumpTo(r.cat(), r.sec());
 			click();
@@ -781,13 +781,13 @@ public final class SettingsScreen extends Screen {
 		}
 		if (r != null && r.setting() != null && !(r.setting() instanceof Info)) {
 			Setting s = r.setting();
-			if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
+			if (button == Keys.MOUSE_BUTTON_RIGHT) {
 				s.reset();
 				SkyToolsConfig.save();
 				click();
 				return true;
 			}
-			if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+			if (button == Keys.MOUSE_BUTTON_LEFT) {
 				if (s instanceof Toggle t) {
 					t.flip();
 					SkyToolsConfig.save();
@@ -858,14 +858,14 @@ public final class SettingsScreen extends Screen {
 	public boolean keyPressed(KeyEvent event) {
 		int key = event.key();
 		// Tab / Shift+Tab: next / previous category (not while a search is typed, so Tab can't throw it away)
-		if (key == InputConstants.KEY_TAB && !searching) {
+		if (key == Keys.KEY_TAB && !searching) {
 			int n = categories.size();
 			selectCategory((category + (minecraft.hasShiftDown() ? n - 1 : 1)) % n);
 			click();
 			return true;
 		}
 		// Enter in the search box: open the first match's section
-		if ((key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER) && search.isFocused() && searching) {
+		if ((key == Keys.KEY_RETURN || key == Keys.KEY_NUMPADENTER) && search.isFocused() && searching) {
 			for (Row r : rows) {
 				if (r.kind() == Kind.SECTION && r.cat() >= 0) {
 					search.setFocused(false);
@@ -878,33 +878,33 @@ public final class SettingsScreen extends Screen {
 			return true;
 		}
 		if (!search.isFocused()) {
-			if (event.hasControlDown() && !searching && (key == InputConstants.KEY_DOWN || key == InputConstants.KEY_UP)) {
+			if (event.hasControlDown() && !searching && (key == Keys.KEY_DOWN || key == Keys.KEY_UP)) {
 				int n = categories.get(category).sections().size();
-				int to = Math.max(0, Math.min(n - 1, currentSection() + (key == InputConstants.KEY_DOWN ? 1 : -1)));
+				int to = Math.max(0, Math.min(n - 1, currentSection() + (key == Keys.KEY_DOWN ? 1 : -1)));
 				jumpTo(category, to);
 				return true;
 			}
-			if (key == InputConstants.KEY_HOME || key == InputConstants.KEY_END) {
-				targetScroll = key == InputConstants.KEY_HOME ? 0 : maxScroll();
+			if (key == Keys.KEY_HOME || key == Keys.KEY_END) {
+				targetScroll = key == Keys.KEY_HOME ? 0 : maxScroll();
 				return true;
 			}
 		}
-		if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_F && event.hasControlDown()) {
+		if (event.key() == com.sbrat.compat.Keys.KEY_F && event.hasControlDown()) {
 			setFocused(search);
 			search.setFocused(true);
 			return true;
 		}
-		if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE && search.isFocused() && !search.getValue().isEmpty()) {
+		if (event.key() == com.sbrat.compat.Keys.KEY_ESCAPE && search.isFocused() && !search.getValue().isEmpty()) {
 			search.setValue("");
 			return true;
 		}
 		if (!search.isFocused()) {
-			if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_DOWN || event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_PAGEDOWN) {
-				targetScroll = Math.min(maxScroll(), targetScroll + (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_DOWN ? 28 : contentH() - 20));
+			if (event.key() == com.sbrat.compat.Keys.KEY_DOWN || event.key() == com.sbrat.compat.Keys.KEY_PAGEDOWN) {
+				targetScroll = Math.min(maxScroll(), targetScroll + (event.key() == com.sbrat.compat.Keys.KEY_DOWN ? 28 : contentH() - 20));
 				return true;
 			}
-			if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_UP || event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_PAGEUP) {
-				targetScroll = Math.max(0, targetScroll - (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_UP ? 28 : contentH() - 20));
+			if (event.key() == com.sbrat.compat.Keys.KEY_UP || event.key() == com.sbrat.compat.Keys.KEY_PAGEUP) {
+				targetScroll = Math.max(0, targetScroll - (event.key() == com.sbrat.compat.Keys.KEY_UP ? 28 : contentH() - 20));
 				return true;
 			}
 		}

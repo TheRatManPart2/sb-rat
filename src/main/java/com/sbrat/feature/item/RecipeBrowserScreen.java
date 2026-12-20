@@ -1,6 +1,6 @@
 package com.sbrat.feature.item;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.sbrat.compat.Keys;
 import com.sbrat.core.Keybinds;
 import com.sbrat.core.Theme;
 import com.sbrat.data.ItemRepo;
@@ -185,11 +185,11 @@ public final class RecipeBrowserScreen extends Screen {
 		if (super.mouseClicked(event, doubleClick)) return true;
 		double mx = event.x(), my = event.y();
 		int lw = leftWidth();
-		if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT && mx > lw + 20) {
+		if (event.button() == Keys.MOUSE_BUTTON_RIGHT && mx > lw + 20) {
 			back();
 			return true;
 		}
-		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
+		if (event.button() != Keys.MOUSE_BUTTON_LEFT) return false;
 		for (Hit h : List.copyOf(hits)) {
 			if (h.contains(mx, my)) {
 				h.action().run();
@@ -213,11 +213,11 @@ public final class RecipeBrowserScreen extends Screen {
 	public boolean keyPressed(KeyEvent event) {
 		int key = event.key();
 		boolean typing = search != null && search.isFocused();
-		if (key == InputConstants.KEY_ESCAPE) {
+		if (key == Keys.KEY_ESCAPE) {
 			onClose();
 			return true;
 		}
-		if (typing && (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER) && !results.isEmpty()) {
+		if (typing && (key == Keys.KEY_RETURN || key == Keys.KEY_NUMPADENTER) && !results.isEmpty()) {
 			select(results.get(0));
 			search.setFocused(false);
 			setFocused(null);
@@ -228,25 +228,25 @@ public final class RecipeBrowserScreen extends Screen {
 				onClose(); // O again closes it
 				return true;
 			}
-			if (key == InputConstants.KEY_BACKSPACE) {
+			if (key == Keys.KEY_BACKSPACE) {
 				back();
 				return true;
 			}
 			List<Recipes.Recipe> rs = recipes();
-			if ((key == InputConstants.KEY_LEFT || key == InputConstants.KEY_RIGHT) && rs != null && rs.size() > 1) {
-				variant = Math.floorMod(variant + (key == InputConstants.KEY_RIGHT ? 1 : -1), rs.size());
+			if ((key == Keys.KEY_LEFT || key == Keys.KEY_RIGHT) && rs != null && rs.size() > 1) {
+				variant = Math.floorMod(variant + (key == Keys.KEY_RIGHT ? 1 : -1), rs.size());
 				return true;
 			}
-			if (key == InputConstants.KEY_UP || key == InputConstants.KEY_DOWN) {
-				changeAmount(key == InputConstants.KEY_UP ? 1 : -1);
+			if (key == Keys.KEY_UP || key == Keys.KEY_DOWN) {
+				changeAmount(key == Keys.KEY_UP ? 1 : -1);
 				return true;
 			}
-			if (key == InputConstants.KEY_TAB) {
+			if (key == Keys.KEY_TAB) {
 				tab = 1 - tab;
 				listScroll = 0;
 				return true;
 			}
-			if (key == InputConstants.KEY_F && event.hasControlDown() && search != null) {
+			if (key == Keys.KEY_F && event.hasControlDown() && search != null) {
 				setFocused(search);
 				return true;
 			}

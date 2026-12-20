@@ -115,6 +115,20 @@ public final class UpdateGuard implements PreLaunchEntrypoint {
 		return null;
 	}
 
+	/** AutoUpdater.targetMinecraft()'s choice of jar: the longest supported version that {@code running} is (26.3.1 -> 26.3). */
+	public static String pickMinecraft(String supported, String running) {
+		if (supported == null) return null;
+		String best = null, first = null;
+		for (String v : supported.split(",")) {
+			v = v.trim();
+			if (!v.matches("\\d{1,3}(\\.\\d{1,3}){1,2}")) continue;
+			if (first == null) first = v;
+			if ((running.equals(v) || running.startsWith(v + ".") || running.startsWith(v + "-"))
+					&& (best == null || v.length() > best.length())) best = v;
+		}
+		return best != null ? best : first;
+	}
+
 	/** "-mc26.2" from "sbrat-0.24.0-mc26.2.jar", or "" for a jar without one. */
 	static String mcSuffix(String jarName) {
 		var m = java.util.regex.Pattern.compile("^sbrat-\\d{1,4}\\.\\d{1,4}\\.\\d{1,4}(-mc\\d{1,3}(?:\\.\\d{1,3}){1,2})\\.jar$").matcher(jarName);

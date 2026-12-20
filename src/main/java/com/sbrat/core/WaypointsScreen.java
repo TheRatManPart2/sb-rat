@@ -1,6 +1,6 @@
 package com.sbrat.core;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.sbrat.compat.Keys;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.util.SkyblockState;
 import net.minecraft.ChatFormatting;
@@ -333,7 +333,7 @@ public final class WaypointsScreen extends Screen {
 		double mx = event.x(), my = event.y();
 		if (super.mouseClicked(event, doubleClick)) return true; // edit boxes
 		setFocused(null);
-		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
+		if (event.button() != Keys.MOUSE_BUTTON_LEFT) return false;
 		if (in(closeRect(), mx, my) || in(doneRect(), mx, my)) {
 			click();
 			onClose();
@@ -442,7 +442,7 @@ public final class WaypointsScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (tab == 1 && (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_RETURN || event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_NUMPADENTER)
+		if (tab == 1 && (event.key() == com.sbrat.compat.Keys.KEY_RETURN || event.key() == com.sbrat.compat.Keys.KEY_NUMPADENTER)
 				&& (name.isFocused() || bx.isFocused() || by.isFocused() || bz.isFocused())) {
 			addSaved();
 			return true;

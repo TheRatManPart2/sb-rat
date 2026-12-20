@@ -23,8 +23,8 @@ Worker secret, so it stays on Cloudflare; on a new PC you only need `npx wrangle
 
 | What | Command |
 |---|---|
-| Build the jar | `.\gradlew.bat build` (Minecraft 26.2, jar in `build/libs/`) |
-| Build for another Minecraft version | `.\gradlew.bat build -Pmc=26.3` (also works with `runClient`) |
+| Build the jar | `.\gradlew.bat build` (one jar for every Minecraft version, in `build/libs/`) |
+| Run on another Minecraft version | `.\gradlew.bat runClient -Pmc=26.3` |
 | Run Minecraft with the mod | `.\gradlew.bat runClient` |
 | Self-test (about two minutes) | `.\gradlew.bat runClient -Pselftest` (results in the game log, ends with `ALL PASSED`) |
 | Self-test with screenshots | add `-Pscreenshots` (saved in `run/screenshots/`) |
@@ -34,38 +34,44 @@ real data (prices, a release, dungeon room files). Run it before every release.
 
 ## Minecraft versions
 
-SB-Rat is built separately for each Minecraft version it supports. Each one has a file in `targets/` (for example
-`targets/26.3.properties`) with the Fabric API, Mod Menu and bundled-mod versions for it, and `mc=` in
-`gradle.properties` picks the one a plain build uses. Jars are named for their Minecraft version
-(`sbrat-0.17.0-mc26.3.jar`), the release workflow builds a jar for every file in `targets/`, and the release title
-lists them, e.g. "SB-Rat v0.17.0 (MC 26.2, 26.3)". Auto-update picks the jar for the Minecraft version the player
-is on.
+One SB-Rat jar (`sbrat-X.Y.Z.jar`) runs on every Minecraft version in `targets/`, so players can switch Minecraft
+versions without changing it. Each version has a file there (for example `targets/26.3.properties`) with its
+Fabric API, Mod Menu and bundled-mod versions. The jar is compiled against `mc=` in `gradle.properties` (the
+oldest version); `-Pmc=26.3` compiles or runs against another. Its `fabric.mod.json` accepts all of them, and it
+bundles every version's Catharsis so Fabric Loader loads the one that fits.
 
-Almost all code is shared. The few Minecraft calls that differ (keyboard input, opening links, particle packets)
-go through `com.sbrat.compat.Compat`, which has a copy in `src/mc<version>/java`; a mixin whose target changed
-(like `DropProtectionMixin`) lives there too. `code=` in a targets file says which of those folders a version uses,
-so a Minecraft update that didn't change those APIs can share the previous version's. Key codes are
-`InputConstants.KEY_*` and mouse buttons `InputConstants.MOUSE_BUTTON_*`, never GLFW's or bare numbers (26.3 moved input
-to SDL, where the left button is 1 and the right is 3).
+That only works if the code means the same thing on every version. Minecraft is unobfuscated, so most calls are
+identical; the few that changed go through `com.sbrat.compat`:
+
+- `Compat` looks up the calls that differ (keyboard input, opening links, particle packets) by name when the game
+  runs and uses whichever form that Minecraft has. Add any new version-dependent call there.
+- `Keys` holds key and mouse-button codes. Never use `InputConstants.KEY_*` or `MOUSE_BUTTON_*` directly: javac
+  copies their numbers into our code, and 26.2 (GLFW) and 26.3 (SDL) use different numbers. Never bare numbers
+  or GLFW either.
+- A mixin whose target moved gets one mixin per form, each marked `@OnlyOnMinecraft(">=26.3-alpha")` (or
+  `"<26.3-alpha"`), and `MixinPlugin` applies only the one for the running version. See `DropProtectionMixin`.
+
+CI enforces this (`tools/check_versions.py`): it builds the jar, then compiles the code against every other version
+and fails if any class comes out different (`tools/check_binary_compat.py`), and checks every mixin target against
+every version (`tools/check_mixins.py`). A difference means that call needs to go through `Compat`.
+
+Releases still carry `sbrat-X.Y.Z-mc26.2.jar` and `-mc26.3.jar`: identical copies of the jar under the names
+SB-Rat 0.17.0 to 0.26.x auto-update to. The jar's `sbrat:minecraft` lists every version, and auto-update fetches
+the copy for the Minecraft the player is running, so dropping a version later still works.
 
 **Adding a Minecraft version** (say 26.4):
 
 1. `python -I tools/new_target.py 26.4` writes `targets/26.4.properties` from Modrinth: the newest Fabric API,
-   Mod Menu, Catharsis and Fabric Language Kotlin for 26.4, with the hashes pinned, reusing the newest version's
-   code. It stops if a mod has no 26.4 build yet.
-2. `.\gradlew.bat build -Pmc=26.4`. If it doesn't compile, copy `src/mc26.3` to `src/mc26.4`, set `code=26.4`,
-   and fix the differences there (keep every copy of `Compat` with the same methods).
-3. Push. CI builds every file in `targets/` automatically and checks every mixin target against each version
-   (`tools/check_mixins.py`), so a mixin broken by the update fails the build instead of crashing the game.
-4. Self-test it: `.\gradlew.bat runClient -Pselftest -Pmc=26.4`, and add the bundled versions to
+   Mod Menu, Catharsis and Fabric Language Kotlin for 26.4, with the hashes pinned. It stops if a mod has no 26.4
+   build yet.
+2. Push. CI compiles against 26.4 and compares. For each class it reports, move the call that changed into
+   `Compat` (or a key into `Keys`, or split the mixin with `@OnlyOnMinecraft`).
+3. Self-test it: `.\gradlew.bat runClient -Pselftest -Pmc=26.4`, and add the bundled versions to
    `THIRD_PARTY_NOTICES.md`.
 
-Nothing else changes: release titles, jar names, the "Which jar?" note and auto-update all follow `targets/`.
-
-**Dropping a Minecraft version:** delete its `targets/` file (and its `src/mc<version>` folder if nothing else
-uses it). Players still on it keep their current SB-Rat; when they check for updates, it tells them the new
-version isn't built for their Minecraft. (The release workflow also uploads the 26.2 jar under its old name for
-players on SB-Rat 0.16.0 or older; that stops by itself once 26.2 is dropped.)
+**Dropping a Minecraft version:** delete its `targets/` file and any `@OnlyOnMinecraft` mixin only it used.
+Players still on it keep their current SB-Rat; when they check for updates, it tells them the new version isn't
+built for their Minecraft.
 
 ## Releasing a version
 
@@ -74,8 +80,8 @@ players on SB-Rat 0.16.0 or older; that stops by itself once 26.2 is dropped.)
 3. Run the self-test for every Minecraft version (`-Pmc=26.2`, `-Pmc=26.3`, ...), commit, and push to `main`.
 4. Wait for the **Build** check on GitHub to pass. If it fails with "429 Too Many Requests", that's Maven Central
    rate-limiting the runner: re-run the job (`gh run rerun <id> --failed`).
-5. Tag and push: `git tag vX.Y.Z` then `git push origin vX.Y.Z`. The release workflow builds a jar per Minecraft
-   version, publishes them with `SHA256SUMS.txt` and build attestations, titles the release with the Minecraft
+5. Tag and push: `git tag vX.Y.Z` then `git push origin vX.Y.Z`. The release workflow builds the jar, checks it
+   against every Minecraft version, publishes it with `SHA256SUMS.txt` and build attestations, titles the release with the Minecraft
    versions, and marks it as latest.
 6. Check it: the release jar's SHA-256 matches your local `build/libs` jar, and
    `gh attestation verify <jar> --repo TheRatManPart2/sb-rat` passes.

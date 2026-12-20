@@ -30,8 +30,8 @@ It's inspired by SkyHanni, Skyblocker, SkyOcean, Coflnet and Autotip, but every 
 
 1. Install [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1+ for Minecraft **26.2** or **26.3**.
 2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for that version in your `mods` folder.
-3. [**Download the latest SB-Rat jar**](https://github.com/TheRatManPart2/sb-rat/releases/latest) for your Minecraft version
-   (`-mc26.2` or `-mc26.3` in the name) and drop it in `mods`.
+3. [**Download the latest SB-Rat jar**](https://github.com/TheRatManPart2/sb-rat/releases/latest) (`sbrat-x.y.z.jar`)
+   and drop it in `mods`. The same jar works on 26.2 and 26.3, so you can switch Minecraft versions without changing it.
 4. Join SkyBlock and press **R** (or type `/sbr`) for settings, `/sbr hud` to arrange the HUD, or press **P**
    for the party panel.
 
@@ -94,6 +94,8 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 - **Placement preview** for the Builder's Wand, Builder's Ruler and Infinidirt Wand on your island and Garden.
 - **Anvil helper:** items in your inventory that combine with the one in the anvil light up.
 - **Item lock (L):** a locked item can't be dropped, sold, salvaged, auctioned, put on the bazaar or traded.
+- **Shift-drag:** hold Shift and the left mouse button, then drag over items to move them all into (or out of) a
+  chest, backpack or ender chest page in one sweep.
 
 **Waypoints & maps**
 - Chat coordinates become a list you manage (`/sbr waypoints`): pick which chats count, keywords, hide / keep /

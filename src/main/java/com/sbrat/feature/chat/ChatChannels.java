@@ -1,6 +1,6 @@
 package com.sbrat.feature.chat;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.sbrat.compat.Keys;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.ChatBus;
 import com.sbrat.core.Theme;
@@ -96,7 +96,7 @@ public final class ChatChannels {
 				if (visible()) draw(g, mc.font, s.width, s.height, mx, my);
 			});
 			ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {
-				if (!visible() || event.button() != InputConstants.MOUSE_BUTTON_LEFT) return true;
+				if (!visible() || event.button() != Keys.MOUSE_BUTTON_LEFT) return true;
 				Channel c = pillAt(mc.font, s.width, s.height, (int) event.x(), (int) event.y());
 				if (c == null) return true;
 				switchTo(mc, c);

@@ -31,7 +31,7 @@ import java.util.regex.Pattern;
  */
 public final class DropTooltips {
 	public static final Pattern DROP = Pattern.compile("^(?:RARE DROP!|VERY RARE DROP!|CRAZY RARE DROP!|INSANE DROP!|PRAY TO RNGESUS DROP!"
-			+ "|RNGESUS INCARNATE DROP!|PET DROP!|SPECIAL DROP!) (.+?)(?: \\(\\+[\\d,.]+% ✯ Magic Find\\))?$");
+			+ "|RNGESUS INCARNATE DROP!|PET DROP!|SPECIAL DROP!) (.+?)(?: \\(\\+[\\d,.]+%? ?(?:✯ ?)?Magic Find\\))?$");
 	private static final Pattern DUG = Pattern.compile("^You dug out (?:an? )?(.+?)!?$");
 	/** Marks the chat tooltip's stand-in item, so the tooltip hook knows to look for the real one. */
 	private static final String MARKER = "sbrat_drop";
@@ -80,7 +80,18 @@ public final class DropTooltips {
 	public static String idFor(String name) {
 		String id = ItemRepo.idByName(name);
 		if (id.isEmpty() && name.startsWith("◆ ")) id = ItemRepo.idByName(name.substring(2));
+		if (id.isEmpty() && name.endsWith(" Shard")) id = shardId(name);
 		return id;
+	}
+
+	/** Hunting shards ("Revenant Shard") may be listed under their bare name or as SHARD_<NAME>; empty if neither. */
+	private static String shardId(String name) {
+		String bare = name.substring(0, name.length() - " Shard".length()).trim();
+		if (bare.isEmpty()) return "";
+		String guess = "SHARD_" + bare.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]+", "_");
+		if (ItemRepo.get(guess) != null) return guess;
+		String id = ItemRepo.idByName(bare);
+		return id.startsWith("SHARD_") ? id : "";
 	}
 
 	/** The chat hover for a dropped item, or null. Public for the self-test. */

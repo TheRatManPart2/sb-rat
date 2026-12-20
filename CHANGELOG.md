@@ -2,9 +2,27 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## 0.26.1
+## 0.27.0
+
+### Added
+- **Shift-drag to move items.** Hold Shift, press the left mouse button on an item and keep holding it, then drag
+  across your inventory: every item you pass over moves into the open chest, backpack or ender chest page (or back
+  out, if you drag over the chest's side). Works in storage and your own inventory only, so it never presses SkyBlock
+  menu buttons, and it skips locked items. Setting: Items › Tools › Shift-drag to move items.
 
 ### Changed
+- **One jar for every Minecraft version.** `sbrat-0.27.0.jar` runs on both 26.2 and 26.3, so you can switch
+  Minecraft versions without swapping SB-Rat. (The release still has `-mc26.2` and `-mc26.3` files: they're the
+  same jar, under the names older versions auto-update to.) It bundles the Catharsis build for each version and
+  Fabric picks the right one.
+- Auto-update now fetches the jar for the Minecraft version you're running, not the one the jar was built for.
+- **Slayer only shows your slayer.** Miniboss outlines and alerts now need an active quest and only count minibosses
+  of the slayer you're doing, so other people's Sven Alphas don't light up while you do Revenants. Party bosses no
+  longer alert or outline unless **Carry mode** is on (Skills › Slayer › Carry mode); with it on, party members'
+  bosses get the alert and the boss outline, and minibosses of any slayer show.
+- **Faster miniboss alert.** The name-tag check runs every tick and reaches 20 blocks (was 8), so flying around
+  with a Hyperion doesn't leave the spawn out of range. One spawn alerts once: no more title from both the chat line
+  and the tag, and no extra SB-Rat chat line next to Hypixel's.
 - **Clearer, fully readable safety code.** Community mod scanners reported SB-Rat 0.26.0 for starting a program,
   mentioning Telegram, obfuscated code and binary data. Each report came from SB-Rat's own rat-mod blocker or
   auto-updater. That code is now written so anyone can read exactly what it does:
@@ -14,11 +32,15 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
     as soon as the list has downloaded (that one time it can warn but not block).
   - Rat-mod warnings now describe what the mod does ("reads your Minecraft session token and contains an address
     to send it to") without naming specific services.
-  - The updater's Windows helper is documented in the code and the README (see "Why a scanner might flag
-    SB-Rat"). It starts the same Java runtime Minecraft uses, only to install a verified update after the game closes.
+  - The updater's Windows helper is documented in the code and the README (see "Security scanners"). It starts
+    the same Java runtime Minecraft uses, only to install a verified update after the game closes.
 
 ### Removed
 - The hidden search-bar easter egg.
+
+### Fixed
+- Hovering a rare drop's name in chat shows the item tooltip again with Hypixel's new Magic Find format (no `%` or `✯`),
+  and shard drops find their item.
 
 ## 0.26.0
 

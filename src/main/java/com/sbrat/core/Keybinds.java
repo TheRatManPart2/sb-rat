@@ -1,5 +1,6 @@
 package com.sbrat.core;
 
+import com.sbrat.compat.Keys;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.sbrat.SkyTools;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -30,25 +31,25 @@ public final class Keybinds {
 
 	public static void register() {
 		openConfig = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.sbrat.config", InputConstants.KEY_R, CATEGORY));
+				"key.sbrat.config", Keys.KEY_R, CATEGORY));
 		openHudEditor = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.sbrat.hud", InputConstants.UNKNOWN.getValue(), CATEGORY));
 		wikiLookup = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.sbrat.wiki", InputConstants.KEY_F4, CATEGORY));
+				"key.sbrat.wiki", Keys.KEY_F4, CATEGORY));
 		priceLookup = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.sbrat.price", InputConstants.UNKNOWN.getValue(), CATEGORY));
 		partyPanel = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.sbrat.party", InputConstants.KEY_P, CATEGORY));
+				"key.sbrat.party", Keys.KEY_P, CATEGORY));
 		chatPeek = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.sbrat.chatpeek", InputConstants.KEY_Z, CATEGORY));
+				"key.sbrat.chatpeek", Keys.KEY_Z, CATEGORY));
 		trapperAccept = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.sbrat.trapper", InputConstants.KEY_J, CATEGORY));
+				"key.sbrat.trapper", Keys.KEY_J, CATEGORY));
 		zoom = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.sbrat.zoom", InputConstants.KEY_V, CATEGORY));
+				"key.sbrat.zoom", Keys.KEY_V, CATEGORY));
 		itemLock = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.sbrat.itemlock", InputConstants.KEY_L, CATEGORY));
+				"key.sbrat.itemlock", Keys.KEY_L, CATEGORY));
 		craftingMenu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.sbrat.crafting", InputConstants.KEY_O, CATEGORY));
+				"key.sbrat.crafting", Keys.KEY_O, CATEGORY));
 	}
 
 	/**
