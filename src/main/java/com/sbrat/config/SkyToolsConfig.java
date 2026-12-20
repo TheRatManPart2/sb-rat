@@ -261,6 +261,8 @@ public final class SkyToolsConfig {
 		public boolean wishingCompass = true;
 		/** Glacite Mineshaft corpses glow by type (Lapis blue, Umber orange, Tungsten gray, Vanguard aqua). */
 		public boolean corpseGlow = true;
+		/** Mineshaft corpses you've seen get a waypoint and a [Share] chat button until looted. */
+		public boolean corpseWaypoints = true;
 		/** Mobs your commissions ask for glow (Goblins, Ice Walkers, Treasure Hoarders…). */
 		public boolean commissionMobGlow = true;
 		/** Goblin ESP: outline every goblin in the Dwarven Mines and Crystal Hollows, through walls. */
@@ -378,6 +380,10 @@ public final class SkyToolsConfig {
 		public boolean fetchur = true;
 		/** Tia the Fairy's 9f™ Network Relay: tiles numbered from lowest pitch to highest, bombs boxed. */
 		public boolean networkRelay = true;
+		/** Melody's Harp: the button to click when a note reaches it. */
+		public boolean harp = true;
+		/** Spirit Leap / Infinileap menu: class letter on each teammate's head, dead teammates in red. */
+		public boolean leapOverlay = true;
 	}
 
 	public static final class Slayer {
@@ -431,6 +437,8 @@ public final class SkyToolsConfig {
 		public boolean pestHighlight = true;
 		/** Title when pests spawn. */
 		public boolean pestAlert = true;
+		/** Where the vacuum's particle trail leads (left-click with a vacuum). */
+		public boolean pestLocator = true;
 		/** Cost of a visitor's request and what you get, on the Accept button. */
 		public boolean visitorProfit = true;
 		/** Crop milestone tier as a number in the Crop Milestones menu. */
@@ -468,6 +476,12 @@ public final class SkyToolsConfig {
 		public List<String> foundEnigma = new ArrayList<>();
 		/** Stillgore Château effigies you still need to break. */
 		public boolean effigies = true;
+		/** Mirrorverse: safe blocks of the Lava Maze, Upside-Down Parkour and Tubulator. */
+		public boolean mirrorverseParkour = true;
+		/** Mirrorverse Dance Room: the move to do now and the next ones. */
+		public boolean danceRoom = true;
+		/** Mirrorverse Crafting Room: a box where each mirrored mob really is. */
+		public boolean craftingRoom = true;
 	}
 
 	public static final class Hunting {
@@ -560,6 +574,8 @@ public final class SkyToolsConfig {
 		public boolean chocolateFactory = true;
 		/** Diana: waypoints on Griffin burrows found from their particles. */
 		public boolean burrowWaypoints = true;
+		/** Hoppity's Hunt: where the Egglocator's particle trail leads. */
+		public boolean hoppityLocator = true;
 		/** Warn when your Booster Cookie isn't active or has under a day left. */
 		public boolean cookieWarning = true;
 		/** Chivalrous Carnival: Zombie Shootout and Catch a Fish helpers. */

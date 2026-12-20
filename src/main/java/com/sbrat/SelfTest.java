@@ -1019,6 +1019,27 @@ public final class SelfTest implements Runnable {
 			return ok;
 		});
 		// ---- 0.8.0: solvers, slayer, fishing, farming, foraging ----
+		check("harp marks the button under the lowest note", () -> {
+			var stacks = com.sbrat.feature.solver.ContainerSolver.Board.blank(54);
+			for (int c = 1; c <= 7; c++) stacks.set(36 + c, st("white_terracotta", "| Click!", 1, false));
+			stacks.set(28, st("lime_wool", "", 1, false)); // right above button 37: click now
+			stacks.set(12, st("red_wool", "", 1, false));  // two rows above button 39
+			var notes = com.sbrat.feature.solver.Harp.notes(com.sbrat.feature.solver.ContainerSolver.Board.of(stacks));
+			return notes.size() == 2 && notes.get(0)[0] == 37 && notes.get(0)[1] == 0 && notes.get(1)[0] == 39 && notes.get(1)[1] == 2
+					&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Harp - Amazing Grace") instanceof com.sbrat.feature.solver.Harp
+					&& !(com.sbrat.feature.solver.ContainerSolvers.forTitle("Harpy") instanceof com.sbrat.feature.solver.Harp);
+		});
+		check("spirit leap menu names and deaths", () -> com.sbrat.feature.solver.LeapMenu.playerName("[MVP+] Steve").equals("Steve")
+				&& com.sbrat.feature.solver.LeapMenu.playerName("Steve").equals("Steve")
+				&& com.sbrat.feature.solver.LeapMenu.deadInTab(java.util.List.of("[42] Steve (DEAD)"), "Steve")
+				&& !com.sbrat.feature.solver.LeapMenu.deadInTab(java.util.List.of("[42] Steve2 (DEAD)", "[40] Steve (Mage XL)"), "Steve")
+				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Spirit Leap") instanceof com.sbrat.feature.solver.LeapMenu
+				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Teleport to Player") instanceof com.sbrat.feature.solver.LeapMenu);
+		check("sharpshooter, vacuum, crafting room mirror", () -> com.sbrat.feature.dungeon.Devices.sharpWasHit("emerald_block", "blue_terracotta")
+				&& !com.sbrat.feature.dungeon.Devices.sharpWasHit("blue_terracotta", "emerald_block")
+				&& com.sbrat.feature.farming.PestLocator.isVacuum("INFINI_VACUUM_HOOVERIUS") && !com.sbrat.feature.farming.PestLocator.isVacuum("HOE")
+				&& Math.abs(com.sbrat.feature.rift.Mirrorverse.mirror(new net.minecraft.world.phys.Vec3(0, 0, -120)).z - (-113)) < 1e-9
+				&& com.sbrat.feature.rift.Mirrorverse.safeBlocks().size() == 200);
 		check("chronomatron remembers the chain", () -> {
 			var s = new com.sbrat.feature.solver.Experiments.Chronomatron();
 			s.reset();
@@ -1118,7 +1139,10 @@ public final class SelfTest implements Runnable {
 				&& com.sbrat.feature.solver.DungeonChests.cost(java.util.List.of("Cost", "FREE")) == 0
 				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Catacombs - Floor VII") instanceof com.sbrat.feature.solver.DungeonChests.Croesus
 				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Master Mode Catacombs - Floor VII") instanceof com.sbrat.feature.solver.DungeonChests.Croesus
-				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Bedrock Chest") instanceof com.sbrat.feature.solver.DungeonChests.RewardChest);
+				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Bedrock Chest") instanceof com.sbrat.feature.solver.DungeonChests.RewardChest
+				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Paid Chest Chest") instanceof com.sbrat.feature.solver.DungeonChests.KuudraChest
+				&& com.sbrat.feature.solver.DungeonChests.kuudraCost(java.util.List.of("Cost", "Infernal Kuudra Key", "")) >= 3_000_000
+				&& com.sbrat.feature.solver.DungeonChests.kuudraKeyPrice("Not a key") == 0);
 		check("trivia, weirdos, blaze", () -> {
 			var p = com.sbrat.feature.dungeon.Puzzles.class;
 			boolean trivia = com.sbrat.feature.dungeon.Puzzles.answersFor("What is the status of Livid?").equals(java.util.List.of("Master Necromancer"))

@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Floor 7 devices (Simon Says, Lights On, Arrow Align), the Floor 5 Livid finder and blood room alerts.
+ * Floor 7 devices (Simon Says, Lights On, Arrow Align, Sharpshooter), the Floor 5 Livid finder and blood room alerts.
  * Positions are fixed in the boss rooms. Everything is a highlight or a number; you do the device.
  */
 public final class Devices {
@@ -87,10 +87,14 @@ public final class Devices {
 			deaths = 0;
 			simonReset();
 			arrowSolution = null;
+			sharpReset();
 			lividColor = "";
 			return;
 		}
-		if (SkyToolsConfig.get().solvers.devices && f7()) tickSimon(mc);
+		if (SkyToolsConfig.get().solvers.devices && f7()) {
+			tickSimon(mc);
+			tickSharpshooter(mc);
+		}
 		if (SkyToolsConfig.get().dungeons.lividFinder) tickLivid(mc);
 	}
 
@@ -100,6 +104,7 @@ public final class Devices {
 			renderSimon(mc);
 			renderLightsOn(mc);
 			renderArrows(mc);
+			renderSharpshooter(mc);
 		}
 		if (SkyToolsConfig.get().dungeons.lividFinder && livid != null && livid.isAlive()) {
 			Waypoints.drawEntity(mc, "Real Livid", livid, 0x55FF55);
@@ -177,6 +182,65 @@ public final class Devices {
 			if (s.is(Blocks.LEVER) && s.hasProperty(BlockStateProperties.POWERED) && !s.getValue(BlockStateProperties.POWERED)) {
 				Waypoints.solid(new AABB(lever).deflate(0.25), 0xFF5555, true);
 			}
+		}
+	}
+
+	// ---------------------------------------------------------------- Sharpshooter
+
+	/**
+	 * Sharpshooter (Goldor section 4): stand on the plate and shoot the 3×3 targets. The one to shoot is an emerald
+	 * block; once hit it turns back to blue terracotta. Hit targets get a red box so you don't waste arrows on
+	 * them, the one to shoot now a green one. Positions from Skyblocker (LGPL-3.0, see THIRD_PARTY_NOTICES.md).
+	 */
+	private static final BlockPos SHARP_PLATE = new BlockPos(63, 127, 35);
+	static final BlockPos[] SHARP_TARGETS = {
+			new BlockPos(68, 130, 50), new BlockPos(66, 130, 50), new BlockPos(64, 130, 50),
+			new BlockPos(68, 128, 50), new BlockPos(66, 128, 50), new BlockPos(64, 128, 50),
+			new BlockPos(68, 126, 50), new BlockPos(66, 126, 50), new BlockPos(64, 126, 50)};
+	private static final String[] sharpLast = new String[SHARP_TARGETS.length];
+	private static final Set<BlockPos> sharpHit = new HashSet<>();
+	private static boolean sharpOn;
+
+	private static void sharpReset() {
+		sharpHit.clear();
+		java.util.Arrays.fill(sharpLast, null);
+		sharpOn = false;
+	}
+
+	private static String blockPath(BlockState s) {
+		return BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
+	}
+
+	/** Whether a target block changing from {@code before} to {@code after} means it was just hit. Public for the self-test. */
+	public static boolean sharpWasHit(String before, String after) {
+		return "emerald_block".equals(before) && "blue_terracotta".equals(after);
+	}
+
+	private static void tickSharpshooter(Minecraft mc) {
+		if (mc.player.position().distanceTo(Vec3.atCenterOf(SHARP_PLATE)) > 30) {
+			if (sharpOn || !sharpHit.isEmpty()) sharpReset();
+			return;
+		}
+		BlockState plate = mc.level.getBlockState(SHARP_PLATE);
+		boolean pressed = plate.hasProperty(BlockStateProperties.POWER) && plate.getValue(BlockStateProperties.POWER) > 0;
+		// Stepping off the plate resets the device; stepping on starts a fresh round.
+		if (pressed != sharpOn) {
+			sharpHit.clear();
+			sharpOn = pressed;
+		}
+		for (int i = 0; i < SHARP_TARGETS.length; i++) {
+			String now = blockPath(mc.level.getBlockState(SHARP_TARGETS[i]));
+			if (sharpOn && sharpWasHit(sharpLast[i], now)) sharpHit.add(SHARP_TARGETS[i]);
+			sharpLast[i] = now;
+		}
+	}
+
+	private static void renderSharpshooter(Minecraft mc) {
+		if (!sharpOn) return;
+		for (int i = 0; i < SHARP_TARGETS.length; i++) {
+			BlockPos p = SHARP_TARGETS[i];
+			if ("emerald_block".equals(sharpLast[i])) Waypoints.solid(new AABB(p).inflate(0.02), 0x55FF55, true);
+			else if (sharpHit.contains(p)) Waypoints.solid(new AABB(p).inflate(0.02), 0xFF5555, true);
 		}
 	}
 

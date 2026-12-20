@@ -10,19 +10,31 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Lets the 9f™ Network Relay solver hear the pitch of the sounds the server plays. Read-only. */
+/** Lets the 9f™ Network Relay solver and the Dance Room helper hear the pitch of the sounds the server plays. Read-only. */
 @Mixin(ClientPacketListener.class)
 public abstract class SoundPacketMixin {
 	@Inject(method = "handleSoundEvent", at = @At("HEAD"))
 	private void sbrat$sound(ClientboundSoundPacket packet, CallbackInfo ci) {
 		if (!Minecraft.getInstance().isSameThread()) return; // the handler runs again on the game thread
 		sbrat$hear(packet.getPitch());
+		sbrat$named(packet.getSound(), packet.getPitch(), packet.getVolume());
 	}
 
 	@Inject(method = "handleSoundEntityEvent", at = @At("HEAD"))
 	private void sbrat$entitySound(ClientboundSoundEntityPacket packet, CallbackInfo ci) {
 		if (!Minecraft.getInstance().isSameThread()) return;
 		sbrat$hear(packet.getPitch());
+		sbrat$named(packet.getSound(), packet.getPitch(), packet.getVolume());
+	}
+
+	/** The Mirrorverse Dance Room listens for its success / fail sounds by name. */
+	@org.spongepowered.asm.mixin.Unique
+	private static void sbrat$named(net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> sound, float pitch, float volume) {
+		try {
+			com.sbrat.feature.rift.Mirrorverse.onSound(sound.value().location().getPath(), pitch, volume);
+		} catch (RuntimeException e) {
+			com.sbrat.SkyTools.LOGGER.error("Dance Room sound helper failed", e);
+		}
 	}
 
 	/** Inside packet handling an exception would disconnect you, so a solver bug is only logged. */
