@@ -23,11 +23,26 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Faster miniboss alert.** The name-tag check runs every tick and reaches 20 blocks (was 8), so flying around
   with a Hyperion doesn't leave the spawn out of range. One spawn alerts once: no more title from both the chat line
   and the tag, and no extra SB-Rat chat line next to Hypixel's.
+- **ESP boxes reach farther.** Miniboss ESP, Goblin ESP and mob name highlights now look 96 blocks out by default
+  (was 48-64), and there's a new slider to pick 32-160: Misc › Highlights & shops › ESP range. Hypixel only sends
+  mobs within roughly 48-64 blocks, so a bigger number can't show mobs the server hasn't sent you.
+- **Ender nodes stay boxed when you walk away.** Hypixel only sends their particles within about 32 blocks, so the
+  box used to vanish a few seconds after you left. A node SB-Rat already found now keeps its box for up to two
+  minutes while you're out of particle range but inside the ESP range.
+- **Nothing hidden in the jar.** Community "rat scanners" flagged SB-Rat 0.26.0 and older (running an .exe, Telegram,
+  obfuscated code, binary data). All of it came from SB-Rat's own safety code, and it's now written so anyone can read it:
+  - The rat-mod blocker's signatures used to be stored scrambled (shifted by one letter) inside the jar. They're now
+    a plain, readable file in this repository, [`data/rat-signatures.json`](data/rat-signatures.json), downloaded
+    over HTTPS once a day and cached in `config/sbrat/rat-signatures.json`, like antivirus definitions. The very first
+    start after installing has no list yet, so mods are scanned in game as soon as it downloads (warning only).
+  - The "meaning of life" search easter egg was stored as hashes and Base64; it's now plain text.
+  - Its warnings say "chat webhook or bot" instead of naming Telegram.
+  - The updater's Windows helper no longer spells out `javaw.exe`; it still starts the same Java that runs Minecraft,
+    only to swap in a verified update after you close the game. README › "Why a scanner might flag SB-Rat" explains it.
 
 ### Fixed
 - Hovering a rare drop's name in chat shows the item tooltip again with Hypixel's new Magic Find format (no `%` or `✯`),
   and shard drops find their item.
-
 
 ## 0.26.0
 

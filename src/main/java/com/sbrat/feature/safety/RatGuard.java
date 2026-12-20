@@ -33,7 +33,8 @@ import java.util.Set;
 
 /**
  * Rat protection. Before the game starts (Fabric's "preLaunch", ahead of other mods' normal start-up code),
- * every mod jar is checked with {@link RatScan}. If one looks like a known kind of rat:
+ * every mod jar is checked with {@link RatScan}, using the signatures {@link RatSignatures} downloaded last time.
+ * If one looks like a known kind of rat:
  * <ul>
  *   <li>with "Block rat mods" on (the default), SB-Rat stops Minecraft from starting and says which file to
  *       delete, so the rat's main code never gets to run;</li>
@@ -41,7 +42,8 @@ import java.util.Set;
  *       again, and keeps reminding you until you say you've done it, even after the jar is gone, because a rat
  *       that ran once may already have sent your login away.</li>
  * </ul>
- * Jars that were clean are remembered by size and date, so later starts only scan new or changed files.
+ * Jars that were clean are remembered by size and date, so later starts only scan new or changed files. On the very
+ * first start there are no signatures yet; they're downloaded in game and the mods are scanned then (warning only).
  * Nothing is deleted or moved: that's left to you.
  *
  * <p>This runs before Minecraft is set up, so it only uses Fabric Loader, Gson and the JDK.
@@ -61,8 +63,8 @@ public final class RatGuard implements PreLaunchEntrypoint {
 	}
 
 	/** Rats found this start (still installed). */
-	private static final List<Alert> current = new ArrayList<>();
-	private static boolean announced;
+	private static final List<Alert> current = new java.util.concurrent.CopyOnWriteArrayList<>();
+	private static volatile boolean announced;
 
 	@Override
 	public void onPreLaunch() {
@@ -77,44 +79,12 @@ public final class RatGuard implements PreLaunchEntrypoint {
 	}
 
 	private static void run() {
-		Path dir = configDir();
-		Map<String, String> clean = readClean(dir.resolve("rat-scan-cache.json"));
-		Map<String, String> nextClean = new LinkedHashMap<>();
-		List<Alert> alerts = readAlerts(dir.resolve("rat-alerts.json"));
-		Path own = ownJar();
-		long started = System.currentTimeMillis();
-
-		for (Path jar : jarsToScan()) {
-			if (jar.equals(own)) continue;
-			String stamp;
-			try {
-				stamp = RatScan.VERSION + ":" + Files.size(jar) + ":" + Files.getLastModifiedTime(jar).toMillis();
-			} catch (IOException e) {
-				continue;
-			}
-			String key = jar.toString();
-			if (stamp.equals(clean.get(key))) {
-				nextClean.put(key, stamp);
-				continue;
-			}
-			RatScan.Result r;
-			try (InputStream in = Files.newInputStream(jar)) {
-				r = RatScan.scan(in);
-			} catch (IOException e) {
-				continue;
-			}
-			if (!r.suspicious()) {
-				nextClean.put(key, stamp);
-				continue;
-			}
-			Alert a = record(alerts, jar, r.reasons());
-			current.add(a);
-			LOGGER.error("SB-Rat: {} looks like a rat mod: {}", jar, String.join("; ", r.reasons()));
+		RatScan.Signatures signatures = RatSignatures.readCached(configDir());
+		if (signatures == null) {
+			LOGGER.info("SB-Rat rat scan skipped: signatures not downloaded yet (they're fetched once you're in game, then mods are scanned)");
+			return;
 		}
-		LOGGER.info("SB-Rat rat scan took {} ms", System.currentTimeMillis() - started);
-		write(dir.resolve("rat-scan-cache.json"), GSON.toJson(nextClean));
-		if (!current.isEmpty()) write(dir.resolve("rat-alerts.json"), GSON.toJson(alerts));
-
+		scanMods(signatures);
 		if (!current.isEmpty() && blockingOn()) {
 			StringBuilder msg = new StringBuilder("SB-Rat stopped Minecraft from starting because a mod looks like a rat "
 					+ "(a mod that steals your account):\n");
@@ -125,6 +95,58 @@ public final class RatGuard implements PreLaunchEntrypoint {
 			showAndExit(msg.toString());
 			throw new RatFound(msg.toString());
 		}
+	}
+
+	/** Scans every mod jar not already known to be clean, adding what looks like a rat to {@link #current}. */
+	private static synchronized void scanMods(RatScan.Signatures signatures) {
+		Path dir = configDir();
+		Map<String, String> clean = readClean(dir.resolve("rat-scan-cache.json"));
+		Map<String, String> nextClean = new LinkedHashMap<>();
+		List<Alert> alerts = readAlerts(dir.resolve("rat-alerts.json"));
+		Path own = ownJar();
+		long started = System.currentTimeMillis();
+		int before = current.size();
+
+		for (Path jar : jarsToScan()) {
+			if (jar.equals(own)) continue;
+			String stamp;
+			try {
+				stamp = signatures.version() + ":" + Files.size(jar) + ":" + Files.getLastModifiedTime(jar).toMillis();
+			} catch (IOException e) {
+				continue;
+			}
+			String key = jar.toString();
+			if (stamp.equals(clean.get(key))) {
+				nextClean.put(key, stamp);
+				continue;
+			}
+			RatScan.Result r;
+			try (InputStream in = Files.newInputStream(jar)) {
+				r = RatScan.scan(in, signatures);
+			} catch (IOException e) {
+				continue;
+			}
+			if (!r.suspicious()) {
+				nextClean.put(key, stamp);
+				continue;
+			}
+			Alert a = record(alerts, jar, r.reasons());
+			if (current.stream().noneMatch(c -> c.sha256.equals(a.sha256))) current.add(a);
+			LOGGER.error("SB-Rat: {} looks like a rat mod: {}", jar, String.join("; ", r.reasons()));
+		}
+		LOGGER.info("SB-Rat rat scan took {} ms", System.currentTimeMillis() - started);
+		write(dir.resolve("rat-scan-cache.json"), GSON.toJson(nextClean));
+		if (current.size() > before) write(dir.resolve("rat-alerts.json"), GSON.toJson(alerts));
+	}
+
+	/**
+	 * Scans once the game is already running, for the start where no signatures had been downloaded yet. It can
+	 * only warn (the game is already up), so anything found is announced in chat like a normal alert.
+	 */
+	static void scanInGame(RatScan.Signatures signatures) {
+		int before = current.size();
+		scanMods(signatures);
+		if (current.size() > before) announced = false;
 	}
 
 	/**
@@ -249,7 +271,7 @@ public final class RatGuard implements PreLaunchEntrypoint {
 
 	// ---- files ----
 
-	private static Path configDir() {
+	static Path configDir() {
 		return FabricLoader.getInstance().getConfigDir().resolve("sbrat");
 	}
 

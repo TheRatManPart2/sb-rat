@@ -94,6 +94,12 @@ public final class UpdateSwaps {
 		if (first) Runtime.getRuntime().addShutdownHook(new Thread(UpdateSwaps::finishOnExit, "SB-Rat updater"));
 	}
 
+	/**
+	 * Runs as Minecraft closes. On Windows a running jar can't be replaced, so this starts one small helper: the
+	 * same Java runtime Minecraft is using, running SB-Rat's own {@link FinishUpdate} class (copied out of this jar
+	 * by {@link #extractHelper()}). It waits for Minecraft to exit, swaps the verified jar into place and exits.
+	 * It never runs anything downloaded, and nothing other than Java. On other systems the swap happens right here.
+	 */
 	private static void finishOnExit() {
 		boolean windows = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
 		List<String> args = new ArrayList<>();
@@ -107,8 +113,9 @@ public final class UpdateSwaps {
 		}
 		if (args.isEmpty()) return;
 		try {
+			// The Java runtime this game is running on (javaw on Windows has no console window).
 			String java = ProcessHandle.current().info().command()
-					.orElse(Path.of(System.getProperty("java.home"), "bin", windows ? "javaw.exe" : "java").toString());
+					.orElse(Path.of(System.getProperty("java.home"), "bin", windows ? "javaw" : "java").toString());
 			List<String> cmd = new ArrayList<>(List.of(java, "-cp", helperDir.toString(), FinishUpdate.class.getName(),
 					Long.toString(ProcessHandle.current().pid())));
 			cmd.addAll(args);

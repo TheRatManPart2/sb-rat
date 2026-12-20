@@ -288,10 +288,11 @@ public final class Slayers extends HudWidget {
 		minibossScanPrimed = true;
 	}
 
-	/** The mob under each slayer miniboss name tag within 48 blocks. */
+	/** The mob under each slayer miniboss name tag within the ESP range. */
 	private static List<Entity> findMinibosses(Minecraft mc) {
 		List<Entity> out = new ArrayList<>();
-		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(48), ArmorStand::hasCustomName)) {
+		int range = SkyToolsConfig.get().misc.espRange();
+		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(range), ArmorStand::hasCustomName)) {
 			String name = minibossName(Text.strip(tag.getCustomName()));
 			if (name == null || !minibossCounts(name)) continue;
 			Entity body = null;

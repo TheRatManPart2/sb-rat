@@ -87,7 +87,7 @@ public final class InventorySearch {
 
 	/** True while a search (not a calculation) is typed: items get dimmed. */
 	public static boolean active() {
-		return !query.isBlank() && calculate(query) == null && com.sbrat.util.Hush.reply(query) == null;
+		return !query.isBlank() && calculate(query) == null && com.sbrat.util.EasterEgg.reply(query) == null;
 	}
 
 	public static boolean matches(ItemStack stack) {
@@ -194,12 +194,12 @@ public final class InventorySearch {
 			g.text(font, "⌕", bx + (LEFT - font.width("⌕")) / 2, getY(), isFocused() ? Theme.ACCENT : Theme.FAINT, false);
 			com.sbrat.core.SearchClear.draw(g, font, clearRect(), mx, my, 0, !getValue().isEmpty());
 			Double answer = calculate(getValue());
-			String hush = com.sbrat.util.Hush.reply(getValue());
-			if (hush != null) {
-				int aw = font.width(hush);
-				Theme.panel(g, bx + bw + 3, by, aw + 10, bh, 0xF01E1E2C);
-				Theme.outline(g, bx + bw + 3, by, aw + 10, bh, Theme.withAlpha(Theme.ACCENT, 0xCC));
-				g.text(font, hush, bx + bw + 8, getY(), Theme.ACCENT, false);
+			String easterEggReply = com.sbrat.util.EasterEgg.reply(getValue());
+			if (easterEggReply != null) {
+				int answerWidth = font.width(easterEggReply);
+				Theme.panel(g, bx + bw + 3, by, answerWidth + 10, bh, 0xF01E1E2C);
+				Theme.outline(g, bx + bw + 3, by, answerWidth + 10, bh, Theme.withAlpha(Theme.ACCENT, 0xCC));
+				g.text(font, easterEggReply, bx + bw + 8, getY(), Theme.ACCENT, false);
 			} else if (answer != null) {
 				String a = "= " + Numbers.coins(answer);
 				int aw = font.width(a);

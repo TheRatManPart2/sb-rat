@@ -541,6 +541,8 @@ public final class SettingsRegistry {
 						t("Fruit Digging solver", "Works out the odds behind every clue and boxes the best square to dig, with the shovel mode to use and its bomb chance. Needs Carnival helpers on.",
 								c -> c.misc.fruitDigging, (c, v) -> c.misc.fruitDigging = v)),
 				sec("Highlights & shops", "",
+						s("ESP range", "How far away miniboss, goblin and ender node boxes and mob glows still show. Hypixel only sends mobs within about 48-64 blocks, so past that a higher number won't find more.",
+								32, 160, 8, v -> v + " blocks", c -> c.misc.espRange, (c, v) -> c.misc.espRange = v),
 						t("Highlight mobs by name", "Mobs whose name tag contains a name on the list glow (Zealots purple, Keepers red, Corleone gold…).", c -> c.misc.mobHighlights, (c, v) -> c.misc.mobHighlights = v),
 						l("Mob names to highlight", "Any part of a mob's name tag, one per line.", c -> c.misc.mobHighlightNames, (c, v) -> c.misc.mobHighlightNames = v, "Zealot"),
 						t("Hide damage numbers", "The floating damage numbers (✧12,345✧) over mobs.", c -> c.misc.hideDamageSplash, (c, v) -> c.misc.hideDamageSplash = v),
