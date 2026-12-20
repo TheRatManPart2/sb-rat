@@ -97,12 +97,32 @@ public final class Text {
 		for (Segment seg : segments(component)) {
 			String t = seg.text();
 			int a = Math.max(0, Math.min(t.length(), start - pos)), b = Math.max(0, Math.min(t.length(), end - pos));
+			// Text that still carries old "§" colour codes keeps its look: a piece cut from the middle of the text
+			// starts with the codes that were active where it was cut.
 			if (a > 0) result.append(Component.literal(t.substring(0, a)).setStyle(seg.style()));
-			if (b > a) result.append(Component.literal(t.substring(a, b)).setStyle(change.apply(seg.style())));
-			if (b < t.length()) result.append(Component.literal(t.substring(Math.max(a, b))).setStyle(seg.style()));
+			if (b > a) result.append(Component.literal(legacyCodesBefore(t, a) + t.substring(a, b)).setStyle(change.apply(seg.style())));
+			if (b < t.length()) result.append(Component.literal(legacyCodesBefore(t, Math.max(a, b)) + t.substring(Math.max(a, b))).setStyle(seg.style()));
 			pos += t.length();
 		}
 		return result;
+	}
+
+	/**
+	 * The "§" codes in effect at {@code end} of {@code text}: the last colour (or reset) and any formats after it,
+	 * e.g. "§9§l" for "§6Hi §9§lthere" at the end. Empty if there are none. Public for the tests.
+	 */
+	public static String legacyCodesBefore(String text, int end) {
+		if (text.indexOf('§') < 0) return "";
+		StringBuilder codes = new StringBuilder();
+		int stop = Math.min(end, text.length());
+		for (int i = 0; i + 1 < stop; i++) {
+			if (text.charAt(i) != '§') continue;
+			char c = Character.toLowerCase(text.charAt(i + 1));
+			if ((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || c == 'r') codes.setLength(0);
+			if ((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'k' && c <= 'o')) codes.append('§').append(c);
+			i++;
+		}
+		return codes.toString();
 	}
 
 	private static boolean inside(int pos, List<int[]> ranges) {
