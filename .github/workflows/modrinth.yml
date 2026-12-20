@@ -65,9 +65,11 @@ jobs:
           curl -fsS -A "$UA" https://api.modrinth.com/v2/tag/game_version > game_versions.json
           UNKNOWN=$(jq -r --argjson want "$GAME_VERSIONS" '$want - [.[].version] | join(", ")' game_versions.json)
           if [ -n "$UNKNOWN" ]; then echo "::error::Modrinth doesn't know Minecraft $UNKNOWN"; exit 1; fi
+          # Modrinth only accepts the project's ID (not its slug) when creating a version.
+          PROJECT_ID=$(curl -fsS -A "$UA" "https://api.modrinth.com/v2/project/$MODRINTH_PROJECT" | jq -r .id)
           awk -v v="## $VERSION" '$0 ~ "^## " { if (p) exit; if (index($0, v) == 1) { p = 1; next } } p' CHANGELOG.md > changelog.md
           jq -n --rawfile changelog changelog.md --argjson gv "$GAME_VERSIONS" \
-            --arg project "$MODRINTH_PROJECT" --arg version "$VERSION" --arg fabric "$FABRIC_API" '{
+            --arg project "$PROJECT_ID" --arg version "$VERSION" --arg fabric "$FABRIC_API" '{
               project_id: $project, version_number: $version, name: ("SB-Rat " + $version),
               changelog: $changelog, version_type: "release", featured: true, status: "listed",
               game_versions: $gv, loaders: ["fabric"],
