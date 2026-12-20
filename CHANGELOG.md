@@ -2,6 +2,14 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Shift-drag to move items.** Hold Shift, press the left mouse button on an item and keep holding it, then drag
+  across your inventory: every item you pass over moves into the open chest, backpack or ender chest page (or back
+  out, if you drag over the chest's side). Works in storage and your own inventory only, so it never presses SkyBlock
+  menu buttons, and it skips locked items. Setting: Items › Tools › Shift-drag to move items.
+
 ## 0.26.0
 
 ### Added

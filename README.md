@@ -94,6 +94,8 @@ After that, SB-Rat keeps itself, Fabric API and its bundled libraries up to date
 - **Placement preview** for the Builder's Wand, Builder's Ruler and Infinidirt Wand on your island and Garden.
 - **Anvil helper:** items in your inventory that combine with the one in the anvil light up.
 - **Item lock (L):** a locked item can't be dropped, sold, salvaged, auctioned, put on the bazaar or traded.
+- **Shift-drag:** hold Shift and the left mouse button, then drag over items to move them all into (or out of) a
+  chest, backpack or ender chest page in one sweep.
 
 **Waypoints & maps**
 - Chat coordinates become a list you manage (`/sbr waypoints`): pick which chats count, keywords, hide / keep /
