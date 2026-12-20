@@ -32,6 +32,7 @@ import java.util.regex.Pattern;
 public final class DropTooltips {
 	public static final Pattern DROP = Pattern.compile("^(?:RARE DROP!|VERY RARE DROP!|CRAZY RARE DROP!|INSANE DROP!|PRAY TO RNGESUS DROP!"
 			+ "|RNGESUS INCARNATE DROP!|PET DROP!|SPECIAL DROP!) (.+?)(?: \\(\\+[\\d,.]+%? ?(?:✯ ?)?Magic Find\\))?$");
+	private static final Pattern BOOK = Pattern.compile("^Enchanted Book \\((.+)\\)$");
 	private static final Pattern DUG = Pattern.compile("^You dug out (?:an? )?(.+?)!?$");
 	/** Marks the chat tooltip's stand-in item, so the tooltip hook knows to look for the real one. */
 	private static final String MARKER = "sbrat_drop";
@@ -45,8 +46,7 @@ public final class DropTooltips {
 			String name = dropName(plain);
 			if (name == null) return message;
 			String id = idFor(name);
-			if (id.isEmpty()) return message;
-			HoverEvent hover = hoverFor(id);
+			HoverEvent hover = id.isEmpty() ? unknownHover(name) : hoverFor(id);
 			if (hover == null) return message;
 			String raw = Text.raw(message);
 			int at = raw.indexOf(name, Math.max(0, raw.indexOf("DROP!")));
@@ -78,10 +78,31 @@ public final class DropTooltips {
 
 	/** The SkyBlock id for a dropped item's name ("◆ Ice Rune I" is tried with and without the ◆), or empty. */
 	public static String idFor(String name) {
-		String id = ItemRepo.idByName(name);
-		if (id.isEmpty() && name.startsWith("◆ ")) id = ItemRepo.idByName(name.substring(2));
-		if (id.isEmpty() && name.endsWith(" Shard")) id = shardId(name);
-		return id;
+		for (String n : nameVariants(name)) {
+			String id = ItemRepo.idByName(n);
+			if (id.isEmpty() && n.endsWith(" Shard")) id = shardId(n);
+			if (!id.isEmpty()) return id;
+		}
+		return "";
+	}
+
+	/**
+	 * The ways a drop's name may be written in the item list, best first: as it is, without the "◆ " of runes,
+	 * without a pet's "[Lvl 1] ", the book inside "Enchanted Book (...)", and without a trailing " Pet". Public for
+	 * the tests.
+	 */
+	public static List<String> nameVariants(String name) {
+		java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
+		String n = name.trim();
+		out.add(n);
+		if (n.startsWith("◆ ")) out.add(n = n.substring(2).trim());
+		String noLevel = n.replaceFirst("^\\[Lvl \\d+] ", "");
+		if (!noLevel.equals(n)) out.add(n = noLevel);
+		Matcher book = BOOK.matcher(n);
+		if (book.matches()) out.add(book.group(1).trim());
+		if (n.endsWith(" Pet")) out.add(n.substring(0, n.length() - 4).trim());
+		out.remove("");
+		return List.copyOf(out);
 	}
 
 	/** Hunting shards ("Revenant Shard") may be listed under their bare name or as SHARD_<NAME>; empty if neither. */
@@ -102,6 +123,12 @@ public final class DropTooltips {
 		} catch (RuntimeException e) {
 			return null; // items can't be built yet (no world loaded): leave the chat line as it is
 		}
+	}
+
+	/** For a drop SB-Rat can't find in the item list: still show its name, so hovering it always does something. */
+	private static HoverEvent unknownHover(String name) {
+		return new HoverEvent.ShowText(Component.literal(name).withStyle(ChatFormatting.WHITE)
+				.append(Component.literal("\nSB-Rat has no item info for this drop yet.").withStyle(ChatFormatting.DARK_GRAY)));
 	}
 
 	/** What the tooltip shows until the real item is in your inventory: name, rarity line, and SB-Rat's prices. */

@@ -2,6 +2,13 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Fixed
+- **Drop tooltips are hoverable more often.** Rare drops whose chat name doesn't match the item list exactly (pets
+  with "[Lvl 1]", "Enchanted Book (...)", runes, "... Pet") now find their item. A drop SB-Rat still can't find
+  gets a small hover with its name instead of nothing, and the hovered name keeps its colour.
+
 ## 0.27.1
 
 ### Changed
