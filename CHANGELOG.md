@@ -4,6 +4,12 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
 ## 0.27.0
 
+### Added
+- **Shift-drag to move items.** Hold Shift, press the left mouse button on an item and keep holding it, then drag
+  across your inventory: every item you pass over moves into the open chest, backpack or ender chest page (or back
+  out, if you drag over the chest's side). Works in storage and your own inventory only, so it never presses SkyBlock
+  menu buttons, and it skips locked items. Setting: Items › Tools › Shift-drag to move items.
+
 ### Changed
 - **One jar for every Minecraft version.** `sbrat-0.27.0.jar` runs on both 26.2 and 26.3, so you can switch
   Minecraft versions without swapping SB-Rat. (The release still has `-mc26.2` and `-mc26.3` files: they're the

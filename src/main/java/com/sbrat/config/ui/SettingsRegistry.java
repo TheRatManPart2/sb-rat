@@ -165,6 +165,8 @@ public final class SettingsRegistry {
 						t("Museum helper", "Look through your museum's pages once: items you haven't donated get a 'Not in your museum yet' line, and Tools › Museum donations lists the cheapest.", c -> c.items.museumTooltip, (c, v) -> c.items.museumTooltip = v),
 						t("Museum price estimates", "On your museum's pages, hover an item (donated or not) to see what it costs to buy, its museum XP and coins per XP. Needs Museum helper on.", c -> c.items.museumPrices, (c, v) -> c.items.museumPrices = v),
 						t("Bazaar sell hint", "On a bazaar product page: how many you carry and how much more a sell offer gets than selling now (after tax).", c -> c.items.bazaarSellHint, (c, v) -> c.items.bazaarSellHint = v),
+						t("Shift-drag to move items", "Hold Shift, press the left mouse button on an item and keep holding it: every item you drag over moves too, between your inventory and the open chest, backpack or ender chest page. Skips locked items, and only works in storage so it never presses menu buttons.",
+								c -> c.items.shiftDrag, (c, v) -> c.items.shiftDrag = v),
 						t("Storage preview", "In /storage, hover a backpack or ender chest page to see what's in it. Every page you open is remembered for each profile, even after a restart (saved only on your computer).", c -> c.items.storagePreview, (c, v) -> c.items.storagePreview = v),
 						t("Sign calculator", "Type maths on a sign (custom bazaar amount, auction price, bank…) and see the answer above it.", c -> c.items.signCalculator, (c, v) -> c.items.signCalculator = v))));
 

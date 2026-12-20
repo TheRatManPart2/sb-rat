@@ -1497,6 +1497,12 @@ public final class SelfTest {
 				&& "bp3".equals(com.sbrat.feature.item.StoragePreview.keyForItem("Backpack Slot 3"))
 				&& "ec2".equals(com.sbrat.feature.item.StoragePreview.keyForItem("Ender Chest Page 2"))
 				&& com.sbrat.feature.item.StoragePreview.keyForScreen("Storage") == null);
+		check("shift-drag storage titles", () -> com.sbrat.feature.item.ShiftDrag.isStorageTitle("Ender Chest (2/9)")
+				&& com.sbrat.feature.item.ShiftDrag.isStorageTitle("Large Backpack (Slot #3)")
+				&& com.sbrat.feature.item.ShiftDrag.isStorageTitle("Large Chest")
+				&& !com.sbrat.feature.item.ShiftDrag.isStorageTitle("Storage")
+				&& !com.sbrat.feature.item.ShiftDrag.isStorageTitle("SkyBlock Menu")
+				&& !com.sbrat.feature.item.ShiftDrag.isStorageTitle("Salvage Items"));
 		check("24h price trend", () -> {
 			double up = com.sbrat.data.AuctionStats.trend("[{\"avg\":110,\"time\":\"2026-11-28T10:00:00\"},{\"avg\":100,\"time\":\"2026-11-27T10:00:00\"}]");
 			var line = com.sbrat.feature.item.PriceTooltip.trendLine(up);

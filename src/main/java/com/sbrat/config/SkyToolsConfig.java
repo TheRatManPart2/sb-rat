@@ -167,6 +167,8 @@ public final class SkyToolsConfig {
 		/** Item lock (L over an item): locked items can't be dropped, sold, salvaged or auctioned. */
 		public boolean itemLock = true;
 		public List<String> lockedItems = new ArrayList<>();
+		/** Hold Shift and drag with the left button held: every item you pass over is shift-clicked. */
+		public boolean shiftDrag = true;
 		/** "Press Shift for more info" at the bottom of tooltips that have more with Shift. */
 		public boolean shiftHint = true;
 		/** Hide the potion effects list next to inventories (SkyBlock only). */
