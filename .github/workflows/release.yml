@@ -123,3 +123,16 @@ jobs:
           files: |
             dist/sbrat-*.jar
             dist/SHA256SUMS.txt
+
+  # Uploads the universal jar from the release just published to Modrinth (see modrinth.yml, which can also be run
+  # by hand for an older tag).
+  modrinth:
+    needs: publish
+    permissions:
+      contents: read
+      attestations: read
+    uses: ./.github/workflows/modrinth.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets:
+      MODRINTH_PAT: ${{ secrets.MODRINTH_PAT }}
