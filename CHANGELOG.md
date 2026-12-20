@@ -2,6 +2,16 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Changed
+- **ESP boxes reach farther.** Miniboss ESP, Goblin ESP and mob name highlights now look 96 blocks out by default
+  (was 48-64), and there's a new slider to pick 32-160: Misc › Highlights & shops › ESP range. Hypixel only sends
+  mobs within roughly 48-64 blocks, so a bigger number can't show mobs the server hasn't sent you.
+- **Ender nodes stay boxed when you walk away.** Hypixel only sends their particles within about 32 blocks, so the
+  box used to vanish a few seconds after you left. A node SB-Rat already found now keeps its box for up to two
+  minutes while you're out of particle range but inside the ESP range.
+
 ## 0.26.0
 
 ### Added

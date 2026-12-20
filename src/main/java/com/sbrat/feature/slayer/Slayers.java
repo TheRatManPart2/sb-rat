@@ -287,7 +287,8 @@ public final class Slayers extends HudWidget {
 	/** The mob under each slayer miniboss name tag within 48 blocks. */
 	private static List<Entity> findMinibosses(Minecraft mc) {
 		List<Entity> out = new ArrayList<>();
-		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(48), ArmorStand::hasCustomName)) {
+		int range = SkyToolsConfig.get().misc.espRange();
+		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(range), ArmorStand::hasCustomName)) {
 			if (minibossName(Text.strip(tag.getCustomName())) == null) continue;
 			Entity body = null;
 			double best = 9;

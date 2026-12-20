@@ -25,6 +25,12 @@ public final class EnderNodes {
 	static final int NEEDED = 5;
 	/** How long a box stays after the last time the node was confirmed. */
 	private static final long SHOW_MS = 5000;
+	/**
+	 * The server only sends particles within about 32 blocks, so past this a node's particles "stop" just because
+	 * you walked away. A node confirmed earlier stays boxed out there (up to the ESP range) for {@link #FAR_SHOW_MS}.
+	 */
+	static final double PARTICLE_RANGE = 28;
+	private static final long FAR_SHOW_MS = 120_000;
 
 	private static final class Node {
 		final int[] portal = new int[6];
@@ -99,10 +105,25 @@ public final class EnderNodes {
 				n.confirmed = now;
 				java.util.Arrays.fill(n.portal, 0);
 				java.util.Arrays.fill(n.witch, 0);
-			} else if (now - Math.max(n.seen, n.confirmed) > 30_000) {
+			} else if (now - Math.max(n.seen, n.confirmed) > (n.confirmed > 0 && far(mc, pos) ? FAR_SHOW_MS : 30_000)) {
 				it.remove(); // not a node, or its particles stopped long ago
 			}
 		}
+	}
+
+	private static boolean far(Minecraft mc, BlockPos pos) {
+		return mc.player != null && mc.player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) > PARTICLE_RANGE * PARTICLE_RANGE;
+	}
+
+	/**
+	 * Whether a node confirmed at {@code confirmed} gets a box: for a few seconds after its particles stop while you're
+	 * close enough to see them, and for up to two minutes while you're out of particle range but inside the ESP range.
+	 * Public for the self-test.
+	 */
+	public static boolean shows(long confirmed, long now, double dist, int espRange) {
+		if (confirmed <= 0) return false;
+		if (confirmed + SHOW_MS >= now) return true;
+		return dist > PARTICLE_RANGE && dist <= espRange && now - confirmed < FAR_SHOW_MS;
 	}
 
 	/** Called every frame from {@link com.sbrat.core.WorldOverlays}. */
@@ -111,7 +132,8 @@ public final class EnderNodes {
 		long now = System.currentTimeMillis();
 		int rgb = SkyToolsConfig.get().look.enderNodes;
 		for (Map.Entry<BlockPos, Node> e : nodes.entrySet()) {
-			if (e.getValue().confirmed + SHOW_MS < now) continue;
+			if (!shows(e.getValue().confirmed, now, mc.player == null ? 0 : Math.sqrt(mc.player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(e.getKey()))),
+					SkyToolsConfig.get().misc.espRange())) continue;
 			AABB box = new AABB(e.getKey()).inflate(0.002);
 			Waypoints.solid(box, rgb, true);
 		}
