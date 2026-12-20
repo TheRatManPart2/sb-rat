@@ -164,7 +164,11 @@ public class SkyTools implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> SkyblockState.reset());
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> Commands.register(dispatcher));
 
-		SelfTest.maybeRegister();
+		// The self-test is a development tool (./gradlew runClient -Pselftest). Release jars leave it out, along with
+		// its "sbrat:selftest" entry in fabric.mod.json (see build.gradle), so there it finds nothing to run.
+		if (Boolean.getBoolean("sbrat.selftest")) {
+			net.fabricmc.loader.api.FabricLoader.getInstance().getEntrypoints("sbrat:selftest", Runnable.class).forEach(Runnable::run);
+		}
 		LOGGER.info("SB-Rat loaded");
 	}
 

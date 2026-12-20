@@ -42,7 +42,7 @@ import java.util.regex.Pattern;
  * opens the settings and HUD screens, downloads live prices, writes results to
  * run/sbrat-selftest.txt and closes the game.
  */
-public final class SelfTest {
+public final class SelfTest implements Runnable {
 	private static final List<String> results = new ArrayList<>();
 	private static int failures;
 	private static int step;
@@ -52,10 +52,12 @@ public final class SelfTest {
 	private static int settingsCat;
 	private static int wpStep;
 
-	private SelfTest() {}
+	/** Created by Fabric for the "sbrat:selftest" entrypoint (development builds only). */
+	public SelfTest() {}
 
-	public static void maybeRegister() {
-		if (!Boolean.getBoolean("sbrat.selftest")) return;
+	/** Starts the self-test once the game has loaded. Only called with -Dsbrat.selftest=true. */
+	@Override
+	public void run() {
 		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> {
 			SkyTools.LOGGER.info("SB-Rat self-test starting");
 			ClientTickEvents.END_CLIENT_TICK.register(SelfTest::tick);

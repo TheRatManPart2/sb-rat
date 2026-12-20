@@ -291,6 +291,7 @@ building blocks that these checkers may still report:
 | Starts a process | After you close the game, the auto-updater starts the Java runtime Minecraft is using, with SB-Rat's own `FinishUpdate` class, to replace the jar (Windows locks a jar while it is in use). It never runs downloaded code. Only happens when an update is installed. See `update/UpdateSwaps.java`. |
 | Downloads binary data | The auto-updater downloads SB-Rat's release jar from this repository's GitHub releases, verified by SHA-256 and GitHub build provenance. The library updater downloads Fabric API, Fabric Language Kotlin and Catharsis from Modrinth, verified by SHA-512. |
 | Base64 | Hypixel delivers item data Base64-encoded; the item and profile code decodes it. The rat-mod blocker also checks other jars for Base64-encoded addresses. |
+| Obfuscated code / unusual strings | SB-Rat is not obfuscated: class, method and variable names are the real ones from this repository, and the jar is built reproducibly by GitHub Actions. Long hexadecimal strings in the code are SHA-256 checksums (for downloaded data files) and Minecraft skull texture IDs that SkyBlock uses to identify items. |
 | Bundled jars | Fabric Language Kotlin and Catharsis are bundled unmodified (jar-in-jar), checked by hash at build time. Their own bundled libraries (Kotlin standard library and others) are included as published. |
 
 The strings the rat-mod blocker looks for are kept in [`data/rat-signatures.json`](data/rat-signatures.json) and
