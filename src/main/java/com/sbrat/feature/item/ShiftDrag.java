@@ -1,6 +1,6 @@
 package com.sbrat.feature.item;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.sbrat.compat.Keys;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.ScreenOverlays;
 import com.sbrat.mixin.ContainerScreenAccessor;
@@ -43,7 +43,7 @@ public final class ShiftDrag {
 			State st = new State();
 			ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {
 				st.reset();
-				if (event.button() != InputConstants.MOUSE_BUTTON_LEFT || !active(container) || !Minecraft.getInstance().hasShiftDown()) return true;
+				if (event.button() != Keys.MOUSE_BUTTON_LEFT || !active(container) || !Minecraft.getInstance().hasShiftDown()) return true;
 				if (!container.getMenu().getCarried().isEmpty()) return true;
 				st.dragging = true;
 				st.lastX = event.x();
@@ -53,7 +53,7 @@ public final class ShiftDrag {
 				return true;
 			});
 			ScreenMouseEvents.allowMouseRelease(screen).register((s, event) -> {
-				if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) st.reset();
+				if (event.button() == Keys.MOUSE_BUTTON_LEFT) st.reset();
 				return true;
 			});
 			// Sampled every frame so quick drags still catch every slot; the clicks go out in the tick below.
