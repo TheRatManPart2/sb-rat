@@ -116,4 +116,16 @@ class UpdaterPartsTest {
 		assertEquals("", UpdateGuard.mcSuffix("sbrat-0.24.0.jar"));
 		assertEquals("", UpdateGuard.mcSuffix("SBRat.jar"));
 	}
+
+	@Test
+	void updaterPicksTheJarForTheRunningMinecraft() {
+		assertEquals("26.2", UpdateGuard.pickMinecraft("26.2,26.3", "26.2"));
+		assertEquals("26.3", UpdateGuard.pickMinecraft("26.2,26.3", "26.3"));
+		assertEquals("26.3", UpdateGuard.pickMinecraft("26.2,26.3", "26.3.1"));
+		assertEquals("26.3", UpdateGuard.pickMinecraft("26.2,26.3", "26.3-rc.1"));
+		assertEquals("26.3.1", UpdateGuard.pickMinecraft("26.3,26.3.1", "26.3.1"));
+		assertEquals("26.2", UpdateGuard.pickMinecraft("26.2", "26.2"));          // older single-version jars
+		assertEquals("26.2", UpdateGuard.pickMinecraft("26.2,26.3", "26.4"));     // unknown: first listed
+		assertNull(UpdateGuard.pickMinecraft(null, "26.2"));
+	}
 }

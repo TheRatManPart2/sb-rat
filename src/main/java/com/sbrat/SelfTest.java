@@ -1,5 +1,6 @@
 package com.sbrat;
 
+import com.sbrat.compat.Keys;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.HudEditorScreen;
 import com.sbrat.data.ItemRepo;
@@ -264,6 +265,10 @@ public final class SelfTest {
 	}
 
 	private static void logic() {
+		// One jar runs on several Minecraft versions: every version-dependent lookup must have found its target.
+		String compatMissing = com.sbrat.compat.Compat.missing();
+		check("compat lookups all found", compatMissing == null, String.valueOf(compatMissing));
+		check("key codes read from Minecraft", Keys.KEY_ESCAPE >= 0 && Keys.KEY_ESCAPE != Keys.KEY_RETURN, "escape=" + Keys.KEY_ESCAPE);
 		check("sidebar with Hypixel's hidden junk codes", () -> {
 			// Real lines from an F5 run: Hypixel hides "§" + a non-colour letter inside each line.
 			String floorLine = com.sbrat.util.SkyblockState.plainLine(" §cThe Catac§vombs §7(F5)");
@@ -1298,7 +1303,7 @@ public final class SelfTest {
 			boolean crafting = multi.size() == 1 && multi.get(0).makes() == 9
 					&& com.sbrat.feature.item.RecipeBrowserScreen.craftsFor(10, 9) == 2 && com.sbrat.feature.item.RecipeBrowserScreen.craftsFor(9, 9) == 1
 					&& com.sbrat.core.Keybinds.craftingMenu != null
-					&& com.sbrat.core.Keybinds.craftingMenu.getDefaultKey().getValue() == com.mojang.blaze3d.platform.InputConstants.KEY_O;
+					&& com.sbrat.core.Keybinds.craftingMenu.getDefaultKey().getValue() == com.mojang.blaze3d.platform.Keys.KEY_O;
 			return parsed && crafting && line.startsWith("Craft cost: ") && line.contains("crafting saves") && cmds
 					&& com.sbrat.feature.item.StorageOverlayScreen.matches(net.minecraft.world.item.ItemStack.EMPTY, "");
 		});
@@ -1709,7 +1714,7 @@ public final class SelfTest {
 		});
 		check("keys: R opens settings, P skips social menu", () -> {
 			var mc = Minecraft.getInstance();
-			boolean rDefault = com.sbrat.core.Keybinds.openConfig.getDefaultKey().getValue() == com.mojang.blaze3d.platform.InputConstants.KEY_R;
+			boolean rDefault = com.sbrat.core.Keybinds.openConfig.getDefaultKey().getValue() == com.mojang.blaze3d.platform.Keys.KEY_R;
 			var social = mc.options.keySocialInteractions;
 			if (!social.same(com.sbrat.core.Keybinds.partyPanel)) return rDefault;
 			while (social.consumeClick()) { }

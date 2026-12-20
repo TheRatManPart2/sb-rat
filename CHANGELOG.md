@@ -2,6 +2,15 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.27.0
+
+### Changed
+- **One jar for every Minecraft version.** `sbrat-0.27.0.jar` runs on both 26.2 and 26.3, so you can switch
+  Minecraft versions without swapping SB-Rat. (The release still has `-mc26.2` and `-mc26.3` files: they're the
+  same jar, under the names older versions auto-update to.) It bundles the Catharsis build for each version and
+  Fabric picks the right one.
+- Auto-update now fetches the jar for the Minecraft version you're running, not the one the jar was built for.
+
 ## 0.26.0
 
 ### Added

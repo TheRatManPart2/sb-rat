@@ -1,6 +1,6 @@
 package com.sbrat.core;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.sbrat.compat.Keys;
 import com.sbrat.config.SkyToolsConfig;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -85,8 +85,8 @@ public class HudEditorScreen extends Screen {
 	private long messageUntil;
 
 	private boolean deleteHeld() {
-		return com.sbrat.compat.Compat.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_DELETE)
-				|| com.sbrat.compat.Compat.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_BACKSPACE);
+		return com.sbrat.compat.Compat.isKeyDown(com.mojang.blaze3d.platform.Keys.KEY_DELETE)
+				|| com.sbrat.compat.Compat.isKeyDown(com.mojang.blaze3d.platform.Keys.KEY_BACKSPACE);
 	}
 
 	private void say(String text) {
@@ -96,7 +96,7 @@ public class HudEditorScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
-		if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_Z && event.hasControlDown() && !hidden.isEmpty()) {
+		if (event.key() == com.mojang.blaze3d.platform.Keys.KEY_Z && event.hasControlDown() && !hidden.isEmpty()) {
 			HudWidget w = hidden.pollLast();
 			w.setEnabled(true);
 			SkyToolsConfig.save();
@@ -108,7 +108,7 @@ public class HudEditorScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && deleteHeld()) {
+		if (event.button() == Keys.MOUSE_BUTTON_LEFT && deleteHeld()) {
 			// Delete (or Backspace) + click: turn that box off.
 			List<HudWidget> list = HudManager.widgets();
 			for (int i = list.size() - 1; i >= 0; i--) {
@@ -122,7 +122,7 @@ public class HudEditorScreen extends Screen {
 				}
 			}
 		}
-		if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+		if (event.button() == Keys.MOUSE_BUTTON_RIGHT) {
 			// Right-click a box: back to its default place and size.
 			List<HudWidget> list = HudManager.widgets();
 			for (int i = list.size() - 1; i >= 0; i--) {
@@ -134,7 +134,7 @@ public class HudEditorScreen extends Screen {
 				}
 			}
 		}
-		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+		if (event.button() == Keys.MOUSE_BUTTON_LEFT) {
 			// Topmost (last drawn) first.
 			List<HudWidget> list = HudManager.widgets();
 			for (int i = list.size() - 1; i >= 0; i--) {

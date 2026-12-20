@@ -1,6 +1,6 @@
 package com.sbrat.feature.item;
 
-import com.mojang.blaze3d.platform.InputConstants;
+import com.sbrat.compat.Keys;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.Notify;
 import com.sbrat.data.Prices;
@@ -34,7 +34,7 @@ public final class DropProtection {
 		}
 		if (!c.dropProtection || stack == null || stack.isEmpty() || !SkyblockState.inSkyblock()) return false;
 		Minecraft mc = Minecraft.getInstance();
-		if (com.sbrat.compat.Compat.isKeyDown(InputConstants.KEY_LALT) || com.sbrat.compat.Compat.isKeyDown(InputConstants.KEY_RALT)) return false;
+		if (com.sbrat.compat.Compat.isKeyDown(Keys.KEY_LALT) || com.sbrat.compat.Compat.isKeyDown(Keys.KEY_RALT)) return false;
 		String id = SkyblockItems.priceId(stack);
 		if (id.isEmpty()) return false; // not a SkyBlock item (menu items, vanilla blocks)
 		double each = Prices.value(id);
