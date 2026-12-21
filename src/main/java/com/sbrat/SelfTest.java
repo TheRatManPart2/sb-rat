@@ -1806,6 +1806,30 @@ public final class SelfTest implements Runnable {
 			com.sbrat.feature.foraging.Foraging.onChat("TIMBER! You felled the entire Fig Tree!");
 			return pests && visitor && com.sbrat.feature.foraging.Foraging.trees() == before + 1;
 		});
+		check("garden visitor offers and Jacob's contest crops", () -> {
+			var offer = com.sbrat.feature.farming.Visitors.parse(java.util.List.of("Items Required:", " Enchanted Hay Bale x2", "",
+					"Rewards:", " +42 Copper", " +1.5k Farming XP", " +5 Garden Experience", " Dedication IV", " 2x Jungle Key"),
+					name -> name.equals("Enchanted Hay Bale") ? 150_000 : Double.NaN,
+					name -> name.equals("Dedication IV") ? 2_000_000 : Double.NaN, 0);
+			boolean visitor = offer.copper() == 42 && offer.required().size() == 1 && offer.required().get(0).amount() == 2
+					&& offer.cost() == 300_000 && offer.rewards().size() == 2 && offer.rare().equals("Dedication IV")
+					&& offer.rewards().get(1).amount() == 2 && offer.profit() == 1_700_000
+					&& com.sbrat.feature.farming.Visitors.lines(offer).stream().anyMatch(l -> l.getString().startsWith("Profit: +1.7M"));
+			boolean book = com.sbrat.feature.farming.Visitors.idOf("Dedication IV").equals("ENCHANTMENT_DEDICATION_4");
+			boolean tab = com.sbrat.feature.farming.Visitors.waitingVisitors(java.util.List.of("Garden Level: 10", "Visitors: (2)",
+					" Jacob", " Andrew", "", "Pests:")).equals(java.util.List.of("Jacob", "Andrew"));
+			var crops = com.sbrat.feature.farming.JacobContests.cropsIn(java.util.List.of("6:00 am: Jacob's Farming Contest",
+					"○ Cactus", "○ Sugar Cane", "○ Nether Wart", "", "Click to view!"));
+			boolean calendar = crops.equals(java.util.List.of("Cactus", "Sugar Cane", "Nether Wart"))
+					&& com.sbrat.feature.farming.JacobContests.cropOf("☘ Wheat 12m30s").equals("Wheat")
+					&& com.sbrat.feature.farming.JacobContests.cropOf("○ Dirt").isEmpty();
+			var map = new java.util.TreeMap<Long, java.util.List<String>>();
+			map.put(3_600_000L, java.util.List.of("Wheat", "Melon", "Cactus"));
+			map.put(7_200_000L, java.util.List.of("Carrot", "Potato", "Pumpkin"));
+			var hud = com.sbrat.feature.farming.JacobContests.build(map, 3_000_000L, "Carrot", "", "");
+			boolean timers = hud.size() == 4 && hud.get(1).getString().startsWith("10m") && hud.get(3).getString().startsWith("Carrot: in 1h 10m");
+			return visitor && book && tab && calendar && timers;
+		});
 		check("keys: R opens settings, P skips social menu", () -> {
 			var mc = Minecraft.getInstance();
 			boolean rDefault = com.sbrat.core.Keybinds.openConfig.getDefaultKey().getValue() == com.sbrat.compat.Keys.KEY_R;
