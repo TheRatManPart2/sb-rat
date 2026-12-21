@@ -23,17 +23,16 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Trapper upgrades.** Press **Y** to accept Trevor's quest (was J; a key you already set in Controls stays).
   New **Auto-accept trapper quest** and **Auto-back to Trapper** settings (both off by default, Farming). The
   Hunting HUD now shows your Trapper quest in the Mushroom Desert (rarity, timer, area and animal distance, animals
-  caught), and one green waypoint marks the quest area, moving onto the animal once it's in sight.
-
-### Changed
-- **Cleaner party panel buttons.** Warp and Invite are the main buttons, Kick, Leave and Disband have a red
-  outline, the party-wide actions sit in an even grid, and member buttons only show when you're the leader.
-
-### Added
+  caught), and one green waypoint marks the quest area, moving onto the animal once it's in sight. Your animal gets a see-through-walls box with its name and
+  distance, plus an optional green tracer line (Farming › Trapper tracer line).
 - **Addons.** A new Addons button at the bottom of Tools lists every mod in your mods folder with an On / Off
   switch. Off renames the jar to `.disabled` so Fabric skips it; On renames it back. Changes apply when you restart
   Minecraft. SB-Rat and mods that other running mods need can't be turned off, and a mod that needs something you
   don't have says so.
+
+### Changed
+- **Cleaner party panel buttons.** Warp and Invite are the main buttons, Kick, Leave and Disband have a red
+  outline, the party-wide actions sit in an even grid, and member buttons only show when you're the leader.
 
 ### Fixed
 - **Drop tooltips are hoverable more often.** Rare drops whose chat name doesn't match the item list exactly (pets
