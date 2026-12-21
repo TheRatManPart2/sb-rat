@@ -3134,6 +3134,16 @@ public final class SelfTest implements Runnable {
 		check("minion value counts only its storage", () -> com.sbrat.feature.item.ChestValue.minionStorage(21)
 				&& com.sbrat.feature.item.ChestValue.minionStorage(43) && !com.sbrat.feature.item.ChestValue.minionStorage(19)
 				&& !com.sbrat.feature.item.ChestValue.minionStorage(4) && !com.sbrat.feature.item.ChestValue.minionStorage(48));
+		check("minion profit reads menus and speeds", () -> {
+			var m = com.sbrat.feature.misc.Minions.fromTitle("Snow Minion XI");
+			var cobble = com.sbrat.feature.misc.Minions.byKey("COBBLESTONE");
+			return m != null && m.key().equals("SNOW") && com.sbrat.feature.misc.Minions.tierFromTitle("Snow Minion XI") == 11
+					&& com.sbrat.feature.misc.Minions.fromTitle("Snow Minion") == null
+					&& com.sbrat.feature.misc.Minions.fromTitle("Cobblestone Minion XII").maxTier() == 12
+					// tier I: an action every 14s, a harvest every 28s
+					&& Math.abs(com.sbrat.feature.misc.Minions.harvestsPerHour(cobble, 1, 0) - 3600.0 / 28) < 1e-9
+					&& Math.abs(com.sbrat.feature.misc.Minions.harvestsPerHour(cobble, 1, 25) - 3600.0 / 28 * 1.25) < 1e-9;
+		});
 		check("/bz suggestions use item names", () -> {
 			var dispatcher = new com.mojang.brigadier.CommandDispatcher<Object>();
 			var target = dispatcher.register(com.mojang.brigadier.builder.LiteralArgumentBuilder.<Object>literal("bazaar"));

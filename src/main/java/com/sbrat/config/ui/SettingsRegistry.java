@@ -62,6 +62,10 @@ public final class SettingsRegistry {
 						chat("Hunting guide", "What you can hunt, where, and what its shard is worth.", "Show", com.sbrat.feature.hunting.Hunting::guide),
 						chat("Bazaar flips", "The best bazaar order flips right now, after tax.", "Show",
 								() -> com.sbrat.feature.misc.PriceCommands.bazaarFlips(10)),
+						chat("Best minions", "Which minions make the most coins per hour at today's prices (/sbr minions [tier]).", "Show",
+								() -> com.sbrat.feature.misc.Minions.showBest(0, 15)),
+						chat("My minions", "What the minions on your island make together. Open each one's menu once first.", "Show",
+								com.sbrat.feature.misc.Minions::showMine),
 						chat("Mayor", "The mayor, the minister and their perks.", "Show", com.sbrat.Commands::mayor),
 						chat("Calendar", "Today's SkyBlock date and the next events.", "Show", com.sbrat.Commands::printCalendar)),
 				sec("SB-Rat", "",
@@ -98,6 +102,11 @@ public final class SettingsRegistry {
 						t("Scam warnings", "Warns when a known scammer or ratter (on the SkyblockZ list) messages you, invites you or trades with you.", c -> c.misc.scamWarnings, (c, v) -> c.misc.scamWarnings = v))));
 
 		out.add(cat("Prices", "$", "Know what things are worth: prices in tooltips, plus extra detail in the auction house and bazaar.",
+				sec("Minions", "Coins per hour for minions: /sbr minions for the best ones, /sbr minions mine for yours.",
+						t("Profit in minion menu", "Open a minion and see what it makes per hour and per day, and what the next tier adds.",
+								c -> c.minions.menuProfit, (c, v) -> c.minions.menuProfit = v),
+						s("Speed bonus", "Your fuel and upgrades as one speed bonus, used for every minion (Enchanted Lava Bucket 25%, Plasma Bucket 35%, two Flycatchers +40%...).",
+								0, 300, 5, v -> v + "%", c -> c.minions.speedBonus, (c, v) -> c.minions.speedBonus = v)),
 				sec("Item tooltips", "Prices added to the tooltip of a SkyBlock item.",
 						t("Bazaar prices", "What you'd pay to buy it instantly, and get for selling it instantly, on the bazaar.", c -> c.items.tooltipBazaar, (c, v) -> c.items.tooltipBazaar = v),
 						t("Lowest BIN", "Cheapest Buy It Now on the auction house (Coflnet).", c -> c.items.tooltipLowestBin, (c, v) -> c.items.tooltipLowestBin = v),

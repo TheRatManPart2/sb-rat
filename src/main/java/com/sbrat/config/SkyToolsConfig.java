@@ -52,6 +52,7 @@ public final class SkyToolsConfig {
 	public Rift rift = new Rift();
 	public Crimson crimson = new Crimson();
 	public FairySouls fairySouls = new FairySouls();
+	public Minions minions = new Minions();
 	public Look look = new Look();
 	public ProfileViewer profileViewer = new ProfileViewer();
 	public Map<String, HudPos> hudPositions = new HashMap<>();
@@ -316,6 +317,15 @@ public final class SkyToolsConfig {
 		 * these are kept across years and shown from anywhere on the island.
 		 */
 		public java.util.List<String> whiteGiftSpots = new java.util.ArrayList<>();
+	}
+
+	public static final class Minions {
+		/** In a minion's menu: what it makes per hour and per day, and what the next tier adds. */
+		public boolean menuProfit = true;
+		/** Fuel + upgrades + beacon etc., as one speed bonus in percent, used for every minion. */
+		public int speedBonus = 0;
+		/** Minions on your island you've opened, by where they stand ("x,y,z") -> "COBBLESTONE:11". */
+		public Map<String, String> placed = new HashMap<>();
 	}
 
 	public static final class FairySouls {
@@ -851,6 +861,8 @@ public final class SkyToolsConfig {
 		if (items.quickNavPlacement == null || !com.sbrat.feature.item.QuickNav.PLACES.contains(items.quickNavPlacement)) items.quickNavPlacement = "Below";
 		if (items.quickNavSize == null || !com.sbrat.feature.item.QuickNav.SIZES.contains(items.quickNavSize)) items.quickNavSize = "Normal";
 		if (fairySouls == null) fairySouls = d.fairySouls;
+		if (minions == null) minions = d.minions;
+		if (minions.placed == null) minions.placed = new HashMap<>();
 		if (look == null) look = d.look;
 		if (winter.whiteGiftsFound == null) winter.whiteGiftsFound = new java.util.ArrayList<>();
 		if (winter.whiteGiftSpots == null) winter.whiteGiftSpots = new java.util.ArrayList<>();

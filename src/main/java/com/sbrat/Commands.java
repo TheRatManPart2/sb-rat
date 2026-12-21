@@ -183,6 +183,12 @@ public final class Commands {
 						.executes(c -> ok(() -> PriceCommands.bazaarFlips(10)))
 						.then(argument("count", IntegerArgumentType.integer(1, 30))
 								.executes(c -> ok(() -> PriceCommands.bazaarFlips(IntegerArgumentType.getInteger(c, "count"))))))
+				.then(literal("minions")
+						.executes(c -> ok(() -> com.sbrat.feature.misc.Minions.showBest(0, 15)))
+						.then(literal("mine").executes(c -> ok(com.sbrat.feature.misc.Minions::showMine)))
+						.then(literal("forget").executes(c -> ok(com.sbrat.feature.misc.Minions::forget)))
+						.then(argument("tier", IntegerArgumentType.integer(1, 12))
+								.executes(c -> ok(() -> com.sbrat.feature.misc.Minions.showBest(IntegerArgumentType.getInteger(c, "tier"), 15)))))
 				.then(crafting("crafting"))
 				.then(crafting("recipe"))
 				.then(crafting("recipes"))
@@ -279,6 +285,7 @@ public final class Commands {
 				"/pd - disband your party",
 				"/sbr calendar · mayor · museum · accessories · hunting · flips - the lists from Tools",
 				"/sbr crafting [item] · storage · waypoints · customise - open a Tools screen",
+				"/sbr minions [tier] · minions mine - best minions by coins/hour, and what yours make",
 				"/sbr calc <sum> - quick math with k / m / b (1.5m*64 - 20k)",
 				"/sbr reset <slayer|fishing|trophy|diana|powder|shards|foraging|all> - start a tracker over",
 				"/sbr souls · update · refresh · discord",
