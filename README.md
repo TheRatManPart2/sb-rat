@@ -133,6 +133,7 @@ Every `/sbr` command also works as `/sbrat`. Most screens are also on the Tools 
 | `/sbr calendar` · `/sbr mayor` | Upcoming events · current mayor and minister |
 | `/sbr museum` · `/sbr accessories` | Cheapest museum donations · cheapest missing accessories |
 | `/sbr hunting` · `/sbr flips [count]` | Hunting guide · best bazaar flips right now |
+| `/sbr minions [tier]` · `/sbr minions mine` | Best minions by coins/hour · what your own minions make |
 | `/sbr calc <sum>` | Quick math with k / m / b, like `1.5m*64 - 20k` |
 | `/sbr sendcoords [party]` | Post your coordinates |
 | `/sbr souls` | Fairy souls found on this island |

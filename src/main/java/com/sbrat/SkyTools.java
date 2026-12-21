@@ -85,6 +85,7 @@ public class SkyTools implements ClientModInitializer {
 		PriceTooltip.init();
 		com.sbrat.feature.chat.DropTooltips.init(); // after the price tooltip: it may swap in the real item's whole tooltip
 		ChestValue.init();
+		com.sbrat.feature.misc.Minions.init();
 		SlotText.init();
 		AbilityCooldowns.init();
 		com.sbrat.feature.mining.PickobulusPreview.init();

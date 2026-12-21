@@ -2,6 +2,16 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Minion profit.** `/sbr minions` ranks every minion by coins per hour at today's bazaar and NPC prices
+  (`/sbr minions 11` for one tier), and hovering a line shows where the coins come from and whether to sell raw,
+  to an NPC or as the enchanted version. Open a minion and a box next to its menu shows what it makes per hour and
+  per day, and what the next tier adds. SB-Rat remembers the minions on your island as you open them, and
+  `/sbr minions mine` adds them up and suggests your best swap. Fuel and upgrades are one speed bonus setting.
+  Settings: Prices › Minions. Also in Tools › Lists.
+
 ## 0.29.0
 
 ### Added
