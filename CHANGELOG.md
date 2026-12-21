@@ -2,7 +2,7 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## Unreleased
+## 0.28.0
 
 ### Added
 - **Kuudra chest profit.** The Free / Paid Chest after a Kuudra run shows its profit on the open button, counting
@@ -20,6 +20,10 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   [Share] button that posts the spot in party chat.
 - **Mirrorverse helpers (the Rift).** Safe blocks in the Lava Maze, Upside-Down Parkour and Tubulator; a Dance Room
   HUD with the move to do now and next; and boxes where the Crafting Room's mirrored mobs really are.
+
+### Changed
+- **Cleaner party panel buttons.** Warp and Invite are the main buttons, Kick, Leave and Disband have a red
+  outline, the party-wide actions sit in an even grid, and member buttons only show when you're the leader.
 
 ### Fixed
 - **Drop tooltips are hoverable more often.** Rare drops whose chat name doesn't match the item list exactly (pets
