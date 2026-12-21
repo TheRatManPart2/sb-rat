@@ -1759,6 +1759,21 @@ public final class SelfTest implements Runnable {
 					&& got.equals(java.util.Map.of("Raw Fish", 2, "Sponge", 1))
 					&& line.equals("You caught 2× Raw Fish, 1× Sponge");
 		});
+		check("sea creature tags and trophy fish", () -> {
+			var grubber = com.sbrat.feature.fishing.SeaCreatures.creatureInTag("[Lv30] Large Mithril Grubber 12k/12k❤");
+			var jawbus = com.sbrat.feature.fishing.SeaCreatures.creatureInTag("[Lv600] Lord Jawbus 75M/100M❤");
+			return grubber != null && grubber.name().equals("Large Mithril Grubber")
+					&& jawbus != null && jawbus.rarity() == 5
+					&& com.sbrat.feature.fishing.SeaCreatures.creatureInTag("[Lv1] Zombie 100❤") == null
+					&& com.sbrat.feature.fishing.SeaCreatures.hpIn("[Lv600] Lord Jawbus 75M/100M❤").equals("75M")
+					&& com.sbrat.feature.fishing.SeaCreatures.hpIn("[Lv45] Sea Walker 1,000❤").equals("1,000")
+					&& com.sbrat.feature.fishing.SeaCreatures.partyLine("Thunder", 1, 2, -3).equals("Thunder spawned at x: 1, y: 2, z: -3")
+					&& com.sbrat.feature.fishing.TrophyFish.tierOf("DIAMOND") == 3 && com.sbrat.feature.fishing.TrophyFish.tierOf("bronze") == 0
+					&& com.sbrat.feature.fishing.TrophyFish.tierOf("PLATINUM") == -1
+					&& com.sbrat.feature.fishing.TrophyFish.FISH.size() == 18
+					&& com.sbrat.feature.fishing.TrophyFish.ordinal(1).equals("1st") && com.sbrat.feature.fishing.TrophyFish.ordinal(12).equals("12th")
+					&& com.sbrat.feature.fishing.TrophyFish.ordinal(23).equals("23rd");
+		});
 		check("garden pests and visitors, foraging", () -> {
 			var m1 = com.sbrat.feature.farming.Garden.PEST_SPAWN.matcher("GROSS! A Pest has appeared in Plot - 4!");
 			var m2 = com.sbrat.feature.farming.Garden.PEST_SPAWN.matcher("EWW! 2 Pests have spawned in Plot - 12!");
