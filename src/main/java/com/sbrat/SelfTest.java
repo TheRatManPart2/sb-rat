@@ -1014,11 +1014,33 @@ public final class SelfTest implements Runnable {
 			var left = com.sbrat.feature.misc.FairySouls.missing("winter", near);
 			boolean ok = ticked && farIgnored && left.size() == 2 && f.contains("10,70,10")
 					&& com.sbrat.feature.misc.FairySouls.isSoulMessage("SOUL! You found a Fairy Soul!")
-					&& com.sbrat.feature.misc.FairySouls.isSoulMessage("You have already found that Fairy Soul!");
+					&& com.sbrat.feature.misc.FairySouls.isSoulMessage("You have already found that Fairy Soul!")
+					&& com.sbrat.feature.misc.FairySouls.all("rift").size() == 1; // built-in extra NEU doesn't list
 			f.clear();
 			return ok;
 		});
 		// ---- 0.8.0: solvers, slayer, fishing, farming, foraging ----
+		check("harp marks the button under the lowest note", () -> {
+			var stacks = com.sbrat.feature.solver.ContainerSolver.Board.blank(54);
+			for (int c = 1; c <= 7; c++) stacks.set(36 + c, st("white_terracotta", "| Click!", 1, false));
+			stacks.set(28, st("lime_wool", "", 1, false)); // right above button 37: click now
+			stacks.set(12, st("red_wool", "", 1, false));  // two rows above button 39
+			var notes = com.sbrat.feature.solver.Harp.notes(com.sbrat.feature.solver.ContainerSolver.Board.of(stacks));
+			return notes.size() == 2 && notes.get(0)[0] == 37 && notes.get(0)[1] == 0 && notes.get(1)[0] == 39 && notes.get(1)[1] == 2
+					&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Harp - Amazing Grace") instanceof com.sbrat.feature.solver.Harp
+					&& !(com.sbrat.feature.solver.ContainerSolvers.forTitle("Harpy") instanceof com.sbrat.feature.solver.Harp);
+		});
+		check("spirit leap menu names and deaths", () -> com.sbrat.feature.solver.LeapMenu.playerName("[MVP+] Steve").equals("Steve")
+				&& com.sbrat.feature.solver.LeapMenu.playerName("Steve").equals("Steve")
+				&& com.sbrat.feature.solver.LeapMenu.deadInTab(java.util.List.of("[42] Steve (DEAD)"), "Steve")
+				&& !com.sbrat.feature.solver.LeapMenu.deadInTab(java.util.List.of("[42] Steve2 (DEAD)", "[40] Steve (Mage XL)"), "Steve")
+				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Spirit Leap") instanceof com.sbrat.feature.solver.LeapMenu
+				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Teleport to Player") instanceof com.sbrat.feature.solver.LeapMenu);
+		check("sharpshooter, vacuum, crafting room mirror", () -> com.sbrat.feature.dungeon.Devices.sharpWasHit("emerald_block", "blue_terracotta")
+				&& !com.sbrat.feature.dungeon.Devices.sharpWasHit("blue_terracotta", "emerald_block")
+				&& com.sbrat.feature.farming.PestLocator.isVacuum("INFINI_VACUUM_HOOVERIUS") && !com.sbrat.feature.farming.PestLocator.isVacuum("HOE")
+				&& Math.abs(com.sbrat.feature.rift.Mirrorverse.mirror(new net.minecraft.world.phys.Vec3(0, 0, -120)).z - (-113)) < 1e-9
+				&& com.sbrat.feature.rift.Mirrorverse.safeBlocks().size() == 200);
 		check("chronomatron remembers the chain", () -> {
 			var s = new com.sbrat.feature.solver.Experiments.Chronomatron();
 			s.reset();
@@ -1118,7 +1140,10 @@ public final class SelfTest implements Runnable {
 				&& com.sbrat.feature.solver.DungeonChests.cost(java.util.List.of("Cost", "FREE")) == 0
 				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Catacombs - Floor VII") instanceof com.sbrat.feature.solver.DungeonChests.Croesus
 				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Master Mode Catacombs - Floor VII") instanceof com.sbrat.feature.solver.DungeonChests.Croesus
-				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Bedrock Chest") instanceof com.sbrat.feature.solver.DungeonChests.RewardChest);
+				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Bedrock Chest") instanceof com.sbrat.feature.solver.DungeonChests.RewardChest
+				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Paid Chest Chest") instanceof com.sbrat.feature.solver.DungeonChests.KuudraChest
+				&& com.sbrat.feature.solver.DungeonChests.kuudraCost(java.util.List.of("Cost", "Infernal Kuudra Key", "")) >= 3_000_000
+				&& com.sbrat.feature.solver.DungeonChests.kuudraKeyPrice("Not a key") == 0);
 		check("trivia, weirdos, blaze", () -> {
 			var p = com.sbrat.feature.dungeon.Puzzles.class;
 			boolean trivia = com.sbrat.feature.dungeon.Puzzles.answersFor("What is the status of Livid?").equals(java.util.List.of("Master Necromancer"))
@@ -1509,6 +1534,8 @@ public final class SelfTest implements Runnable {
 		check("shift-drag storage titles", () -> com.sbrat.feature.item.ShiftDrag.isStorageTitle("Ender Chest (2/9)")
 				&& com.sbrat.feature.item.ShiftDrag.isStorageTitle("Large Backpack (Slot #3)")
 				&& com.sbrat.feature.item.ShiftDrag.isStorageTitle("Large Chest")
+				&& com.sbrat.feature.item.ShiftDrag.isStorageTitle("Barrel")
+				&& !com.sbrat.feature.item.ShiftDrag.isStorageTitle("Item Shop")
 				&& !com.sbrat.feature.item.ShiftDrag.isStorageTitle("Storage")
 				&& !com.sbrat.feature.item.ShiftDrag.isStorageTitle("SkyBlock Menu")
 				&& !com.sbrat.feature.item.ShiftDrag.isStorageTitle("Salvage Items"));
@@ -1863,6 +1890,25 @@ public final class SelfTest implements Runnable {
 			boolean notInParty = !com.sbrat.feature.party.Party.inParty();
 			com.sbrat.feature.party.Party.resetForTest();
 			return shownNormally && hidden && otherChatKept && notInParty;
+		});
+		check("leaving the party clears the member list", () -> {
+			com.sbrat.feature.party.Party.resetForTest();
+			boolean ok = true;
+			for (String gone : new String[]{"You left the party.", "[MVP+] Bob has disbanded the party!",
+					"You have been kicked from the party by [VIP] Carl", "The party was disbanded because all invites expired and the party was empty."}) {
+				chat("§6Party Members (2)");
+				chat("§eParty Leader: §b[MVP§c+§b] Bob §a●");
+				boolean was = com.sbrat.feature.party.Party.inParty();
+				chat(gone);
+				ok &= was && !com.sbrat.feature.party.Party.inParty() && com.sbrat.feature.party.Party.members().isEmpty();
+			}
+			// someone typing it in chat doesn't count
+			chat("§6Party Members (2)");
+			chat("§eParty Leader: §b[MVP§c+§b] Bob §a●");
+			chat("[287] Steve: You left the party.");
+			boolean spoofIgnored = com.sbrat.feature.party.Party.inParty();
+			com.sbrat.feature.party.Party.resetForTest();
+			return ok && spoofIgnored;
 		});
 		check("party duplicate class detection", () -> {
 			var pc = com.sbrat.feature.party.PartyClasses.class;
@@ -2603,7 +2649,11 @@ public final class SelfTest implements Runnable {
 			boolean partyPanel = false;
 			for (var cat : cats) for (var sec : cat.sections()) for (var st : sec.settings()) partyPanel |= st.name.equals("Party Panel") && st instanceof com.sbrat.config.ui.Setting.Toggle;
 			return cats.getFirst().name().equals("Tools") && cats.get(1).name().equals("General") && partyPanel
-					&& rows.containsAll(java.util.List.of("Storage", "Recipes", "Waypoints", "Inventory tabs", "Customise items", "Museum donations", "Missing accessories", "Hunting guide"));
+					&& rows.containsAll(java.util.List.of("Storage", "Recipes", "Waypoints", "Inventory tabs", "Customise items", "Museum donations", "Missing accessories", "Hunting guide", "Extra mods"));
+		});
+		check("addons screen lists the mods folder", () -> {
+			var mods = com.sbrat.feature.misc.Addons.scan();
+			return mods.stream().noneMatch(m -> m.self() && !m.locked());
 		});
 		check("inventory tab editor saves clean lines", () -> {
 			var out = com.sbrat.feature.item.QuickNavEditScreen.lines(java.util.List.of(new String[]{"Bazaar", "/bz", "emerald"},

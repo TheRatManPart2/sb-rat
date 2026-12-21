@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Lets the Wishing Compass, Griffin burrow and ender node helpers see the particles the server sends. Read-only. */
+/** Lets the Wishing Compass, Griffin burrow, Egglocator, pest locator and ender node helpers see the particles the server sends. Read-only. */
 @Mixin(ClientPacketListener.class)
 public abstract class ParticleMixin {
 	@Inject(method = "handleParticleEvent", at = @At("HEAD"))
@@ -32,6 +32,8 @@ public abstract class ParticleMixin {
 		Compat.Particle p = Compat.particle(packet);
 		ParticleType<?> type = p.type();
 		WishingCompass.onParticle(type == ParticleTypes.HAPPY_VILLAGER, p.x(), p.y(), p.z());
+		if (type == ParticleTypes.HAPPY_VILLAGER) com.sbrat.feature.events.HoppityEggs.onParticle(p.x(), p.y(), p.z(), p.count());
+		if (type == ParticleTypes.ANGRY_VILLAGER) com.sbrat.feature.farming.PestLocator.onParticle(p.x(), p.y(), p.z(), p.count());
 		int burrowKind = type == ParticleTypes.CRIT ? Burrows.CRIT : type == ParticleTypes.ENCHANT ? Burrows.ENCHANT
 				: type == ParticleTypes.DUST ? Burrows.DUST : type == ParticleTypes.DRIPPING_LAVA && p.count() == 2 ? Burrows.ECHO : 0;
 		if (type == ParticleTypes.PORTAL || type == ParticleTypes.WITCH)

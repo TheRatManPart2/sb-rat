@@ -41,6 +41,9 @@ public final class Recipes {
 	private static final Map<String, List<Recipe>> cache = new ConcurrentHashMap<>();
 	private static final Set<String> inFlight = ConcurrentHashMap.newKeySet();
 	private static volatile long lastRequestAt;
+	/** Items whose download failed for a reason other than "no such file", and when. */
+	private static final Map<String, Long> failedAt = new ConcurrentHashMap<>();
+	private static final long RETRY_MS = 60_000;
 
 	private Recipes() {}
 
@@ -68,12 +71,20 @@ public final class Recipes {
 
 	private static void fetch(String id) {
 		long now = System.currentTimeMillis();
+		Long failed = failedAt.get(id);
+		if (failed != null && now - failed < RETRY_MS) return;
 		if (now - lastRequestAt < 150 || !inFlight.add(id)) return;
 		lastRequestAt = now;
 		Http.get(URI.create(BASE + id + ".json"))
 				.thenAccept(body -> cache.put(id, parseAll(body, id)))
 				.exceptionally(e -> {
-					cache.put(id, List.of()); // no such file: no recipe
+					Throwable cause = com.sbrat.util.Retry.unwrap(e);
+					if (cause instanceof Http.HttpError h && h.status == 404) {
+						cache.put(id, List.of()); // no such file: no recipe
+					} else {
+						// network trouble or a bad file: not "no recipe", so try again in a while instead of for good
+						failedAt.put(id, System.currentTimeMillis());
+					}
 					SkyTools.LOGGER.debug("No recipe for {}: {}", id, e.toString());
 					return null;
 				})

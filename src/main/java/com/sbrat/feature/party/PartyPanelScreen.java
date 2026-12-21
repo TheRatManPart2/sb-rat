@@ -26,8 +26,16 @@ import java.util.Map;
 public final class PartyPanelScreen extends Screen {
 	private static final int HEADER = 26, ROW = 18, PAD = 10;
 
-	/** A clickable pill: where it is, what it says, and what it does. */
-	private record Pill(int[] rect, String label, int color, boolean enabled, Runnable action) {}
+	/**
+	 * Button styles. One filled primary per area, quiet neutral buttons for everything else, and red only
+	 * for things you can't take back. GHOST has no body until hovered (the close button).
+	 */
+	private enum Kind { PRIMARY, NEUTRAL, DANGER, DANGER_SOLID, GHOST }
+
+	/** A clickable button: where it is, what it says, how it looks and what it does. */
+	private record Pill(int[] rect, String label, Kind kind, boolean enabled, Runnable action) {}
+
+	private static final int BTN_H = 16, ROW_BTN_H = 13, GAP = 4;
 
 	/** How long the refresh icon keeps spinning when the list doesn't come back. */
 	private static final long SPIN_MAX_MS = 2500;
@@ -46,6 +54,11 @@ public final class PartyPanelScreen extends Screen {
 	private long spinSince;
 	private long spinUpdate;
 	private int[] refreshRect = new int[4];
+	/**
+	 * Top and bottom of the scrolling member list as last drawn. A member's buttons can stick out of it while the
+	 * row is half scrolled away; that hidden part must not take clicks meant for the close button or Warp.
+	 */
+	private int listClipTop, listClipBottom;
 
 	public PartyPanelScreen(Screen parent) {
 		super(Component.literal("Party"));
@@ -124,14 +137,14 @@ public final class PartyPanelScreen extends Screen {
 			if (room > 20) g.text(font, font.plainSubstrByWidth(summary, room), sx, y0 + 9, dupes.isEmpty() ? Theme.MUTED : Theme.WARN, false);
 		}
 		refreshRect = new int[]{x0 + w - 21 - 62, y0 + 5, 58, 16};
-		pills.add(new Pill(refreshRect, "Refresh", Theme.TEAL, true, () -> {
+		pills.add(new Pill(refreshRect, "Refresh", Kind.NEUTRAL, true, () -> {
 			Party.requestList();
 			spinSince = System.currentTimeMillis();
 			spinUpdate = Party.updatedAt();
 			message = "Refreshing…";
 			messageColor = Theme.MUTED;
 		}));
-		pills.add(new Pill(new int[]{x0 + w - 21, y0 + 5, 16, 16}, "✕", Theme.BAD, true, this::onClose));
+		pills.add(new Pill(new int[]{x0 + w - 21, y0 + 5, 16, 16}, "✕", Kind.GHOST, true, this::onClose));
 		if (spinSince != 0 && (Party.updatedAt() != spinUpdate || now - spinSince > SPIN_MAX_MS)) {
 			boolean got = Party.updatedAt() != spinUpdate;
 			spinSince = 0;
@@ -143,9 +156,11 @@ public final class PartyPanelScreen extends Screen {
 
 		// members
 		int listTop = y0 + HEADER + 4;
-		int actionsTop = y0 + h - 64;
+		int actionsTop = y0 + h - 68;
 		int rx = x0 + PAD, rw = w - PAD * 2;
 		g.enableScissor(x0 + 1, listTop, x0 + w - 1, actionsTop - 4);
+		listClipTop = listTop;
+		listClipBottom = actionsTop - 4;
 		if (!Party.inParty()) {
 			g.text(font, Party.updatedAt() == 0 ? "Loading party…" : "You're not in a party. Invite someone below.",
 					rx, listTop + 6, Theme.FAINT, false);
@@ -180,13 +195,14 @@ public final class PartyPanelScreen extends Screen {
 				g.text(font, tag, cx + 3, y + 5, color, false);
 			}
 
-			if (!isMe && y + ROW > listTop && y < actionsTop - 4) {
+			// member actions only make sense for the leader; everyone else gets a clean list
+			if (leader && !isMe && y + ROW > listTop && y < actionsTop - 4) {
 				int bx = rx + rw;
-				bx = rowPill(bx, y, "Kick", Theme.BAD, leader, () -> run("party kick " + m.name(), "Kicked " + m.name()));
+				bx = rowPill(bx, y, "Kick", Kind.DANGER, true, () -> run("party kick " + m.name(), "Kicked " + m.name()));
 				boolean mod = m.role() == Party.Role.MODERATOR;
-				bx = rowPill(bx, y, mod ? "Demote" : "Promote", Theme.TEAL, leader && m.role() != Party.Role.LEADER,
+				bx = rowPill(bx, y, mod ? "Demote" : "Promote", Kind.NEUTRAL, m.role() != Party.Role.LEADER,
 						() -> run("party " + (mod ? "demote " : "promote ") + m.name(), (mod ? "Demoted " : "Promoted ") + m.name()));
-				rowPill(bx, y, "Transfer", Theme.ACCENT, leader, () -> run("party transfer " + m.name(), "Transferred the party to " + m.name()));
+				rowPill(bx, y, "Transfer", Kind.NEUTRAL, true, () -> run("party transfer " + m.name(), "Transferred the party to " + m.name()));
 			}
 			y += ROW;
 		}
@@ -194,15 +210,16 @@ public final class PartyPanelScreen extends Screen {
 
 		// party-wide actions
 		g.fill(x0 + 1, actionsTop - 2, x0 + w - 1, actionsTop - 1, Theme.LINE);
-		int ax = rx;
+		// an even 4-column grid so every button lines up
 		boolean armed = now < disbandArmedUntil;
-		ax = actionPill(ax, actionsTop + 2, "Warp", Theme.ACCENT, Party.inParty(), () -> run("party warp", "Warping the party"));
-		ax = actionPill(ax, actionsTop + 2, "Kick offline", Theme.TEAL, Party.inParty() && leader, () -> run("party kickoffline", "Kicked offline members"));
-		ax = actionPill(ax, actionsTop + 2, "Party chat", 0xFF6C8CFF, Party.inParty(), () -> run("chat p", "Switched to party chat"));
-		actionPill(ax, actionsTop + 2, "All chat", 0xFFD0D0DC, true, () -> run("chat a", "Switched to all chat"));
-		ax = rx;
-		ax = actionPill(ax, actionsTop + 20, "Leave", Theme.WARN, Party.inParty(), () -> run("party leave", "Left the party"));
-		actionPill(ax, actionsTop + 20, armed ? "Sure? Disband" : "Disband", Theme.BAD, Party.inParty() && leader, () -> {
+		int cell = (rw - GAP * 3) / 4;
+		int r1 = actionsTop + 2, r2 = actionsTop + 2 + BTN_H + GAP;
+		actionPill(rx, r1, cell, "Warp", Kind.PRIMARY, Party.inParty(), () -> run("party warp", "Warping the party"));
+		actionPill(rx + (cell + GAP), r1, cell, "Kick offline", Kind.NEUTRAL, Party.inParty() && leader, () -> run("party kickoffline", "Kicked offline members"));
+		actionPill(rx + (cell + GAP) * 2, r1, cell, "Party chat", Kind.NEUTRAL, Party.inParty(), () -> run("chat p", "Switched to party chat"));
+		actionPill(rx + (cell + GAP) * 3, r1, rw - (cell + GAP) * 3, "All chat", Kind.NEUTRAL, true, () -> run("chat a", "Switched to all chat"));
+		actionPill(rx, r2, cell, "Leave", Kind.DANGER, Party.inParty(), () -> run("party leave", "Left the party"));
+		actionPill(rx + cell + GAP, r2, cell, armed ? "Confirm disband" : "Disband", armed ? Kind.DANGER_SOLID : Kind.DANGER, Party.inParty() && leader, () -> {
 			if (System.currentTimeMillis() < disbandArmedUntil) {
 				disbandArmedUntil = 0;
 				run("party disband", "Disbanded the party");
@@ -213,7 +230,9 @@ public final class PartyPanelScreen extends Screen {
 			}
 		});
 		if (!message.isEmpty()) {
-			g.text(font, message, x0 + w - PAD - font.width(message), actionsTop + 25, messageColor, false);
+			int room = rw - (cell + GAP) * 2 - 4;
+			String shownMsg = font.plainSubstrByWidth(message, room);
+			g.text(font, shownMsg, x0 + w - PAD - font.width(shownMsg), r2 + (BTN_H - 8) / 2, messageColor, false);
 		}
 
 		// invite
@@ -222,7 +241,7 @@ public final class PartyPanelScreen extends Screen {
 		Theme.soft(g, x0 + PAD, iy, w - PAD * 2 - 58, 16, focused ? 0x1EFFFFFF : 0x10FFFFFF);
 		Theme.softOutline(g, x0 + PAD, iy, w - PAD * 2 - 58, 16, focused ? Theme.withAlpha(Theme.ACCENT, 0xCC) : 0x22FFFFFF);
 		if (focused) Theme.accentLine(g, x0 + PAD + 1, iy + 15, w - PAD * 2 - 60);
-		pills.add(new Pill(new int[]{x0 + w - PAD - 54, iy, 54, 16}, "Invite", Theme.GOOD, true, this::inviteTyped));
+		pills.add(new Pill(new int[]{x0 + w - PAD - 54, iy, 54, BTN_H}, "Invite", Kind.PRIMARY, true, this::inviteTyped));
 
 		for (Pill p : pills) {
 			if (p.rect() == refreshRect) drawRefresh(g, p, mx, my, now);
@@ -255,78 +274,93 @@ public final class PartyPanelScreen extends Screen {
 		};
 	}
 
-	private int rowPill(int right, int y, String label, int color, boolean enabled, Runnable action) {
-		int pw = font.width(label) + 10;
-		pills.add(new Pill(new int[]{right - pw, y + 2, pw, ROW - 5}, label, color, enabled, action));
-		return right - pw - 4;
+	/** Row buttons share one width so the columns line up down the list. */
+	private int rowPill(int right, int y, String label, Kind kind, boolean enabled, Runnable action) {
+		int pw = Math.max(font.width("Transfer"), font.width("Promote")) + 12;
+		pills.add(new Pill(new int[]{right - pw, y + (ROW - ROW_BTN_H) / 2, pw, ROW_BTN_H}, label, kind, enabled, action));
+		return right - pw - 3;
 	}
 
-	private int actionPill(int x, int y, String label, int color, boolean enabled, Runnable action) {
-		int pw = font.width(label) + 14;
-		pills.add(new Pill(new int[]{x, y, pw, 15}, label, color, enabled, action));
-		return x + pw + 5;
+	private void actionPill(int x, int y, int width, String label, Kind kind, boolean enabled, Runnable action) {
+		pills.add(new Pill(new int[]{x, y, width, BTN_H}, label, kind, enabled, action));
 	}
 
-	/**
-	 * A pill: a glassy body tinted with its color and a light top edge; on hover it fills with its color,
-	 * brighter at the top. Disabled pills go flat and grey.
-	 */
+	/** Draws a button in its style, with its label centred. */
 	private void drawPill(GuiGraphicsExtractor g, Pill p, int mx, int my) {
 		int[] r = p.rect();
 		boolean hov = p.enabled() && in(r, mx, my);
-		pillBody(g, r, p.color(), p.enabled(), hov);
-		int text = !p.enabled() ? Theme.FAINT : hov ? 0xFF0E0E14 : Theme.mix(p.color(), 0xFFFFFFFF, 0.15f);
-		g.text(font, p.label(), r[0] + (r[2] - font.width(p.label())) / 2, r[1] + (r[3] - 8) / 2, text, false);
+		int text = buttonBody(g, r, p.kind(), p.enabled(), hov);
+		String label = font.plainSubstrByWidth(p.label(), r[2] - 6);
+		g.text(font, label, r[0] + (r[2] - font.width(label) + 1) / 2, r[1] + (r[3] - 8) / 2 + 1, text, false);
 	}
 
-	private static void pillBody(GuiGraphicsExtractor g, int[] r, int color, boolean enabled, boolean hov) {
+	/** Draws a button's body and returns the label color to use on it. */
+	private static int buttonBody(GuiGraphicsExtractor g, int[] r, Kind kind, boolean enabled, boolean hov) {
+		int x = r[0], y = r[1], bw = r[2], bh = r[3];
 		if (!enabled) {
-			Theme.soft(g, r[0], r[1], r[2], r[3], 0x10FFFFFF);
-			Theme.softOutline(g, r[0], r[1], r[2], r[3], 0x12FFFFFF);
-			return;
+			if (kind != Kind.GHOST) {
+				Theme.soft(g, x, y, bw, bh, 0x0AFFFFFF);
+				Theme.softOutline(g, x, y, bw, bh, 0x10FFFFFF);
+			}
+			return Theme.FAINT;
 		}
-		if (hov) {
-			Theme.soft(g, r[0], r[1], r[2], r[3], color);
-			Theme.vgrad(g, r[0] + 1, r[1] + 1, r[2] - 2, r[3] / 2, Theme.mix(color, 0xFFFFFFFF, 0.25f), color);
-			g.fill(r[0] + 2, r[1], r[0] + r[2] - 2, r[1] + 1, 0x90FFFFFF);
-		} else {
-			// frosted glass with a tint of the pill's color
-			Theme.soft(g, r[0], r[1], r[2], r[3], Theme.withAlpha(color, 0x1E));
-			Theme.vgrad(g, r[0] + 1, r[1] + 1, r[2] - 2, r[3] / 2, 0x14FFFFFF, 0x00FFFFFF);
-			Theme.softOutline(g, r[0], r[1], r[2], r[3], Theme.withAlpha(color, 0x70));
-			g.fill(r[0] + 2, r[1], r[0] + r[2] - 2, r[1] + 1, 0x38FFFFFF);
+		switch (kind) {
+			case PRIMARY -> {
+				Theme.soft(g, x, y, bw, bh, hov ? Theme.mix(Theme.ACCENT, 0xFFFFFFFF, 0.12f) : Theme.ACCENT);
+				Theme.vgrad(g, x + 1, y + 1, bw - 2, bh - 2, 0x22FFFFFF, 0x00FFFFFF);
+				Theme.softOutline(g, x, y, bw, bh, Theme.withAlpha(Theme.mix(Theme.ACCENT, 0xFFFFFFFF, 0.3f), 0xCC));
+				g.fill(x + 2, y + bh - 1, x + bw - 2, y + bh, 0x40000000); // a hint of depth underneath
+				return 0xFFFFFFFF;
+			}
+			case DANGER_SOLID -> {
+				Theme.soft(g, x, y, bw, bh, hov ? Theme.mix(Theme.BAD, 0xFFFFFFFF, 0.12f) : Theme.BAD);
+				Theme.vgrad(g, x + 1, y + 1, bw - 2, bh - 2, 0x22FFFFFF, 0x00FFFFFF);
+				g.fill(x + 2, y + bh - 1, x + bw - 2, y + bh, 0x40000000);
+				return 0xFFFFFFFF;
+			}
+			case DANGER -> {
+				Theme.soft(g, x, y, bw, bh, hov ? Theme.withAlpha(Theme.BAD, 0x38) : 0x12FFFFFF);
+				Theme.softOutline(g, x, y, bw, bh, hov ? Theme.withAlpha(Theme.BAD, 0xCC) : Theme.withAlpha(Theme.BAD, 0x48));
+				return hov ? 0xFFFFFFFF : Theme.mix(Theme.BAD, 0xFFFFFFFF, 0.2f);
+			}
+			case GHOST -> {
+				if (hov) Theme.soft(g, x, y, bw, bh, Theme.withAlpha(Theme.BAD, 0x40));
+				return hov ? 0xFFFFFFFF : Theme.MUTED;
+			}
+			default -> { // NEUTRAL
+				Theme.soft(g, x, y, bw, bh, hov ? 0x26FFFFFF : 0x12FFFFFF);
+				Theme.vgrad(g, x + 1, y + 1, bw - 2, bh / 2, 0x0CFFFFFF, 0x00FFFFFF);
+				Theme.softOutline(g, x, y, bw, bh, hov ? 0x55FFFFFF : 0x24FFFFFF);
+				return hov ? 0xFFFFFFFF : Theme.TEXT;
+			}
 		}
 	}
 
 	/**
-	 * The refresh button: the theme's accent-to-second gradient, a circular-arrow icon that spins while the
-	 * list is being re-read, and a "Refresh" label.
+	 * The refresh button: a neutral button with a circular-arrow icon in the accent color that spins while
+	 * the list is being re-read.
 	 */
 	private void drawRefresh(GuiGraphicsExtractor g, Pill p, int mx, int my, long now) {
 		int[] r = p.rect();
 		boolean hov = in(r, mx, my);
 		boolean spinning = spinSince != 0;
-		if (hov || spinning) {
-			Theme.accentButton(g, r[0], r[1], r[2], r[3], hov);
-		} else {
-			Theme.soft(g, r[0], r[1], r[2], r[3], 0x14FFFFFF);
-			Theme.hgrad(g, r[0] + 2, r[1] + 1, r[2] - 4, r[3] - 2, Theme.withAlpha(Theme.ACCENT, 0x30), Theme.withAlpha(Theme.TEAL, 0x20));
-			Theme.vgrad(g, r[0] + 1, r[1] + 1, r[2] - 2, r[3] / 2, 0x16FFFFFF, 0x00FFFFFF);
-			Theme.softOutline(g, r[0], r[1], r[2], r[3], Theme.withAlpha(Theme.mix(Theme.ACCENT, Theme.TEAL, 0.5f), 0x99));
-			g.fill(r[0] + 2, r[1], r[0] + r[2] - 2, r[1] + 1, 0x44FFFFFF);
-		}
-		int fg = hov || spinning ? 0xFF0E0E14 : Theme.TEXT;
+		int fg = buttonBody(g, r, Kind.NEUTRAL, true, hov || spinning);
 		String icon = "↻";
 		int iw = font.width(icon);
-		float cx = r[0] + 5 + iw / 2f, cy = r[1] + r[3] / 2f;
+		float cx = r[0] + 6 + iw / 2f, cy = r[1] + r[3] / 2f + 0.5f;
 		g.pose().pushMatrix();
 		g.pose().translate(cx, cy);
 		if (spinning) g.pose().rotate((float) ((now - spinSince) / 1000.0 * Math.PI * 2 * 1.5));
-		else if (hov) g.pose().rotate((float) (Math.sin(now / 180.0) * 0.25));
-		g.text(font, icon, -iw / 2, -4, fg, false);
+		g.text(font, icon, -iw / 2, -4, Theme.ACCENT, false);
 		g.pose().popMatrix();
 		String label = p.label();
-		g.text(font, label, r[0] + 7 + iw + (r[2] - 9 - iw - font.width(label)) / 2, r[1] + (r[3] - 8) / 2, fg, false);
+		g.text(font, label, r[0] + 8 + iw + (r[2] - 10 - iw - font.width(label)) / 2, r[1] + (r[3] - 8) / 2 + 1, fg, false);
+	}
+
+	/** Whether a click lands on a part of a member-row button that the list has scrolled out of view. */
+	private boolean hiddenPart(int[] r, double my) {
+		boolean inList = r[1] < listClipBottom && r[1] + r[3] > listClipTop;
+		return inList && (my < listClipTop || my >= listClipBottom);
 	}
 
 	private static boolean in(int[] r, double mx, double my) {
@@ -353,7 +387,7 @@ public final class PartyPanelScreen extends Screen {
 		if (event.button() != Keys.MOUSE_BUTTON_LEFT) return false;
 		for (int i = pills.size() - 1; i >= 0; i--) {
 			Pill p = pills.get(i);
-			if (p.enabled() && in(p.rect(), event.x(), event.y())) {
+			if (p.enabled() && in(p.rect(), event.x(), event.y()) && !hiddenPart(p.rect(), event.y())) {
 				minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
 				p.action().run();
 				return true;
@@ -364,7 +398,7 @@ public final class PartyPanelScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mx, double my, double dx, double dy) {
-		int visible = (y0 + h - 64 - 4) - (y0 + HEADER + 4);
+		int visible = (y0 + h - 68 - 4) - (y0 + HEADER + 4);
 		int max = Math.max(0, Party.members().size() * ROW - visible);
 		scroll = Math.max(0, Math.min(max, scroll - dy * ROW));
 		return true;

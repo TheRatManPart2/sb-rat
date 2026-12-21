@@ -19,6 +19,7 @@ public final class Keys {
 	public static final int KEY_F4 = get("KEY_F4");
 	public static final int KEY_HOME = get("KEY_HOME");
 	public static final int KEY_J = get("KEY_J");
+	public static final int KEY_Y = get("KEY_Y");
 	public static final int KEY_L = get("KEY_L");
 	public static final int KEY_LALT = get("KEY_LALT");
 	public static final int KEY_LEFT = get("KEY_LEFT");

@@ -43,6 +43,9 @@ public final class Museum {
 
 	private static volatile Data data = new Data(Map.of(), Map.of(), Map.of(), Map.of(), Map.of());
 	private static volatile boolean loading;
+	/** When the last download started: a failed or empty one is tried again after {@link #RETRY_MS}, not every tooltip frame. */
+	private static volatile long lastTry;
+	private static final long RETRY_MS = 5 * 60 * 1000L;
 
 	private Museum() {}
 
@@ -136,8 +139,10 @@ public final class Museum {
 	}
 
 	private static void load() {
-		if (!data.sets().isEmpty() || loading) return;
+		long now = System.currentTimeMillis();
+		if (!data.sets().isEmpty() || loading || now - lastTry < RETRY_MS) return;
 		loading = true;
+		lastTry = now;
 		Http.get(URI.create(DATA)).thenAccept(body -> data = parse(body)).exceptionally(e -> {
 			SkyTools.LOGGER.warn("Couldn't load the museum list: {}", e.toString());
 			return null;

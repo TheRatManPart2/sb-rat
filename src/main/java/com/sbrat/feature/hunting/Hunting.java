@@ -271,7 +271,7 @@ public final class Hunting extends HudWidget {
 
 	@Override
 	public boolean visible() {
-		return onHuntingIsland();
+		return onHuntingIsland() || com.sbrat.feature.farming.Trapper.hudVisible();
 	}
 
 	@Override
@@ -279,6 +279,10 @@ public final class Hunting extends HudWidget {
 		Minecraft mc = mc();
 		List<Component> out = new ArrayList<>();
 		out.add(title("Hunting", ChatFormatting.GOLD));
+		if (!onHuntingIsland() && com.sbrat.feature.farming.Trapper.hudVisible()) {
+			out.addAll(com.sbrat.feature.farming.Trapper.hudLines(mc));
+			return out;
+		}
 		if (lassoPercent >= 0) {
 			out.add(lassoPercent == 0
 					? Component.literal("Lasso: REEL NOW!").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)

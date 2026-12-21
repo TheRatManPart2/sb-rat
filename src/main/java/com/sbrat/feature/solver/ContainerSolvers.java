@@ -29,10 +29,10 @@ public final class ContainerSolvers {
 			new Experiments.Chronomatron(), new Experiments.Ultrasequencer(), new Experiments.Superpairs(),
 			new Terminals.Order(), new Terminals.StartsWith(), new Terminals.SelectColor(), new Terminals.Panes(),
 			new Terminals.SameColor(), new Terminals.Melody(),
-			new DungeonChests.Croesus(), new DungeonChests.RewardChest(),
+			new DungeonChests.Croesus(), new DungeonChests.RewardChest(), new DungeonChests.KuudraChest(),
 			new MarketMenus.BazaarOrders(), new MarketMenus.Auctions(),
 			new MoreMenus.ChocolateFactory(), new MoreMenus.CropMilestones(), new MoreMenus.Anvil(), new MoreMenus.MuseumPages(),
-			new FossilSolver(), new NetworkRelay());
+			new FossilSolver(), new NetworkRelay(), new Harp(), new LeapMenu());
 
 	private static ContainerSolver active;
 	private static AbstractContainerScreen<?> activeScreen;

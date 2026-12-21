@@ -39,10 +39,23 @@ public final class FairySouls {
 			Map.entry("dwarven mines", "mining_3"), Map.entry("spider's den", "combat_1"), Map.entry("the end", "combat_3"),
 			Map.entry("the farming islands", "farming_1"), Map.entry("the park", "foraging_1"),
 			Map.entry("jerry's workshop", "winter"), Map.entry("dungeon hub", "dungeon_hub"),
-			Map.entry("crimson isle", "crimson_isle"), Map.entry("backwater bayou", "fishing_1"));
+			Map.entry("crimson isle", "crimson_isle"), Map.entry("backwater bayou", "fishing_1"),
+			Map.entry("galatea", "foraging_2"), Map.entry("moonglade marsh", "foraging_2"), Map.entry("torrhus canyon", "foraging_3"),
+			Map.entry("safari", "safari"), Map.entry("critter safari", "safari"), Map.entry("lotus atoll", "lotus_atoll"),
+			Map.entry("the rift", "rift"));
+
+	/**
+	 * World souls NEU's list leaves out. The Rift one only appears after you kill the Fairylosopher at the top of
+	 * the Fairylosophy Tower (Hypixel SkyBlock wiki, Dec 2026). Skipped if NEU ever adds the island itself.
+	 */
+	private static final Map<String, List<BlockPos>> EXTRA = Map.of(
+			"rift", List.of(new BlockPos(253, 123, 90)));
 
 	private static volatile Map<String, List<BlockPos>> souls = Map.of();
-	private static boolean loading;
+	private static volatile boolean loading;
+	/** When the last download started: a failed one is tried again after {@link #RETRY_MS}. */
+	private static volatile long lastTry;
+	private static final long RETRY_MS = 5 * 60 * 1000L;
 
 	private FairySouls() {}
 
@@ -53,20 +66,23 @@ public final class FairySouls {
 	}
 
 	public static void load() {
-		if (loading || !souls.isEmpty()) return;
-		loading = true;
+		long now = System.currentTimeMillis();
+		if (loading || !souls.isEmpty() || now - lastTry < RETRY_MS) return;
+		lastTry = now;
 		var cached = Http.readCache(CACHE);
 		if (cached.isPresent()) {
 			try { parse(cached.get()); } catch (RuntimeException ignored) { }
-			if (Http.cacheAgeMillis(CACHE) < MAX_AGE_MS) return;
+			// a fresh cache that parsed is enough; an unreadable one is downloaded again
+			if (!souls.isEmpty() && Http.cacheAgeMillis(CACHE) < MAX_AGE_MS) return;
 		}
+		loading = true;
 		Http.get(Http.Endpoints.NEU_FAIRY_SOULS).thenAccept(body -> {
 			parse(body);
 			Http.writeCache(CACHE, body);
 		}).exceptionally(e -> {
 			SkyTools.LOGGER.warn("Could not download fairy soul data: {}", e.toString());
 			return null;
-		});
+		}).whenComplete((a, b) -> loading = false);
 	}
 
 	/** Reads NEU's fairy_souls.json. Public for the self-test. */
@@ -82,6 +98,7 @@ public final class FairySouls {
 			}
 			out.put(e.getKey().toLowerCase(Locale.ROOT), List.copyOf(list));
 		}
+		EXTRA.forEach(out::putIfAbsent);
 		souls = Map.copyOf(out);
 	}
 
@@ -155,6 +172,7 @@ public final class FairySouls {
 	public static void render(Minecraft mc) {
 		SkyToolsConfig.FairySouls cfg = SkyToolsConfig.get().fairySouls;
 		if (!cfg.enabled || mc.player == null || !SkyblockState.inSkyblock() || !SkyToolsConfig.get().misc.waypoints) return;
+		if (souls.isEmpty()) load(); // the first download may have failed; load() waits a few minutes between tries
 		String island = island();
 		if (island.isEmpty()) return;
 		List<BlockPos> left = missing(island, mc.player.position());

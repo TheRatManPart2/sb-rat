@@ -2,12 +2,59 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## Unreleased
+## 0.28.0
+
+### Added
+- **Kuudra chest profit.** The Free / Paid Chest after a Kuudra run shows its profit on the open button, counting
+  what the Kuudra key costs to make. Setting: Solvers › Dungeon puzzles › Chest profit.
+- **Melody's Harp solver.** The button under the next note turns green when it's time to click; others show how
+  many rows the note still has to fall. Setting: Solvers › Other menus.
+- **Spirit Leap menu.** Each teammate's head shows their class letter in its color, and dead teammates are tinted
+  red. Setting: Solvers › Other menus.
+- **F7 Sharpshooter.** The target to shoot is boxed green and targets already hit red. Part of Solvers › Floor 7 ›
+  Devices.
+- **Egglocator guess.** Right-click the Egglocator during Hoppity's Hunt and SB-Rat marks where its particle trail
+  leads, with a beam and a line.
+- **Pest locator.** Left-click with a vacuum in the Garden and SB-Rat marks where the nearest pest is.
+- **Mineshaft corpse waypoints.** Corpses you've seen in a Glacite Mineshaft get a waypoint until looted, plus a
+  [Share] button that posts the spot in party chat.
+- **Mirrorverse helpers (the Rift).** Safe blocks in the Lava Maze, Upside-Down Parkour and Tubulator; a Dance Room
+  HUD with the move to do now and next; and boxes where the Crafting Room's mirrored mobs really are.
+- **Trapper upgrades.** Press **Y** to accept Trevor's quest (was J; a key you already set in Controls stays).
+  New **Auto-accept trapper quest** and **Auto-back to Trapper** settings (both off by default, Farming). The
+  Hunting HUD now shows your Trapper quest in the Mushroom Desert (rarity, timer, area and animal distance, animals
+  caught), and one green waypoint marks the quest area, moving onto the animal once it's in sight. Your animal gets a see-through-walls box with its name and
+  distance, plus an optional green tracer line (Farming › Trapper tracer line).
+- **Addons.** A new Addons button at the bottom of Tools lists every mod in your mods folder with an On / Off
+  switch. Off renames the jar to `.disabled` so Fabric skips it; On renames it back. Changes apply when you restart
+  Minecraft. SB-Rat and mods that other running mods need can't be turned off, and a mod that needs something you
+  don't have says so.
+
+### Changed
+- **Cleaner party panel buttons.** Warp and Invite are the main buttons, Kick, Leave and Disband have a red
+  outline, the party-wide actions sit in an even grid, and member buttons only show when you're the leader.
 
 ### Fixed
 - **Drop tooltips are hoverable more often.** Rare drops whose chat name doesn't match the item list exactly (pets
   with "[Lvl 1]", "Enchanted Book (...)", runes, "... Pet") now find their item. A drop SB-Rat still can't find
   gets a small hover with its name instead of nothing, and the hovered name keeps its colour.
+- **Party panel: no more accidental kicks.** When a member's row was half scrolled out of the list, the hidden
+  part of its Kick/Promote/Transfer buttons still took clicks, so clicking the close button could kick someone.
+- **SB-Rat forgets your party when you leave it.** Leaving, being kicked or the party being disbanded now clears the
+  member list right away, so party features (score and Inquisitor messages, carry mode) stop acting as if you're
+  still in one.
+- **Shift-drag only moves items in storage.** Outside SkyBlock it worked in every chest-like screen, so on Hypixel
+  lobbies, minigame shops or other servers it could click menu buttons. Now it's storage only (chests, barrels,
+  ender chests, backpacks) everywhere except singleplayer.
+- **Downloads recover from a bad connection.** Fairy souls and missing-enchant data are tried again a few minutes
+  after a failed download instead of staying off until you restart. The museum and shard lists no longer
+  re-download on every tooltip frame while offline, and a recipe that failed to download isn't remembered as
+  "no recipe".
+- **Fairy souls are up to date.** Checked against the December 2026 (0.28) soul list: NEU's positions already have
+  the 6 new souls (Hub, Moonglade Marsh, Deep Caverns, 3 in the Golemforge) and SB-Rat picks them up on its daily
+  refresh. New: the Rift's fairy soul at the top of the Fairylosophy Tower (shows after you kill the
+  Fairylosopher), and the finder now knows Moonglade Marsh, Torrhus Canyon, the Safari, Lotus Atoll and the Rift
+  from the tab list straight away instead of waiting for `/locraw`.
 
 ## 0.27.1
 

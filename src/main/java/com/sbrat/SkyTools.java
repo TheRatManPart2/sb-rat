@@ -122,14 +122,17 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.combat.MobHighlights.init();
 		com.sbrat.feature.events.Diana.init();
 		com.sbrat.feature.events.Burrows.init();
+		com.sbrat.feature.events.HoppityEggs.init();
 		com.sbrat.feature.dungeon.DungeonScore.init();
 		com.sbrat.feature.dungeon.F7Roles.init();
 		com.sbrat.feature.mining.MetalDetector.init();
 		com.sbrat.feature.mining.MiningAlerts.init();
 		com.sbrat.feature.mining.MiningEvents.init();
 		com.sbrat.feature.mining.WishingCompass.init();
+		com.sbrat.feature.mining.MineshaftCorpses.init();
 		com.sbrat.feature.mining.TreasureChests.init();
 		com.sbrat.feature.rift.Rift.init();
+		com.sbrat.feature.rift.Mirrorverse.init();
 		com.sbrat.feature.item.ShopValue.init();
 		com.sbrat.feature.item.QuickNav.init();
 		com.sbrat.feature.item.SignCalculator.init();
@@ -240,6 +243,8 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("slayer", () -> com.sbrat.feature.slayer.Slayers.tick(mc));
 		tickSafely("fishing", () -> com.sbrat.feature.fishing.Fishing.tick(mc));
 		tickSafely("garden", () -> com.sbrat.feature.farming.Garden.tick(mc));
+		tickSafely("pest locator", () -> com.sbrat.feature.farming.PestLocator.tick(mc));
+		tickSafely("egglocator", () -> com.sbrat.feature.events.HoppityEggs.tick(mc));
 		tickSafely("trapper", () -> com.sbrat.feature.farming.Trapper.tick(mc));
 		tickSafely("white gifts", () -> com.sbrat.feature.winter.JerryWorkshop.tick(mc));
 		tickSafely("century cakes", () -> com.sbrat.feature.misc.CenturyCakes.tick(mc));
@@ -255,6 +260,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("item customisation", () -> com.sbrat.feature.item.ItemCustomiser.tick(mc));
 		tickSafely("bait", () -> com.sbrat.feature.fishing.Bait.tick(mc));
 		tickSafely("wishing compass", () -> com.sbrat.feature.mining.WishingCompass.tick(mc));
+		tickSafely("mineshaft corpses", () -> com.sbrat.feature.mining.MineshaftCorpses.tick(mc));
 		tickSafely("titanium glow", () -> com.sbrat.feature.mining.TitaniumGlow.tick(mc));
 		tickSafely("bedrock warning", () -> com.sbrat.feature.mining.BedrockWarning.tick(mc));
 		tickSafely("treasure chests", () -> com.sbrat.feature.mining.TreasureChests.tick(mc));
@@ -268,6 +274,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("reminders", () -> com.sbrat.feature.misc.Reminders.tick(mc));
 		tickSafely("cookie", () -> com.sbrat.feature.misc.CookieWarning.tick(mc));
 		tickSafely("rift", () -> com.sbrat.feature.rift.Rift.tick(mc));
+		tickSafely("mirrorverse", () -> com.sbrat.feature.rift.Mirrorverse.tick(mc));
 		tickSafely("commissions", () -> com.sbrat.feature.mining.Commissions.tick(mc));
 		tickSafely("cooldown hud", () -> com.sbrat.feature.item.CooldownHud.tick(mc));
 		tickSafely("crystal hollows map", () -> com.sbrat.feature.mining.CrystalHollowsMap.tick(mc));
