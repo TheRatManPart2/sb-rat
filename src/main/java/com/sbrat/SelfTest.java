@@ -1390,6 +1390,28 @@ public final class SelfTest implements Runnable {
 					&& com.sbrat.feature.crimson.Kuudra.dangerColor("red_terracotta") != 0 && com.sbrat.feature.crimson.Kuudra.dangerColor("stone") == 0
 					&& counts[0] == 3 && counts[1] == 18;
 		});
+		check("kuudra phases and drop-offs", () -> {
+			var k = com.sbrat.feature.crimson.Kuudra.class;
+			com.sbrat.feature.crimson.Kuudra.reset();
+			com.sbrat.feature.crimson.Kuudra.onChat("[NPC] Elle: ARGH! All of the supplies fell into the lava! You need to retrieve them quickly!");
+			boolean sup = com.sbrat.feature.crimson.Kuudra.phase() == com.sbrat.feature.crimson.Kuudra.Phase.SUPPLIES;
+			com.sbrat.feature.crimson.Kuudra.onChat("[MVP+] Rat recovered one of Elle's supplies! (3/6)");
+			boolean three = com.sbrat.feature.crimson.Kuudra.placed() == 3;
+			com.sbrat.feature.crimson.Kuudra.onChat("[NPC] Elle: Phew! The Ballista is finally ready! It should be strong enough to tank Kuudra's blows now!");
+			boolean fuel = com.sbrat.feature.crimson.Kuudra.phase() == com.sbrat.feature.crimson.Kuudra.Phase.FUEL;
+			com.sbrat.feature.crimson.Kuudra.reset();
+			return k != null && sup && three && fuel && com.sbrat.feature.crimson.Kuudra.isDropOff("BRING SUPPLY CHEST HERE")
+					&& !com.sbrat.feature.crimson.Kuudra.isDropOff("SUPPLIES RECEIVED");
+		});
+		check("faction reputation", () -> {
+			var two = com.sbrat.feature.crimson.FactionRep.parse(java.util.List.of("Area: Crimson Isle", "Mage Reputation:", " 4,250"));
+			var one = com.sbrat.feature.crimson.FactionRep.parse(java.util.List.of("Barbarian Reputation: 12,500"));
+			return two != null && two.faction().equals("Mage") && two.rep() == 4250 && one != null && one.rep() == 12500
+					&& com.sbrat.feature.crimson.FactionRep.parse(java.util.List.of("Faction Quests:")) == null
+					&& com.sbrat.feature.crimson.FactionRep.titleFor(4250).equals("Trusted")
+					&& com.sbrat.feature.crimson.FactionRep.titleFor(999).equals("Neutral")
+					&& com.sbrat.feature.crimson.FactionRep.titleFor(12000).equals("Hero");
+		});
 		check("fossil excavator solver", () -> {
 			boolean counts = com.sbrat.feature.solver.FossilSolver.tileCounts().equals(java.util.List.of(13, 8, 16, 14, 10, 13, 11, 12));
 			char[] open = new char[54];
@@ -1759,6 +1781,21 @@ public final class SelfTest implements Runnable {
 					&& got.equals(java.util.Map.of("Raw Fish", 2, "Sponge", 1))
 					&& line.equals("You caught 2× Raw Fish, 1× Sponge");
 		});
+		check("sea creature tags and trophy fish", () -> {
+			var grubber = com.sbrat.feature.fishing.SeaCreatures.creatureInTag("[Lv30] Large Mithril Grubber 12k/12k❤");
+			var jawbus = com.sbrat.feature.fishing.SeaCreatures.creatureInTag("[Lv600] Lord Jawbus 75M/100M❤");
+			return grubber != null && grubber.name().equals("Large Mithril Grubber")
+					&& jawbus != null && jawbus.rarity() == 5
+					&& com.sbrat.feature.fishing.SeaCreatures.creatureInTag("[Lv1] Zombie 100❤") == null
+					&& com.sbrat.feature.fishing.SeaCreatures.hpIn("[Lv600] Lord Jawbus 75M/100M❤").equals("75M")
+					&& com.sbrat.feature.fishing.SeaCreatures.hpIn("[Lv45] Sea Walker 1,000❤").equals("1,000")
+					&& com.sbrat.feature.fishing.SeaCreatures.partyLine("Thunder", 1, 2, -3).equals("Thunder spawned at x: 1, y: 2, z: -3")
+					&& com.sbrat.feature.fishing.TrophyFish.tierOf("DIAMOND") == 3 && com.sbrat.feature.fishing.TrophyFish.tierOf("bronze") == 0
+					&& com.sbrat.feature.fishing.TrophyFish.tierOf("PLATINUM") == -1
+					&& com.sbrat.feature.fishing.TrophyFish.FISH.size() == 18
+					&& com.sbrat.feature.fishing.TrophyFish.ordinal(1).equals("1st") && com.sbrat.feature.fishing.TrophyFish.ordinal(12).equals("12th")
+					&& com.sbrat.feature.fishing.TrophyFish.ordinal(23).equals("23rd");
+		});
 		check("garden pests and visitors, foraging", () -> {
 			var m1 = com.sbrat.feature.farming.Garden.PEST_SPAWN.matcher("GROSS! A Pest has appeared in Plot - 4!");
 			var m2 = com.sbrat.feature.farming.Garden.PEST_SPAWN.matcher("EWW! 2 Pests have spawned in Plot - 12!");
@@ -1768,6 +1805,30 @@ public final class SelfTest implements Runnable {
 			int before = com.sbrat.feature.foraging.Foraging.trees();
 			com.sbrat.feature.foraging.Foraging.onChat("TIMBER! You felled the entire Fig Tree!");
 			return pests && visitor && com.sbrat.feature.foraging.Foraging.trees() == before + 1;
+		});
+		check("garden visitor offers and Jacob's contest crops", () -> {
+			var offer = com.sbrat.feature.farming.Visitors.parse(java.util.List.of("Items Required:", " Enchanted Hay Bale x2", "",
+					"Rewards:", " +42 Copper", " +1.5k Farming XP", " +5 Garden Experience", " Dedication IV", " 2x Jungle Key"),
+					name -> name.equals("Enchanted Hay Bale") ? 150_000 : Double.NaN,
+					name -> name.equals("Dedication IV") ? 2_000_000 : Double.NaN, 0);
+			boolean visitor = offer.copper() == 42 && offer.required().size() == 1 && offer.required().get(0).amount() == 2
+					&& offer.cost() == 300_000 && offer.rewards().size() == 2 && offer.rare().equals("Dedication IV")
+					&& offer.rewards().get(1).amount() == 2 && offer.profit() == 1_700_000
+					&& com.sbrat.feature.farming.Visitors.lines(offer).stream().anyMatch(l -> l.getString().startsWith("Profit: +1.7M"));
+			boolean book = com.sbrat.feature.farming.Visitors.idOf("Dedication IV").equals("ENCHANTMENT_DEDICATION_4");
+			boolean tab = com.sbrat.feature.farming.Visitors.waitingVisitors(java.util.List.of("Garden Level: 10", "Visitors: (2)",
+					" Jacob", " Andrew", "", "Pests:")).equals(java.util.List.of("Jacob", "Andrew"));
+			var crops = com.sbrat.feature.farming.JacobContests.cropsIn(java.util.List.of("6:00 am: Jacob's Farming Contest",
+					"○ Cactus", "○ Sugar Cane", "○ Nether Wart", "", "Click to view!"));
+			boolean calendar = crops.equals(java.util.List.of("Cactus", "Sugar Cane", "Nether Wart"))
+					&& com.sbrat.feature.farming.JacobContests.cropOf("☘ Wheat 12m30s").equals("Wheat")
+					&& com.sbrat.feature.farming.JacobContests.cropOf("○ Dirt").isEmpty();
+			var map = new java.util.TreeMap<Long, java.util.List<String>>();
+			map.put(3_600_000L, java.util.List.of("Wheat", "Melon", "Cactus"));
+			map.put(7_200_000L, java.util.List.of("Carrot", "Potato", "Pumpkin"));
+			var hud = com.sbrat.feature.farming.JacobContests.build(map, 3_000_000L, "Carrot", "", "");
+			boolean timers = hud.size() == 4 && hud.get(1).getString().startsWith("10m") && hud.get(3).getString().startsWith("Carrot: in 1h 10m");
+			return visitor && book && tab && calendar && timers;
 		});
 		check("keys: R opens settings, P skips social menu", () -> {
 			var mc = Minecraft.getInstance();
@@ -3073,6 +3134,16 @@ public final class SelfTest implements Runnable {
 		check("minion value counts only its storage", () -> com.sbrat.feature.item.ChestValue.minionStorage(21)
 				&& com.sbrat.feature.item.ChestValue.minionStorage(43) && !com.sbrat.feature.item.ChestValue.minionStorage(19)
 				&& !com.sbrat.feature.item.ChestValue.minionStorage(4) && !com.sbrat.feature.item.ChestValue.minionStorage(48));
+		check("minion profit reads menus and speeds", () -> {
+			var m = com.sbrat.feature.misc.Minions.fromTitle("Snow Minion XI");
+			var cobble = com.sbrat.feature.misc.Minions.byKey("COBBLESTONE");
+			return m != null && m.key().equals("SNOW") && com.sbrat.feature.misc.Minions.tierFromTitle("Snow Minion XI") == 11
+					&& com.sbrat.feature.misc.Minions.fromTitle("Snow Minion") == null
+					&& com.sbrat.feature.misc.Minions.fromTitle("Cobblestone Minion XII").maxTier() == 12
+					// tier I: an action every 14s, a harvest every 28s
+					&& Math.abs(com.sbrat.feature.misc.Minions.harvestsPerHour(cobble, 1, 0) - 3600.0 / 28) < 1e-9
+					&& Math.abs(com.sbrat.feature.misc.Minions.harvestsPerHour(cobble, 1, 25) - 3600.0 / 28 * 1.25) < 1e-9;
+		});
 		check("/bz suggestions use item names", () -> {
 			var dispatcher = new com.mojang.brigadier.CommandDispatcher<Object>();
 			var target = dispatcher.register(com.mojang.brigadier.builder.LiteralArgumentBuilder.<Object>literal("bazaar"));

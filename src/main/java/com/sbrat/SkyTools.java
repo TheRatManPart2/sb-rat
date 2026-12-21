@@ -85,6 +85,7 @@ public class SkyTools implements ClientModInitializer {
 		PriceTooltip.init();
 		com.sbrat.feature.chat.DropTooltips.init(); // after the price tooltip: it may swap in the real item's whole tooltip
 		ChestValue.init();
+		com.sbrat.feature.misc.Minions.init();
 		SlotText.init();
 		AbilityCooldowns.init();
 		com.sbrat.feature.mining.PickobulusPreview.init();
@@ -113,6 +114,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.slayer.Slayers.init();
 		com.sbrat.feature.slayer.SlayerKillsTooltip.init();
 		com.sbrat.feature.fishing.Fishing.init();
+		com.sbrat.feature.fishing.TrophyFish.init();
 		com.sbrat.feature.farming.Garden.init();
 		com.sbrat.feature.farming.Trapper.init();
 		com.sbrat.feature.foraging.Foraging.init();
@@ -144,6 +146,8 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.item.ItemLock.init();
 		com.sbrat.feature.crimson.Minibosses.init();
 		com.sbrat.feature.crimson.FactionQuests.init();
+		com.sbrat.feature.crimson.FactionRep.init();
+		com.sbrat.feature.crimson.Kuudra.init();
 		com.sbrat.feature.misc.QuestHelper.init();
 		com.sbrat.feature.crimson.Dojo.init();
 		com.sbrat.feature.events.Carnival.init();
@@ -245,6 +249,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("devices", () -> com.sbrat.feature.dungeon.Devices.tick(mc));
 		tickSafely("slayer", () -> com.sbrat.feature.slayer.Slayers.tick(mc));
 		tickSafely("fishing", () -> com.sbrat.feature.fishing.Fishing.tick(mc));
+		tickSafely("sea creatures", () -> com.sbrat.feature.fishing.SeaCreatures.tick(mc));
 		tickSafely("garden", () -> com.sbrat.feature.farming.Garden.tick(mc));
 		tickSafely("pest locator", () -> com.sbrat.feature.farming.PestLocator.tick(mc));
 		tickSafely("egglocator", () -> com.sbrat.feature.events.HoppityEggs.tick(mc));

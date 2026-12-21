@@ -2,6 +2,50 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.30.0
+
+### Added
+- **Rare sea creature helpers.** Rare sea creatures near you (from your alert rarity up) glow in their rarity's
+  color, and the fishing tracker lists each one with its health and distance. A title warns you when the sea
+  creatures alive near you reach the cap (20 by default), and you can have SB-Rat tell your party where a rare one
+  spawned. Settings: Skills › Fishing › Rare creature glow (on), Tell my party (off); Skills › Fishing extras ›
+  Sea creature cap warning (on).
+- **Trophy fish tracker.** Every trophy fish you catch is counted by fish and tier and kept per profile, so it
+  carries over between sessions. On the Crimson Isle a HUD box shows your bronze / silver / gold / diamond counts
+  and how many fish you've never caught, and Gold or Diamond catches get a title. `/sbr reset trophy` starts over.
+  Settings: Skills › Trophy fish.
+- **Faction reputation HUD.** On the Crimson Isle, a box with your Mage or Barbarian reputation (read from the tab
+  list), your title (Neutral → Hero), how much rep until the next title and which Kuudra tier that unlocks, and how
+  much rep you've gained this session (with a per-hour rate). Setting: Crimson Isle & Kuudra › Faction reputation HUD.
+- **Kuudra HUD.** Shows the run's phase (Supplies, Build, Fuel & stun, Kill, Lair), how long that phase has run, and
+  supplies placed (3/6) from the "recovered one of Elle's supplies" messages. Setting: Crimson Isle & Kuudra › Kuudra HUD.
+- **Secret counts on the dungeon map.** Each room on the mini-map now shows how many of its secrets are found, like
+  `2/5`: white when none are, yellow when some are, green once they all are (also when Hypixel's green tick shows a
+  teammate got them). Rooms are recognised as soon as their chunks load, so you see the totals before you walk in;
+  once you've been in a room the action bar's count is used. Setting: Dungeons › Map & doors › Secret counts on the
+  map (on by default; uses the same room data as secret waypoints).
+- **Garden visitors HUD.** Every waiting visitor with what they want, what it costs at the bazaar, the copper you get
+  and the profit. A visitor's request shows once you've opened their menu, and stays until they leave.
+  Setting: Skills › Farming › Visitors HUD.
+- **Visitor rewards and profit.** The Accept Offer button now also shows what each reward item sells for and the
+  profit, and rare rewards (Dedication, Overgrown Grass, Flowering Bouquet, Jungle Key...) are marked in purple with a
+  title the first time you see one. Settings: Skills › Farming › Visitor cost / Rare visitor reward alert.
+- **Jacob's contest crop timers.** A HUD box with the current and next Jacob's contests and their crops, your medal
+  bracket during a contest, and when the crop you're farming is up next. Hypixel only lists the crops in /calendar, so
+  open a month there once and SB-Rat remembers the whole SkyBlock year. The 2-minute reminder now names the crops and
+  shows a title if your crop is in it. Setting: Skills › Farming › Jacob's contests HUD.
+- **Minion profit.** `/sbr minions` ranks every minion by coins per hour at today's bazaar and NPC prices
+  (`/sbr minions 11` for one tier), and hovering a line shows where the coins come from and whether to sell raw,
+  to an NPC or as the enchanted version. Open a minion and a box next to its menu shows what it makes per hour and
+  per day, and what the next tier adds. SB-Rat remembers the minions on your island as you open them, and
+  `/sbr minions mine` adds them up and suggests your best swap. Fuel and upgrades are one speed bonus setting.
+  Settings: Prices › Minions. Also in Tools › Lists.
+
+### Changed
+- **Kuudra waypoints are smarter.** Supply piles that still need a chest get a green "Drop supply" box, crates are
+  labelled "Fuel cell" once the ballista is built, and pearl spots only show while supplies are being fetched, with
+  the nearest one labelled "Pearl spot".
+
 ## 0.29.0
 
 ### Added

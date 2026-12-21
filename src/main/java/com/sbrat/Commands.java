@@ -183,6 +183,12 @@ public final class Commands {
 						.executes(c -> ok(() -> PriceCommands.bazaarFlips(10)))
 						.then(argument("count", IntegerArgumentType.integer(1, 30))
 								.executes(c -> ok(() -> PriceCommands.bazaarFlips(IntegerArgumentType.getInteger(c, "count"))))))
+				.then(literal("minions")
+						.executes(c -> ok(() -> com.sbrat.feature.misc.Minions.showBest(0, 15)))
+						.then(literal("mine").executes(c -> ok(com.sbrat.feature.misc.Minions::showMine)))
+						.then(literal("forget").executes(c -> ok(com.sbrat.feature.misc.Minions::forget)))
+						.then(argument("tier", IntegerArgumentType.integer(1, 12))
+								.executes(c -> ok(() -> com.sbrat.feature.misc.Minions.showBest(IntegerArgumentType.getInteger(c, "tier"), 15)))))
 				.then(crafting("crafting"))
 				.then(crafting("recipe"))
 				.then(crafting("recipes"))
@@ -216,6 +222,7 @@ public final class Commands {
 		TRACKERS.put("all", () -> TRACKERS.forEach((k, r) -> { if (!k.equals("all")) r.run(); }));
 		TRACKERS.put("slayer", com.sbrat.feature.slayer.Slayers::resetSession);
 		TRACKERS.put("fishing", com.sbrat.feature.fishing.Fishing::resetTracker);
+		TRACKERS.put("trophy", com.sbrat.feature.fishing.TrophyFish::reset);
 		TRACKERS.put("diana", com.sbrat.feature.events.Diana::clear);
 		TRACKERS.put("powder", com.sbrat.feature.mining.PowderTracker::clear);
 		TRACKERS.put("shards", com.sbrat.feature.hunting.Hunting::clearShards);
@@ -278,8 +285,9 @@ public final class Commands {
 				"/pd - disband your party",
 				"/sbr calendar · mayor · museum · accessories · hunting · flips - the lists from Tools",
 				"/sbr crafting [item] · storage · waypoints · customise - open a Tools screen",
+				"/sbr minions [tier] · minions mine - best minions by coins/hour, and what yours make",
 				"/sbr calc <sum> - quick math with k / m / b (1.5m*64 - 20k)",
-				"/sbr reset <slayer|fishing|diana|powder|shards|foraging|all> - start a tracker over",
+				"/sbr reset <slayer|fishing|trophy|diana|powder|shards|foraging|all> - start a tracker over",
 				"/sbr souls · update · refresh · discord",
 				"Shortcuts: /f1-/f7 and /m1-/m7 for dungeons, /t1-/t5 for Kuudra, /w <place> to warp"};
 		Notify.chat(Component.literal("Here's what SB-Rat can do from chat:").withStyle(ChatFormatting.YELLOW));

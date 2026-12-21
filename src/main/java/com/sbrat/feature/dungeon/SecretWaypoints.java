@@ -85,6 +85,11 @@ public final class SecretWaypoints {
 		List<Spot> spots = List.of();
 		boolean gaveUp;
 		long waitUntil;
+		/** Found from afar (for the map) rather than by walking in; how far its block sweep has got. */
+		boolean remote;
+		int sweep;
+		/** The action bar's "found/total Secrets" the last time you were in this room (-1: never). */
+		int barFound = -1, barTotal = -1;
 
 		RoomState(Set<Seg> segs, String shape) {
 			this.segs = segs;
@@ -108,6 +113,20 @@ public final class SecretWaypoints {
 	private static ClientLevel lastLevel;
 	private static long outsideSince;
 	private static boolean failureShown;
+	/** Segments already tried from afar (each is tried once; walking in tries again the normal way). */
+	private static final Set<Seg> remoteTried = new HashSet<>();
+	/** The room being recognised from afar for the map, and when to look for the next one. */
+	private static RoomState remoteRoom;
+	private static long nextRemotePick;
+	/** Segments to skip from afar for a moment because part of their room wasn't loaded yet. */
+	private static final Map<Seg, Long> remoteWait = new HashMap<>();
+	/** Room blocks swept from afar: y 69–104 (the floor below is the same in every room). */
+	private static final int SWEEP_Y = 69, SWEEP_H = 36, SWEEP_SEG = 31 * 31 * SWEEP_H;
+	/** A prime bigger than any room's sweep, so stepping by it visits every block once in a scattered order. */
+	private static final int SWEEP_STEP = 1_000_003;
+
+	/** What the map shows for a room: its segments and how many secrets are found out of its total. */
+	public record RoomSecrets(Set<Seg> segs, int found, int total) {}
 
 	private SecretWaypoints() {}
 
@@ -122,8 +141,19 @@ public final class SecretWaypoints {
 		ChatBus.onActionBar((message, plain) -> onActionBar(plain));
 	}
 
+	/** Boxes in the world. */
 	private static boolean enabled() {
 		return SkyToolsConfig.get().dungeons.secretWaypoints && SkyblockState.inDungeon();
+	}
+
+	/** Room recognition and secret tracking: for the waypoints, or for the counts on the dungeon map. */
+	private static boolean tracking() {
+		return SkyblockState.inDungeon() && (SkyToolsConfig.get().dungeons.secretWaypoints || mapCounts());
+	}
+
+	private static boolean mapCounts() {
+		SkyToolsConfig.Dungeons d = SkyToolsConfig.get().dungeons;
+		return d.dungeonMap && d.mapSecretCounts;
 	}
 
 	public static void tick(Minecraft mc) {
@@ -131,7 +161,7 @@ public final class SecretWaypoints {
 			lastLevel = mc.level;
 			reset();
 		}
-		if (!enabled() || mc.player == null || mc.level == null) {
+		if (!tracking() || mc.player == null || mc.level == null) {
 			if (outsideSince == 0) outsideSince = System.currentTimeMillis();
 			else if (System.currentTimeMillis() - outsideSince > 120_000L && DungeonRoomData.loaded()) DungeonRoomData.unload();
 			return;
@@ -140,6 +170,7 @@ public final class SecretWaypoints {
 		BlockPos p = mc.player.blockPosition();
 		Seg seg = RoomMatcher.segmentOf(p.getX(), p.getZ());
 		if (!RoomMatcher.onGrid(seg)) return;
+		if (mapCounts()) scanRemote(mc, p);
 		RoomState room = rooms.get(seg);
 		if (room == null) {
 			long now = System.currentTimeMillis();
@@ -157,7 +188,87 @@ public final class SecretWaypoints {
 				rooms.put(s, room);
 			}
 		}
+		room.remote = false; // you're in it now: a mismatch counts like any other
 		scan(mc, room, p);
+	}
+
+	/**
+	 * For the map: recognises the other rooms in loaded chunks, one at a time, nearest first, by sweeping a
+	 * few hundred of their blocks each tick. A room that doesn't match is left alone until you walk into it.
+	 */
+	private static void scanRemote(Minecraft mc, BlockPos p) {
+		RoomState r = remoteRoom;
+		if (r != null && (rooms.get(r.segs.iterator().next()) != r || r.gaveUp || r.match != null
+				&& r.match.state() == State.MATCHED || r.sweep >= r.segs.size() * SWEEP_SEG)) {
+			remoteRoom = r = null;
+		}
+		long now = System.currentTimeMillis();
+		if (r == null) {
+			if (now < nextRemotePick) return;
+			nextRemotePick = now + 1_000L;
+			r = remoteRoom = pickRemote(mc.level, p, now);
+			if (r == null) return;
+		}
+		if (!ready(r, now)) return;
+		ClientLevel level = mc.level;
+		List<Seg> segs = new ArrayList<>(r.segs);
+		int total = segs.size() * SWEEP_SEG;
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (int reads = 0; reads < 400 && r.sweep < total; reads++) {
+			int i = sweepIndex(r.sweep++, total);
+			Seg s = segs.get(i / SWEEP_SEG);
+			int rest = i % SWEEP_SEG;
+			pos.set(s.x() + rest % 31, SWEEP_Y + rest / 961, s.z() + rest % 961 / 31);
+			if (!RoomMatcher.notInDoorway(pos)) continue;
+			int id = idOf(level.getBlockState(pos).getBlock());
+			if (id == 0 || !r.checked.add(pos.asLong())) continue;
+			if (!check(r, pos.immutable(), id)) return;
+		}
+	}
+
+	/** The k-th block of a room's sweep, out of {@code total}: every block once, spread over the room. Public for the unit test. */
+	public static int sweepIndex(int k, int total) {
+		return (int) ((long) k * SWEEP_STEP % total);
+	}
+
+	/** The nearest loaded room segment nobody has tried yet, as a new room, or null. */
+	private static RoomState pickRemote(ClientLevel level, BlockPos p, long now) {
+		Seg best = null;
+		double bestD = Double.MAX_VALUE;
+		for (int i = 0; i < RoomMatcher.GRID_SEGMENTS; i++) {
+			for (int j = 0; j < RoomMatcher.GRID_SEGMENTS; j++) {
+				Seg s = new Seg(RoomMatcher.GRID_MIN + i * 32, RoomMatcher.GRID_MIN + j * 32);
+				if (rooms.containsKey(s) || remoteTried.contains(s) || now < remoteWait.getOrDefault(s, 0L)) continue;
+				int cx = s.x() + 15, cz = s.z() + 15;
+				if (!level.getChunkSource().hasChunk(cx >> 4, cz >> 4)) continue;
+				double d = (cx - p.getX()) * (double) (cx - p.getX()) + (cz - p.getZ()) * (double) (cz - p.getZ());
+				if (d < bestD) {
+					bestD = d;
+					best = s;
+				}
+			}
+		}
+		if (best == null) return null;
+		if (level.getBlockState(new BlockPos(best.x() + 15, 67, best.z() + 15)).isAir()) { // no floor: not a room
+			remoteTried.add(best);
+			return null;
+		}
+		Set<Seg> segs = segmentsAt(level, best);
+		if (segs == null) { // part of it isn't loaded yet: try the others first
+			remoteWait.put(best, now + 10_000L);
+			return null;
+		}
+		remoteTried.addAll(segs);
+		String shape = RoomMatcher.shape(segs);
+		if (shape == null) return null;
+		for (Seg s : segs) if (rooms.containsKey(s)) return null;
+		RoomState room = new RoomState(segs, shape);
+		room.remote = true;
+		for (Seg s : segs) {
+			room.gaveUp |= failures.getOrDefault(s, 0) >= GIVE_UP_AFTER;
+			rooms.put(s, room);
+		}
+		return room;
 	}
 
 	private static void reset() {
@@ -165,6 +276,9 @@ public final class SecretWaypoints {
 		failures.clear();
 		cooldown.clear();
 		foundThisRun.clear();
+		remoteTried.clear();
+		remoteWait.clear();
+		remoteRoom = null;
 		countRoom = null;
 		countFound = countTotal = -1;
 	}
@@ -227,26 +341,7 @@ public final class SecretWaypoints {
 
 	private static void scan(Minecraft mc, RoomState room, BlockPos p) {
 		if (room.gaveUp || room.match != null && room.match.state() == State.MATCHED) return;
-		long now = System.currentTimeMillis();
-		if (now < room.waitUntil) return;
-		if (room.match == null) {
-			List<DungeonRoomData.Room> data = new ArrayList<>();
-			for (String shape : RoomMatcher.dataShapes(room.shape)) {
-				CompletableFuture<List<DungeonRoomData.Room>> f = DungeonRoomData.shape(shape);
-				if (f.isCompletedExceptionally()) {
-					if (!failureShown) {
-						failureShown = true;
-						Notify.chat(Component.literal("SB-Rat couldn't download the dungeon room data, so secret waypoints are off for now. It'll try again in a few minutes.")
-								.withStyle(ChatFormatting.RED));
-					}
-					room.waitUntil = now + 60_000L;
-					return;
-				}
-				if (!f.isDone()) return;
-				data.addAll(f.join());
-			}
-			room.match = new RoomMatcher.Match(room.segs, room.shape, data);
-		}
+		if (!ready(room, System.currentTimeMillis())) return;
 		ClientLevel level = mc.level;
 		int budget = 300;
 		for (BlockPos pos : BlockPos.betweenClosed(p.offset(-5, -5, -5), p.offset(5, 5, 5))) {
@@ -255,15 +350,48 @@ public final class SecretWaypoints {
 			if (!room.checked.add(pos.asLong())) continue;
 			int id = idOf(level.getBlockState(pos).getBlock());
 			if (id == 0) continue;
-			State before = room.match.state();
-			State after = room.match.check(pos, id);
-			if (after == State.DOUBLE_CHECKING && before == State.MATCHING) room.spots = spots(room.match);
-			if (after == State.FAILED) {
-				fail(room);
-				return;
-			}
-			if (after == State.MATCHED || --budget <= 0) return;
+			if (!check(room, pos.immutable(), id) || --budget <= 0) return;
 		}
+	}
+
+	/** Whether the room's candidates are loaded (starting the download if they aren't). */
+	private static boolean ready(RoomState room, long now) {
+		if (room.gaveUp || now < room.waitUntil) return false;
+		if (room.match != null) return room.match.state() != State.MATCHED && room.match.state() != State.FAILED;
+		List<DungeonRoomData.Room> data = new ArrayList<>();
+		for (String shape : RoomMatcher.dataShapes(room.shape)) {
+			CompletableFuture<List<DungeonRoomData.Room>> f = DungeonRoomData.shape(shape);
+			if (f.isCompletedExceptionally()) {
+				if (!failureShown) {
+					failureShown = true;
+					Notify.chat(Component.literal("SB-Rat couldn't download the dungeon room data, so secret waypoints are off for now. It'll try again in a few minutes.")
+							.withStyle(ChatFormatting.RED));
+				}
+				room.waitUntil = now + 60_000L;
+				return false;
+			}
+			if (!f.isDone()) return false;
+			data.addAll(f.join());
+		}
+		room.match = new RoomMatcher.Match(room.segs, room.shape, data);
+		return true;
+	}
+
+	/** Checks one block against the room's candidates. False once there's nothing more to check (matched or failed). */
+	private static boolean check(RoomState room, BlockPos pos, int id) {
+		State before = room.match.state();
+		State after = room.match.check(pos, id);
+		if (after == State.DOUBLE_CHECKING && before == State.MATCHING) room.spots = spots(room.match);
+		if (after == State.FAILED) {
+			fail(room);
+			return false;
+		}
+		if (after == State.MATCHED) {
+			room.checked.clear();
+			room.checked.trim();
+			return false;
+		}
+		return true;
 	}
 
 	/** No known room fits: forget it and look again in a few seconds (it may have been the wrong shape). */
@@ -271,7 +399,8 @@ public final class SecretWaypoints {
 		long retry = System.currentTimeMillis() + 2_500L;
 		for (Seg s : room.segs) {
 			rooms.remove(s);
-			failures.merge(s, 1, Integer::sum);
+			// From afar a room can fail because of a block your team changed: that doesn't count against it.
+			if (!room.remote) failures.merge(s, 1, Integer::sum);
 			cooldown.put(s, retry);
 		}
 	}
@@ -310,7 +439,7 @@ public final class SecretWaypoints {
 	}
 
 	private static void onClick(BlockPos pos) {
-		if (!enabled()) return;
+		if (!tracking()) return;
 		for (RoomState r : matchedRooms()) {
 			for (Spot s : r.spots) {
 				if (CLICKED.contains(s.category) && s.pos.distSqr(pos) <= 2) markFound(s, true);
@@ -319,7 +448,7 @@ public final class SecretWaypoints {
 	}
 
 	private static void onUnload(Entity entity) {
-		if (!enabled()) return;
+		if (!tracking()) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;
 		boolean item = entity instanceof ItemEntity, bat = entity instanceof Bat;
@@ -348,12 +477,15 @@ public final class SecretWaypoints {
 	 * pickup already took it off). That catches secrets the click / pickup checks miss.
 	 */
 	private static void onActionBar(String plain) {
-		if (!enabled()) return;
+		if (!tracking()) return;
 		Matcher m = SECRETS.matcher(plain);
 		if (!m.find()) return;
 		int found = Integer.parseInt(m.group(1)), total = Integer.parseInt(m.group(2));
 		RoomState room = current();
-		if (room == null || !room.matched() || total == 0) return;
+		if (room == null) return;
+		room.barFound = found;
+		room.barTotal = total;
+		if (!room.matched() || total == 0) return;
 		int newly = room == countRoom ? newlyFound(countFound, countTotal, found, total) : 0;
 		countRoom = room;
 		countFound = found;
@@ -432,6 +564,24 @@ public final class SecretWaypoints {
 			if (!found.contains(i)) return true;
 		}
 		return !leadsToSecret;
+	}
+
+	/**
+	 * For the map: the secrets of the room at a grid segment, or null while it isn't known. The action bar's
+	 * count wins once you've been in the room; before that it's the room data's total and what you've found.
+	 */
+	public static RoomSecrets secretsAt(Seg seg) {
+		RoomState r = rooms.get(seg);
+		if (r == null) return null;
+		if (r.barTotal >= 0) return new RoomSecrets(r.segs, Math.min(r.barFound, r.barTotal), r.barTotal);
+		if (!r.matched()) return null;
+		int total = 0, found = 0;
+		for (Spot s : r.spots) {
+			if (!s.secret()) continue;
+			total++;
+			if (s.found) found++;
+		}
+		return new RoomSecrets(r.segs, found, total);
 	}
 
 	public static void render(Minecraft mc) {

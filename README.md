@@ -100,12 +100,12 @@ Solvers and helpers only show you things. You still do all the clicking.
 **Slayer, fishing, farming, foraging, hunting**
 - **Slayer:** quest HUD, kill times, XP per hour, boss and miniboss alerts, boss outline and mechanics.
 - **Fishing:** rare sea creature alerts, double hook, catch messages, a tracker and bait warnings.
-- **Garden:** blocks per second, crops per minute, milestone ETA, pest alerts and visitor cost per copper.
+- **Garden:** blocks per second, crops per minute, milestone ETA, pest alerts, a visitors HUD with each request's cost, copper and profit (rare rewards flagged), and Jacob's contest crop timers.
 - **Trapper:** one key to accept the quest, a waypoint to the animal, and no blindness fog.
 - **Foraging and hunting:** trees per hour, creature glow, shard prices and a lasso alert.
 
 **Islands & events**
-- **Crimson Isle & Kuudra:** supply and build spots, miniboss timers, faction quests and every Dojo test.
+- **Crimson Isle & Kuudra:** supply, drop-off and build spots, a Kuudra phase HUD, miniboss timers, faction quests, a reputation tracker and every Dojo test.
 - **Carnival:** Zombie Shootout, Catch a Fish, and a Fruit Digging solver.
 - **Diana:** burrow waypoints, a next-burrow guess and an Inquisitor alert.
 - **Jerry's Workshop:** sea creature popups, frozen treasure, and a finder for all 20 White Gifts.
@@ -133,6 +133,7 @@ Every `/sbr` command also works as `/sbrat`. Most screens are also on the Tools 
 | `/sbr calendar` · `/sbr mayor` | Upcoming events · current mayor and minister |
 | `/sbr museum` · `/sbr accessories` | Cheapest museum donations · cheapest missing accessories |
 | `/sbr hunting` · `/sbr flips [count]` | Hunting guide · best bazaar flips right now |
+| `/sbr minions [tier]` · `/sbr minions mine` | Best minions by coins/hour · what your own minions make |
 | `/sbr calc <sum>` | Quick math with k / m / b, like `1.5m*64 - 20k` |
 | `/sbr sendcoords [party]` | Post your coordinates |
 | `/sbr souls` | Fairy souls found on this island |

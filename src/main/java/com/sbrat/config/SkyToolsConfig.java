@@ -52,6 +52,7 @@ public final class SkyToolsConfig {
 	public Rift rift = new Rift();
 	public Crimson crimson = new Crimson();
 	public FairySouls fairySouls = new FairySouls();
+	public Minions minions = new Minions();
 	public Look look = new Look();
 	public ProfileViewer profileViewer = new ProfileViewer();
 	public Map<String, HudPos> hudPositions = new HashMap<>();
@@ -318,6 +319,15 @@ public final class SkyToolsConfig {
 		public java.util.List<String> whiteGiftSpots = new java.util.ArrayList<>();
 	}
 
+	public static final class Minions {
+		/** In a minion's menu: what it makes per hour and per day, and what the next tier adds. */
+		public boolean menuProfit = true;
+		/** Fuel + upgrades + beacon etc., as one speed bonus in percent, used for every minion. */
+		public int speedBonus = 0;
+		/** Minions on your island you've opened, by where they stand ("x,y,z") -> "COBBLESTONE:11". */
+		public Map<String, String> placed = new HashMap<>();
+	}
+
 	public static final class FairySouls {
 		public boolean enabled = false;
 		/** How many of the nearest unfound souls get a name label (the rest just a dot). */
@@ -333,6 +343,8 @@ public final class SkyToolsConfig {
 		public boolean starredMobsThroughWalls = true;
 		/** Dungeon mini-map HUD (Hypixel's map, always visible). */
 		public boolean dungeonMap = true;
+		/** Secrets found / total on each room of the dungeon map (rooms are recognised from afar when loaded). */
+		public boolean mapSecretCounts = true;
 		/** Highlight wither (black) and blood (red) doors; green once you have the key; gone once opened. */
 		public boolean doorHighlight = true;
 		/** Title when the Watcher has spawned all blood mobs / the blood room is done. */
@@ -430,6 +442,20 @@ public final class SkyToolsConfig {
 		public boolean noBaitWarning = false;
 		/** Crimson Isle: box Thunder sparks so they're easy to find in the lava. */
 		public boolean thunderSparks = true;
+		/** Rare sea creatures (from the alert rarity up) glow in their rarity's color. */
+		public boolean rareGlow = true;
+		/** Tell party chat where a rare sea creature spawned (only while you're in a party). */
+		public boolean partyAnnounce = false;
+		/** Title when the sea creatures alive near you reach {@link #capWarnAt}. */
+		public boolean capWarning = true;
+		public int capWarnAt = 20;
+		/** Crimson Isle HUD with every trophy fish you've caught, by tier. */
+		public boolean trophyHud = true;
+		/** Title for a trophy fish from {@link #trophyAlertTier} up (0 bronze .. 3 diamond). */
+		public boolean trophyAlert = true;
+		public int trophyAlertTier = 2;
+		/** Trophy fish caught: profile -> fish -> {bronze, silver, gold, diamond}. */
+		public Map<String, Map<String, int[]>> trophyCounts = new HashMap<>();
 	}
 
 	public static final class Farming {
@@ -449,6 +475,12 @@ public final class SkyToolsConfig {
 		public boolean visitorAlert = true;
 		/** Chat 2 minutes before each Jacob's contest (only in the Garden). */
 		public boolean jacobReminder = true;
+		/** HUD: every waiting visitor with what they want, its cost, copper and profit. */
+		public boolean visitorHud = true;
+		/** Title when a visitor offers a rare reward (Dedication, Overgrown Grass, Flowering Bouquet...). */
+		public boolean visitorRareAlert = true;
+		/** HUD: the next Jacob's contests with their crops (read from /calendar), your bracket and your crop's next contest. */
+		public boolean jacobHud = true;
 		/** Trevor the Trapper: accept key and a waypoint to your animal's area. */
 		public boolean trapper = true;
 		/** Trevor the Trapper: your animal glows in its rarity's color. */
@@ -464,7 +496,7 @@ public final class SkyToolsConfig {
 	}
 
 	public static final class Crimson {
-		/** Kuudra: supply / fuel spots, ballista build spots, safe spots and pearl spots. */
+		/** Kuudra: supply / fuel spots, supply drop-off spots, ballista build spots, safe spots and pearl spots. */
 		public boolean kuudraWaypoints = true;
 		/** Kuudra: DANGER title when the floor under you turns colored. */
 		public boolean kuudraDanger = true;
@@ -476,6 +508,10 @@ public final class SkyToolsConfig {
 		public boolean dojoHelpers = true;
 		/** HUD: your daily faction quests. */
 		public boolean factionQuests = true;
+		/** HUD: your faction reputation, title and progress to the next one. */
+		public boolean factionRep = true;
+		/** HUD in Kuudra: phase, supplies placed, phase time. */
+		public boolean kuudraHud = true;
 	}
 
 	public static final class Rift {
@@ -806,6 +842,11 @@ public final class SkyToolsConfig {
 		if (solvers == null) solvers = d.solvers;
 		if (slayer == null) slayer = d.slayer;
 		if (fishing == null) fishing = d.fishing;
+		if (fishing.trophyCounts == null) fishing.trophyCounts = new HashMap<>();
+		fishing.trophyCounts.values().removeIf(java.util.Objects::isNull);
+		fishing.trophyCounts.values().forEach(m -> m.values().removeIf(java.util.Objects::isNull));
+		fishing.trophyAlertTier = Math.max(0, Math.min(3, fishing.trophyAlertTier));
+		fishing.capWarnAt = Math.max(5, Math.min(60, fishing.capWarnAt));
 		if (farming == null) farming = d.farming;
 		if (foraging == null) foraging = d.foraging;
 		if (hunting == null) hunting = d.hunting;
@@ -820,6 +861,8 @@ public final class SkyToolsConfig {
 		if (items.quickNavPlacement == null || !com.sbrat.feature.item.QuickNav.PLACES.contains(items.quickNavPlacement)) items.quickNavPlacement = "Below";
 		if (items.quickNavSize == null || !com.sbrat.feature.item.QuickNav.SIZES.contains(items.quickNavSize)) items.quickNavSize = "Normal";
 		if (fairySouls == null) fairySouls = d.fairySouls;
+		if (minions == null) minions = d.minions;
+		if (minions.placed == null) minions.placed = new HashMap<>();
 		if (look == null) look = d.look;
 		if (winter.whiteGiftsFound == null) winter.whiteGiftsFound = new java.util.ArrayList<>();
 		if (winter.whiteGiftSpots == null) winter.whiteGiftSpots = new java.util.ArrayList<>();
