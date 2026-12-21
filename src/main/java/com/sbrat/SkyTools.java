@@ -173,6 +173,7 @@ public class SkyTools implements ClientModInitializer {
 		if (Boolean.getBoolean("sbrat.selftest")) {
 			net.fabricmc.loader.api.FabricLoader.getInstance().getEntrypoints("sbrat:selftest", Runnable.class).forEach(Runnable::run);
 		}
+		com.sbrat.feature.misc.Addons.start();
 		LOGGER.info("SB-Rat loaded");
 	}
 

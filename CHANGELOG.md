@@ -18,6 +18,9 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   Items › Tools is split into Tools and Inventory & menus; Mining's solvers sit with Crystal Hollows or the new
   Glacite Tunnels & Mineshafts section; Misc › Commands & updates is now Events, Updates and Commands; Hoppity's
   Egglocator sits with the Chocolate Factory. Your settings themselves don't change.
+- **Addons only lists SB-Rat addons.** Tools › Addons now shows just the mods made for SB-Rat, not every mod you
+  have. A mod links itself as an addon with an `sbrat:addon` entrypoint (SB-Rat calls it once it's loaded) or a
+  `"sbrat:addon"` entry in its `fabric.mod.json`. How to make one: [ADDONS.md](ADDONS.md).
 
 ### Fixed
 - **Chat lines no longer break.** In a narrow chat (or with a big GUI scale) Hypixel's dashed separator lines and

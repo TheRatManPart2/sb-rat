@@ -76,7 +76,7 @@ public final class SettingsRegistry {
 						chat("Forget museum", "Clear what SB-Rat remembers about your museum.", "Forget", com.sbrat.feature.item.Museum::reset),
 						chat("Forget accessories", "Clear what SB-Rat remembers about your Accessory Bag.", "Forget", com.sbrat.feature.item.Accessories::reset)),
 				sec("Addons", "",
-						open("Extra mods", "Turn the other mods in your mods folder on or off. Changes apply when you restart Minecraft.", "Addons",
+						open("Extra mods", "Turn SB-Rat addons (extra mods made for SB-Rat) on or off. Changes apply when you restart Minecraft.", "Addons",
 								com.sbrat.feature.misc.AddonsScreen::new))));
 
 		out.add(cat("General", "⌂", "Welcome to SB-Rat! Pick a look you like and flip on the features people use most.",
