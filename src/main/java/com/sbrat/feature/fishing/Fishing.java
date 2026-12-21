@@ -34,6 +34,8 @@ public final class Fishing extends HudWidget {
 	public static final String[] RARITY = {"Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"};
 	private static final ChatFormatting[] RARITY_COLOR = {ChatFormatting.WHITE, ChatFormatting.GREEN, ChatFormatting.BLUE,
 			ChatFormatting.DARK_PURPLE, ChatFormatting.GOLD, ChatFormatting.LIGHT_PURPLE};
+	/** RGB of the same colors, kept as numbers (ChatFormatting's getter differs between MC versions). */
+	private static final int[] RARITY_RGB = {0xFFFFFF, 0x55FF55, 0x5555FF, 0xAA00AA, 0xFFAA00, 0xFF55FF};
 
 	/** A sea creature: its name, rarity (0-5), catch message, and whether it's a Jerry's Workshop one. */
 	public record Creature(String name, int rarity, String message, boolean winter) {}
@@ -103,8 +105,7 @@ public final class Fishing extends HudWidget {
 
 	/** A rarity's color as RGB (0 common .. 5 mythic). */
 	public static int rarityRgb(int rarity) {
-		Integer c = RARITY_COLOR[Math.max(0, Math.min(5, rarity))].getColor();
-		return c == null ? 0xFFFFFF : c;
+		return RARITY_RGB[Math.max(0, Math.min(5, rarity))];
 	}
 
 	private static Creature c(String n, int r, String m) { return new Creature(n, r, m, false); }

@@ -2,7 +2,7 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## Unreleased
+## 0.30.0
 
 ### Added
 - **Rare sea creature helpers.** Rare sea creatures near you (from your alert rarity up) glow in their rarity's
@@ -19,11 +19,6 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   much rep you've gained this session (with a per-hour rate). Setting: Crimson Isle & Kuudra › Faction reputation HUD.
 - **Kuudra HUD.** Shows the run's phase (Supplies, Build, Fuel & stun, Kill, Lair), how long that phase has run, and
   supplies placed (3/6) from the "recovered one of Elle's supplies" messages. Setting: Crimson Isle & Kuudra › Kuudra HUD.
-
-### Changed
-- **Kuudra waypoints are smarter.** Supply piles that still need a chest get a green "Drop supply" box, crates are
-  labelled "Fuel cell" once the ballista is built, and pearl spots only show while supplies are being fetched, with
-  the nearest one labelled "Pearl spot".
 - **Secret counts on the dungeon map.** Each room on the mini-map now shows how many of its secrets are found, like
   `2/5`: white when none are, yellow when some are, green once they all are (also when Hypixel's green tick shows a
   teammate got them). Rooms are recognised as soon as their chunks load, so you see the totals before you walk in;
@@ -45,6 +40,11 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   per day, and what the next tier adds. SB-Rat remembers the minions on your island as you open them, and
   `/sbr minions mine` adds them up and suggests your best swap. Fuel and upgrades are one speed bonus setting.
   Settings: Prices › Minions. Also in Tools › Lists.
+
+### Changed
+- **Kuudra waypoints are smarter.** Supply piles that still need a chest get a green "Drop supply" box, crates are
+  labelled "Fuel cell" once the ballista is built, and pearl spots only show while supplies are being fetched, with
+  the nearest one labelled "Pearl spot".
 
 ## 0.29.0
 
