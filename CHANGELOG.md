@@ -50,6 +50,11 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   after a failed download instead of staying off until you restart. The museum and shard lists no longer
   re-download on every tooltip frame while offline, and a recipe that failed to download isn't remembered as
   "no recipe".
+- **Fairy souls are up to date.** Checked against the December 2026 (0.28) soul list: NEU's positions already have
+  the 6 new souls (Hub, Moonglade Marsh, Deep Caverns, 3 in the Golemforge) and SB-Rat picks them up on its daily
+  refresh. New: the Rift's fairy soul at the top of the Fairylosophy Tower (shows after you kill the
+  Fairylosopher), and the finder now knows Moonglade Marsh, Torrhus Canyon, the Safari, Lotus Atoll and the Rift
+  from the tab list straight away instead of waiting for `/locraw`.
 
 ## 0.27.1
 

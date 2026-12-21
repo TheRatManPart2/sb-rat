@@ -1014,7 +1014,8 @@ public final class SelfTest implements Runnable {
 			var left = com.sbrat.feature.misc.FairySouls.missing("winter", near);
 			boolean ok = ticked && farIgnored && left.size() == 2 && f.contains("10,70,10")
 					&& com.sbrat.feature.misc.FairySouls.isSoulMessage("SOUL! You found a Fairy Soul!")
-					&& com.sbrat.feature.misc.FairySouls.isSoulMessage("You have already found that Fairy Soul!");
+					&& com.sbrat.feature.misc.FairySouls.isSoulMessage("You have already found that Fairy Soul!")
+					&& com.sbrat.feature.misc.FairySouls.all("rift").size() == 1; // built-in extra NEU doesn't list
 			f.clear();
 			return ok;
 		});
