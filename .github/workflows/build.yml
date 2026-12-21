@@ -40,7 +40,7 @@ jobs:
       - name: TEMP javap ChatComponent
         if: ${{ !cancelled() }}
         run: |
-          for j in $(find ~/.gradle/caches/fabric-loom -name "minecraft-merged-deobf-*.jar"); do echo "== $j"; javap -p -cp "$j" net.minecraft.client.gui.components.ChatComponent; javap -p -c -cp "$j" net.minecraft.client.gui.components.ChatComponent | sed -n -E '/^  .*(addMessageToDisplayQueue|refreshTrimmedMessages| getWidth| getScale)\(/,/^$/p'; done
+          for j in $(find ~/.gradle/caches/fabric-loom -name "minecraft-merged-deobf-*.jar"); do echo "== $j"; javap -p -c -cp "$j" net.minecraft.client.multiplayer.chat.GuiMessage; done
       - name: Checksums
         run: cd build/libs && sha256sum sbrat-*.jar > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Upload jar
