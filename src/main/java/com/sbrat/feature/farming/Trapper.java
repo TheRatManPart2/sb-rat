@@ -130,7 +130,7 @@ public final class Trapper {
 			acceptCommand = null;
 			autoAt = 0;
 		}
-		if (mc.player == null || mc.level == null || mc.player.tickCount % 10 != 0) return;
+		if (mc.player == null || mc.level == null || mc.player.tickCount % 4 != 0) return;
 		if (!here()) {
 			if (!glow.isEmpty()) glow = new Int2IntOpenHashMap();
 			area = "";
@@ -142,18 +142,11 @@ public final class Trapper {
 		Animal closest = null;
 		String closestRarity = "";
 		double closestDist = Double.MAX_VALUE;
-		for (ArmorStand stand : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(96), ArmorStand::hasCustomName)) {
+		for (Entity e : mc.level.entitiesForRendering()) {
+			if (!(e instanceof ArmorStand stand) || !stand.hasCustomName()) continue;
 			Matcher m = ANIMAL.matcher(Text.strip(stand.getCustomName()));
 			if (!m.find()) continue;
-			Animal best = null;
-			double bestDist = 9;
-			for (Animal a : mc.level.getEntitiesOfClass(Animal.class, stand.getBoundingBox().inflate(1, 3, 1))) {
-				double d = a.distanceToSqr(stand);
-				if (d < bestDist) {
-					bestDist = d;
-					best = a;
-				}
-			}
+			Animal best = animalUnder(mc, stand, m.group(2));
 			if (best == null) continue;
 			if (glowOn) next.put(best.getId(), rarityColor(m.group(1)));
 			double d = best.distanceToSqr(mc.player);
@@ -163,9 +156,35 @@ public final class Trapper {
 				closestRarity = m.group(1);
 			}
 		}
+		// Keep the animal we had if its name tag drops out for a moment (it flickers while the animal runs).
+		Animal had = animal;
+		if (closest == null && had != null && had.isAlive() && !had.isRemoved() && had.distanceTo(mc.player) < 128) {
+			if (glowOn) next.put(had.getId(), rarityColor(animalRarity));
+		} else {
+			animal = closest;
+			animalRarity = closestRarity;
+		}
 		glow = next;
-		animal = closest;
-		animalRarity = closestRarity;
+	}
+
+	/**
+	 * The animal a "Trackable Cow"-style name tag belongs to: the right kind of animal right under the tag
+	 * (the tag floats just above its head), so a random cow next to yours isn't picked.
+	 */
+	private static Animal animalUnder(Minecraft mc, ArmorStand tag, String kind) {
+		Animal best = null;
+		double bestScore = Double.MAX_VALUE;
+		for (Animal a : mc.level.getEntitiesOfClass(Animal.class, tag.getBoundingBox().inflate(1.5, 4, 1.5), x -> x.isAlive())) {
+			double dx = a.getX() - tag.getX(), dz = a.getZ() - tag.getZ();
+			double dy = Math.abs(a.getBoundingBox().maxY - tag.getY());
+			double score = dx * dx + dz * dz + dy * 0.25;
+			if (!Text.strip(a.getType().getDescription()).equalsIgnoreCase(kind)) score += 100;
+			if (score < bestScore) {
+				bestScore = score;
+				best = a;
+			}
+		}
+		return best;
 	}
 
 	/** Trapper animal rarities in their usual colors. Public for the self-test. */
@@ -235,8 +254,18 @@ public final class Trapper {
 		if (area.isEmpty() || !here()) return;
 		// One green waypoint, like the mining area markers: on your animal once it's in sight, else at its area.
 		Animal a = animal;
-		if (a != null && a.isAlive()) {
-			Waypoints.drawEntity(mc, "Trapper animal", a, GREEN);
+		if (a != null && a.isAlive() && mc.player != null) {
+			// ESP: a box through walls, its name and distance above it, and a line from your crosshair to it.
+			net.minecraft.world.phys.AABB box = Waypoints.lerpedBox(a).inflate(0.1);
+			int color = rarityColor(animalRarity);
+			Waypoints.solid(box, GREEN, true);
+			Waypoints.outline(box.inflate(0.05), color == 0xFFFFFF ? GREEN : color, true);
+			String name = animalRarity + " " + Text.strip(a.getType().getDescription()) + " (" + (int) a.distanceTo(mc.player) + "m)";
+			Waypoints.text(mc, name, new Vec3(box.getCenter().x, box.maxY + 0.3, box.getCenter().z), GREEN);
+			if (SkyToolsConfig.get().farming.trapperTracer) {
+				Vec3 from = mc.player.getEyePosition(Waypoints.partialTick()).add(mc.player.getLookAngle().scale(0.5));
+				Waypoints.line(from, box.getCenter(), GREEN, 2f);
+			}
 			return;
 		}
 		BlockPos pos = AREAS.get(area);

@@ -447,6 +447,8 @@ public final class SkyToolsConfig {
 		public boolean trapperAutoAccept = false;
 		/** Trevor the Trapper: /warp trapper by itself once your animal is caught. */
 		public boolean trapperAutoBack = false;
+		/** Trevor the Trapper: a line from your crosshair to your animal. */
+		public boolean trapperTracer = true;
 		/** Farming Islands: hide the blindness fog (the effect itself stays). */
 		public boolean trapperNoBlindness = true;
 	}

@@ -450,6 +450,8 @@ public final class SettingsRegistry {
 						t("Auto-back to Trapper", "Once your animal is caught, warp back to Trevor by itself (/warp trapper) so you can take the next quest.",
 								c -> c.farming.trapperAutoBack, (c, v) -> c.farming.trapperAutoBack = v),
 						t("Trapper animal glow", "Your trapper animal glows through walls in its rarity's color.", c -> c.farming.trapperGlow, (c, v) -> c.farming.trapperGlow = v),
+						t("Trapper tracer line", "A green line from your crosshair to your trapper animal, so you can follow it while it runs.",
+								c -> c.farming.trapperTracer, (c, v) -> c.farming.trapperTracer = v),
 						t("No trapper blindness", "On the Farming Islands, hide the dark blindness fog so you can still see your animal. Only the look changes.",
 								c -> c.farming.trapperNoBlindness, (c, v) -> c.farming.trapperNoBlindness = v),
 						t("Pest alert", "Title when pests spawn, with the plot.", c -> c.farming.pestAlert, (c, v) -> c.farming.pestAlert = v),
