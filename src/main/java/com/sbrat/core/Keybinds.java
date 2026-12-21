@@ -43,7 +43,7 @@ public final class Keybinds {
 		chatPeek = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.sbrat.chatpeek", Keys.KEY_Z, CATEGORY));
 		trapperAccept = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.sbrat.trapper", Keys.KEY_J, CATEGORY));
+				"key.sbrat.trapper", Keys.KEY_Y, CATEGORY));
 		zoom = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.sbrat.zoom", Keys.KEY_V, CATEGORY));
 		itemLock = KeyMappingHelper.registerKeyMapping(new KeyMapping(

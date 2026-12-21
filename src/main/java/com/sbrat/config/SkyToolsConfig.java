@@ -451,6 +451,10 @@ public final class SkyToolsConfig {
 		public boolean trapper = true;
 		/** Trevor the Trapper: your animal glows in its rarity's color. */
 		public boolean trapperGlow = true;
+		/** Trevor the Trapper: accept his quest by itself, no key press needed. */
+		public boolean trapperAutoAccept = false;
+		/** Trevor the Trapper: /warp trapper by itself once your animal is caught. */
+		public boolean trapperAutoBack = false;
 		/** Farming Islands: hide the blindness fog (the effect itself stays). */
 		public boolean trapperNoBlindness = true;
 	}

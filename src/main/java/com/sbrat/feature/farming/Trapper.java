@@ -14,16 +14,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Trevor the Trapper (Mushroom Desert): press one key to accept his quest, a waypoint to the one area your
+ * Trevor the Trapper (Mushroom Desert): press Y (or turn on auto-accept) to take his quest, a waypoint to the one area your
  * animal is in, and the animal glows in its rarity's color. You still accept, chase and kill it yourself.
  */
 public final class Trapper {
@@ -38,10 +40,20 @@ public final class Trapper {
 			"Overgrown Mushroom Cave", new BlockPos(242, 60, -389), "Desert Settlement", new BlockPos(184, 86, -384),
 			"Glowing Mushroom Cave", new BlockPos(199, 50, -512), "Desert Mountain", new BlockPos(255, 148, -518));
 
+	private static final int GREEN = 0x55FF55;
 	private static String acceptCommand;
 	private static long promptAt;
+	/** Auto-accept: send the YES at this time (a short pause after the prompt), or 0. */
+	private static long autoAt;
+	/** Auto-back: warp back to Trevor at this time (a short pause after the animal is caught), or 0. */
+	private static long warpAt;
 	private static String area = "", rarity = "";
 	private static volatile Int2IntOpenHashMap glow = new Int2IntOpenHashMap();
+	// for the Hunting HUD
+	private static long questAt;
+	private static int caught;
+	private static Animal animal;
+	private static String animalRarity = "";
 
 	private Trapper() {}
 
@@ -60,6 +72,10 @@ public final class Trapper {
 			if (cmd == null) return;
 			acceptCommand = cmd;
 			promptAt = System.currentTimeMillis();
+			if (SkyToolsConfig.get().farming.trapperAutoAccept) {
+				autoAt = promptAt + 400L;
+				return;
+			}
 			Notify.chat(Component.literal("Press ").withStyle(ChatFormatting.GRAY)
 					.append(Keybinds.trapperAccept.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.YELLOW))
 					.append(Component.literal(" to accept Trevor's quest.").withStyle(ChatFormatting.GRAY)));
@@ -69,10 +85,19 @@ public final class Trapper {
 		if (m.matches()) {
 			rarity = m.group(1);
 			area = Text.strip(m.group(2)).trim();
+			questAt = System.currentTimeMillis();
 			acceptCommand = null;
+			autoAt = 0;
 			return;
 		}
-		if (plain.equals(DONE) || plain.equals(OUT_OF_TIME)) area = "";
+		if (plain.equals(DONE) || plain.equals(OUT_OF_TIME)) {
+			if (plain.equals(DONE) && !area.isEmpty()) {
+				caught++;
+				if (SkyToolsConfig.get().farming.trapperAutoBack) warpAt = System.currentTimeMillis() + 1_000L;
+			}
+			area = "";
+			animal = null;
+		}
 	}
 
 	/** The command behind the [YES] in Trevor's prompt, or null. Public for the self-test. */
@@ -89,19 +114,34 @@ public final class Trapper {
 	}
 
 	public static void tick(Minecraft mc) {
-		while (Keybinds.trapperAccept.consumeClick()) {
-			if (acceptCommand != null && System.currentTimeMillis() - promptAt < 20_000L && mc.getConnection() != null && here()) {
-				mc.getConnection().sendCommand(acceptCommand);
-				acceptCommand = null;
-			}
+		boolean accept = false;
+		while (Keybinds.trapperAccept.consumeClick()) accept = true;
+		long now = System.currentTimeMillis();
+		if (autoAt != 0 && now >= autoAt) {
+			autoAt = 0;
+			accept = SkyToolsConfig.get().farming.trapperAutoAccept;
+		}
+		if (warpAt != 0 && now >= warpAt) {
+			warpAt = 0;
+			if (SkyToolsConfig.get().farming.trapperAutoBack && mc.getConnection() != null && here()) mc.getConnection().sendCommand("warp trapper");
+		}
+		if (accept && acceptCommand != null && now - promptAt < 20_000L && mc.getConnection() != null && here()) {
+			mc.getConnection().sendCommand(acceptCommand);
+			acceptCommand = null;
+			autoAt = 0;
 		}
 		if (mc.player == null || mc.level == null || mc.player.tickCount % 10 != 0) return;
-		if (!here() || !SkyToolsConfig.get().farming.trapperGlow) {
+		if (!here()) {
 			if (!glow.isEmpty()) glow = new Int2IntOpenHashMap();
-			if (!here()) area = "";
+			area = "";
+			animal = null;
 			return;
 		}
+		boolean glowOn = SkyToolsConfig.get().farming.trapperGlow;
 		Int2IntOpenHashMap next = new Int2IntOpenHashMap();
+		Animal closest = null;
+		String closestRarity = "";
+		double closestDist = Double.MAX_VALUE;
 		for (ArmorStand stand : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(96), ArmorStand::hasCustomName)) {
 			Matcher m = ANIMAL.matcher(Text.strip(stand.getCustomName()));
 			if (!m.find()) continue;
@@ -114,9 +154,18 @@ public final class Trapper {
 					best = a;
 				}
 			}
-			if (best != null) next.put(best.getId(), rarityColor(m.group(1)));
+			if (best == null) continue;
+			if (glowOn) next.put(best.getId(), rarityColor(m.group(1)));
+			double d = best.distanceToSqr(mc.player);
+			if (d < closestDist) {
+				closestDist = d;
+				closest = best;
+				closestRarity = m.group(1);
+			}
 		}
 		glow = next;
+		animal = closest;
+		animalRarity = closestRarity;
 	}
 
 	/** Trapper animal rarities in their usual colors. Public for the self-test. */
@@ -140,9 +189,59 @@ public final class Trapper {
 		return g.isEmpty() ? -1 : g.getOrDefault(e.getId(), -1);
 	}
 
+	/** Show the Trapper part of the Hunting HUD? (Mushroom Desert with the Trapper helper on.) */
+	public static boolean hudVisible() {
+		return here();
+	}
+
+	/** The Trapper rows for the Hunting HUD. */
+	public static java.util.List<Component> hudLines(Minecraft mc) {
+		java.util.List<Component> out = new java.util.ArrayList<>();
+		long now = System.currentTimeMillis();
+		if (acceptCommand != null && now - promptAt < 20_000L) {
+			out.add(SkyToolsConfig.get().farming.trapperAutoAccept
+					? Component.literal("Trapper: accepting quest...").withStyle(ChatFormatting.YELLOW)
+					: Component.literal("Trapper: press ").withStyle(ChatFormatting.GRAY)
+							.append(Keybinds.trapperAccept.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.YELLOW))
+							.append(Component.literal(" to accept").withStyle(ChatFormatting.GRAY)));
+		} else if (area.isEmpty()) {
+			out.add(Component.literal("Trapper: no quest, talk to Trevor").withStyle(ChatFormatting.DARK_GRAY));
+		} else {
+			int color = rarityColor(rarity);
+			String r = rarity.isEmpty() ? "" : rarity.charAt(0) + rarity.substring(1).toLowerCase(java.util.Locale.ROOT);
+			out.add(Component.literal("Trapper: ").withStyle(ChatFormatting.GRAY)
+					.append(Component.literal(r).withStyle(s -> s.withColor(color)))
+					.append(Component.literal("  " + com.sbrat.util.Numbers.duration(now - questAt)).withStyle(ChatFormatting.DARK_GRAY)));
+			BlockPos pos = AREAS.get(area);
+			MutableComponent where = Component.literal(" Area: ").withStyle(ChatFormatting.GRAY).append(Component.literal(area).withStyle(ChatFormatting.WHITE));
+			if (pos != null && mc.player != null) where.append(Component.literal("  " + (int) Math.sqrt(mc.player.blockPosition().distSqr(pos)) + "m").withStyle(ChatFormatting.GRAY));
+			out.add(where);
+			Animal a = animal;
+			if (a != null && a.isAlive() && mc.player != null) {
+				String name = animalRarity + " " + Text.strip(a.getType().getDescription());
+				out.add(Component.literal(" Animal: ").withStyle(ChatFormatting.GRAY)
+						.append(Component.literal(name).withStyle(s -> s.withColor(rarityColor(animalRarity))))
+						.append(Component.literal("  " + (int) a.distanceTo(mc.player) + "m").withStyle(ChatFormatting.GRAY)));
+			} else {
+				out.add(Component.literal(" Animal: not in sight yet").withStyle(ChatFormatting.DARK_GRAY));
+			}
+		}
+		if (caught > 0) out.add(Component.literal(" Caught this session: ").withStyle(ChatFormatting.GRAY)
+				.append(Component.literal(String.valueOf(caught)).withStyle(ChatFormatting.WHITE)));
+		return out;
+	}
+
 	public static void render(Minecraft mc) {
 		if (area.isEmpty() || !here()) return;
+		// One green waypoint, like the mining area markers: on your animal once it's in sight, else at its area.
+		Animal a = animal;
+		if (a != null && a.isAlive()) {
+			Waypoints.drawEntity(mc, "Trapper animal", a, GREEN);
+			return;
+		}
 		BlockPos pos = AREAS.get(area);
-		if (pos != null) Waypoints.draw(mc, "Trapper: " + area, pos, rarityColor(rarity));
+		if (pos == null) return;
+		Waypoints.drawMarker(mc, "Trapper: " + area, Vec3.atCenterOf(pos), GREEN);
+		Waypoints.beam(pos, GREEN);
 	}
 }
