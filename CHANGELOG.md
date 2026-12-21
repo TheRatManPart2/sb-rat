@@ -29,6 +29,12 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Cleaner party panel buttons.** Warp and Invite are the main buttons, Kick, Leave and Disband have a red
   outline, the party-wide actions sit in an even grid, and member buttons only show when you're the leader.
 
+### Added
+- **Addons.** A new Addons button at the bottom of Tools lists every mod in your mods folder with an On / Off
+  switch. Off renames the jar to `.disabled` so Fabric skips it; On renames it back. Changes apply when you restart
+  Minecraft. SB-Rat and mods that other running mods need can't be turned off, and a mod that needs something you
+  don't have says so.
+
 ### Fixed
 - **Drop tooltips are hoverable more often.** Rare drops whose chat name doesn't match the item list exactly (pets
   with "[Lvl 1]", "Enchanted Book (...)", runes, "... Pet") now find their item. A drop SB-Rat still can't find

@@ -27,12 +27,16 @@ public final class FinishUpdate {
 	public static final String BACKUP_FLAG = "--backup=";
 	/** The backup folder's name; any other folder is refused. */
 	public static final String BACKUP_DIR_NAME = "previous";
+	/** {@code --disable=<jar>}: rename a mod jar to "<jar>.disabled" (Tools › Addons), so Fabric skips it. */
+	public static final String DISABLE_FLAG = "--disable=";
+	/** What Fabric ignores and Tools › Addons adds to turn a mod off. */
+	public static final String DISABLED_SUFFIX = ".disabled";
 
 	private FinishUpdate() {}
 
-	/** Args: game pid, then one or more sets of: [--backup=dir] old jar, pending jar, final jar. */
+	/** Args: game pid, then one or more sets of: [--backup=dir] old jar, pending jar, final jar, or --disable=jar. */
 	public static void main(String[] args) {
-		if (args.length < 4) {
+		if (args.length < 2) {
 			System.out.println("usage: FinishUpdate <pid> ([" + BACKUP_FLAG + "<dir>] <old.jar> <new.jar" + PENDING_SUFFIX + "> <new.jar>)...");
 			return;
 		}
@@ -49,6 +53,12 @@ public final class FinishUpdate {
 		while (i < args.length) {
 			if (args[i].startsWith(BACKUP_FLAG)) {
 				backup = Path.of(args[i].substring(BACKUP_FLAG.length()));
+				i++;
+				continue;
+			}
+			if (args[i].startsWith(DISABLE_FLAG)) {
+				String jar = args[i].substring(DISABLE_FLAG.length());
+				System.out.println(disable(Path.of(jar), 30) ? "Mod turned off: " + jar : "Mod could not be turned off: " + jar);
 				i++;
 				continue;
 			}
@@ -147,6 +157,38 @@ public final class FinishUpdate {
 						System.out.println("Could not put the old jar back: " + restore);
 					}
 				}
+				try {
+					Thread.sleep(1000);
+				} catch (InterruptedException ie) {
+					Thread.currentThread().interrupt();
+					return false;
+				}
+			}
+		}
+		return false;
+	}
+
+	/** A jar Tools › Addons may rename: a plain mod jar that isn't SB-Rat, and nothing already in its place. */
+	public static boolean safeDisable(Path jar) {
+		String n = String.valueOf(jar.getFileName());
+		return n.endsWith(".jar") && !n.startsWith("sbrat-") && !isSbratJarName(n)
+				&& Files.isRegularFile(jar) && !Files.exists(jar.resolveSibling(n + DISABLED_SUFFIX));
+	}
+
+	/** Renames {@code jar} to "jar.disabled", retrying once a second while it's locked. */
+	public static boolean disable(Path jar, int tries) {
+		if (!safeDisable(jar)) {
+			System.out.println("Refusing to turn off " + jar);
+			return false;
+		}
+		Path off = jar.resolveSibling(jar.getFileName() + DISABLED_SUFFIX);
+		for (int i = 0; i < Math.max(1, tries); i++) {
+			try {
+				Files.move(jar, off);
+				return true;
+			} catch (IOException e) {
+				System.out.println("Attempt " + (i + 1) + ": " + e);
+				if (i + 1 >= tries) break;
 				try {
 					Thread.sleep(1000);
 				} catch (InterruptedException ie) {

@@ -29,7 +29,10 @@ public final class UpdateSwaps {
 	private record Swap(Path oldJar, Path pending, Path finalJar, Path backupDir) {}
 
 	private static final List<Swap> swaps = new CopyOnWriteArrayList<>();
+	/** Mod jars to rename to ".disabled" once the game closes (Tools › Addons; Windows locks loaded jars). */
+	private static final List<Path> disables = new CopyOnWriteArrayList<>();
 	private static Path helperDir;
+	private static boolean hooked;
 
 	private UpdateSwaps() {}
 
@@ -62,7 +65,30 @@ public final class UpdateSwaps {
 
 	/** True if anything is waiting to be swapped in when the game closes. */
 	public static boolean anyQueued() {
-		return !swaps.isEmpty();
+		return !swaps.isEmpty() || !disables.isEmpty();
+	}
+
+	/** Turns a loaded mod's jar off when the game closes (it can't be renamed while Windows has it open). */
+	public static synchronized void queueDisable(Path jar) throws IOException {
+		if (helperDir == null) helperDir = extractHelper();
+		Path abs = jar.toAbsolutePath().normalize();
+		if (!disables.contains(abs)) disables.add(abs);
+		hook();
+	}
+
+	/** Cancels {@link #queueDisable}: the mod stays on. */
+	public static synchronized void unqueueDisable(Path jar) {
+		disables.remove(jar.toAbsolutePath().normalize());
+	}
+
+	public static boolean isDisableQueued(Path jar) {
+		return disables.contains(jar.toAbsolutePath().normalize());
+	}
+
+	private static void hook() {
+		if (hooked) return;
+		hooked = true;
+		Runtime.getRuntime().addShutdownHook(new Thread(UpdateSwaps::finishOnExit, "SB-Rat updater"));
 	}
 
 	/** Forgets queued swaps whose final jar is an SB-Rat jar (used before queueing a roll-back instead). */
@@ -88,10 +114,9 @@ public final class UpdateSwaps {
 	 */
 	public static synchronized void queue(Path oldJar, Path pending, Path finalJar, Path backupDir) throws IOException {
 		if (helperDir == null) helperDir = extractHelper();
-		boolean first = swaps.isEmpty();
 		swaps.removeIf(s -> s.finalJar().equals(finalJar) || s.pending().equals(pending));
 		swaps.add(new Swap(oldJar, pending, finalJar, backupDir));
-		if (first) Runtime.getRuntime().addShutdownHook(new Thread(UpdateSwaps::finishOnExit, "SB-Rat updater"));
+		hook();
 	}
 
 	/**
@@ -110,6 +135,10 @@ public final class UpdateSwaps {
 			args.add(s.oldJar().toString());
 			args.add(s.pending().toString());
 			args.add(s.finalJar().toString());
+		}
+		for (Path jar : disables) {
+			if (!windows && FinishUpdate.disable(jar, 3)) continue;
+			args.add(FinishUpdate.DISABLE_FLAG + jar);
 		}
 		if (args.isEmpty()) return;
 		try {

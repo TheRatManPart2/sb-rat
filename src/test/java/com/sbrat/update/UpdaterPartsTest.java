@@ -99,6 +99,25 @@ class UpdaterPartsTest {
 	}
 
 	@Test
+	void addonsDisableRenamesOtherModsOnly(@TempDir Path dir) throws IOException {
+		Path mod = dir.resolve("sodium-1.0.jar");
+		Files.writeString(mod, "x");
+		assertTrue(FinishUpdate.disable(mod, 1));
+		assertFalse(Files.exists(mod));
+		assertTrue(Files.exists(dir.resolve("sodium-1.0.jar" + FinishUpdate.DISABLED_SUFFIX)));
+		Path self = dir.resolve("sbrat-0.30.0.jar");
+		Files.writeString(self, "x");
+		assertFalse(FinishUpdate.disable(self, 1), "never turns SB-Rat off");
+		Path clash = dir.resolve("a.jar");
+		Files.writeString(clash, "new");
+		Files.writeString(dir.resolve("a.jar" + FinishUpdate.DISABLED_SUFFIX), "old");
+		assertFalse(FinishUpdate.disable(clash, 1), "never overwrites an older turned-off copy");
+		assertEquals("old", Files.readString(dir.resolve("a.jar" + FinishUpdate.DISABLED_SUFFIX)));
+		assertEquals("a.jar", com.sbrat.feature.misc.Addons.baseName("a.jar.disabled"));
+		assertEquals("a.jar", com.sbrat.feature.misc.Addons.baseName("a.jar"));
+	}
+
+	@Test
 	void swapRefusesOddBackupFolderAndStillUpdates(@TempDir Path dir) throws IOException {
 		Path old = dir.resolve("sbrat-0.23.0.jar");
 		Path fin = dir.resolve("sbrat-0.24.0.jar");
