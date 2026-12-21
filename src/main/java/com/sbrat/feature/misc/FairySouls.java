@@ -39,7 +39,17 @@ public final class FairySouls {
 			Map.entry("dwarven mines", "mining_3"), Map.entry("spider's den", "combat_1"), Map.entry("the end", "combat_3"),
 			Map.entry("the farming islands", "farming_1"), Map.entry("the park", "foraging_1"),
 			Map.entry("jerry's workshop", "winter"), Map.entry("dungeon hub", "dungeon_hub"),
-			Map.entry("crimson isle", "crimson_isle"), Map.entry("backwater bayou", "fishing_1"));
+			Map.entry("crimson isle", "crimson_isle"), Map.entry("backwater bayou", "fishing_1"),
+			Map.entry("galatea", "foraging_2"), Map.entry("moonglade marsh", "foraging_2"), Map.entry("torrhus canyon", "foraging_3"),
+			Map.entry("safari", "safari"), Map.entry("critter safari", "safari"), Map.entry("lotus atoll", "lotus_atoll"),
+			Map.entry("the rift", "rift"));
+
+	/**
+	 * World souls NEU's list leaves out. The Rift one only appears after you kill the Fairylosopher at the top of
+	 * the Fairylosophy Tower (Hypixel SkyBlock wiki, Dec 2026). Skipped if NEU ever adds the island itself.
+	 */
+	private static final Map<String, List<BlockPos>> EXTRA = Map.of(
+			"rift", List.of(new BlockPos(253, 123, 90)));
 
 	private static volatile Map<String, List<BlockPos>> souls = Map.of();
 	private static boolean loading;
@@ -82,6 +92,7 @@ public final class FairySouls {
 			}
 			out.put(e.getKey().toLowerCase(Locale.ROOT), List.copyOf(list));
 		}
+		EXTRA.forEach(out::putIfAbsent);
 		souls = Map.copyOf(out);
 	}
 
