@@ -566,6 +566,8 @@ public final class SkyToolsConfig {
 		public boolean autoUpdateLibraries = true;
 		/** The version that ran last time, to say "Updated to X" once after an update. */
 		public String lastVersion = "";
+		/** Background mode: alt-tabbing out of Minecraft doesn't open the pause menu. */
+		public boolean backgroundMode = false;
 		/** Zoom on V: level it starts at, scroll to adjust, smooth, slower mouse, or press to toggle. */
 		public boolean zoom = true;
 		public int zoomLevel = 4;
