@@ -2,7 +2,7 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## Unreleased
+## 0.30.1
 
 ### Added
 - **Quest guides.** The quest helper now walks you through SkyBlock's NPC quests step by step: the Dean's Mage

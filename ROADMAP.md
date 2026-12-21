@@ -74,6 +74,7 @@ in SB-Rat. Everything is written from scratch, and nothing is automated: SB-Rat 
 
 ## Events & islands
 - [x] Jerry's Workshop (sea creature popup, frozen treasure, White Gifts #/20), fairy souls, fairy puzzle (9f™ Network Relay), experiments
+- [x] Quest helper: step-by-step NPC quest guides with waypoints (`/sbr quest`), `/sbr npc <name>` for any NPC
 - [x] Calendar: Dark Auction, Jacob's, Cult of the Fallen Star, Spooky Festival, Season of Jerry, elections · extra events inside Hypixel's /calendar, start – end times
 - [x] Diana tracker, Inquisitor alert, Griffin burrow waypoints + next-burrow guess
 - [x] Chocolate factory best upgrade + stray rabbits · Rift Enigma Souls + effigies
