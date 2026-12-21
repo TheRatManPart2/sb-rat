@@ -2,6 +2,20 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Garden visitors HUD.** Every waiting visitor with what they want, what it costs at the bazaar, the copper you get
+  and the profit. A visitor's request shows once you've opened their menu, and stays until they leave.
+  Setting: Skills › Farming › Visitors HUD.
+- **Visitor rewards and profit.** The Accept Offer button now also shows what each reward item sells for and the
+  profit, and rare rewards (Dedication, Overgrown Grass, Flowering Bouquet, Jungle Key...) are marked in purple with a
+  title the first time you see one. Settings: Skills › Farming › Visitor cost / Rare visitor reward alert.
+- **Jacob's contest crop timers.** A HUD box with the current and next Jacob's contests and their crops, your medal
+  bracket during a contest, and when the crop you're farming is up next. Hypixel only lists the crops in /calendar, so
+  open a month there once and SB-Rat remembers the whole SkyBlock year. The 2-minute reminder now names the crops and
+  shows a title if your crop is in it. Setting: Skills › Farming › Jacob's contests HUD.
+
 ## 0.29.0
 
 ### Added

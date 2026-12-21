@@ -449,6 +449,12 @@ public final class SkyToolsConfig {
 		public boolean visitorAlert = true;
 		/** Chat 2 minutes before each Jacob's contest (only in the Garden). */
 		public boolean jacobReminder = true;
+		/** HUD: every waiting visitor with what they want, its cost, copper and profit. */
+		public boolean visitorHud = true;
+		/** Title when a visitor offers a rare reward (Dedication, Overgrown Grass, Flowering Bouquet...). */
+		public boolean visitorRareAlert = true;
+		/** HUD: the next Jacob's contests with their crops (read from /calendar), your bracket and your crop's next contest. */
+		public boolean jacobHud = true;
 		/** Trevor the Trapper: accept key and a waypoint to your animal's area. */
 		public boolean trapper = true;
 		/** Trevor the Trapper: your animal glows in its rarity's color. */

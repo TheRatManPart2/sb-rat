@@ -6,8 +6,6 @@ import com.sbrat.core.HudManager;
 import com.sbrat.core.HudWidget;
 import com.sbrat.core.Notify;
 import com.sbrat.core.Waypoints;
-import com.sbrat.data.ItemRepo;
-import com.sbrat.data.Prices;
 import com.sbrat.util.Locraw;
 import com.sbrat.util.Numbers;
 import com.sbrat.util.SkyblockItems;
@@ -37,8 +35,6 @@ public final class Garden extends HudWidget {
 	private static final Pattern PESTS = Pattern.compile("ൠ x(\\d+)");
 	public static final Pattern PEST_SPAWN = Pattern.compile("(?i)\\b(?:(\\d+) )?Pests? ha(?:s|ve) (?:appeared|spawned) in Plot - ?(\\S+?)!");
 	private static final Pattern VISITORS = Pattern.compile("Visitors: \\((\\d+)\\)");
-	private static final Pattern REQ_AMOUNT = Pattern.compile("^(.+?) x([\\d,]+)$");
-	private static final Pattern COPPER = Pattern.compile("^\\+([\\d,]+) Copper$");
 
 	private static final ArrayDeque<Long> breaks = new ArrayDeque<>();
 	private static final ArrayDeque<long[]> counter = new ArrayDeque<>(); // {time, count}
@@ -60,6 +56,8 @@ public final class Garden extends HudWidget {
 
 	public static void init() {
 		HudManager.add(new Garden());
+		Visitors.init();
+		JacobContests.init();
 		ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> {
 			if (inGarden()) breaks.addLast(System.currentTimeMillis());
 		});
@@ -80,7 +78,13 @@ public final class Garden extends HudWidget {
 		});
 	}
 
+	/** The crop of the farming tool you're holding ("" if none). */
+	public static String heldCrop() {
+		return heldCrop;
+	}
+
 	public static void tick(Minecraft mc) {
+		if (mc.player != null && SkyblockState.inSkyblock()) JacobContests.tick(mc);
 		long now = System.currentTimeMillis();
 		while (!breaks.isEmpty() && now - breaks.peekFirst() > 5000) breaks.removeFirst();
 		if (mc.player == null || !inGarden()) return;
@@ -115,6 +119,7 @@ public final class Garden extends HudWidget {
 				Notify.ping();
 			}
 			lastVisitors = v;
+			Visitors.tick(mc);
 			jacobReminder(now);
 		}
 	}
@@ -136,7 +141,13 @@ public final class Garden extends HudWidget {
 		long hour = now / 3_600_000L;
 		if (jacobRemindedFor == hour) return;
 		jacobRemindedFor = hour;
-		Notify.chat(Component.literal("Jacob's Farming Contest starts in 2 minutes.").withStyle(ChatFormatting.YELLOW));
+		List<String> crops = JacobContests.cropsAt(com.sbrat.feature.calendar.CalendarEvents.nextAtMinute(now, 15));
+		Notify.chat(Component.literal("Jacob's Farming Contest starts in 2 minutes" + (crops.isEmpty() ? "." : ": " + String.join(", ", crops)))
+				.withStyle(ChatFormatting.YELLOW));
+		if (!heldCrop.isEmpty() && crops.contains(heldCrop)) {
+			Notify.title(Component.literal(heldCrop + " contest!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
+					Component.literal("Jacob's contest starts in 2 minutes").withStyle(ChatFormatting.GRAY), 50);
+		}
 		Notify.ping();
 	}
 
@@ -192,53 +203,9 @@ public final class Garden extends HudWidget {
 		}
 	}
 
-	/** Tooltip lines for a visitor's Accept Offer button. Public for the self-test. */
+	/** Tooltip lines for a visitor's Accept Offer button: cost, copper, reward value and profit. Public for the self-test. */
 	public static List<Component> visitorLines(List<String> lore) {
-		double cost = 0;
-		int copper = 0;
-		boolean missingPrice = false;
-		String section = "";
-		for (String raw : lore) {
-			String line = raw.trim();
-			if (line.equals("Items Required:")) { section = "req"; continue; }
-			if (line.equals("Rewards:")) { section = "rew"; continue; }
-			if (line.isEmpty()) { section = ""; continue; }
-			if (section.equals("req")) {
-				String name = line;
-				int amount = 1;
-				Matcher a = REQ_AMOUNT.matcher(line);
-				if (a.matches()) {
-					name = a.group(1);
-					amount = (int) Numbers.parse(a.group(2));
-				}
-				double each = buyPrice(name);
-				if (Double.isNaN(each)) missingPrice = true;
-				else cost += each * amount;
-			} else if (section.equals("rew")) {
-				Matcher c = COPPER.matcher(line);
-				if (c.matches()) copper += (int) Numbers.parse(c.group(1));
-			}
-		}
-		List<Component> out = new ArrayList<>();
-		if (cost <= 0 && copper == 0) return out;
-		out.add(Component.empty());
-		out.add(Component.literal("Request costs ").withStyle(ChatFormatting.GRAY)
-				.append(Component.literal(Numbers.coins(cost) + (missingPrice ? "+" : "")).withStyle(ChatFormatting.GOLD)));
-		if (copper > 0) {
-			out.add(Component.literal("Copper: ").withStyle(ChatFormatting.GRAY)
-					.append(Component.literal(String.valueOf(copper)).withStyle(ChatFormatting.RED))
-					.append(Component.literal("  (" + Numbers.coins(cost / copper) + " per copper)").withStyle(ChatFormatting.DARK_GRAY)));
-		}
-		return out;
-	}
-
-	private static double buyPrice(String name) {
-		String id = ItemRepo.idByName(name);
-		if (id.isEmpty()) return Double.NaN;
-		var bz = Prices.bazaar(id);
-		if (bz != null && bz.instaBuy() > 0) return bz.instaBuy();
-		double bin = Prices.lowestBin(id);
-		return Double.isNaN(bin) ? Double.NaN : bin;
+		return Visitors.lines(Visitors.parse(lore, Visitors::buyPrice, Visitors::sellPrice, System.currentTimeMillis()));
 	}
 
 	// ---------------------------------------------------------------- HUD
@@ -288,7 +255,13 @@ public final class Garden extends HudWidget {
 		int left = jacobMinutesLeft(now);
 		out.add(left >= 0
 				? Component.literal("Jacob's contest: ").withStyle(ChatFormatting.GRAY).append(Component.literal(left + "m left").withStyle(ChatFormatting.GOLD))
-				: Component.literal("Next contest: ").withStyle(ChatFormatting.GRAY).append(Component.literal(jacobMinutesUntil(now) + "m").withStyle(ChatFormatting.YELLOW)));
+				: Component.literal("Next contest: ").withStyle(ChatFormatting.GRAY).append(Component.literal(jacobMinutesUntil(now) + "m").withStyle(ChatFormatting.YELLOW))
+						.append(Component.literal(nextCrops(now)).withStyle(ChatFormatting.DARK_GRAY)));
 		return out;
+	}
+
+	private static String nextCrops(long now) {
+		List<String> crops = JacobContests.cropsAt(com.sbrat.feature.calendar.CalendarEvents.nextAtMinute(now, 15));
+		return crops.isEmpty() ? "" : "  " + String.join(", ", crops);
 	}
 }
