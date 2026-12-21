@@ -57,6 +57,7 @@ public abstract class HudWidget {
 			case "dungeon_score" -> c.dungeons.scoreHud = on;
 			case "crimson_minibosses" -> c.crimson.minibossTimers = on;
 			case "faction_quests" -> c.crimson.factionQuests = on;
+			case "dance_room" -> c.rift.danceRoom = on;
 			case "fruit_digging" -> c.misc.fruitDigging = on;
 			case "f7_roles" -> c.dungeons.roleHelper = on;
 			default -> { }

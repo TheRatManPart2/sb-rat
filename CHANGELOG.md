@@ -4,6 +4,23 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
 ## Unreleased
 
+### Added
+- **Kuudra chest profit.** The Free / Paid Chest after a Kuudra run shows its profit on the open button, counting
+  what the Kuudra key costs to make. Setting: Solvers › Dungeon puzzles › Chest profit.
+- **Melody's Harp solver.** The button under the next note turns green when it's time to click; others show how
+  many rows the note still has to fall. Setting: Solvers › Other menus.
+- **Spirit Leap menu.** Each teammate's head shows their class letter in its color, and dead teammates are tinted
+  red. Setting: Solvers › Other menus.
+- **F7 Sharpshooter.** The target to shoot is boxed green and targets already hit red. Part of Solvers › Floor 7 ›
+  Devices.
+- **Egglocator guess.** Right-click the Egglocator during Hoppity's Hunt and SB-Rat marks where its particle trail
+  leads, with a beam and a line.
+- **Pest locator.** Left-click with a vacuum in the Garden and SB-Rat marks where the nearest pest is.
+- **Mineshaft corpse waypoints.** Corpses you've seen in a Glacite Mineshaft get a waypoint until looted, plus a
+  [Share] button that posts the spot in party chat.
+- **Mirrorverse helpers (the Rift).** Safe blocks in the Lava Maze, Upside-Down Parkour and Tubulator; a Dance Room
+  HUD with the move to do now and next; and boxes where the Crafting Room's mirrored mobs really are.
+
 ### Fixed
 - **Drop tooltips are hoverable more often.** Rare drops whose chat name doesn't match the item list exactly (pets
   with "[Lvl 1]", "Enchanted Book (...)", runes, "... Pet") now find their item. A drop SB-Rat still can't find

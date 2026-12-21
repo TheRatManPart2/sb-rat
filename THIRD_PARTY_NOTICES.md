@@ -82,3 +82,11 @@ in `config/sbrat/cache/dungeon-rooms/` and keep their own licenses.
 
 The Carnival Fruit Digging helper recognises fruit heads by their Hypixel skin texture ids, listed in SkyHanni's
 public repo data (https://github.com/hannibal002/SkyHanni-REPO, MIT).
+| Mirrorverse safe blocks (`assets/sbrat/data/mirrorverse_safe_blocks.json`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/blob/e37d416/src/main/resources/assets/skyblocker/rift/mirrorverse_waypoints.json |
+| Sharpshooter target positions (in `Devices.java`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/blob/e37d416/src/main/java/de/hysky/skyblocker/skyblock/dungeon/device/TargetPractice.java |
+| Dance Room move list (in `Mirrorverse.java`) | SkyHanni repo (hannibal002) | MIT | https://github.com/hannibal002/SkyHanni-REPO/blob/main/constants/DanceRoomInstructions.json |
+
+The particle trail guesser (`ParticlePath.java`, used by the Egglocator and pest locators) is SB-Rat's own code, but
+the method it uses to find where the trail ends — fit a cubic to the particles, then follow it out by a distance
+worked out from the trail's starting pitch — was worked out by the SkyHanni team (LGPL-2.1,
+https://github.com/hannibal002/SkyHanni).

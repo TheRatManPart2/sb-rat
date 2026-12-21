@@ -3,6 +3,9 @@ package com.sbrat.feature.solver;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.data.ItemRepo;
 import com.sbrat.data.Prices;
+import com.sbrat.feature.solver.ContainerSolver.Board;
+import com.sbrat.feature.solver.ContainerSolver.Cell;
+import com.sbrat.feature.solver.ContainerSolver.Overlay;
 import com.sbrat.util.Numbers;
 import com.sbrat.util.SkyblockItems;
 
@@ -13,7 +16,8 @@ import java.util.regex.Pattern;
 
 /**
  * Dungeon chest profit: what each reward chest is worth minus what it costs to open (coins + a Dungeon
- * Chest Key when needed). In Croesus the best chest is outlined green and the next one yellow.
+ * Chest Key when needed). In Croesus the best chest is outlined green and the next one yellow. Kuudra's
+ * Free / Paid Chest shows its profit too, counting what the Kuudra key costs to make.
  */
 public final class DungeonChests {
 	private static final Pattern ESSENCE = Pattern.compile("^(\\w+) Essence(?: x(\\d+))?$");
@@ -133,6 +137,34 @@ public final class DungeonChests {
 		}
 	}
 
+	/** What the items shown in a reward chest menu are worth (everything except the buttons and glass). */
+	static double itemsValue(Board board) {
+		double value = 0;
+		for (int i = 0; i < board.size(); i++) {
+			Cell s = board.get(i);
+			if (s.isEmpty() || ContainerSolver.path(s).endsWith("_stained_glass_pane")) continue;
+			String name = s.name();
+			if (name.equals("Open Reward Chest") || name.equals("Close") || name.equals("Go Back")
+					|| name.startsWith("Reroll")) continue;
+			String id = s.stack().isEmpty() ? "" : SkyblockItems.priceId(s.stack());
+			double v = id.isEmpty() || name.contains("Essence") ? lineValue(name) : Prices.value(id) * s.count();
+			if (!Double.isNaN(v)) value += v;
+		}
+		return value;
+	}
+
+	static int button(Board board) {
+		for (int i = 0; i < board.size(); i++) {
+			if (board.get(i).name().equals("Open Reward Chest")) return i;
+		}
+		return -1;
+	}
+
+	static void showProfit(Overlay out, int button, double profit) {
+		out.mark(button, profit >= 0 ? 0x6055FF55 : 0x60FF5555);
+		out.label(button, (profit >= 0 ? "+" : "-") + Numbers.coins(Math.abs(profit)), profit >= 0 ? 0xFF55FF55 : 0xFFFF5555);
+	}
+
 	/** The chest you open at the end of a run: profit shown on the "Open Reward Chest" button. */
 	public static final class RewardChest extends ContainerSolver {
 		public RewardChest() { super("Reward chest", "^(?:Wood|Gold|Diamond|Emerald|Obsidian|Bedrock) Chest$"); }
@@ -141,22 +173,60 @@ public final class DungeonChests {
 
 		@Override
 		public void draw(Board board, Overlay out) {
-			int button = -1;
-			double value = 0;
-			for (int i = 0; i < board.size(); i++) {
-				Cell s = board.get(i);
-				if (s.isEmpty() || path(s).endsWith("_stained_glass_pane")) continue;
-				String name = s.name();
-				if (name.equals("Open Reward Chest")) { button = i; continue; }
-				if (name.equals("Close") || name.equals("Go Back")) continue;
-				String id = s.stack().isEmpty() ? "" : SkyblockItems.priceId(s.stack());
-				double v = id.isEmpty() ? lineValue(name) : Prices.value(id) * s.count();
-				if (!Double.isNaN(v)) value += v;
-			}
+			int button = button(board);
 			if (button < 0) return;
-			double profit = value - cost(board.get(button).lore());
-			out.mark(button, profit >= 0 ? 0x6055FF55 : 0x60FF5555);
-			out.label(button, (profit >= 0 ? "+" : "-") + Numbers.coins(Math.abs(profit)), profit >= 0 ? 0xFF55FF55 : 0xFFFF5555);
+			showProfit(out, button, itemsValue(board) - cost(board.get(button).lore()));
+		}
+	}
+
+	// ---------------------------------------------------------------- Kuudra
+
+	/** Kuudra key names in the chest's "Cost" lore -> {coins Elle charges, red sand / mycelium needed}. */
+	private static final java.util.Map<String, int[]> KUUDRA_KEYS = java.util.Map.of(
+			"Kuudra Key", new int[]{200_000, 2},
+			"Hot Kuudra Key", new int[]{400_000, 4},
+			"Burning Kuudra Key", new int[]{750_000, 16},
+			"Fiery Kuudra Key", new int[]{1_500_000, 40},
+			"Infernal Kuudra Key", new int[]{3_000_000, 80});
+
+	/**
+	 * What a Kuudra key costs to make: Elle's coins, 2 Corrupted Nether Stars and Enchanted Red Sand or Mycelium
+	 * (whichever is cheaper). 0 if the name isn't a key. Public for the self-test.
+	 */
+	public static double kuudraKeyPrice(String name) {
+		int[] k = KUUDRA_KEYS.get(name.trim());
+		if (k == null) return 0;
+		double star = Prices.value("CORRUPTED_NETHER_STAR");
+		double sand = Prices.value("ENCHANTED_RED_SAND"), myc = Prices.value("ENCHANTED_MYCELIUM");
+		double ingredient = Double.isNaN(sand) ? myc : Double.isNaN(myc) ? sand : Math.min(sand, myc);
+		return k[0] + (Double.isNaN(star) ? 0 : 2 * star) + (Double.isNaN(ingredient) ? 0 : k[1] * ingredient);
+	}
+
+	/** Coins to open a Kuudra chest: its key (from the "Cost" lore), plus any coins listed. Public for the self-test. */
+	public static double kuudraCost(List<String> lore) {
+		double total = cost(lore);
+		boolean inCost = false;
+		for (String raw : lore) {
+			String line = raw.trim();
+			if (line.equals("Cost")) { inCost = true; continue; }
+			if (!inCost) continue;
+			if (line.isEmpty()) break;
+			total += kuudraKeyPrice(line);
+		}
+		return total;
+	}
+
+	/** Kuudra's Free / Paid Chest (Hypixel sometimes writes "Paid Chest Chest"): profit on the open button. */
+	public static final class KuudraChest extends ContainerSolver {
+		public KuudraChest() { super("Kuudra chest", "^(?:Paid|Free) Chest(?: Chest)?$"); }
+
+		@Override public boolean enabled() { return on(); }
+
+		@Override
+		public void draw(Board board, Overlay out) {
+			int button = button(board);
+			if (button < 0) return;
+			showProfit(out, button, itemsValue(board) - kuudraCost(board.get(button).lore()));
 		}
 	}
 }
