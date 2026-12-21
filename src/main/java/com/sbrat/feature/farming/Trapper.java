@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -44,6 +45,11 @@ public final class Trapper {
 	private static long autoAt;
 	private static String area = "", rarity = "";
 	private static volatile Int2IntOpenHashMap glow = new Int2IntOpenHashMap();
+	// for the Hunting HUD
+	private static long questAt;
+	private static int caught;
+	private static Animal animal;
+	private static String animalRarity = "";
 
 	private Trapper() {}
 
@@ -75,11 +81,16 @@ public final class Trapper {
 		if (m.matches()) {
 			rarity = m.group(1);
 			area = Text.strip(m.group(2)).trim();
+			questAt = System.currentTimeMillis();
 			acceptCommand = null;
 			autoAt = 0;
 			return;
 		}
-		if (plain.equals(DONE) || plain.equals(OUT_OF_TIME)) area = "";
+		if (plain.equals(DONE) || plain.equals(OUT_OF_TIME)) {
+			if (plain.equals(DONE) && !area.isEmpty()) caught++;
+			area = "";
+			animal = null;
+		}
 	}
 
 	/** The command behind the [YES] in Trevor's prompt, or null. Public for the self-test. */
@@ -109,12 +120,17 @@ public final class Trapper {
 			autoAt = 0;
 		}
 		if (mc.player == null || mc.level == null || mc.player.tickCount % 10 != 0) return;
-		if (!here() || !SkyToolsConfig.get().farming.trapperGlow) {
+		if (!here()) {
 			if (!glow.isEmpty()) glow = new Int2IntOpenHashMap();
-			if (!here()) area = "";
+			area = "";
+			animal = null;
 			return;
 		}
+		boolean glowOn = SkyToolsConfig.get().farming.trapperGlow;
 		Int2IntOpenHashMap next = new Int2IntOpenHashMap();
+		Animal closest = null;
+		String closestRarity = "";
+		double closestDist = Double.MAX_VALUE;
 		for (ArmorStand stand : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(96), ArmorStand::hasCustomName)) {
 			Matcher m = ANIMAL.matcher(Text.strip(stand.getCustomName()));
 			if (!m.find()) continue;
@@ -127,9 +143,18 @@ public final class Trapper {
 					best = a;
 				}
 			}
-			if (best != null) next.put(best.getId(), rarityColor(m.group(1)));
+			if (best == null) continue;
+			if (glowOn) next.put(best.getId(), rarityColor(m.group(1)));
+			double d = best.distanceToSqr(mc.player);
+			if (d < closestDist) {
+				closestDist = d;
+				closest = best;
+				closestRarity = m.group(1);
+			}
 		}
 		glow = next;
+		animal = closest;
+		animalRarity = closestRarity;
 	}
 
 	/** Trapper animal rarities in their usual colors. Public for the self-test. */
@@ -151,6 +176,48 @@ public final class Trapper {
 	public static int glowColor(Entity e) {
 		Int2IntOpenHashMap g = glow;
 		return g.isEmpty() ? -1 : g.getOrDefault(e.getId(), -1);
+	}
+
+	/** Show the Trapper part of the Hunting HUD? (Mushroom Desert with the Trapper helper on.) */
+	public static boolean hudVisible() {
+		return here();
+	}
+
+	/** The Trapper rows for the Hunting HUD. */
+	public static java.util.List<Component> hudLines(Minecraft mc) {
+		java.util.List<Component> out = new java.util.ArrayList<>();
+		long now = System.currentTimeMillis();
+		if (acceptCommand != null && now - promptAt < 20_000L) {
+			out.add(SkyToolsConfig.get().farming.trapperAutoAccept
+					? Component.literal("Trapper: accepting quest...").withStyle(ChatFormatting.YELLOW)
+					: Component.literal("Trapper: press ").withStyle(ChatFormatting.GRAY)
+							.append(Keybinds.trapperAccept.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.YELLOW))
+							.append(Component.literal(" to accept").withStyle(ChatFormatting.GRAY)));
+		} else if (area.isEmpty()) {
+			out.add(Component.literal("Trapper: no quest, talk to Trevor").withStyle(ChatFormatting.DARK_GRAY));
+		} else {
+			int color = rarityColor(rarity);
+			String r = rarity.isEmpty() ? "" : rarity.charAt(0) + rarity.substring(1).toLowerCase(java.util.Locale.ROOT);
+			out.add(Component.literal("Trapper: ").withStyle(ChatFormatting.GRAY)
+					.append(Component.literal(r).withStyle(s -> s.withColor(color)))
+					.append(Component.literal("  " + com.sbrat.util.Numbers.duration(now - questAt)).withStyle(ChatFormatting.DARK_GRAY)));
+			BlockPos pos = AREAS.get(area);
+			MutableComponent where = Component.literal(" Area: ").withStyle(ChatFormatting.GRAY).append(Component.literal(area).withStyle(ChatFormatting.WHITE));
+			if (pos != null && mc.player != null) where.append(Component.literal("  " + (int) Math.sqrt(mc.player.blockPosition().distSqr(pos)) + "m").withStyle(ChatFormatting.GRAY));
+			out.add(where);
+			Animal a = animal;
+			if (a != null && a.isAlive() && mc.player != null) {
+				String name = animalRarity + " " + Text.strip(a.getType().getDescription());
+				out.add(Component.literal(" Animal: ").withStyle(ChatFormatting.GRAY)
+						.append(Component.literal(name).withStyle(s -> s.withColor(rarityColor(animalRarity))))
+						.append(Component.literal("  " + (int) a.distanceTo(mc.player) + "m").withStyle(ChatFormatting.GRAY)));
+			} else {
+				out.add(Component.literal(" Animal: not in sight yet").withStyle(ChatFormatting.DARK_GRAY));
+			}
+		}
+		if (caught > 0) out.add(Component.literal(" Caught this session: ").withStyle(ChatFormatting.GRAY)
+				.append(Component.literal(String.valueOf(caught)).withStyle(ChatFormatting.WHITE)));
+		return out;
 	}
 
 	public static void render(Minecraft mc) {
