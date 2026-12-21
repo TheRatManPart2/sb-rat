@@ -31,7 +31,9 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * Tools › Addons: turns the other mods in your mods folder on or off. Off means the jar is renamed to
+ * Tools › Addons: turns SB-Rat addons on or off. An addon is a mod that links itself to SB-Rat with an
+ * {@value #KEY} entrypoint ({@link com.sbrat.api.SbRatAddon}) or a {@code "custom": {"sbrat:addon": ...}} entry in its
+ * fabric.mod.json; other mods aren't listed. See ADDONS.md. Off means the jar is renamed to
  * "name.jar.disabled", which Fabric skips; on renames it back. Changes take effect the next time Minecraft starts.
  * Windows keeps a loaded mod's jar locked, so turning one off there is finished by the updater helper as the game
  * closes ({@link UpdateSwaps#queueDisable}).
@@ -54,6 +56,59 @@ public final class Addons {
 		}
 	}
 
+	/** The entrypoint and the custom fabric.mod.json key that mark a mod as an SB-Rat addon. */
+	public static final String KEY = "sbrat:addon";
+	/** Ids of running mods with an {@value #KEY} entrypoint, filled by {@link #start()}. */
+	private static final Set<String> withEntrypoint = new HashSet<>();
+
+	/** Calls every running addon's {@link com.sbrat.api.SbRatAddon#onSbRatReady()}; one failing doesn't stop the rest. */
+	public static void start() {
+		List<net.fabricmc.loader.api.entrypoint.EntrypointContainer<com.sbrat.api.SbRatAddon>> addons;
+		try {
+			addons = FabricLoader.getInstance().getEntrypointContainers(KEY, com.sbrat.api.SbRatAddon.class);
+		} catch (Throwable e) {
+			if (e instanceof VirtualMachineError) throw (VirtualMachineError) e;
+			LOGGER.warn("Could not load SB-Rat addons: {}", e.toString());
+			return;
+		}
+		for (var c : addons) withEntrypoint.add(c.getProvider().getMetadata().getId());
+		for (var c : addons) {
+			String name = c.getProvider().getMetadata().getName();
+			try {
+				c.getEntrypoint().onSbRatReady();
+				LOGGER.info("SB-Rat addon loaded: {}", name);
+			} catch (Throwable t) {
+				if (t instanceof VirtualMachineError) throw (VirtualMachineError) t;
+				LOGGER.warn("SB-Rat addon {} failed to start: {}", name, t.toString());
+			}
+		}
+	}
+
+	/** True if this running mod declared itself an SB-Rat addon. */
+	static boolean isAddon(ModContainer m) {
+		return m.getMetadata().containsCustomValue(KEY) || withEntrypoint.contains(m.getMetadata().getId());
+	}
+
+	/** True if this fabric.mod.json declares an SB-Rat addon (custom key or entrypoint). */
+	public static boolean isAddon(JsonObject meta) {
+		if (meta == null) return false;
+		JsonElement custom = meta.get("custom");
+		if (custom != null && custom.isJsonObject() && custom.getAsJsonObject().has(KEY)) {
+			JsonElement v = custom.getAsJsonObject().get(KEY);
+			return !(v.isJsonPrimitive() && v.getAsJsonPrimitive().isBoolean() && !v.getAsBoolean());
+		}
+		JsonElement eps = meta.get("entrypoints");
+		return eps != null && eps.isJsonObject() && eps.getAsJsonObject().has(KEY);
+	}
+
+	/** The description an addon gave in {@code "custom": {"sbrat:addon": {"description": "..."}}}, or null. */
+	static String addonBlurb(JsonObject meta) {
+		JsonElement custom = meta == null ? null : meta.get("custom");
+		if (custom == null || !custom.isJsonObject()) return null;
+		JsonElement v = custom.getAsJsonObject().get(KEY);
+		return v != null && v.isJsonObject() ? str(v.getAsJsonObject(), "description", null) : null;
+	}
+
 	/** Mod ids every setup has without a jar in the mods folder. */
 	private static final Set<String> BUILT_IN = Set.of("minecraft", "java", "fabricloader", "fabric-loader", "mixinextras");
 
@@ -69,7 +124,7 @@ public final class Addons {
 				? fileName.substring(0, fileName.length() - FinishUpdate.DISABLED_SUFFIX.length()) : fileName;
 	}
 
-	/** The jars and turned-off jars in the mods folder, SB-Rat first, then by name. */
+	/** The SB-Rat addons in the mods folder, on or off, by name. Other mods and SB-Rat itself aren't listed. */
 	public static List<Mod> scan() {
 		Path dir = modsDir();
 		Map<Path, ModContainer> loadedByFile = new HashMap<>();
@@ -125,6 +180,9 @@ public final class Addons {
 			String n = p.getFileName().toString();
 			boolean on = n.endsWith(".jar") && !UpdateSwaps.isDisableQueued(p);
 			ModContainer running = running(loadedByFile, p);
+			boolean self = running != null && "sbrat".equals(running.getMetadata().getId())
+					|| FinishUpdate.isSbratJarName(baseName(n));
+			if (self || (running != null ? !isAddon(running) : !isAddon(metas.get(p)))) continue;
 			String name = baseName(n);
 			String version = "";
 			String desc = "";
@@ -133,11 +191,17 @@ public final class Addons {
 				name = running.getMetadata().getName();
 				version = running.getMetadata().getVersion().getFriendlyString();
 				desc = running.getMetadata().getDescription();
+				var cv = running.getMetadata().getCustomValue(KEY);
+				if (cv != null && cv.getType() == net.fabricmc.loader.api.metadata.CustomValue.CvType.OBJECT) {
+					var d = cv.getAsObject().get("description");
+					if (d != null && d.getType() == net.fabricmc.loader.api.metadata.CustomValue.CvType.STRING) desc = d.getAsString();
+				}
 			} else if (metas.containsKey(p)) {
 				JsonObject meta = metas.get(p);
 				name = str(meta, "name", str(meta, "id", name));
 				version = str(meta, "version", "");
-				desc = str(meta, "description", "");
+				String blurb = addonBlurb(meta);
+				desc = blurb != null ? blurb : str(meta, "description", "");
 				List<String> missing = new ArrayList<>();
 				Set<String> own = jsonIds(meta);
 				for (String dep : jsonDepends(meta)) {
@@ -145,8 +209,6 @@ public final class Addons {
 				}
 				needs = missing;
 			}
-			boolean self = running != null && "sbrat".equals(running.getMetadata().getId())
-					|| FinishUpdate.isSbratJarName(baseName(n));
 			Path launched = running == null ? norm(p) : norm(p.resolveSibling(baseName(n)));
 			out.add(new Mod(p, name, version, desc == null ? "" : desc, on, running != null, self,
 					List.copyOf(neededBy.getOrDefault(launched, Set.of())), needs));

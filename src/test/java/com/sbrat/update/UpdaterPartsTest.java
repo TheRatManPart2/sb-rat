@@ -118,6 +118,18 @@ class UpdaterPartsTest {
 	}
 
 	@Test
+	void onlyModsThatLinkThemselvesAreAddons() {
+		java.util.function.Function<String, com.google.gson.JsonObject> json =
+				t -> com.google.gson.JsonParser.parseString(t).getAsJsonObject();
+		assertTrue(com.sbrat.feature.misc.Addons.isAddon(json.apply("{\"entrypoints\":{\"sbrat:addon\":[\"a.B\"]}}")));
+		assertTrue(com.sbrat.feature.misc.Addons.isAddon(json.apply("{\"custom\":{\"sbrat:addon\":true}}")));
+		assertTrue(com.sbrat.feature.misc.Addons.isAddon(json.apply("{\"custom\":{\"sbrat:addon\":{\"description\":\"x\"}}}")));
+		assertFalse(com.sbrat.feature.misc.Addons.isAddon(json.apply("{\"custom\":{\"sbrat:addon\":false}}")));
+		assertFalse(com.sbrat.feature.misc.Addons.isAddon(json.apply("{\"id\":\"sodium\",\"entrypoints\":{\"client\":[\"a.B\"]}}")));
+		assertFalse(com.sbrat.feature.misc.Addons.isAddon(null));
+	}
+
+	@Test
 	void swapRefusesOddBackupFolderAndStillUpdates(@TempDir Path dir) throws IOException {
 		Path old = dir.resolve("sbrat-0.23.0.jar");
 		Path fin = dir.resolve("sbrat-0.24.0.jar");

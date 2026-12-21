@@ -1,7 +1,7 @@
 # SB-Rat roadmap
 
-What other SkyBlock mods (SkyHanni, Skyblocker, SkyOcean, …) offer, compared with SB-Rat. Ticked = in
-SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and highlights, you click).
+What other SkyBlock mods (SkyHanni, Skyblocker, SkyOcean…) have, and what SB-Rat has so far. Ticked means it's
+in SB-Rat. Everything is written from scratch, and nothing is automated: SB-Rat shows and highlights, you click.
 
 ## Items, prices & menus
 - [x] Bazaar / lowest BIN / NPC prices, stack totals, estimated item value with breakdown
@@ -82,8 +82,8 @@ SB-Rat. Everything is written from scratch; no automation (SB-Rat only shows and
 - [x] Carnival: Zombie Shootout (zombies by points, lamp timer), Catch a Fish, Fruit Digging solver
 
 ## Not done yet
-- Attribute shard fusion helper: which two shards make which (no public list of fusion results yet).
+- Attribute shard fusion helper (which two shards make which). There's no public list of fusion results yet.
 
 ## Won't do
-- Anything that clicks, moves or fights for you (macros, auto-solvers that click).
-- Reading account tokens or anything private.
+- Anything that clicks, moves or fights for you (macros, solvers that click for you).
+- Reading account tokens or anything else private.
