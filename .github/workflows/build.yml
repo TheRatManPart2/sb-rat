@@ -37,10 +37,6 @@ jobs:
       - name: Check every Minecraft version
         if: ${{ !cancelled() }}
         run: python3 -I tools/check_versions.py
-      - name: TEMP javap ChatComponent
-        if: ${{ !cancelled() }}
-        run: |
-          for j in $(find ~/.gradle/caches/fabric-loom -name "minecraft-merged-deobf-*.jar"); do echo "== $j"; javap -p -c -cp "$j" net.minecraft.client.multiplayer.chat.GuiMessage; done
       - name: Checksums
         run: cd build/libs && sha256sum sbrat-*.jar > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Upload jar

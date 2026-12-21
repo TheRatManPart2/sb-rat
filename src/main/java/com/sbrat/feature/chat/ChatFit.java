@@ -14,7 +14,7 @@ import java.util.function.ToIntFunction;
  * Before a message is wrapped, each of its lines that is too wide gets fixed here: a separator is cut to the chat
  * width, and any other line loses spaces from its longest run of spaces (centering, gaps) until it fits. A line that
  * still doesn't fit with single spaces is left for Minecraft to wrap as usual. The game side is in
- * {@link com.sbrat.mixin.ChatHistoryMixin}; this class doesn't need a running game.
+ * {@link ChatFitter}; this class doesn't need a running game.
  */
 public final class ChatFit {
 	/** Characters a separator line is made of. */
