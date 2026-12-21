@@ -54,6 +54,11 @@ public final class PartyPanelScreen extends Screen {
 	private long spinSince;
 	private long spinUpdate;
 	private int[] refreshRect = new int[4];
+	/**
+	 * Top and bottom of the scrolling member list as last drawn. A member's buttons can stick out of it while the
+	 * row is half scrolled away; that hidden part must not take clicks meant for the close button or Warp.
+	 */
+	private int listClipTop, listClipBottom;
 
 	public PartyPanelScreen(Screen parent) {
 		super(Component.literal("Party"));
@@ -154,6 +159,8 @@ public final class PartyPanelScreen extends Screen {
 		int actionsTop = y0 + h - 68;
 		int rx = x0 + PAD, rw = w - PAD * 2;
 		g.enableScissor(x0 + 1, listTop, x0 + w - 1, actionsTop - 4);
+		listClipTop = listTop;
+		listClipBottom = actionsTop - 4;
 		if (!Party.inParty()) {
 			g.text(font, Party.updatedAt() == 0 ? "Loading party…" : "You're not in a party. Invite someone below.",
 					rx, listTop + 6, Theme.FAINT, false);
@@ -350,6 +357,12 @@ public final class PartyPanelScreen extends Screen {
 		g.text(font, label, r[0] + 8 + iw + (r[2] - 10 - iw - font.width(label)) / 2, r[1] + (r[3] - 8) / 2 + 1, fg, false);
 	}
 
+	/** Whether a click lands on a part of a member-row button that the list has scrolled out of view. */
+	private boolean hiddenPart(int[] r, double my) {
+		boolean inList = r[1] < listClipBottom && r[1] + r[3] > listClipTop;
+		return inList && (my < listClipTop || my >= listClipBottom);
+	}
+
 	private static boolean in(int[] r, double mx, double my) {
 		return mx >= r[0] && mx < r[0] + r[2] && my >= r[1] && my < r[1] + r[3];
 	}
@@ -374,7 +387,7 @@ public final class PartyPanelScreen extends Screen {
 		if (event.button() != Keys.MOUSE_BUTTON_LEFT) return false;
 		for (int i = pills.size() - 1; i >= 0; i--) {
 			Pill p = pills.get(i);
-			if (p.enabled() && in(p.rect(), event.x(), event.y())) {
+			if (p.enabled() && in(p.rect(), event.x(), event.y()) && !hiddenPart(p.rect(), event.y())) {
 				minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
 				p.action().run();
 				return true;

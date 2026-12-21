@@ -32,25 +32,31 @@ public final class MissingEnchants {
 
 	private static volatile Map<String, List<String>> byType = Map.of();
 	private static volatile List<Set<String>> pools = List.of();
-	private static boolean loading;
+	private static volatile boolean loading;
+	/** When the last download started: a failed one is tried again after {@link #RETRY_MS}. */
+	private static volatile long lastTry;
+	private static final long RETRY_MS = 5 * 60 * 1000L;
 
 	private MissingEnchants() {}
 
 	public static void load() {
-		if (loading || !byType.isEmpty()) return;
-		loading = true;
+		long now = System.currentTimeMillis();
+		if (loading || !byType.isEmpty() || now - lastTry < RETRY_MS) return;
+		lastTry = now;
 		var cached = Http.readCache(CACHE);
 		if (cached.isPresent()) {
 			try { parse(cached.get()); } catch (RuntimeException ignored) { }
-			if (Http.cacheAgeMillis(CACHE) < MAX_AGE_MS) return;
+			// a fresh cache that parsed is enough; an unreadable one is downloaded again
+			if (!byType.isEmpty() && Http.cacheAgeMillis(CACHE) < MAX_AGE_MS) return;
 		}
+		loading = true;
 		Http.get(Http.Endpoints.NEU_ENCHANTS).thenAccept(body -> {
 			parse(body);
 			Http.writeCache(CACHE, body);
 		}).exceptionally(e -> {
 			SkyTools.LOGGER.warn("Could not download enchant data: {}", e.toString());
 			return null;
-		});
+		}).whenComplete((a, b) -> loading = false);
 	}
 
 	public static boolean ready() {

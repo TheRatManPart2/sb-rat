@@ -42,7 +42,10 @@ public final class FairySouls {
 			Map.entry("crimson isle", "crimson_isle"), Map.entry("backwater bayou", "fishing_1"));
 
 	private static volatile Map<String, List<BlockPos>> souls = Map.of();
-	private static boolean loading;
+	private static volatile boolean loading;
+	/** When the last download started: a failed one is tried again after {@link #RETRY_MS}. */
+	private static volatile long lastTry;
+	private static final long RETRY_MS = 5 * 60 * 1000L;
 
 	private FairySouls() {}
 
@@ -53,20 +56,23 @@ public final class FairySouls {
 	}
 
 	public static void load() {
-		if (loading || !souls.isEmpty()) return;
-		loading = true;
+		long now = System.currentTimeMillis();
+		if (loading || !souls.isEmpty() || now - lastTry < RETRY_MS) return;
+		lastTry = now;
 		var cached = Http.readCache(CACHE);
 		if (cached.isPresent()) {
 			try { parse(cached.get()); } catch (RuntimeException ignored) { }
-			if (Http.cacheAgeMillis(CACHE) < MAX_AGE_MS) return;
+			// a fresh cache that parsed is enough; an unreadable one is downloaded again
+			if (!souls.isEmpty() && Http.cacheAgeMillis(CACHE) < MAX_AGE_MS) return;
 		}
+		loading = true;
 		Http.get(Http.Endpoints.NEU_FAIRY_SOULS).thenAccept(body -> {
 			parse(body);
 			Http.writeCache(CACHE, body);
 		}).exceptionally(e -> {
 			SkyTools.LOGGER.warn("Could not download fairy soul data: {}", e.toString());
 			return null;
-		});
+		}).whenComplete((a, b) -> loading = false);
 	}
 
 	/** Reads NEU's fairy_souls.json. Public for the self-test. */
@@ -155,6 +161,7 @@ public final class FairySouls {
 	public static void render(Minecraft mc) {
 		SkyToolsConfig.FairySouls cfg = SkyToolsConfig.get().fairySouls;
 		if (!cfg.enabled || mc.player == null || !SkyblockState.inSkyblock() || !SkyToolsConfig.get().misc.waypoints) return;
+		if (souls.isEmpty()) load(); // the first download may have failed; load() waits a few minutes between tries
 		String island = island();
 		if (island.isEmpty()) return;
 		List<BlockPos> left = missing(island, mc.player.position());
