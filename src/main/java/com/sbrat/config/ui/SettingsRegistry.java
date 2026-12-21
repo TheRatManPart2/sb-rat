@@ -74,7 +74,10 @@ public final class SettingsRegistry {
 						new Action("Discord", "Join our Discord for help, ideas and update news.", "Join",
 								s -> ConfirmLinkScreen.confirmLinkNow(s, java.net.URI.create(DISCORD_URL))),
 						chat("Forget museum", "Clear what SB-Rat remembers about your museum.", "Forget", com.sbrat.feature.item.Museum::reset),
-						chat("Forget accessories", "Clear what SB-Rat remembers about your Accessory Bag.", "Forget", com.sbrat.feature.item.Accessories::reset))));
+						chat("Forget accessories", "Clear what SB-Rat remembers about your Accessory Bag.", "Forget", com.sbrat.feature.item.Accessories::reset)),
+				sec("Addons", "",
+						open("Extra mods", "Turn the other mods in your mods folder on or off. Changes apply when you restart Minecraft.", "Addons",
+								com.sbrat.feature.misc.AddonsScreen::new))));
 
 		out.add(cat("General", "⌂", "Welcome to SB-Rat! Pick a look you like and flip on the features people use most.",
 				sec("Get started", "",

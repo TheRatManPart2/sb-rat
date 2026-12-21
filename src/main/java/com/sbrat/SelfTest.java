@@ -2603,7 +2603,11 @@ public final class SelfTest implements Runnable {
 			boolean partyPanel = false;
 			for (var cat : cats) for (var sec : cat.sections()) for (var st : sec.settings()) partyPanel |= st.name.equals("Party Panel") && st instanceof com.sbrat.config.ui.Setting.Toggle;
 			return cats.getFirst().name().equals("Tools") && cats.get(1).name().equals("General") && partyPanel
-					&& rows.containsAll(java.util.List.of("Storage", "Recipes", "Waypoints", "Inventory tabs", "Customise items", "Museum donations", "Missing accessories", "Hunting guide"));
+					&& rows.containsAll(java.util.List.of("Storage", "Recipes", "Waypoints", "Inventory tabs", "Customise items", "Museum donations", "Missing accessories", "Hunting guide", "Extra mods"));
+		});
+		check("addons screen lists the mods folder", () -> {
+			var mods = com.sbrat.feature.misc.Addons.scan();
+			return mods.stream().noneMatch(m -> m.self() && !m.locked());
 		});
 		check("inventory tab editor saves clean lines", () -> {
 			var out = com.sbrat.feature.item.QuickNavEditScreen.lines(java.util.List.of(new String[]{"Bazaar", "/bz", "emerald"},
