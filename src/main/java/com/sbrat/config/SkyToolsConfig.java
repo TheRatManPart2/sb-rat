@@ -530,6 +530,10 @@ public final class SkyToolsConfig {
 				"t1 = joininstance kuudra_normal", "t2 = joininstance kuudra_hot", "t3 = joininstance kuudra_burning",
 				"t4 = joininstance kuudra_fiery", "t5 = joininstance kuudra_infernal"));
 		public boolean fireSaleNotify = true;
+		/** Quest helper: your current objective (from the sidebar) in a HUD box. */
+		public boolean questHelper = true;
+		/** Quest helper: a waypoint on the NPC the objective sends you to, once it's loaded nearby. */
+		public boolean questHelperWaypoint = true;
 		public boolean waypoints = true;
 		public boolean waypointsThroughWalls = true;
 		/** A beacon beam over your own waypoints, and over waypoints from chat. */

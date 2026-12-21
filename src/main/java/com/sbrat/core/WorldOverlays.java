@@ -58,6 +58,7 @@ public final class WorldOverlays {
 			run("treasure chests", () -> com.sbrat.feature.mining.TreasureChests.render(mc));
 			run("rift", () -> com.sbrat.feature.rift.Rift.render(mc));
 			run("mirrorverse", () -> com.sbrat.feature.rift.Mirrorverse.render(mc));
+			run("quest helper", () -> com.sbrat.feature.misc.QuestHelper.render(mc));
 		});
 	}
 
