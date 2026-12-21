@@ -105,7 +105,7 @@ Solvers and helpers only show you things. You still do all the clicking.
 - **Foraging and hunting:** trees per hour, creature glow, shard prices and a lasso alert.
 
 **Islands & events**
-- **Crimson Isle & Kuudra:** supply and build spots, miniboss timers, faction quests and every Dojo test.
+- **Crimson Isle & Kuudra:** supply, drop-off and build spots, a Kuudra phase HUD, miniboss timers, faction quests, a reputation tracker and every Dojo test.
 - **Carnival:** Zombie Shootout, Catch a Fish, and a Fruit Digging solver.
 - **Diana:** burrow waypoints, a next-burrow guess and an Inquisitor alert.
 - **Jerry's Workshop:** sea creature popups, frozen treasure, and a finder for all 20 White Gifts.
