@@ -2,7 +2,7 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## Unreleased
+## 0.29.0
 
 ### Added
 - **Quest helper.** A HUD box with your current SkyBlock objective (the "Objective" lines on the scoreboard). When it
