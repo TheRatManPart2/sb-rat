@@ -351,6 +351,8 @@ public final class SettingsRegistry {
 				sec("Map & doors", "",
 						t("Dungeon mini-map", "Hypixel's dungeon map on your HUD, always visible. Move or resize it in the HUD layout editor.",
 								c -> c.dungeons.dungeonMap, (c, v) -> c.dungeons.dungeonMap = v),
+						t("Secret counts on the map", "Each room on the mini-map shows how many of its secrets are found, like 2/5, and turns green once they all are. Rooms are recognised as soon as they're loaded, so you see the counts before you walk in. Uses the same room data as secret waypoints.",
+								c -> c.dungeons.mapSecretCounts, (c, v) -> c.dungeons.mapSecretCounts = v),
 						t("Door highlights", "Wither doors in black, the blood door in red, green once your team has the key. A door's highlight goes away when it's opened.",
 								c -> c.dungeons.doorHighlight, (c, v) -> c.dungeons.doorHighlight = v),
 						col("Wither door color", "Click for the next color, right-click to reset.", c -> c.look.witherDoor, (c, v) -> c.look.witherDoor = v),
