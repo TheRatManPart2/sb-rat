@@ -196,6 +196,29 @@ public final class Commands {
 				.then(literal("waypoints").executes(c -> ok(() -> openLater(com.sbrat.core.WaypointsScreen::new))))
 				.then(literal("customise").executes(c -> ok(() -> openLater(com.sbrat.feature.item.ItemCustomiseScreen::new))))
 				.then(literal("souls").executes(c -> ok(com.sbrat.feature.misc.FairySouls::summary)))
+				.then(literal("quest")
+						.executes(c -> ok(com.sbrat.feature.misc.QuestGuides::list))
+						.then(literal("next").executes(c -> ok(() -> com.sbrat.feature.misc.QuestGuides.move(1))))
+						.then(literal("back").executes(c -> ok(() -> com.sbrat.feature.misc.QuestGuides.move(-1))))
+						.then(literal("stop").executes(c -> ok(com.sbrat.feature.misc.QuestGuides::stop)))
+						.then(argument("guide", StringArgumentType.word())
+								.suggests((ctx, b) -> {
+									String typed = b.getRemaining().toLowerCase(Locale.ROOT);
+									for (String id : com.sbrat.feature.misc.QuestGuides.ids()) if (id.startsWith(typed)) b.suggest(id);
+									return b.buildFuture();
+								})
+								.executes(c -> ok(() -> com.sbrat.feature.misc.QuestGuides.start(StringArgumentType.getString(c, "guide"))))))
+				.then(literal("npc")
+						.executes(c -> ok(com.sbrat.feature.misc.QuestHelper::clearNpc))
+						.then(argument("name", StringArgumentType.greedyString())
+								.suggests((ctx, b) -> {
+									String typed = b.getRemaining().toLowerCase(Locale.ROOT);
+									for (String n : com.sbrat.feature.misc.NpcLocations.names()) {
+										if (n.toLowerCase(Locale.ROOT).startsWith(typed)) b.suggest(n);
+									}
+									return b.buildFuture();
+								})
+								.executes(c -> ok(() -> com.sbrat.feature.misc.QuestHelper.findNpc(StringArgumentType.getString(c, "name"))))))
 				.then(literal("calc")
 						.then(argument("expression", StringArgumentType.greedyString())
 								.executes(c -> ok(() -> calc(StringArgumentType.getString(c, "expression"))))))
@@ -288,6 +311,8 @@ public final class Commands {
 				"/sbr minions [tier] · minions mine - best minions by coins/hour, and what yours make",
 				"/sbr calc <sum> - quick math with k / m / b (1.5m*64 - 20k)",
 				"/sbr reset <slayer|fishing|trophy|diana|powder|shards|foraging|all> - start a tracker over",
+				"/sbr quest [guide|next|back|stop] - step-by-step quest guides with waypoints",
+				"/sbr npc <name> - a waypoint to any NPC (no name clears it)",
 				"/sbr souls · update · refresh · discord",
 				"Shortcuts: /f1-/f7 and /m1-/m7 for dungeons, /t1-/t5 for Kuudra, /w <place> to warp"};
 		Notify.chat(Component.literal("Here's what SB-Rat can do from chat:").withStyle(ChatFormatting.YELLOW));

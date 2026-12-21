@@ -58,6 +58,7 @@ Font Name. Every font keeps its own license (the full text ships in the jar). Th
 | Water Board lever timings (`assets/sbrat/data/watertimes.json`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/blob/2d63e6088aa5/src/main/resources/assets/skyblocker/dungeons/watertimes.json |
 | Enigma Soul positions (`assets/sbrat/data/enigma_souls.json`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/blob/b24fce21c328/src/main/resources/assets/skyblocker/rift/enigma_soul_waypoints.json |
 | Kuudra safe spots and pearl spots (`assets/sbrat/data/kuudra_*.json`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/tree/2ba8ff9/src/main/resources/assets/skyblocker/crimson/kuudra |
+| NPC positions (`assets/sbrat/data/npc_locations.json`: the name, island and x/y/z of each `*_NPC.json` entry) | NotEnoughUpdates repo (Copyright (c) 2020 Moulberry) | MIT | https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/tree/5752763bbc6b/items |
 
 ## Skyblocker data (Water Board timings, Enigma Soul and Kuudra positions) — GNU LGPL 3.0
 

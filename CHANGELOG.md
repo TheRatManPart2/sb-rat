@@ -2,6 +2,19 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 0.30.1
+
+### Added
+- **Quest guides.** The quest helper now walks you through SkyBlock's NPC quests step by step: the Dean's Mage
+  questline on the Crimson Isle, Helpful Miner (the Lapis Miner's pickaxe), Lost and Found (Lazy Miner), Time to
+  Mine, Going Deeper, The Redstone Maniac, There are Dwarves?, First Harvest, Back at the Barnyard, Carpentry, Marco,
+  Library Card and Safety First. Pick one with `/sbr quest` (or the [Guide me] button that shows when you talk to the
+  NPC who starts it). The box shows the step you're on, the NPC you need gets a waypoint and beam from anywhere on
+  the island, and the guide moves on when you talk to the next NPC (`/sbr quest next`, `back`, `stop` by hand).
+- **`/sbr npc <name>`.** A waypoint to any of 500+ NPCs, or which island they're on. It clears when you get there.
+- The quest helper's scoreboard objective mode now finds the NPC from anywhere on the island, not only once it's in
+  sight.
+
 ## 0.30.0
 
 ### Added

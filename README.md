@@ -79,7 +79,7 @@ Solvers and helpers only show you things. You still do all the clicking.
 
 **Waypoints & maps**
 - Coordinates from chat become waypoints you can manage, with optional beacon beams.
-- Fairy soul finder, a quest helper that points to the NPC you need, and Ender Node ESP in The End.
+- Fairy soul finder, quest guides (`/sbr quest`: the Dean, the Lapis Miner, the Lazy Miner and more) with a waypoint to each NPC you need, `/sbr npc <name>` for any NPC, and Ender Node ESP in The End.
 
 **Dungeons**
 - Secret waypoints for every room, the dungeon map on your HUD, starred mob outlines and door highlights.

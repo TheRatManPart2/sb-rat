@@ -570,6 +570,13 @@ public final class SkyToolsConfig {
 		public boolean questHelper = true;
 		/** Quest helper: a waypoint on the NPC the objective sends you to, once it's loaded nearby. */
 		public boolean questHelperWaypoint = true;
+		/** Offer a quest guide in chat when you talk to the NPC who starts it. */
+		public boolean questGuideOffers = true;
+		/** The quest guide you're following ("" for none) and the step you're on (from 0). */
+		public String questGuide = "";
+		public int questStep = 0;
+		/** Guides you've finished, so they aren't offered again. */
+		public List<String> questGuidesDone = new ArrayList<>();
 		public boolean waypoints = true;
 		public boolean waypointsThroughWalls = true;
 		/** A beacon beam over your own waypoints, and over waypoints from chat. */
@@ -881,6 +888,8 @@ public final class SkyToolsConfig {
 		if (hud.customTextLines == null) hud.customTextLines = new ArrayList<>();
 		if (hud.tabWidgetNames == null) hud.tabWidgetNames = new ArrayList<>();
 		if (misc.commandAliases == null) misc.commandAliases = new ArrayList<>();
+		if (misc.questGuidesDone == null) misc.questGuidesDone = new ArrayList<>();
+		if (misc.questGuide == null) misc.questGuide = "";
 		if (misc.searchAbbreviationsCustom == null) misc.searchAbbreviationsCustom = new ArrayList<>();
 		if (items.ownedAccessories == null) items.ownedAccessories = new ArrayList<>();
 		if (items.quickNavTabs == null) items.quickNavTabs = new ArrayList<>(com.sbrat.feature.item.QuickNav.DEFAULTS);
