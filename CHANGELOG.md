@@ -20,6 +20,10 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   [Share] button that posts the spot in party chat.
 - **Mirrorverse helpers (the Rift).** Safe blocks in the Lava Maze, Upside-Down Parkour and Tubulator; a Dance Room
   HUD with the move to do now and next; and boxes where the Crafting Room's mirrored mobs really are.
+- **Trapper upgrades.** Press **Y** to accept Trevor's quest (was J; a key you already set in Controls stays).
+  New **Auto-accept trapper quest** and **Auto-back to Trapper** settings (both off by default, Farming). The
+  Hunting HUD now shows your Trapper quest in the Mushroom Desert (rarity, timer, area and animal distance, animals
+  caught), and one green waypoint marks the quest area, moving onto the animal once it's in sight.
 
 ### Changed
 - **Cleaner party panel buttons.** Warp and Invite are the main buttons, Kick, Leave and Disband have a red
