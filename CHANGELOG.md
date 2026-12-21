@@ -2,6 +2,13 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Quest helper.** A HUD box with your current SkyBlock objective (the "Objective" lines on the scoreboard). When it
+  says to talk to, visit or bring something to an NPC, that NPC gets a waypoint and beam as soon as it's in range,
+  and the box shows how far away it is. Settings: Misc › Quest helper (both on by default).
+
 ## 0.28.0
 
 ### Added
