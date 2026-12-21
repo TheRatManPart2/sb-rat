@@ -11,6 +11,11 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Background mode.** Alt-tabbing out (or clicking another window) no longer opens the pause menu, so the game
   keeps running in the background. Esc still pauses. Setting: Misc › Game window › Background mode (off by default).
 
+### Changed
+- **Addons only lists SB-Rat addons.** Tools › Addons now shows just the mods made for SB-Rat, not every mod you
+  have. A mod links itself as an addon with an `sbrat:addon` entrypoint (SB-Rat calls it once it's loaded) or a
+  `"sbrat:addon"` entry in its `fabric.mod.json`. How to make one: [ADDONS.md](ADDONS.md).
+
 ### Fixed
 - **Chat lines no longer break.** In a narrow chat (or with a big GUI scale) Hypixel's dashed separator lines and
   centered messages used to wrap onto a second line. Separators are now cut to the chat width and extra spaces are
