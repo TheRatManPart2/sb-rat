@@ -333,6 +333,8 @@ public final class SkyToolsConfig {
 		public boolean starredMobsThroughWalls = true;
 		/** Dungeon mini-map HUD (Hypixel's map, always visible). */
 		public boolean dungeonMap = true;
+		/** Secrets found / total on each room of the dungeon map (rooms are recognised from afar when loaded). */
+		public boolean mapSecretCounts = true;
 		/** Highlight wither (black) and blood (red) doors; green once you have the key; gone once opened. */
 		public boolean doorHighlight = true;
 		/** Title when the Watcher has spawned all blood mobs / the blood room is done. */

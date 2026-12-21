@@ -2,6 +2,15 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Secret counts on the dungeon map.** Each room on the mini-map now shows how many of its secrets are found, like
+  `2/5`: white when none are, yellow when some are, green once they all are (also when Hypixel's green tick shows a
+  teammate got them). Rooms are recognised as soon as their chunks load, so you see the totals before you walk in;
+  once you've been in a room the action bar's count is used. Setting: Dungeons › Map & doors › Secret counts on the
+  map (on by default; uses the same room data as secret waypoints).
+
 ## 0.29.0
 
 ### Added
