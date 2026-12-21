@@ -2,6 +2,21 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Quest helper.** A HUD box with your current SkyBlock objective (the "Objective" lines on the scoreboard). When it
+  says to talk to, visit or bring something to an NPC, that NPC gets a waypoint and beam as soon as it's in range,
+  and the box shows how far away it is. Settings: Misc › Quest helper (both on by default).
+- **Background mode.** Alt-tabbing out (or clicking another window) no longer opens the pause menu, so the game
+  keeps running in the background. Esc still pauses. Setting: Misc › Game window › Background mode (off by default).
+
+### Fixed
+- **Chat lines no longer break.** In a narrow chat (or with a big GUI scale) Hypixel's dashed separator lines and
+  centered messages used to wrap onto a second line. Separators are now cut to the chat width and extra spaces are
+  squeezed out of centered lines. This is redone whenever you change chat width, chat scale, GUI scale or the window
+  size, so lines stay whole at any size. Setting: Chat › Fit messages to chat width (on by default).
+
 ## 0.28.0
 
 ### Added

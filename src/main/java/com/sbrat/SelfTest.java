@@ -1249,6 +1249,18 @@ public final class SelfTest implements Runnable {
 					&& quests.size() == 2 && quests.get(0).done() && quests.get(1).amount() == 2 && !quests.get(1).done()
 					&& quests.get(1).name().equals("Catch Lava Horse");
 		});
+		check("quest helper", () -> {
+			var obj = com.sbrat.feature.misc.QuestHelper.parse(java.util.List.of("12/21/26 m12A", "", "⏣ Village", "",
+					"Objective", "Talk to the Carpenter", "", "www.hypixel.net"));
+			var wrapped = com.sbrat.feature.misc.QuestHelper.parse(java.util.List.of("Objective", "Give 10 Wheat to", "Farmer John"));
+			return obj.equals(java.util.List.of("Talk to the Carpenter"))
+					&& com.sbrat.feature.misc.QuestHelper.npcFor(obj).equals("Carpenter")
+					&& com.sbrat.feature.misc.QuestHelper.npcFor(wrapped).equals("Farmer John")
+					&& com.sbrat.feature.misc.QuestHelper.npcFor(java.util.List.of("Collect 10 Oak Wood (3/10)")).isEmpty()
+					&& com.sbrat.feature.misc.QuestHelper.parse(java.util.List.of("Purse: 100", "")).isEmpty()
+					&& com.sbrat.feature.misc.QuestHelper.nameMatches("Carpenter", "Carpenter")
+					&& !com.sbrat.feature.misc.QuestHelper.nameMatches("CLICK", "Carpenter");
+		});
 		secretWaypointTests();
 		fruitDiggingTests();
 		menuAndLookTests();

@@ -121,6 +121,8 @@ public final class SkyToolsConfig {
 		public boolean chatWaypointsSameIsland = true;
 		/** The same message twice in a row becomes one line with "(x2)", "(x3)"... */
 		public boolean stackMessages = true;
+		/** Cut separators and squeeze spaces in centered lines so Hypixel's messages don't wrap in a narrow chat. */
+		public boolean fitToWidth = true;
 		/** How many messages chat keeps to scroll back through (vanilla: 100). */
 		public int chatHistory = 1000;
 		/** Hold Ctrl and click a chat message to copy it. */
@@ -528,6 +530,10 @@ public final class SkyToolsConfig {
 				"t1 = joininstance kuudra_normal", "t2 = joininstance kuudra_hot", "t3 = joininstance kuudra_burning",
 				"t4 = joininstance kuudra_fiery", "t5 = joininstance kuudra_infernal"));
 		public boolean fireSaleNotify = true;
+		/** Quest helper: your current objective (from the sidebar) in a HUD box. */
+		public boolean questHelper = true;
+		/** Quest helper: a waypoint on the NPC the objective sends you to, once it's loaded nearby. */
+		public boolean questHelperWaypoint = true;
 		public boolean waypoints = true;
 		public boolean waypointsThroughWalls = true;
 		/** A beacon beam over your own waypoints, and over waypoints from chat. */
@@ -564,6 +570,8 @@ public final class SkyToolsConfig {
 		public boolean autoUpdateLibraries = true;
 		/** The version that ran last time, to say "Updated to X" once after an update. */
 		public String lastVersion = "";
+		/** Background mode: alt-tabbing out of Minecraft doesn't open the pause menu. */
+		public boolean backgroundMode = false;
 		/** Zoom on V: level it starts at, scroll to adjust, smooth, slower mouse, or press to toggle. */
 		public boolean zoom = true;
 		public int zoomLevel = 4;

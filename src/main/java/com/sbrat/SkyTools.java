@@ -144,6 +144,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.item.ItemLock.init();
 		com.sbrat.feature.crimson.Minibosses.init();
 		com.sbrat.feature.crimson.FactionQuests.init();
+		com.sbrat.feature.misc.QuestHelper.init();
 		com.sbrat.feature.crimson.Dojo.init();
 		com.sbrat.feature.events.Carnival.init();
 		com.sbrat.feature.events.FruitDigging.init();
@@ -198,6 +199,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("update check", com.sbrat.feature.misc.UpdateChecker::tickRecheck);
 		tickSafely("commands", () -> Commands.tick(mc));
 		tickSafely("rat warnings", () -> com.sbrat.feature.safety.RatWarnings.tick(mc));
+		tickSafely("quest helper", () -> com.sbrat.feature.misc.QuestHelper.tick(mc));
 		tickSafely("skyblock state", () -> SkyblockState.tick(mc));
 		tickSafely("chat channels", () -> com.sbrat.feature.chat.ChatChannels.tick(mc));
 

@@ -5,8 +5,10 @@
 	"compatibilityLevel": "JAVA_25",
 	"plugin": "com.sbrat.compat.MixinPlugin",
 	"client": [
+		"BackgroundModeMixin",
 		"BlindnessFogMixin",
 		"BlockUpdateMixin",
+		"ChatFitMixin",
 		"ChatHistoryMixin",
 		"ChatPeekMixin",
 		"CompactTabMixin",
