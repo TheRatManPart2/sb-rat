@@ -65,11 +65,9 @@ jobs:
           curl -fsS -A "$UA" https://api.modrinth.com/v2/tag/game_version > game_versions.json
           UNKNOWN=$(jq -r --argjson want "$GAME_VERSIONS" '$want - [.[].version] | join(", ")' game_versions.json)
           if [ -n "$UNKNOWN" ]; then echo "::error::Modrinth doesn't know Minecraft $UNKNOWN"; exit 1; fi
-          # Modrinth only accepts the project's ID (not its slug) when creating a version.
-          PROJECT_ID=$(curl -fsS -A "$UA" "https://api.modrinth.com/v2/project/$MODRINTH_PROJECT" | jq -r .id)
           awk -v v="## $VERSION" '$0 ~ "^## " { if (p) exit; if (index($0, v) == 1) { p = 1; next } } p' CHANGELOG.md > changelog.md
           jq -n --rawfile changelog changelog.md --argjson gv "$GAME_VERSIONS" \
-            --arg project "$PROJECT_ID" --arg version "$VERSION" --arg fabric "$FABRIC_API" '{
+            --arg project "$MODRINTH_PROJECT" --arg version "$VERSION" --arg fabric "$FABRIC_API" '{
               project_id: $project, version_number: $version, name: ("SB-Rat " + $version),
               changelog: $changelog, version_type: "release", featured: true, status: "listed",
               game_versions: $gv, loaders: ["fabric"],
@@ -82,6 +80,13 @@ jobs:
         run: |
           if [ -z "$MODRINTH_PAT" ]; then echo "::error::The MODRINTH_PAT secret isn't set"; exit 1; fi
           VERSION=${TAG#v}
+          # Modrinth only accepts the project's ID (not its slug) when creating a version. Look it up with the token,
+          # since a project that isn't approved/public yet is invisible to anonymous requests.
+          curl -fsS -A "$UA" -H "Authorization: $MODRINTH_PAT" \
+            "https://api.modrinth.com/v2/project/$MODRINTH_PROJECT" > project.json
+          PROJECT_ID=$(jq -r '.id // empty' project.json)
+          if [ -z "$PROJECT_ID" ]; then echo "::error::Couldn't find Modrinth project $MODRINTH_PROJECT"; exit 1; fi
+          jq --arg id "$PROJECT_ID" '.project_id = $id' data.json > data.tmp && mv data.tmp data.json
           # Skip if this version is already on Modrinth (e.g. the job was re-run).
           curl -fsS -A "$UA" -H "Authorization: $MODRINTH_PAT" \
             "https://api.modrinth.com/v2/project/$MODRINTH_PROJECT/version" > existing.json
