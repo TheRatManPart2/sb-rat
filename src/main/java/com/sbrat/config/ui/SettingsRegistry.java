@@ -178,7 +178,7 @@ public final class SettingsRegistry {
 						t("Shift-drag to move items", "Hold Shift, press the left mouse button on an item and keep holding it: every item you drag over moves too, between your inventory and the open chest, backpack or ender chest page. Skips locked items, and only works in storage so it never presses menu buttons.",
 								c -> c.items.shiftDrag, (c, v) -> c.items.shiftDrag = v),
 						t("Storage preview", "In /storage, hover a backpack or ender chest page to see what's in it. Every page you open is remembered for each profile, even after a restart (saved only on your computer).", c -> c.items.storagePreview, (c, v) -> c.items.storagePreview = v),
-						t("Sign calculator", "Type maths on a sign (custom bazaar amount, auction price, bank…) and see the answer above it.", c -> c.items.signCalculator, (c, v) -> c.items.signCalculator = v)))));
+						t("Sign calculator", "Type maths on a sign (custom bazaar amount, auction price, bank…) and see the answer above it.", c -> c.items.signCalculator, (c, v) -> c.items.signCalculator = v))));
 
 		Toggle filter = t("Spam filter", "Turns all the filters below on or off at once. Only works on Hypixel.", c -> c.chat.filterEnabled, (c, v) -> c.chat.filterEnabled = v);
 		Toggle partyCmds = t("Party commands", "Let people in your party use ! commands in party chat (you need to be party leader).", c -> c.chat.partyCommands, (c, v) -> c.chat.partyCommands = v);
