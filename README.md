@@ -226,7 +226,7 @@ Interactions), **F4** wiki lookup on the hovered item, **O** crafting menu (over
   repo's release workflow, not uploaded by hand), really is SB-Rat, and everything it needs (Minecraft, Fabric
   Loader, Fabric API, Java) is already installed. It's swapped in after you close the game, and you get a short
   "What's new" in chat. The old version is kept: if the new one fails to start three times in a row SB-Rat goes back
-  by itself, and Tools › Undo last update does it by hand. Turn it off in Settings › Misc › Commands & updates.
+  by itself, and Tools › Undo last update does it by hand. Turn it off in Settings › Misc › Updates.
 - **Library updates:** Fabric API and the bundled libraries (Fabric Language Kotlin, Catharsis) are kept up to date
   for the Minecraft version you're running. A library update is only installed if Modrinth lists it for your exact
   Minecraft version, it's 12+ hours old, it comes from `cdn.modrinth.com` over HTTPS, it matches Modrinth's SHA-512,

@@ -11,6 +11,14 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Background mode.** Alt-tabbing out (or clicking another window) no longer opens the pause menu, so the game
   keeps running in the background. Esc still pauses. Setting: Misc › Game window › Background mode (off by default).
 
+### Changed
+- **Settings are sorted better.** The Trapper settings moved from Skills › Farming to their own Skills › Trapper
+  section next to Hunting. Other moves: Bite alert and Fishing timer are under Skills › Fishing extras; Craft cost,
+  Bazaar sell hint, Coins per Bit / Copper / Mote, order & auction highlights and Chest profit are under Prices;
+  Items › Tools is split into Tools and Inventory & menus; Mining's solvers sit with Crystal Hollows or the new
+  Glacite Tunnels & Mineshafts section; Misc › Commands & updates is now Events, Updates and Commands; Hoppity's
+  Egglocator sits with the Chocolate Factory. Your settings themselves don't change.
+
 ### Fixed
 - **Chat lines no longer break.** In a narrow chat (or with a big GUI scale) Hypixel's dashed separator lines and
   centered messages used to wrap onto a second line. Separators are now cut to the chat width and extra spaces are
