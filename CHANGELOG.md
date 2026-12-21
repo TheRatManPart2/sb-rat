@@ -2,6 +2,19 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Rare sea creature helpers.** Rare sea creatures near you (from your alert rarity up) glow in their rarity's
+  color, and the fishing tracker lists each one with its health and distance. A title warns you when the sea
+  creatures alive near you reach the cap (20 by default), and you can have SB-Rat tell your party where a rare one
+  spawned. Settings: Skills › Fishing › Rare creature glow (on), Tell my party (off); Skills › Fishing extras ›
+  Sea creature cap warning (on).
+- **Trophy fish tracker.** Every trophy fish you catch is counted by fish and tier and kept per profile, so it
+  carries over between sessions. On the Crimson Isle a HUD box shows your bronze / silver / gold / diamond counts
+  and how many fish you've never caught, and Gold or Diamond catches get a title. `/sbr reset trophy` starts over.
+  Settings: Skills › Trophy fish.
+
 ## 0.29.0
 
 ### Added

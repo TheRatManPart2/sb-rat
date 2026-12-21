@@ -101,6 +101,12 @@ public final class Fishing extends HudWidget {
 			c("Lava Pigman", 3, "A Lava Pigman arose from the depths!"), c("Abyssal Miner", 4, "An Abyssal Miner breaks out of the water!"),
 			c("Plhlegblast", 5, "WOAH! A Plhlegblast appeared."));
 
+	/** A rarity's color as RGB (0 common .. 5 mythic). */
+	public static int rarityRgb(int rarity) {
+		Integer c = RARITY_COLOR[Math.max(0, Math.min(5, rarity))].getColor();
+		return c == null ? 0xFFFFFF : c;
+	}
+
 	private static Creature c(String n, int r, String m) { return new Creature(n, r, m, false); }
 
 	private static Creature w(String n, int r, String m) { return new Creature(n, r, m, true); }
@@ -117,8 +123,6 @@ public final class Fishing extends HudWidget {
 
 	// session tracking
 	private static int seaCreatures, doubleHooks;
-	/** Sea creatures alive near you right now (Hypixel caps how many you can have). */
-	private static int alive;
 	private static long sessionStart;
 	private static final Map<String, Integer> caught = new LinkedHashMap<>();
 	private static final Map<String, Long> lastRareAt = new LinkedHashMap<>();
@@ -176,6 +180,7 @@ public final class Fishing extends HudWidget {
 						Component.literal(RARITY[cr.rarity()] + " sea creature").withStyle(ChatFormatting.GRAY), 40);
 				Notify.ping();
 			}
+			if (cr.rarity() >= c.alertRarity) SeaCreatures.announce(cr);
 			return;
 		}
 		if (DOUBLE_HOOK.matcher(plain).find() && !plain.contains(": ")) {
@@ -187,6 +192,7 @@ public final class Fishing extends HudWidget {
 		if (t.matches()) {
 			toldAt = now;
 			trophies[switch (t.group(2)) { case "SILVER" -> 1; case "GOLD" -> 2; case "DIAMOND" -> 3; default -> 0; }]++;
+			TrophyFish.onCatch(t.group(1), t.group(2));
 			return;
 		}
 		if (TOLD_ALREADY.matcher(plain).find()) toldAt = now;
@@ -195,7 +201,6 @@ public final class Fishing extends HudWidget {
 	public static void tick(Minecraft mc) {
 		if (mc.player == null || mc.level == null || !SkyblockState.inSkyblock()) return;
 		long now = System.currentTimeMillis();
-		if (mc.player.tickCount % 20 == 0) alive = countAlive(mc);
 		FishingHook hook = mc.player.fishing;
 		if (hook != null) {
 			if (hookOutSince == 0) hookOutSince = now;
@@ -229,7 +234,6 @@ public final class Fishing extends HudWidget {
 		}
 	}
 
-	/** Name tags of sea creatures within 30 blocks. */
 	/** /sbr reset fishing: starts the tracker over (catches, trophies, time since each rare creature). */
 	public static void resetTracker() {
 		seaCreatures = 0;
@@ -239,15 +243,6 @@ public final class Fishing extends HudWidget {
 		lastRareAt.clear();
 		sinceRare.clear();
 		java.util.Arrays.fill(trophies, 0);
-	}
-
-	private static int countAlive(Minecraft mc) {
-		int n = 0;
-		for (var tag : mc.level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, mc.player.getBoundingBox().inflate(30),
-				net.minecraft.world.entity.decoration.ArmorStand::hasCustomName)) {
-			if (isSeaCreatureTag(com.sbrat.util.Text.strip(tag.getCustomName()))) n++;
-		}
-		return n;
 	}
 
 	/** Whether a name tag ("[Lv45] Sea Walker 1,000❤") is a sea creature's. Public for the self-test. */
@@ -309,14 +304,19 @@ public final class Fishing extends HudWidget {
 
 	@Override
 	public boolean visible() {
-		return SkyblockState.inSkyblock() && seaCreatures + trophies[0] + trophies[1] + trophies[2] + trophies[3] > 0;
+		return SkyblockState.inSkyblock() && (!SeaCreatures.nearby().isEmpty() || seaCreatures + trophies[0] + trophies[1] + trophies[2] + trophies[3] > 0);
 	}
 
 	@Override
 	public List<Component> lines() {
 		List<Component> out = build(seaCreatures, sessionStart == 0 ? 0 : System.currentTimeMillis() - sessionStart, doubleHooks, lastRareAt, sinceRare, trophies);
+		int alive = SeaCreatures.alive();
+		for (SeaCreatures.Nearby n : SeaCreatures.nearby()) {
+			out.add(1, Component.literal(n.name()).withStyle(s -> s.withColor(rarityRgb(n.rarity())).withBold(true))
+					.append(Component.literal((n.hp().isEmpty() ? "" : "  " + n.hp() + "❤") + "  " + n.distance() + "m").withStyle(ChatFormatting.GRAY)));
+		}
 		if (alive > 0) out.add(1, Component.literal("Alive nearby: ").withStyle(ChatFormatting.GRAY)
-				.append(Component.literal(String.valueOf(alive)).withStyle(alive >= 20 ? ChatFormatting.RED : ChatFormatting.WHITE)));
+				.append(Component.literal(String.valueOf(alive)).withStyle(alive >= SkyToolsConfig.get().fishing.capWarnAt ? ChatFormatting.RED : ChatFormatting.WHITE)));
 		Component bait = Bait.hudLine();
 		if (bait != null) out.add(1, bait);
 		return out;

@@ -430,6 +430,20 @@ public final class SkyToolsConfig {
 		public boolean noBaitWarning = false;
 		/** Crimson Isle: box Thunder sparks so they're easy to find in the lava. */
 		public boolean thunderSparks = true;
+		/** Rare sea creatures (from the alert rarity up) glow in their rarity's color. */
+		public boolean rareGlow = true;
+		/** Tell party chat where a rare sea creature spawned (only while you're in a party). */
+		public boolean partyAnnounce = false;
+		/** Title when the sea creatures alive near you reach {@link #capWarnAt}. */
+		public boolean capWarning = true;
+		public int capWarnAt = 20;
+		/** Crimson Isle HUD with every trophy fish you've caught, by tier. */
+		public boolean trophyHud = true;
+		/** Title for a trophy fish from {@link #trophyAlertTier} up (0 bronze .. 3 diamond). */
+		public boolean trophyAlert = true;
+		public int trophyAlertTier = 2;
+		/** Trophy fish caught: profile -> fish -> {bronze, silver, gold, diamond}. */
+		public Map<String, Map<String, int[]>> trophyCounts = new HashMap<>();
 	}
 
 	public static final class Farming {
@@ -806,6 +820,11 @@ public final class SkyToolsConfig {
 		if (solvers == null) solvers = d.solvers;
 		if (slayer == null) slayer = d.slayer;
 		if (fishing == null) fishing = d.fishing;
+		if (fishing.trophyCounts == null) fishing.trophyCounts = new HashMap<>();
+		fishing.trophyCounts.values().removeIf(java.util.Objects::isNull);
+		fishing.trophyCounts.values().forEach(m -> m.values().removeIf(java.util.Objects::isNull));
+		fishing.trophyAlertTier = Math.max(0, Math.min(3, fishing.trophyAlertTier));
+		fishing.capWarnAt = Math.max(5, Math.min(60, fishing.capWarnAt));
 		if (farming == null) farming = d.farming;
 		if (foraging == null) foraging = d.foraging;
 		if (hunting == null) hunting = d.hunting;
