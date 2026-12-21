@@ -23,7 +23,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Trevor the Trapper (Mushroom Desert): press one key to accept his quest, a waypoint to the one area your
+ * Trevor the Trapper (Mushroom Desert): press Y (or turn on auto-accept) to take his quest, a waypoint to the one area your
  * animal is in, and the animal glows in its rarity's color. You still accept, chase and kill it yourself.
  */
 public final class Trapper {
@@ -40,6 +40,8 @@ public final class Trapper {
 
 	private static String acceptCommand;
 	private static long promptAt;
+	/** Auto-accept: send the YES at this time (a short pause after the prompt), or 0. */
+	private static long autoAt;
 	private static String area = "", rarity = "";
 	private static volatile Int2IntOpenHashMap glow = new Int2IntOpenHashMap();
 
@@ -60,6 +62,10 @@ public final class Trapper {
 			if (cmd == null) return;
 			acceptCommand = cmd;
 			promptAt = System.currentTimeMillis();
+			if (SkyToolsConfig.get().farming.trapperAutoAccept) {
+				autoAt = promptAt + 400L;
+				return;
+			}
 			Notify.chat(Component.literal("Press ").withStyle(ChatFormatting.GRAY)
 					.append(Keybinds.trapperAccept.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.YELLOW))
 					.append(Component.literal(" to accept Trevor's quest.").withStyle(ChatFormatting.GRAY)));
@@ -70,6 +76,7 @@ public final class Trapper {
 			rarity = m.group(1);
 			area = Text.strip(m.group(2)).trim();
 			acceptCommand = null;
+			autoAt = 0;
 			return;
 		}
 		if (plain.equals(DONE) || plain.equals(OUT_OF_TIME)) area = "";
@@ -89,11 +96,17 @@ public final class Trapper {
 	}
 
 	public static void tick(Minecraft mc) {
-		while (Keybinds.trapperAccept.consumeClick()) {
-			if (acceptCommand != null && System.currentTimeMillis() - promptAt < 20_000L && mc.getConnection() != null && here()) {
-				mc.getConnection().sendCommand(acceptCommand);
-				acceptCommand = null;
-			}
+		boolean accept = false;
+		while (Keybinds.trapperAccept.consumeClick()) accept = true;
+		long now = System.currentTimeMillis();
+		if (autoAt != 0 && now >= autoAt) {
+			autoAt = 0;
+			accept = SkyToolsConfig.get().farming.trapperAutoAccept;
+		}
+		if (accept && acceptCommand != null && now - promptAt < 20_000L && mc.getConnection() != null && here()) {
+			mc.getConnection().sendCommand(acceptCommand);
+			acceptCommand = null;
+			autoAt = 0;
 		}
 		if (mc.player == null || mc.level == null || mc.player.tickCount % 10 != 0) return;
 		if (!here() || !SkyToolsConfig.get().farming.trapperGlow) {
