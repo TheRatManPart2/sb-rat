@@ -18,6 +18,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -39,10 +40,13 @@ public final class Trapper {
 			"Overgrown Mushroom Cave", new BlockPos(242, 60, -389), "Desert Settlement", new BlockPos(184, 86, -384),
 			"Glowing Mushroom Cave", new BlockPos(199, 50, -512), "Desert Mountain", new BlockPos(255, 148, -518));
 
+	private static final int GREEN = 0x55FF55;
 	private static String acceptCommand;
 	private static long promptAt;
 	/** Auto-accept: send the YES at this time (a short pause after the prompt), or 0. */
 	private static long autoAt;
+	/** Auto-back: warp back to Trevor at this time (a short pause after the animal is caught), or 0. */
+	private static long warpAt;
 	private static String area = "", rarity = "";
 	private static volatile Int2IntOpenHashMap glow = new Int2IntOpenHashMap();
 	// for the Hunting HUD
@@ -87,7 +91,10 @@ public final class Trapper {
 			return;
 		}
 		if (plain.equals(DONE) || plain.equals(OUT_OF_TIME)) {
-			if (plain.equals(DONE) && !area.isEmpty()) caught++;
+			if (plain.equals(DONE) && !area.isEmpty()) {
+				caught++;
+				if (SkyToolsConfig.get().farming.trapperAutoBack) warpAt = System.currentTimeMillis() + 1_000L;
+			}
 			area = "";
 			animal = null;
 		}
@@ -113,6 +120,10 @@ public final class Trapper {
 		if (autoAt != 0 && now >= autoAt) {
 			autoAt = 0;
 			accept = SkyToolsConfig.get().farming.trapperAutoAccept;
+		}
+		if (warpAt != 0 && now >= warpAt) {
+			warpAt = 0;
+			if (SkyToolsConfig.get().farming.trapperAutoBack && mc.getConnection() != null && here()) mc.getConnection().sendCommand("warp trapper");
 		}
 		if (accept && acceptCommand != null && now - promptAt < 20_000L && mc.getConnection() != null && here()) {
 			mc.getConnection().sendCommand(acceptCommand);
@@ -222,7 +233,15 @@ public final class Trapper {
 
 	public static void render(Minecraft mc) {
 		if (area.isEmpty() || !here()) return;
+		// One green waypoint, like the mining area markers: on your animal once it's in sight, else at its area.
+		Animal a = animal;
+		if (a != null && a.isAlive()) {
+			Waypoints.drawEntity(mc, "Trapper animal", a, GREEN);
+			return;
+		}
 		BlockPos pos = AREAS.get(area);
-		if (pos != null) Waypoints.draw(mc, "Trapper: " + area, pos, rarityColor(rarity));
+		if (pos == null) return;
+		Waypoints.drawMarker(mc, "Trapper: " + area, Vec3.atCenterOf(pos), GREEN);
+		Waypoints.beam(pos, GREEN);
 	}
 }
