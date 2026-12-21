@@ -2,6 +2,13 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Fixed
+- **Chat lines no longer break.** In a narrow chat (or with a big GUI scale) Hypixel's dashed separator lines and
+  centered messages used to wrap onto a second line. Separators are now cut to the chat width and extra spaces are
+  squeezed out of centered lines. Setting: Chat › Fit messages to chat width (on by default).
+
 ## 0.28.0
 
 ### Added

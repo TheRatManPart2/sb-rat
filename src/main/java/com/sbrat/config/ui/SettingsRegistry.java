@@ -187,6 +187,8 @@ public final class SettingsRegistry {
 								c -> c.chat.altClickParty, (c, v) -> c.chat.altClickParty = v),
 						t("Stack repeated messages", "When the same message comes in twice in a row, the old one goes and the new one gets a gray (x2), (x3)... so spam takes one line.",
 								c -> c.chat.stackMessages, (c, v) -> c.chat.stackMessages = v),
+						t("Fit messages to chat width", "Hypixel's dashed separator lines are cut to your chat's width and centered lines lose spaces, so they don't wrap onto a second line when your chat is narrow.",
+								c -> c.chat.fitToWidth, (c, v) -> c.chat.fitToWidth = v),
 						s("Chat history", "How many messages you can scroll back through. Minecraft keeps 100.",
 								com.sbrat.feature.chat.ChatStack.MIN_HISTORY, com.sbrat.feature.chat.ChatStack.MAX_HISTORY, 100, Integer::toString,
 								c -> c.chat.chatHistory, (c, v) -> c.chat.chatHistory = v)),

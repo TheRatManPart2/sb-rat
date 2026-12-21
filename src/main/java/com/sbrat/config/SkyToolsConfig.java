@@ -121,6 +121,8 @@ public final class SkyToolsConfig {
 		public boolean chatWaypointsSameIsland = true;
 		/** The same message twice in a row becomes one line with "(x2)", "(x3)"... */
 		public boolean stackMessages = true;
+		/** Cut separators and squeeze spaces in centered lines so Hypixel's messages don't wrap in a narrow chat. */
+		public boolean fitToWidth = true;
 		/** How many messages chat keeps to scroll back through (vanilla: 100). */
 		public int chatHistory = 1000;
 		/** Hold Ctrl and click a chat message to copy it. */
