@@ -145,6 +145,7 @@ public final class TrophyFish extends HudWidget {
 		for (int i = 0; i < 4; i++) {
 			int idx = i;
 			t.append(Component.literal((i == 0 ? "" : " ") + tierTotal[i]).withStyle(st -> st.withColor(TIER_RGB[idx])));
+		}
 		out.add(t);
 		if (missing > 0) out.add(Component.literal("Never caught: " + missing + " fish").withStyle(ChatFormatting.DARK_GRAY));
 		return out;
