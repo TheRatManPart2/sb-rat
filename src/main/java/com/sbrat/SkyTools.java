@@ -144,6 +144,8 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.item.ItemLock.init();
 		com.sbrat.feature.crimson.Minibosses.init();
 		com.sbrat.feature.crimson.FactionQuests.init();
+		com.sbrat.feature.crimson.FactionRep.init();
+		com.sbrat.feature.crimson.Kuudra.init();
 		com.sbrat.feature.misc.QuestHelper.init();
 		com.sbrat.feature.crimson.Dojo.init();
 		com.sbrat.feature.events.Carnival.init();

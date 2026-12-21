@@ -1390,6 +1390,28 @@ public final class SelfTest implements Runnable {
 					&& com.sbrat.feature.crimson.Kuudra.dangerColor("red_terracotta") != 0 && com.sbrat.feature.crimson.Kuudra.dangerColor("stone") == 0
 					&& counts[0] == 3 && counts[1] == 18;
 		});
+		check("kuudra phases and drop-offs", () -> {
+			var k = com.sbrat.feature.crimson.Kuudra.class;
+			com.sbrat.feature.crimson.Kuudra.reset();
+			com.sbrat.feature.crimson.Kuudra.onChat("[NPC] Elle: ARGH! All of the supplies fell into the lava! You need to retrieve them quickly!");
+			boolean sup = com.sbrat.feature.crimson.Kuudra.phase() == com.sbrat.feature.crimson.Kuudra.Phase.SUPPLIES;
+			com.sbrat.feature.crimson.Kuudra.onChat("[MVP+] Rat recovered one of Elle's supplies! (3/6)");
+			boolean three = com.sbrat.feature.crimson.Kuudra.placed() == 3;
+			com.sbrat.feature.crimson.Kuudra.onChat("[NPC] Elle: Phew! The Ballista is finally ready! It should be strong enough to tank Kuudra's blows now!");
+			boolean fuel = com.sbrat.feature.crimson.Kuudra.phase() == com.sbrat.feature.crimson.Kuudra.Phase.FUEL;
+			com.sbrat.feature.crimson.Kuudra.reset();
+			return k != null && sup && three && fuel && com.sbrat.feature.crimson.Kuudra.isDropOff("BRING SUPPLY CHEST HERE")
+					&& !com.sbrat.feature.crimson.Kuudra.isDropOff("SUPPLIES RECEIVED");
+		});
+		check("faction reputation", () -> {
+			var two = com.sbrat.feature.crimson.FactionRep.parse(java.util.List.of("Area: Crimson Isle", "Mage Reputation:", " 4,250"));
+			var one = com.sbrat.feature.crimson.FactionRep.parse(java.util.List.of("Barbarian Reputation: 12,500"));
+			return two != null && two.faction().equals("Mage") && two.rep() == 4250 && one != null && one.rep() == 12500
+					&& com.sbrat.feature.crimson.FactionRep.parse(java.util.List.of("Faction Quests:")) == null
+					&& com.sbrat.feature.crimson.FactionRep.titleFor(4250).equals("Trusted")
+					&& com.sbrat.feature.crimson.FactionRep.titleFor(999).equals("Neutral")
+					&& com.sbrat.feature.crimson.FactionRep.titleFor(12000).equals("Hero");
+		});
 		check("fossil excavator solver", () -> {
 			boolean counts = com.sbrat.feature.solver.FossilSolver.tileCounts().equals(java.util.List.of(13, 8, 16, 14, 10, 13, 11, 12));
 			char[] open = new char[54];

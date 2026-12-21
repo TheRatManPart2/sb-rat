@@ -464,7 +464,7 @@ public final class SkyToolsConfig {
 	}
 
 	public static final class Crimson {
-		/** Kuudra: supply / fuel spots, ballista build spots, safe spots and pearl spots. */
+		/** Kuudra: supply / fuel spots, supply drop-off spots, ballista build spots, safe spots and pearl spots. */
 		public boolean kuudraWaypoints = true;
 		/** Kuudra: DANGER title when the floor under you turns colored. */
 		public boolean kuudraDanger = true;
@@ -476,6 +476,10 @@ public final class SkyToolsConfig {
 		public boolean dojoHelpers = true;
 		/** HUD: your daily faction quests. */
 		public boolean factionQuests = true;
+		/** HUD: your faction reputation, title and progress to the next one. */
+		public boolean factionRep = true;
+		/** HUD in Kuudra: phase, supplies placed, phase time. */
+		public boolean kuudraHud = true;
 	}
 
 	public static final class Rift {

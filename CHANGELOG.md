@@ -2,6 +2,20 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Faction reputation HUD.** On the Crimson Isle, a box with your Mage or Barbarian reputation (read from the tab
+  list), your title (Neutral → Hero), how much rep until the next title and which Kuudra tier that unlocks, and how
+  much rep you've gained this session (with a per-hour rate). Setting: Crimson Isle & Kuudra › Faction reputation HUD.
+- **Kuudra HUD.** Shows the run's phase (Supplies, Build, Fuel & stun, Kill, Lair), how long that phase has run, and
+  supplies placed (3/6) from the "recovered one of Elle's supplies" messages. Setting: Crimson Isle & Kuudra › Kuudra HUD.
+
+### Changed
+- **Kuudra waypoints are smarter.** Supply piles that still need a chest get a green "Drop supply" box, crates are
+  labelled "Fuel cell" once the ballista is built, and pearl spots only show while supplies are being fetched, with
+  the nearest one labelled "Pearl spot".
+
 ## 0.29.0
 
 ### Added
