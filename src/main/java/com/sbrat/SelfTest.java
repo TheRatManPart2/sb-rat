@@ -1261,6 +1261,30 @@ public final class SelfTest implements Runnable {
 					&& com.sbrat.feature.misc.QuestHelper.nameMatches("Carpenter", "Carpenter")
 					&& !com.sbrat.feature.misc.QuestHelper.nameMatches("CLICK", "Carpenter");
 		});
+		check("quest guides and npc locations", () -> {
+			var dean = com.sbrat.feature.misc.NpcLocations.find("crimson_isle", "dean");
+			var mentioned = com.sbrat.feature.misc.NpcLocations.mentionedIn("Bring the letter to Queen Nyx", "crimson_isle");
+			var guides = com.sbrat.feature.misc.QuestGuides.all();
+			boolean located = true;
+			for (var g : guides) {
+				for (var s : g.steps()) {
+					// Captain Ahone isn't in NEU's NPC list; his name tag is still found when he's in sight.
+					if (s.npc().isEmpty() || s.at() != null || s.npc().equals("Captain Ahone")) continue;
+					if (com.sbrat.feature.misc.NpcLocations.find(s.island(), s.npc()) == null) located = false;
+				}
+			}
+			var mage = com.sbrat.feature.misc.QuestGuides.byId("mage");
+			var nyx = com.sbrat.feature.misc.QuestHelper.forStep(mage.steps().get(1));
+			return dean != null && dean.pos().getZ() == -882 && mentioned != null && mentioned.name().equals("Queen Nyx")
+					&& guides.size() >= 10 && located
+					&& com.sbrat.feature.misc.QuestGuides.advanceFor(mage, 0, "Queen Nyx") == 1
+					&& com.sbrat.feature.misc.QuestGuides.advanceFor(mage, 0, "Dean") == -1
+					&& com.sbrat.feature.misc.QuestGuides.advanceFor(mage, 1, "Dean") == -1
+					&& com.sbrat.feature.misc.QuestGuides.startingWith("Lapis Miner", "mining_2", java.util.Set.of()).id().equals("helpful_miner")
+					&& com.sbrat.feature.misc.QuestGuides.NPC_CHAT.matcher("[NPC] Dean: Perfect, well then").matches()
+					&& nyx != null && nyx.pos() != null && nyx.island().equals("crimson_isle")
+					&& com.sbrat.feature.misc.QuestHelper.wrap("aaa bbb ccc", 7).equals(java.util.List.of("aaa bbb", "ccc"));
+		});
 		secretWaypointTests();
 		fruitDiggingTests();
 		menuAndLookTests();

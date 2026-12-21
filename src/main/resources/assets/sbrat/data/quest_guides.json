@@ -1,0 +1,119 @@
+{
+ "_comment": "Step-by-step quest guides for SB-Rat's quest helper. Steps from the Hypixel SkyBlock wiki (hypixelskyblock.minecraft.wiki/w/Quests and /w/Dean, Dec 2026). An npc's position comes from npc_locations.json for the step's island; 'at' is a fixed spot [x, y, z] instead.",
+ "guides": [
+  {
+   "id": "mage", "name": "Mage questline (Dean)", "island": "crimson_isle",
+   "steps": [
+    {"text": "Bring Dean a Maddox Batphone (Elle sends you to him).", "npc": "Dean"},
+    {"text": "Take Dean's Letter of Recommendation to Queen Nyx.", "npc": "Queen Nyx"},
+    {"text": "Buy your own Abiphone from Udel, Dean's cousin, in the plaza.", "npc": "Udel"},
+    {"text": "Dean calls you: get his stolen research back from inside The Bastion."},
+    {"text": "Meet Dean at the Mage Council in the Academy.", "npc": "Dean", "at": [-121, 82, -752], "label": "Mage Council"},
+    {"text": "Find Dean's lost Apprentice, just north of the Burning Desert (the red sand desert)."},
+    {"text": "Bring Dean 10 Magma Chunks and 5 Burning Eyes.", "npc": "Dean"},
+    {"text": "Do Odexar's quest.", "npc": "Odexar"},
+    {"text": "Do Igrupan's quest.", "npc": "Igrupan"},
+    {"text": "Bring Dean a Hallowed Skull (Bladesoul, in the Stronghold to the south), a Lumino Fiber (the strongest Blaze, north-west) and a Leather Cloth (Duke X, by the Barbarians).", "npc": "Dean"},
+    {"text": "Bring Captain Ahone (below the Community Center) Dean's request for a full backpack of Sulphur.", "npc": "Captain Ahone"},
+    {"text": "Beat Kuudra, then talk to Dean to finish the questline.", "npc": "Dean"}
+   ]
+  },
+  {
+   "id": "time_to_mine", "name": "Time to Mine", "island": "hub",
+   "steps": [
+    {"text": "Talk to the Blacksmith in the Mining District.", "npc": "Blacksmith"},
+    {"text": "Mine 10 Coal in the Coal Mine and bring it to the Blacksmith.", "npc": "Blacksmith"},
+    {"text": "Travel to the Gold Mine.", "island": "mining_1"}
+   ]
+  },
+  {
+   "id": "reforger", "name": "Reforger", "island": "hub",
+   "steps": [
+    {"text": "Reforge any item at the Blacksmith (costs 10 Coal).", "npc": "Blacksmith"}
+   ]
+  },
+  {
+   "id": "lost_and_found", "name": "Lost and Found (Lazy Miner)", "island": "hub",
+   "steps": [
+    {"text": "Talk to the Lazy Miner.", "npc": "Lazy Miner"},
+    {"text": "Find his lost Iron Pickaxe down in the Gold Mine.", "island": "mining_1"},
+    {"text": "Mine 1 Iron Ingot and 1 Gold Ingot with it (Smelting Touch smelts the ore for you).", "island": "mining_1"},
+    {"text": "Talk to Rusty.", "npc": "Rusty", "island": "mining_1"}
+   ]
+  },
+  {
+   "id": "going_deeper", "name": "Going Deeper", "island": "mining_2",
+   "steps": [
+    {"text": "Reach Mining V, then travel to the Deep Caverns."},
+    {"text": "Talk to the Lift Operator.", "npc": "Lift Operator"}
+   ]
+  },
+  {
+   "id": "helpful_miner", "name": "Helpful Miner (Lapis Pickaxe)", "island": "mining_2",
+   "steps": [
+    {"text": "Talk to the Lapis Miner in the Lapis Quarry. He broke his Lapis Pickaxe.", "npc": "Lapis Miner"},
+    {"text": "Reach Lapis Lazuli Collection III, then craft a Lapis Pickaxe from the Recipe Book."},
+    {"text": "Bring the Lapis Pickaxe to the Lapis Miner. Reward: a Compactor.", "npc": "Lapis Miner"}
+   ]
+  },
+  {
+   "id": "redstone_maniac", "name": "The Redstone Maniac", "island": "mining_2",
+   "steps": [
+    {"text": "Talk to the Redstone Miner in the Pigmen's Den (after Helpful Miner).", "npc": "Redstone Miner"},
+    {"text": "Reach Redstone Dust Collection II, then give him 128, 256, 512 and 1,024 Redstone Dust. Each gives an Accessory Bag slot.", "npc": "Redstone Miner"}
+   ]
+  },
+  {
+   "id": "dwarves", "name": "There are Dwarves?", "island": "mining_2",
+   "steps": [
+    {"text": "Give Rhys in the Obsidian Sanctuary 15 enchanted mining items (Redstone, Iron, Coal, Emerald, Lapis, Diamond, Gold). Unlocks the Dwarven Mines.", "npc": "Rhys"}
+   ]
+  },
+  {
+   "id": "first_harvest", "name": "First Harvest", "island": "hub",
+   "steps": [
+    {"text": "Talk to Farmer Rigby at the Farm.", "npc": "Farmer Rigby"},
+    {"text": "Give Farmer Rigby 10 Wheat for a Rookie Hoe.", "npc": "Farmer Rigby"},
+    {"text": "Visit The Barn.", "island": "farming_1"}
+   ]
+  },
+  {
+   "id": "barnyard", "name": "Back at the Barnyard", "island": "farming_1",
+   "steps": [
+    {"text": "Talk to the Farmhand at The Barn.", "npc": "Farmhand"},
+    {"text": "Show the Farmhand a Wheat Minion, then equip the Chicken pet he gives you.", "npc": "Farmhand"},
+    {"text": "Harvest a Carrot, a Potato, a Pumpkin and a Melon."},
+    {"text": "Get a Raw Porkchop, a Raw Chicken and a Leather."}
+   ]
+  },
+  {
+   "id": "carpentry", "name": "Carpentry", "island": "hub",
+   "steps": [
+    {"text": "Bring the Carpenter in the Foraging Camp 64 White Wool.", "npc": "Carpenter"}
+   ]
+  },
+  {
+   "id": "marco", "name": "Marco the Artist", "island": "hub",
+   "steps": [
+    {"text": "Talk to Marco in the Flower House.", "npc": "Marco"},
+    {"text": "Pick the flowers outside, craft 5 Rose Red and give them to Marco.", "npc": "Marco"}
+   ]
+  },
+  {
+   "id": "library_card", "name": "Library Card", "island": "hub",
+   "steps": [
+    {"text": "Talk to the Librarian in the Library.", "npc": "Master Librarian"},
+    {"text": "Enchant any item."}
+   ]
+  },
+  {
+   "id": "safety_first", "name": "Safety First", "island": "hub",
+   "steps": [
+    {"text": "At SkyBlock Level 10, talk to Susan in the Community Center.", "npc": "Susan"},
+    {"text": "Do Brigette's security quest in the Security Hall.", "npc": "Brigette"},
+    {"text": "Claim the Safety Badge from the Security Clerk.", "npc": "Security Clerk"},
+    {"text": "Claim your Booster Cookie from Elizabeth.", "npc": "Elizabeth"}
+   ]
+  }
+ ]
+}
