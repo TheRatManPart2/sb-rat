@@ -175,24 +175,35 @@ public abstract class ContainerSolver {
 	/** One highlight over a slot: a fill color (ARGB) and whether to draw a solid border. */
 	public record Mark(int color, boolean border) {}
 
-	public record Label(String text, int color) {}
+	/** Text over a slot. Small text shrinks to fit the slot, for labels on slots right next to each other. */
+	public record Label(String text, int color, boolean small) {}
 
 	/** What a solver wants drawn this frame. */
 	public static final class Overlay {
 		public final Map<Integer, Mark> marks = new LinkedHashMap<>();
 		public final Map<Integer, Label> labels = new LinkedHashMap<>();
 		public final Map<Integer, ItemStack> reveals = new LinkedHashMap<>();
+		public String panelTitle = "";
+		public List<ChestRanking.Line> panel = List.of();
 
 		public void mark(int slot, int argb) { marks.put(slot, new Mark(argb, true)); }
 
 		public void tint(int slot, int argb) { marks.put(slot, new Mark(argb, false)); }
 
-		public void label(int slot, String text, int argb) { labels.put(slot, new Label(text, argb)); }
+		public void label(int slot, String text, int argb) { labels.put(slot, new Label(text, argb, false)); }
+
+		public void smallLabel(int slot, String text, int argb) { labels.put(slot, new Label(text, argb, true)); }
+
+		/** A titled list next to the menu; hovering a line lights up its slot. */
+		public void panel(String title, List<ChestRanking.Line> lines) {
+			panelTitle = title;
+			panel = lines;
+		}
 
 		/** Show a remembered item in place of what's in the slot now. */
 		public void reveal(int slot, ItemStack stack) { reveals.put(slot, stack); }
 
-		public boolean isEmpty() { return marks.isEmpty() && labels.isEmpty() && reveals.isEmpty(); }
+		public boolean isEmpty() { return marks.isEmpty() && labels.isEmpty() && reveals.isEmpty() && panel.isEmpty(); }
 	}
 
 	public static final int GREEN = 0xFF55FF55;

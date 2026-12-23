@@ -135,7 +135,7 @@ public final class SettingsRegistry {
 						t("Coins per Bit / Copper / Mote", "In shops that cost Bits, Copper, Motes, Gems, North Stars… what each one is worth on that item.", c -> c.misc.currencyValue, (c, v) -> c.misc.currencyValue = v),
 						t("Bazaar order & auction highlights", "Your orders: filled green, outbid or undercut red. Your auctions: sold green, expired red.", c -> c.misc.marketHighlights, (c, v) -> c.misc.marketHighlights = v)),
 				sec("Reward chests", "",
-						t("Chest profit", "Croesus, end-of-run and Kuudra chests: what each is worth after its cost (Kuudra keys counted at what they cost to make); the best Croesus chest outlined green.",
+						t("Chest profit", "Croesus, end-of-run and Kuudra chests: what each is worth after its cost (Kuudra keys counted at what they cost to make); chests are ranked in a list with the best value one marked, and a second one if it is worth a Dungeon Chest Key.",
 								c -> c.solvers.chestProfit, (c, v) -> c.solvers.chestProfit = v)),
 				sec("Inventory value", "Totals over open chests, backpacks and sacks.",
 						t("Chest / sack value", "What the items in an open chest, backpack, ender chest or sack are worth, with how many when there's more than one. Hover a line to light up those items' slots.", c -> c.items.chestValue, (c, v) -> c.items.chestValue = v),
