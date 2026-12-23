@@ -35,7 +35,7 @@ public abstract class ParticleMixin {
 		if (type == ParticleTypes.HAPPY_VILLAGER) com.sbrat.feature.events.HoppityEggs.onParticle(p.x(), p.y(), p.z(), p.count());
 		if (type == ParticleTypes.ANGRY_VILLAGER) com.sbrat.feature.farming.PestLocator.onParticle(p.x(), p.y(), p.z(), p.count());
 		int burrowKind = type == ParticleTypes.CRIT ? Burrows.CRIT : type == ParticleTypes.ENCHANT ? Burrows.ENCHANT
-				: type == ParticleTypes.DUST ? Burrows.DUST : type == ParticleTypes.DRIPPING_LAVA && p.count() == 2 ? Burrows.ECHO : 0;
+				: type == ParticleTypes.DRIPPING_LAVA && p.count() == 2 ? Burrows.ECHO : 0;
 		if (type == ParticleTypes.PORTAL || type == ParticleTypes.WITCH)
 			com.sbrat.feature.misc.EnderNodes.onParticle(type == ParticleTypes.PORTAL, p.x(), p.y(), p.z());
 		if (burrowKind != 0) Burrows.onParticle(burrowKind, p.x(), p.y(), p.z());

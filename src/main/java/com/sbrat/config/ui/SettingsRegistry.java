@@ -598,7 +598,7 @@ public final class SettingsRegistry {
 						t("Dance Room helper", "A HUD with the move to do now and the next ones, a countdown, and a restart when you fail. Move list from SkyHanni.", c -> c.rift.danceRoom, (c, v) -> c.rift.danceRoom = v),
 						t("Crafting Room helper", "The mobs only show up in the mirror: each gets a box where it really is, with its name and health.", c -> c.rift.craftingRoom, (c, v) -> c.rift.craftingRoom = v)),
 				sec("Diana (Mythological Ritual)", "",
-						t("Burrow waypoints", "Griffin burrows near you (found from their particles) get a waypoint until you dig them.", c -> c.misc.burrowWaypoints, (c, v) -> c.misc.burrowWaypoints = v),
+						t("Burrow waypoints", "Griffin burrows near you (found from their particles) get a waypoint until you dig them. Right-click with your spade to also mark where the next one should be.", c -> c.misc.burrowWaypoints, (c, v) -> c.misc.burrowWaypoints = v),
 						t("Diana tracker", "Burrows dug, each mythological mob, coins, and mobs since your last Inquisitor.", c -> c.misc.dianaTracker, (c, v) -> c.misc.dianaTracker = v),
 						t("Inquisitor alert", "Big title and sound when you dig out a Minos Inquisitor.", c -> c.misc.inquisitorAlert, (c, v) -> c.misc.inquisitorAlert = v),
 						t("Share Inquisitor in party chat", "Posts your coordinates in party chat when you dig one out.", c -> c.misc.inquisitorShare, (c, v) -> c.misc.inquisitorShare = v)),

@@ -1335,9 +1335,17 @@ public final class SelfTest implements Runnable {
 			return found.equals(java.util.List.of("DIAMOND", "ENCHANTED_DIAMOND"));
 		});
 		check("diana next-burrow guess", () -> {
-			double[] hit = com.sbrat.feature.events.Burrows.intersect(0, 0, 1, 0, 5, -5, 0, 1);
-			return hit != null && Math.abs(hit[0] - 5) < 1e-9 && Math.abs(hit[1]) < 1e-9
-					&& com.sbrat.feature.events.Burrows.intersect(0, 0, 1, 1, 3, 0, 2, 2) == null;
+			var burrow = com.sbrat.feature.events.Diana.BURROW;
+			return com.sbrat.feature.events.Burrows.isSpade("ANCESTRAL_SPADE") && com.sbrat.feature.events.Burrows.isSpade("ARCHAIC_SPADE")
+					&& com.sbrat.feature.events.Burrows.isSpade("DEIFIC_SPADE") && !com.sbrat.feature.events.Burrows.isSpade("")
+					&& burrow.matcher("You dug out a Griffin Burrow! (3/8)").find()
+					&& burrow.matcher("You finished the Griffin burrow chain! (10/10)").find();
+		});
+		check("diana waypoint cleanup", () -> {
+			// a live burrow stays, a silent one next to you goes, a far one is kept for a while, stray crits go quickly
+			return !com.sbrat.feature.events.Burrows.expired(true, 1000, 5) && com.sbrat.feature.events.Burrows.expired(true, 11_000, 5)
+					&& !com.sbrat.feature.events.Burrows.expired(true, 60_000, 80) && com.sbrat.feature.events.Burrows.expired(true, 601_000, 80)
+					&& com.sbrat.feature.events.Burrows.expired(false, 31_000, 80);
 		});
 		check("crop milestone ETA", () -> com.sbrat.feature.solver.MoreMenus.CropMilestones.milestoneLeft(
 						java.util.List.of("Harvest Wheat crops!", "Progress to Tier 15: 42.4%", "------------- 21.2k/50k")) == 28800

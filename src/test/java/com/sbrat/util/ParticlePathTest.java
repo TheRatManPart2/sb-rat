@@ -31,6 +31,28 @@ class ParticlePathTest {
 		assertEquals(5, g[2], 1e-6);
 	}
 
+	/** A trail built like the server's (a Bézier curve cut off early) must lead back to the curve's real end. */
+	@Test
+	void guessFindsTheEndOfACutOffTrail() {
+		double[] start = {10.3, 71.6, -20.8}, end = {130.5, 80, 65.5};
+		double[] dir = {0.7, 0.35, 0.5};
+		double len = Math.sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+		double w = ParticlePath.pitchWeight(dir[0], dir[1], dir[2]);
+		ParticlePath path = new ParticlePath(3);
+		for (int i = 0; i < 20; i++) {
+			double t = i / 100.0, u = 1 - t;
+			double[] p = new double[3];
+			for (int a = 0; a < 3; a++) {
+				double c1 = start[a] + dir[a] / len * w, c2 = end[a] + (a == 1 ? 5 : 0);
+				p[a] = u * u * u * start[a] + 3 * u * u * t * c1 + 3 * u * t * t * c2 + t * t * t * end[a];
+			}
+			assertTrue(path.add(p[0], p[1], p[2]));
+		}
+		double[] g = path.guess();
+		assertNotNull(g);
+		for (int a = 0; a < 3; a++) assertEquals(end[a], g[a], 0.01);
+	}
+
 	@Test
 	void skipsRepeatsAndStrayParticles() {
 		ParticlePath path = new ParticlePath(3);
