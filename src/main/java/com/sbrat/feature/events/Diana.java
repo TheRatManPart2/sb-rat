@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
 public final class Diana extends HudWidget {
 	public static final Pattern DUG = Pattern.compile("^[A-Za-z' ]+! You dug out (?:an? )?(.+?)!$");
 	public static final Pattern COINS = Pattern.compile("^[A-Za-z' ]+! You dug out ([\\d,]+) coins!$");
-	public static final Pattern BURROW = Pattern.compile("(?i)griffin burrow.*\\((\\d)/4\\)");
+	public static final Pattern BURROW = Pattern.compile("(?i)griffin burrow.*\\((\\d+)/\\d+\\)");
 	public static final Set<String> MOBS = Set.of("Minos Hunter", "Siamese Lynxes", "Siamese Lynx", "Minotaur", "Gaia Construct",
 			"Minos Champion", "Minos Inquisitor", "Sphinx", "Manticore", "King Minos", "Harpy");
 

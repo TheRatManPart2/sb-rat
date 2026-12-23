@@ -243,7 +243,10 @@ public final class Commands {
 		TRACKERS.put("slayer", com.sbrat.feature.slayer.Slayers::resetSession);
 		TRACKERS.put("fishing", com.sbrat.feature.fishing.Fishing::resetTracker);
 		TRACKERS.put("trophy", com.sbrat.feature.fishing.TrophyFish::reset);
-		TRACKERS.put("diana", com.sbrat.feature.events.Diana::clear);
+		TRACKERS.put("diana", () -> {
+			com.sbrat.feature.events.Diana.clear();
+			com.sbrat.feature.events.Burrows.clear();
+		});
 		TRACKERS.put("powder", com.sbrat.feature.mining.PowderTracker::clear);
 		TRACKERS.put("shards", com.sbrat.feature.hunting.Hunting::clearShards);
 		TRACKERS.put("foraging", com.sbrat.feature.foraging.Foraging::reset);

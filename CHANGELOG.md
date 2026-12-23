@@ -2,6 +2,19 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Fixed
+- **Diana next-burrow guess works again.** Right-click with your spade and SB-Rat follows the particle trail to where
+  the next burrow should be, with a box, a beam and a line. It no longer needs you to dig a burrow first, and it works
+  with the Archaic and Deific Spades and when you're looking at the ground.
+- The Diana tracker counts burrows in chains longer than 4.
+
+### Changed
+- **Diana waypoints clean themselves up.** A burrow's mark goes when you dig it (and doesn't come back), when its
+  particles stop, or when you change servers. The guess goes once the real burrow shows up, you get there, or after
+  3 minutes. `/sbr reset diana` clears them all by hand.
+
 ## 0.30.1
 
 ### Added

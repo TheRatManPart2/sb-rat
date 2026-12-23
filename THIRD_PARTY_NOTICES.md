@@ -87,7 +87,7 @@ in `config/sbrat/cache/dungeon-rooms/` and keep their own licenses.
 The Carnival Fruit Digging helper recognises fruit heads by their Hypixel skin texture ids, listed in SkyHanni's
 public repo data (https://github.com/hannibal002/SkyHanni-REPO, MIT).
 
-The particle trail guesser (`ParticlePath.java`, used by the Egglocator and pest locators) is SB-Rat's own code, but
+The particle trail guesser (`ParticlePath.java`, used by the Egglocator, pest and burrow locators) is SB-Rat's own code, but
 the method it uses to find where the trail ends — fit a cubic to the particles, then follow it out by a distance
 worked out from the trail's starting pitch — was worked out by the SkyHanni team (LGPL-2.1,
 https://github.com/hannibal002/SkyHanni).
