@@ -5,6 +5,8 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 ## Unreleased
 
 ### Fixed
+- **Drop tooltips for items missing from Hypixel's item list** (like Fel Pearl): hovering the name in chat no longer
+  says "SB-Rat has no item info". It shows the item by name, and its real tooltip once it's in your inventory.
 - **Diana next-burrow guess works again.** Right-click with your spade and SB-Rat follows the particle trail to where
   the next burrow should be, with a box, a beam and a line. It no longer needs you to dig a burrow first, and it works
   with the Archaic and Deific Spades and when you're looking at the ground.
