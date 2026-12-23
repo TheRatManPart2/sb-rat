@@ -1,5 +1,6 @@
 package com.sbrat.feature.events;
 
+import com.sbrat.SkyTools;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.ChatBus;
 import com.sbrat.core.Waypoints;
@@ -23,24 +24,36 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Griffin burrows (Diana): a grass block giving off crit and enchant particles is a burrow and gets a waypoint
- * until you dig it. Right-clicking with a Diana spade (its Echo ability) draws a curved trail of dripping-lava
+ * Griffin burrows (Diana): a grass block giving off burrow particles gets a waypoint until you dig it, named after
+ * its kind: enchanted hits for the start of a chain, crits for a mob, dripping lava for treasure, each along with
+ * enchant particles. The server only sends them while you hold a spade. Right-clicking with a Diana spade (its Echo ability) draws a curved trail of dripping-lava
  * particles toward the next burrow; SB-Rat follows the curve to its end (see {@link ParticlePath}) and marks the guess.
  * Marks clean themselves up: when you dig the burrow, when its particles stop, when you change servers, or with time.
  */
 public final class Burrows {
-	public static final int CRIT = 1, ENCHANT = 2, ECHO = 3;
+	public static final int MOB = 0, START = 1, LAVA = 2, ENCHANT = 3;
+	private static final String[] NAMES = {"Mob burrow", "Start burrow", "Treasure burrow"};
+	private static final int[] COLORS = {0xFF5555, 0x55FF55, 0xFFAA00};
 	private static final long CAPTURE_MS = 5000;
 	private static final long GUESS_MS = 180_000, FORGET_MS = 600_000, STRAY_MS = 30_000, SILENT_MS = 10_000, DUG_MS = 30_000;
-	/** Burrows this close always send you their particles, so silence means it's gone. */
+	/** Further than this from where you used the spade is off the island: a bad fit, not a guess. */
+	private static final double MAX_GUESS = 600;
+	/** Burrows this close always send you their particles while you hold a spade, so silence means it's gone. */
 	private static final double SURE_RANGE = 12;
 
 	/** A grass block that gave off particles: how many of each kind, and when the last one came. */
 	private static final class Spot {
-		int crit, enchant;
+		final int[] count = new int[4];
+		int centered;
 		long last;
 
-		boolean burrow() { return isBurrow(crit, enchant); }
+		int kind() {
+			int best = MOB;
+			for (int k = START; k <= LAVA; k++) if (count[k] > count[best]) best = k;
+			return best;
+		}
+
+		boolean burrow() { return isBurrow(count[kind()], count[ENCHANT], centered); }
 	}
 
 	private static final Map<BlockPos, Spot> seen = new LinkedHashMap<>();
@@ -50,6 +63,10 @@ public final class Burrows {
 	private static Vec3 usedFrom;
 	private static long usedAt, trailAt;
 	private static Vec3 guess;
+	private static BlockPos rawGuess; // where the trail ends, before it's put on the ground
+	private static Vec3 lastGuess; // kept after the mark goes, to log how close it was
+	private static long heldSince; // 0 while you aren't holding a spade
+	private static int logged;
 	private static Object level;
 
 	private Burrows() {}
@@ -97,22 +114,22 @@ public final class Burrows {
 
 	/** Called for every relevant particle (on the game thread). */
 	public static void onParticle(int kind, double x, double y, double z) {
-		if (kind == 0 || !active()) return;
+		if (!active()) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null) return;
 		BlockPos pos = BlockPos.containing(x, y, z).below();
 		boolean onGrass = mc.level.getBlockState(pos).is(Blocks.GRASS_BLOCK);
-		if (kind == ECHO) {
-			// treasure burrows drip lava too, always from the exact middle of their grass block
-			boolean burrowDrip = onGrass && Math.abs(x - pos.getX() - 0.5) < 1e-3 && Math.abs(z - pos.getZ() - 0.5) < 1e-3;
-			if (!burrowDrip) onTrail(mc, x, y, z);
+		// a burrow's particles come from the exact middle of its grass block; the spade's trail is dripping lava as well
+		boolean centered = Math.abs(x - pos.getX() - 0.5) < 1e-3 && Math.abs(z - pos.getZ() - 0.5) < 1e-3;
+		if (kind == LAVA && !(onGrass && centered)) {
+			onTrail(mc, x, y, z);
 			return;
 		}
 		if (!onGrass) return;
 		if (dug.containsKey(pos)) return;
 		Spot spot = seen.computeIfAbsent(pos.immutable(), q -> new Spot());
-		if (kind == CRIT) spot.crit++;
-		else spot.enchant++;
+		spot.count[kind]++;
+		if (centered && kind != ENCHANT) spot.centered++;
 		spot.last = System.currentTimeMillis();
 		if (seen.size() > 64) seen.remove(seen.keySet().iterator().next());
 	}
@@ -121,26 +138,40 @@ public final class Burrows {
 		long now = System.currentTimeMillis();
 		if (usedFrom == null || now - usedAt > CAPTURE_MS) return;
 		// the trail starts at you: ignore stray particles before it has begun
-		if (trail.isEmpty() && usedFrom.distanceTo(new Vec3(x, y, z)) > 6) return;
-		if (!trail.add(x, y, z)) return;
+		boolean atYou = usedFrom.distanceTo(new Vec3(x, y, z)) < 6;
+		if (trail.isEmpty() && !atYou) return;
+		if (!trail.add(x, y, z)) {
+			// if it began with a stray one, begin again
+			if (!atYou || trail.size() > 1 || trail.has(x, y, z)) return;
+			trail.reset();
+			trail.add(x, y, z);
+		}
 		trailAt = now;
 		double[] g = trail.guess();
-		if (g != null) guess = Vec3.atCenterOf(ground(mc, BlockPos.containing(g[0], g[1] - 0.5, g[2])));
+		if (g == null || Math.hypot(g[0] - usedFrom.x, g[2] - usedFrom.z) > MAX_GUESS) return;
+		rawGuess = BlockPos.containing(g[0], g[1] - 0.5, g[2]);
+		guess = lastGuess = Vec3.atCenterOf(ground(mc, rawGuess));
 	}
 
-	/** The grass block nearest above or below a guess, or the guess itself if there's none (or it isn't loaded). */
+	/** The grass block nearest to a guess (its own column first, then up to 2 blocks to the side), or the guess itself if there's none (or it isn't loaded). */
 	private static BlockPos ground(Minecraft mc, BlockPos pos) {
 		if (!mc.level.getChunkSource().hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) return pos;
-		for (int d = 0; d <= 4; d++) {
-			if (mc.level.getBlockState(pos.below(d)).is(Blocks.GRASS_BLOCK)) return pos.below(d);
-			if (mc.level.getBlockState(pos.above(d)).is(Blocks.GRASS_BLOCK)) return pos.above(d);
+		for (int side = 0; side <= 2; side++) {
+			BlockPos best = null;
+			for (BlockPos p : BlockPos.betweenClosed(pos.offset(-side, -5, -side), pos.offset(side, 5, side))) {
+				if (mc.level.getBlockState(p).is(Blocks.GRASS_BLOCK) && (best == null || p.distSqr(pos) < best.distSqr(pos))) best = p.immutable();
+			}
+			if (best != null) return best;
 		}
 		return pos;
 	}
 
-	/** Whether a block has had enough of both particles to be a burrow. Public for the self-test. */
-	public static boolean isBurrow(int crit, int enchant) {
-		return crit >= 5 && enchant >= 5;
+	/**
+	 * Whether a block has had enough particles to be a burrow: its kind's and enchant ones, or plenty of its kind's
+	 * from exactly the middle. Public for the self-test.
+	 */
+	public static boolean isBurrow(int ofKind, int enchant, int centered) {
+		return ofKind >= 5 && enchant >= 5 || centered >= 10;
 	}
 
 	/** You dug a burrow: forget the one you clicked, or else the closest one to you. */
@@ -155,9 +186,26 @@ public final class Burrows {
 		if (pos != null) {
 			seen.remove(pos);
 			dug.put(pos, System.currentTimeMillis());
+			logMiss(pos);
 		}
 		clicked = null;
-		clearGuess();
+		// digging another chain's burrow on the way doesn't make the guess wrong
+		if (guess == null || horizontal(guess, pos == null ? me : Vec3.atCenterOf(pos)) < 25) clearGuess();
+	}
+
+	/** Notes in the log how far off the guess was, with the trail if it missed, so a bad guess can be looked into. */
+	private static void logMiss(BlockPos pos) {
+		if (lastGuess == null || logged >= 20) return;
+		double off = horizontal(lastGuess, Vec3.atCenterOf(pos));
+		if (off > 60) return; // most likely another burrow
+		logged++;
+		SkyTools.LOGGER.info("Diana guess was {} blocks off (dug {}, {} trail particles){}", Math.round(off * 10) / 10.0,
+				pos.toShortString(), trail.size(), off > 2 ? ": " + trail : "");
+		lastGuess = null;
+	}
+
+	private static double horizontal(Vec3 a, Vec3 b) {
+		return Math.hypot(a.x - b.x, a.z - b.z);
 	}
 
 	/** Forgets every burrow and the guess. */
@@ -170,6 +218,8 @@ public final class Burrows {
 
 	private static void clearGuess() {
 		guess = null;
+		rawGuess = null;
+		lastGuess = null;
 		usedFrom = null;
 		usedAt = 0;
 		trailAt = 0;
@@ -185,17 +235,25 @@ public final class Burrows {
 		long now = System.currentTimeMillis();
 		Vec3 me = mc.player.position();
 		dug.values().removeIf(at -> now - at > DUG_MS);
-		seen.entrySet().removeIf(e -> expired(e.getValue().burrow(), now - e.getValue().last, Vec3.atCenterOf(e.getKey()).distanceTo(me)));
+		if (!active() || !isSpade(SkyblockItems.skyblockId(mc.player.getMainHandItem()))) heldSince = 0;
+		else if (heldSince == 0) heldSince = now;
+		long held = heldSince == 0 ? 0 : now - heldSince;
+		seen.entrySet().removeIf(e -> expired(e.getValue().burrow(), now - e.getValue().last, held, Vec3.atCenterOf(e.getKey()).distanceTo(me)));
+		// the ground there may only have loaded now that you're closer
+		if (guess != null && rawGuess != null && now - trailAt > 1500) guess = lastGuess = Vec3.atCenterOf(ground(mc, rawGuess));
 		// the guess goes once it's old, you're there or the real burrow shows up; not while the trail is still being
 		// read, or a burrow right next to you would flicker
 		if (guess != null && now - trailAt > 1500
-				&& (now - trailAt > GUESS_MS || me.distanceTo(guess) < 4 || burrowNear(guess))) guess = null;
+				&& (now - trailAt > GUESS_MS || horizontal(me, guess) < 4 || burrowNear(guess))) guess = null;
 	}
 
-	/** Whether a block that last gave off particles `silent` ms ago should be forgotten. Public for the self-test. */
-	public static boolean expired(boolean burrow, long silent, double distance) {
+	/**
+	 * Whether a block that last gave off particles `silent` ms ago should be forgotten, when you've been holding a
+	 * spade for `held` ms (burrows are silent without one). Public for the self-test.
+	 */
+	public static boolean expired(boolean burrow, long silent, long held, double distance) {
 		if (!burrow) return silent > STRAY_MS;
-		return silent > FORGET_MS || distance < SURE_RANGE && silent > SILENT_MS;
+		return silent > FORGET_MS || distance < SURE_RANGE && Math.min(silent, held) > SILENT_MS;
 	}
 
 	private static boolean burrowNear(Vec3 p) {
@@ -206,13 +264,14 @@ public final class Burrows {
 		if (!active() || mc.player == null) return;
 		for (Map.Entry<BlockPos, Spot> e : seen.entrySet()) {
 			if (!e.getValue().burrow()) continue;
-			Waypoints.solid(new AABB(e.getKey()), 0xFFAA00, true);
-			Waypoints.text(mc, "Burrow", Vec3.atCenterOf(e.getKey()).add(0, 1, 0), 0xFFAA00);
+			int kind = e.getValue().kind();
+			Waypoints.solid(new AABB(e.getKey()), COLORS[kind], true);
+			Waypoints.text(mc, NAMES[kind], Vec3.atCenterOf(e.getKey()).add(0, 1, 0), COLORS[kind]);
 		}
 		if (guess != null) {
 			Waypoints.outline(new AABB(guess.x - 1, guess.y - 1, guess.z - 1, guess.x + 1, guess.y + 1, guess.z + 1), 0xFF55FF, true);
 			Waypoints.beam(BlockPos.containing(guess), 0xFF55FF);
-			Waypoints.text(mc, "Next burrow (guess)", guess.add(0, 1.5, 0), 0xFF55FF);
+			Waypoints.text(mc, "Next burrow (guess) " + Math.round(mc.player.position().distanceTo(guess)) + "m", guess.add(0, 1.5, 0), 0xFF55FF);
 			Waypoints.line(mc.player.getEyePosition(Waypoints.partialTick()).add(mc.player.getLookAngle().scale(0.5)), guess, 0xFF55FF, 1.5f);
 		}
 	}
