@@ -116,7 +116,7 @@ jobs:
           echo "" >> notes.md
           echo "**Verify your download:** compare the jar's SHA-256 with \`SHA256SUMS.txt\`, or run \`gh attestation verify <jar> --repo $GITHUB_REPOSITORY\`." >> notes.md
       - name: Publish release
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           name: SB-Rat ${{ github.ref_name }} (MC ${{ needs.build.outputs.mcs }})
           body_path: notes.md
