@@ -68,6 +68,14 @@ def bundledFiles = bundled.collect { m ->
 def bundledJars = files(bundledFiles)
 def nestedJson = groovy.json.JsonOutput.toJson(bundled.collect { m -> [file: "META-INF/jars/${m.id}-${m.version}.jar".toString()] })
 
+// SBR-DEBUGGER: an SB-Rat addon for tracking down bugs, built from src/debugger into its own jar. It's compiled
+// against SB-Rat's classes and never ends up in SB-Rat's jar.
+sourceSets {
+	debugger {
+		compileClasspath += main.output + main.compileClasspath
+	}
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${mc}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
@@ -86,6 +94,7 @@ dependencies {
 	testImplementation platform("org.junit:junit-bom:6.1.3")
 	testImplementation "org.junit.jupiter:junit-jupiter"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+	testImplementation sourceSets.debugger.output
 }
 
 tasks.named('test') {
@@ -150,6 +159,31 @@ jar {
 		)
 	}
 }
+
+tasks.named('processDebuggerResources') {
+	def version = project.property('debugger_version').toString()
+	def mcDepends = groovy.json.JsonOutput.toJson(targetVersions.collect { "~${it}".toString() })
+	inputs.property "version", version
+	inputs.property "mcDepends", mcDepends
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+		filter { String line -> line.replace('["SBRAT_MC_DEPENDS"]', mcDepends) }
+	}
+}
+
+// build/debugger/SBR-DEBUGGER.jar: kept out of build/libs, where the release workflow picks up SB-Rat's jars.
+tasks.register('debuggerJar', Jar) {
+	from sourceSets.debugger.output
+	from('src/main/resources/assets/sbrat/icon.png') { into 'assets/sbrdebugger' }
+	from("LICENSE") { rename { "${it}_sbrdebugger" } }
+	archiveFileName = 'SBR-DEBUGGER.jar'
+	destinationDirectory = layout.buildDirectory.dir('debugger')
+	manifest {
+		attributes('Implementation-Title': 'SBR-DEBUGGER', 'Implementation-Version': project.property('debugger_version'),
+				'Implementation-Vendor': 'TheRatManPart2')
+	}
+}
+tasks.named('assemble') { dependsOn 'debuggerJar' }
 
 // Reproducible jars: same source -> byte-identical jar, so anyone can check a release against the code.
 tasks.withType(AbstractArchiveTask).configureEach {

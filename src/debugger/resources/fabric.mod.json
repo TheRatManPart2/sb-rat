@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "sbrdebugger",
+	"version": "${version}",
+	"name": "SBR-DEBUGGER",
+	"description": "An SB-Rat addon for tracking down bugs: remembers the last few minutes and saves them as a report with /sbrdebug save. Not affiliated with Hypixel.",
+	"authors": ["TheRatManPart2"],
+	"contact": {
+		"sources": "https://github.com/TheRatManPart2/sb-rat",
+		"issues": "https://github.com/TheRatManPart2/sb-rat/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/sbrdebugger/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"sbrat:addon": ["com.sbrat.debugger.Debugger"]
+	},
+	"custom": {
+		"sbrat:addon": { "description": "Records the last few minutes for bug reports. /sbrdebug save writes one." }
+	},
+	"mixins": ["sbrdebugger.mixins.json"],
+	"depends": {
+		"sbrat": ">=0.30.1",
+		"minecraft": ["SBRAT_MC_DEPENDS"],
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

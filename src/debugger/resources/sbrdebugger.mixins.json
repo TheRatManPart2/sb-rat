@@ -1,0 +1,14 @@
+{
+	"required": false,
+	"minVersion": "0.8",
+	"package": "com.sbrat.debugger.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"ParticleRecordMixin",
+		"SoundRecordMixin",
+		"TitleRecordMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

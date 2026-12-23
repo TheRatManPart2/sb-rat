@@ -54,6 +54,7 @@ data (prices, a release, dungeon rooms). Run it before every release.
 | `feature/<area>/` | Features by area (dungeon, mining, farming, fishing…) |
 | `mixin/` and `resources/sbrat.mixins.json` | Hooks into Minecraft |
 | `SelfTest.java` | The self-test |
+| `src/debugger/` | The SBR-DEBUGGER addon, built into its own jar (see `ADDONS.md`) |
 | `resources/assets/sbrat/data/` | Bundled data (see `THIRD_PARTY_NOTICES.md`) |
 | `backend/` | The Cloudflare Worker behind `/pv` |
 | `docs/` | The website (GitHub Pages, published from `main`) |

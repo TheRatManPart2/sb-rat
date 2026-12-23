@@ -4,6 +4,10 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
 ## Unreleased
 
+### Added
+- **SBR-DEBUGGER**, a separate addon for tracking down bugs. It remembers the last few minutes and `/sbrdebug save`
+  writes them to a text file you can share. See `ADDONS.md`.
+
 ### Fixed
 - **Diana next-burrow guess works again.** Right-click with your spade and SB-Rat follows the particle trail to where
   the next burrow should be, with a box, a beam and a line. It no longer needs you to dig a burrow first, and it works

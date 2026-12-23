@@ -32,7 +32,7 @@ def main():
         print(f"::group::Minecraft {mc}", flush=True)
         if mc != default:
             # Only compiles: the jar from the default build is the one that ships.
-            r = subprocess.run(["./gradlew", "compileJava", "--no-daemon", f"-Pmc={mc}"])
+            r = subprocess.run(["./gradlew", "compileJava", "compileDebuggerJava", "--no-daemon", f"-Pmc={mc}"])
             if r.returncode != 0:
                 failed.append(f"{mc}: doesn't compile")
                 print("::endgroup::")
@@ -43,6 +43,11 @@ def main():
             if subprocess.run([sys.executable, "-I", "tools/check_binary_compat.py", "build/compat/jar-classes",
                                "build/classes/java/main", mc]).returncode != 0:
                 failed.append(f"{mc}: code compiles differently than in the jar")
+            # The SBR-DEBUGGER addon is one jar for every version too (release.yml doesn't build it, so doesn't copy it).
+            if Path("build/compat/debugger-classes").is_dir() and subprocess.run(
+                    [sys.executable, "-I", "tools/check_binary_compat.py", "build/compat/debugger-classes",
+                     "build/classes/java/debugger", mc]).returncode != 0:
+                failed.append(f"{mc}: SBR-DEBUGGER compiles differently than in its jar")
         print("::endgroup::")
     if failed:
         for f in failed:

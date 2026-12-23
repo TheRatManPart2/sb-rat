@@ -3,7 +3,7 @@ the Minecraft jar we build against. Mixins are only checked by Minecraft at star
 so a missing target crashes the game), so this catches a Minecraft update breaking one at build time instead.
 
 Usage: python -I tools/check_mixins.py <minecraft jar> <minecraft version>
-(checks src/main/java/com/sbrat/mixin; a mixin marked @OnlyOnMinecraft for other versions is skipped)
+(checks src/main/java/com/sbrat/mixin and the debugger addon's mixins; a mixin marked @OnlyOnMinecraft for other versions is skipped)
 """
 import re
 import subprocess
@@ -44,7 +44,7 @@ def matches(predicate, mc):
 
 def main():
     cp, mc = sys.argv[1], sys.argv[2]
-    dirs = [Path("src/main/java/com/sbrat/mixin")]
+    dirs = [Path("src/main/java/com/sbrat/mixin"), Path("src/debugger/java/com/sbrat/debugger/mixin")]
     problems = []
     skipped = []
     for f in sorted(f for d in dirs if d.is_dir() for f in d.glob("*.java")):
