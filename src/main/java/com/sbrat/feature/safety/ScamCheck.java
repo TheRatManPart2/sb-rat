@@ -28,6 +28,8 @@ public final class ScamCheck {
 	private static final Pattern TRADE_OUT = Pattern.compile("^You have sent a trade request to (?:\\[[^]]+] )?(\\w{1,16})\\.");
 	/** "Friend request from [MVP+] Name" */
 	private static final Pattern FRIEND = Pattern.compile("^Friend request from (?:\\[[^]]+] )?(\\w{1,16})");
+	/** "You are now friends with [MVP] Name" */
+	private static final Pattern FRIENDED = Pattern.compile("^You are now friends with (?:\\[[^]]+] )?(\\w{1,16})");
 	private static final Pattern NAME = Pattern.compile("^\\w{1,16}$");
 	/** Words in a list reason that mean the player spreads account-stealing mods or links. */
 	private static final Pattern RAT_WORDS = Pattern.compile(
@@ -75,12 +77,15 @@ public final class ScamCheck {
 
 	/**
 	 * The player a chat line comes from or is about: the sender of a chat / party / guild / private message, or
-	 * the player in a party invite, party join, trade request or friend request. Empty if none.
+	 * the player in a party invite, party join, trade request, friend request or new friendship. Empty if none.
+	 * Hypixel puts dashes around some of these inside one message, so each line of it is tried.
 	 */
 	public static String playerIn(String plain) {
-		for (Pattern p : new Pattern[]{PARTY_INVITE, PARTY_JOIN, TRADE, TRADE_OUT, FRIEND}) {
-			Matcher m = p.matcher(plain);
-			if (m.find()) return m.group(1);
+		for (String line : plain.split("\n")) {
+			for (Pattern p : new Pattern[]{PARTY_INVITE, PARTY_JOIN, TRADE, TRADE_OUT, FRIEND, FRIENDED}) {
+				Matcher m = p.matcher(line.strip());
+				if (m.find()) return m.group(1);
+			}
 		}
 		return chatSender(plain);
 	}

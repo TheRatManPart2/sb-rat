@@ -59,6 +59,9 @@ class ScamCheckTest {
 		assertEquals("Steve", ScamCheck.playerIn("[MVP+] Steve has sent you a trade request. Click here to accept!"));
 		assertEquals("Steve", ScamCheck.playerIn("You have sent a trade request to Steve."));
 		assertEquals("Steve", ScamCheck.playerIn("Friend request from [MVP+] Steve"));
+		assertEquals("Steve", ScamCheck.playerIn("You are now friends with [MVP] Steve"));
+		// Hypixel sends some of these as one message with dashes around it.
+		assertEquals("Steve", ScamCheck.playerIn("-----------\nFriend request from [MVP+] Steve\n[ACCEPT] - [DENY] - [BLOCK]\n-----------"));
 	}
 
 	@Test

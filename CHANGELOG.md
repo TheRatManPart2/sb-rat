@@ -9,6 +9,10 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   the next burrow should be, with a box, a beam and a line. It no longer needs you to dig a burrow first, and it works
   with the Archaic and Deific Spades and when you're looking at the ground.
 - The Diana tracker counts burrows in chains longer than 4.
+- **Alt+click to party finds the name in many more messages.** "You are now friends with [MVP] Name", friend requests,
+  "You have joined Name's party!", party promotions and kicks, guild changes, trades, auctions, island visits and any
+  other line with a ranked name. It no longer takes "You" or an NPC for a player.
+- Scam warnings also check new friends, and friend requests and party invites Hypixel sends with dashes around them.
 
 ### Changed
 - **Diana waypoints clean themselves up.** A burrow's mark goes when you dig it (and doesn't come back), when its
