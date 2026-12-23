@@ -11,6 +11,8 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - The Diana tracker counts burrows in chains longer than 4.
 
 ### Changed
+- **Only the next wither door goes green.** With a wither key, just the door you can walk up to turns green. Doors further
+  on, behind another locked door, keep their normal color.
 - **Diana waypoints clean themselves up.** A burrow's mark goes when you dig it (and doesn't come back), when its
   particles stop, or when you change servers. The guess goes once the real burrow shows up, you get there, or after
   3 minutes. `/sbr reset diana` clears them all by hand.
