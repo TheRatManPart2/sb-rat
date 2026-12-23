@@ -10,7 +10,6 @@ import com.sbrat.mixin.ContainerScreenAccessor;
 import com.sbrat.util.SkyblockItems;
 import com.sbrat.util.SkyblockState;
 import com.sbrat.util.Text;
-import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.ChatFormatting;

@@ -59,6 +59,9 @@ Font Name. Every font keeps its own license (the full text ships in the jar). Th
 | Enigma Soul positions (`assets/sbrat/data/enigma_souls.json`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/blob/b24fce21c328/src/main/resources/assets/skyblocker/rift/enigma_soul_waypoints.json |
 | Kuudra safe spots and pearl spots (`assets/sbrat/data/kuudra_*.json`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/tree/2ba8ff9/src/main/resources/assets/skyblocker/crimson/kuudra |
 | NPC positions (`assets/sbrat/data/npc_locations.json`: the name, island and x/y/z of each `*_NPC.json` entry) | NotEnoughUpdates repo (Copyright (c) 2020 Moulberry) | MIT | https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/tree/5752763bbc6b/items |
+| Mirrorverse safe blocks (`assets/sbrat/data/mirrorverse_safe_blocks.json`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/blob/e37d416/src/main/resources/assets/skyblocker/rift/mirrorverse_waypoints.json |
+| Sharpshooter target positions (in `Devices.java`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/blob/e37d416/src/main/java/de/hysky/skyblocker/skyblock/dungeon/device/TargetPractice.java |
+| Dance Room move list (in `Mirrorverse.java`) | SkyHanni repo (hannibal002) | MIT | https://github.com/hannibal002/SkyHanni-REPO/blob/main/constants/DanceRoomInstructions.json |
 
 ## Skyblocker data (Water Board timings, Enigma Soul and Kuudra positions) — GNU LGPL 3.0
 
@@ -83,9 +86,6 @@ in `config/sbrat/cache/dungeon-rooms/` and keep their own licenses.
 
 The Carnival Fruit Digging helper recognises fruit heads by their Hypixel skin texture ids, listed in SkyHanni's
 public repo data (https://github.com/hannibal002/SkyHanni-REPO, MIT).
-| Mirrorverse safe blocks (`assets/sbrat/data/mirrorverse_safe_blocks.json`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/blob/e37d416/src/main/resources/assets/skyblocker/rift/mirrorverse_waypoints.json |
-| Sharpshooter target positions (in `Devices.java`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/blob/e37d416/src/main/java/de/hysky/skyblocker/skyblock/dungeon/device/TargetPractice.java |
-| Dance Room move list (in `Mirrorverse.java`) | SkyHanni repo (hannibal002) | MIT | https://github.com/hannibal002/SkyHanni-REPO/blob/main/constants/DanceRoomInstructions.json |
 
 The particle trail guesser (`ParticlePath.java`, used by the Egglocator and pest locators) is SB-Rat's own code, but
 the method it uses to find where the trail ends — fit a cubic to the particles, then follow it out by a distance

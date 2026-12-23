@@ -181,11 +181,6 @@ public final class AbilityCooldowns {
 		return running.get(key);
 	}
 
-	/** Self-test: pretend this item ID shares the pickaxe cooldown. */
-	public static void pickaxeItemForTest(String id) {
-		pickaxeItems.add(id);
-	}
-
 	/** Used by the self-test. */
 	public static void putForTest(String key, String name, double seconds) {
 		put(key, name, seconds);

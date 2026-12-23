@@ -118,10 +118,6 @@ public final class Devices {
 	private static final Set<BlockPos> simonClicked = new HashSet<>();
 	private static final Map<BlockPos, Boolean> simonLit = new HashMap<>();
 
-	private static boolean simonBoard(BlockPos p) {
-		return p.getX() == 111 && p.getY() >= 120 && p.getY() <= 123 && p.getZ() >= 92 && p.getZ() <= 95;
-	}
-
 	private static boolean simonButton(BlockPos p) {
 		return p.getX() == 110 && p.getY() >= 120 && p.getY() <= 123 && p.getZ() >= 92 && p.getZ() <= 95;
 	}

@@ -268,8 +268,4 @@ public final class LegacyItems {
 			return Minecraft.getInstance().getResourceManager().getResource(file).isPresent();
 		});
 	}
-
-	public static void clearModelCache() {
-		MODEL_EXISTS.clear();
-	}
 }

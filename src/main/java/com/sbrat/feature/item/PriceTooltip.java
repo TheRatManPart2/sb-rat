@@ -5,7 +5,6 @@ import com.sbrat.data.Prices;
 import com.sbrat.util.Numbers;
 import com.sbrat.util.SkyblockItems;
 import com.sbrat.util.SkyblockState;
-import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
