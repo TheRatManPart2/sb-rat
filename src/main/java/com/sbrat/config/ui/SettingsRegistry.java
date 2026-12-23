@@ -355,7 +355,7 @@ public final class SettingsRegistry {
 						new Action("Reset this island", "Show every soul on this island again.", "Reset",
 								s -> com.sbrat.feature.misc.FairySouls.reset()))));
 
-		Toggle starred = t("Highlight starred mobs", "Outline starred (✯) mobs in dungeons.", c -> c.dungeons.starredMobs, (c, v) -> c.dungeons.starredMobs = v);
+		Toggle starred = t("Highlight starred mobs", "Outline the starred (✯) mobs in the dungeon room you're in.", c -> c.dungeons.starredMobs, (c, v) -> c.dungeons.starredMobs = v);
 		out.add(cat("Dungeons", "☠", "Map, secret waypoints, door and starred mob highlights, blood alerts and the Livid finder. Puzzle helpers have their own page under Solvers.",
 				sec("Map & doors", "",
 						t("Dungeon mini-map", "Hypixel's dungeon map on your HUD, always visible. Move or resize it in the HUD layout editor.",
