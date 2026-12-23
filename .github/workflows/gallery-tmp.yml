@@ -22,14 +22,21 @@ jobs:
         run: |
           mkdir -p run
           printf 'guiScale:3\nonboardAccessibility:false\nskipMultiplayerWarning:true\nsoundCategory_master:0.0\npauseOnLostFocus:false\n' > run/options.txt
-          timeout 1100 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClient -Pselftest --no-daemon --args="--width 1920 --height 1080" 2>&1 | tee run/out.txt | grep -vE "Downloading|^$" | tail -400
+          MC=$(sed -n 's/^mc=//p' gradle.properties)
+          M=$(curl -fsS https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | jq -r --arg v "$MC" '.versions[]|select(.id==$v).url')
+          mkdir -p "$RUNNER_TEMP/server" && cd "$RUNNER_TEMP/server"
+          curl -fsS "$(curl -fsS "$M" | jq -r .downloads.server.url)" -o server.jar
+          echo eula=true > eula.txt
+          printf 'online-mode=false\nserver-ip=127.0.0.1\ngamemode=creative\ndifficulty=peaceful\nlevel-seed=2151901553968352745\nview-distance=8\nspawn-protection=0\n' > server.properties
+          (java -Xmx2G -jar server.jar nogui > server.log 2>&1 &)
+          cd "$GITHUB_WORKSPACE"
+          timeout 1100 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClient -Pselftest --no-daemon --args="--width 1920 --height 1080 --quickPlayMultiplayer 127.0.0.1:25565" 2>&1 | tee run/out.txt | grep -vE "Downloading|^$" | tail -400
       - name: Name the shots and push them
         if: always()
         run: |
           mkdir -p tmp-shots
-          grep -oP 'GALLERY shot \K\S+' run/out.txt > names.txt
-          ls run/screenshots/*.png | sort -V > files.txt
-          wc -l names.txt files.txt
-          paste -d' ' files.txt names.txt | while read -r f n; do [ -n "$n" ] && cp "$f" "tmp-shots/$n.png"; done
+          tail -5 "$RUNNER_TEMP/server/server.log"
+          for f in run/screenshots/g-*.png; do n=$(basename "$f"); cp "$f" "tmp-shots/${n#g-}"; done
+          ls -la tmp-shots
           git config user.name github-actions && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add tmp-shots && git commit -qm "raw screenshots" && git push

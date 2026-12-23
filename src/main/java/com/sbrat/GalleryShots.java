@@ -42,8 +42,8 @@ final class GalleryShots {
 				ItemRepo.refresh();
 				Leveling.load();
 			}
-			boolean ready = Prices.bazaarCount() > 0 && Prices.binCount() > 0 && ItemRepo.count() > 0 && Leveling.ready();
-			if (!ready && System.currentTimeMillis() - started < 90_000) {
+			boolean ready = Prices.bazaarCount() > 0 && Prices.binCount() > 0 && ItemRepo.count() > 0 && Leveling.ready() && mc.level != null && mc.player != null;
+			if (!ready && System.currentTimeMillis() - started < 240_000) {
 				wait = 20;
 				return;
 			}
@@ -68,18 +68,42 @@ final class GalleryShots {
 			wait = s.ticks;
 			return;
 		}
-		SkyTools.LOGGER.info("GALLERY shot {}", s.name);
-		net.minecraft.client.Screenshot.grab(mc, true);
-		opened = false;
-		index++;
-		wait = 25; // screenshots are named by the second
+		// Take it, then wait for the file to be saved and give it the scene's name.
+		java.io.File dir = new java.io.File(mc.gameDirectory, "screenshots");
+		java.io.File[] files = dir.listFiles((d, n) -> n.endsWith(".png") && Character.isDigit(n.charAt(0)));
+		if (files != null && files.length > 0) {
+			if (files[0].length() == 0 || files[0].length() != lastSize) {
+				lastSize = files[0].length();
+				wait = 5;
+				return;
+			}
+			boolean ok = files[0].renameTo(new java.io.File(dir, "g-" + s.name + ".png"));
+			SkyTools.LOGGER.info("GALLERY saved {} {}", s.name, ok);
+			lastSize = -1;
+			tries = 0;
+			opened = false;
+			index++;
+			return;
+		}
+		if (tries++ % 20 == 0) net.minecraft.client.Screenshot.grab(mc, true);
+		if (tries > 100) {
+			SkyTools.LOGGER.error("GALLERY no file for {}", s.name);
+			tries = 0;
+			opened = false;
+			index++;
+		}
+		wait = 5;
 	}
+
+	private static long lastSize = -1;
+	private static int tries;
 
 	private static void add(String name, int ticks, Runnable open) {
 		scenes.add(new Scene(name, ticks, open));
 	}
 
 	private static void build(Minecraft mc) {
+		add("world", 100, () -> mc.setScreenAndShow(null));
 		int cats = new com.sbrat.config.ui.SettingsScreen(null).categoryCount();
 		for (int i = 0; i < cats; i++) {
 			int c = i;
