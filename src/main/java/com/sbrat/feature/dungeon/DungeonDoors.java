@@ -3,6 +3,7 @@ package com.sbrat.feature.dungeon;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.ChatBus;
 import com.sbrat.core.Waypoints;
+import com.sbrat.feature.dungeon.RoomMatcher.Seg;
 import com.sbrat.util.SkyblockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -10,15 +11,20 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
  * Highlights the locked doors in a dungeon: wither doors (coal blocks) in black, the blood door (red
- * terracotta) in red — and either one in green once your team has its key. An opened door's blocks
- * disappear, so its highlight disappears with it.
+ * terracotta) in red. Once your team has a wither key, only the next wither door (the one you can walk up
+ * to) goes green; the blood door goes green with the blood key. An opened door's blocks disappear, so its
+ * highlight disappears with it.
  *
  * Dungeon rooms sit on a fixed 32-block grid starting at x/z -200; a door is the 3 × 3 × 4 gap between
  * two rooms (y 69–72), so only those spots need checking.
@@ -39,7 +45,8 @@ public final class DungeonDoors {
 		}
 	}
 
-	public record Door(Kind kind, AABB box) {}
+	/** A closed door between the grid segments {@code a} and {@code b}. */
+	public record Door(Kind kind, AABB box, Seg a, Seg b) {}
 
 	public static final int KEY_READY = 0x55FF55;
 	private static final int GRID_START = -200, ROOM = 32, ROOMS = 6;
@@ -50,6 +57,9 @@ public final class DungeonDoors {
 	private static final String BLOOD_OPENED = "The BLOOD DOOR has been opened!";
 
 	private static List<Door> doors = List.of();
+	/** Every grid segment your team can walk to (nothing locked in between). Only grows during a run. */
+	private static final Set<Seg> reached = new HashSet<>();
+	private static Level lastLevel;
 	private static boolean witherKey, bloodKey;
 	private static int tick;
 	private static String lastFloor = "";
@@ -62,7 +72,7 @@ public final class DungeonDoors {
 		});
 	}
 
-	/** Key picked up -> door goes green; door opened -> key used up. Public for the self-test. */
+	/** Key picked up -> the next door goes green; door opened -> key used up. Public for the self-test. */
 	public static void handleChat(String plain) {
 		if (WITHER_OPENED.matcher(plain).matches()) {
 			witherKey = false;
@@ -79,18 +89,72 @@ public final class DungeonDoors {
 
 	public static void tick(Minecraft mc) {
 		if (!SkyblockState.inDungeon() || mc.level == null) {
-			if (!doors.isEmpty() || witherKey || bloodKey) reset();
+			if (!doors.isEmpty() || !reached.isEmpty() || witherKey || bloodKey) reset();
+			lastLevel = null;
 			return;
 		}
-		if (!SkyblockState.dungeonFloor().equals(lastFloor)) {
+		if (mc.level != lastLevel || !SkyblockState.dungeonFloor().equals(lastFloor)) {
 			reset();
+			lastLevel = mc.level;
 			lastFloor = SkyblockState.dungeonFloor();
 		}
-		if (++tick % 10 == 0) doors = scan(mc.level);
+		if (++tick % 10 == 0) {
+			doors = scan(mc.level);
+			updateReached(mc);
+		}
+	}
+
+	/** Wherever you're standing is reachable, and so is every room connected to it without a locked door. */
+	private static void updateReached(Minecraft mc) {
+		// Ghosts can fly, so where they are doesn't say what's been opened.
+		if (mc.player != null && !mc.player.getAbilities().mayfly) {
+			Seg here = RoomMatcher.segmentOf(mc.player.getBlockX(), mc.player.getBlockZ());
+			if (RoomMatcher.onGrid(here)) reached.add(here);
+		}
+		expand(reached, (a, b) -> connected(mc.level, a, b));
+	}
+
+	/** Adds every segment that can be walked to from the ones already in {@code reached}. */
+	static void expand(Set<Seg> reached, BiPredicate<Seg, Seg> connected) {
+		ArrayDeque<Seg> queue = new ArrayDeque<>(reached);
+		int[][] steps = {{ROOM, 0}, {-ROOM, 0}, {0, ROOM}, {0, -ROOM}};
+		while (!queue.isEmpty()) {
+			Seg s = queue.poll();
+			for (int[] d : steps) {
+				Seg next = new Seg(s.x() + d[0], s.z() + d[1]);
+				if (!RoomMatcher.onGrid(next) || reached.contains(next) || !connected.test(s, next)) continue;
+				reached.add(next);
+				queue.add(next);
+			}
+		}
+	}
+
+	/** Whether two neighbouring segments have an open doorway between them or are parts of one bigger room. */
+	private static boolean connected(Level level, Seg a, Seg b) {
+		return openDoorway(level, a, b) || Boolean.TRUE.equals(SecretWaypoints.joined(level, a, b.x() - a.x(), b.z() - a.z()));
+	}
+
+	/** Whether both rooms' walls and the gap between them are open in the middle, where doors go. */
+	private static boolean openDoorway(Level level, Seg a, Seg b) {
+		boolean east = a.x() != b.x();
+		int x0 = Math.min(a.x(), b.x()), z0 = Math.min(a.z(), b.z());
+		for (int t = 30; t <= 32; t++) {
+			for (int y = 70; y <= 71; y++) {
+				BlockPos pos = east ? new BlockPos(x0 + t, y, z0 + 15) : new BlockPos(x0 + 15, y, z0 + t);
+				if (!level.isLoaded(pos) || !level.getBlockState(pos).isAir()) return false;
+			}
+		}
+		return true;
+	}
+
+	/** Whether a closed door is one you can walk up to, rather than one behind another locked door. */
+	static boolean isNext(Door d, Set<Seg> reached) {
+		return reached.contains(d.a()) || reached.contains(d.b());
 	}
 
 	private static void reset() {
 		doors = List.of();
+		reached.clear();
 		witherKey = false;
 		bloodKey = false;
 	}
@@ -101,16 +165,17 @@ public final class DungeonDoors {
 		for (int i = 0; i < ROOMS; i++) {
 			for (int j = 0; j < ROOMS; j++) {
 				int x0 = GRID_START + ROOM * i, z0 = GRID_START + ROOM * j;
-				check(level, found, x0 + 15, z0 + 31, new AABB(x0 + 14, 69, z0 + 30, x0 + 17, 73, z0 + 33)); // door to the south
-				check(level, found, x0 + 31, z0 + 15, new AABB(x0 + 30, 69, z0 + 14, x0 + 33, 73, z0 + 17)); // door to the east
+				Seg here = new Seg(x0, z0);
+				check(level, found, here, new Seg(x0, z0 + ROOM), x0 + 15, z0 + 31, new AABB(x0 + 14, 69, z0 + 30, x0 + 17, 73, z0 + 33)); // door to the south
+				check(level, found, here, new Seg(x0 + ROOM, z0), x0 + 31, z0 + 15, new AABB(x0 + 30, 69, z0 + 14, x0 + 33, 73, z0 + 17)); // door to the east
 			}
 		}
 		return List.copyOf(found);
 	}
 
-	private static void check(Level level, List<Door> found, int cx, int cz, AABB box) {
+	private static void check(Level level, List<Door> found, Seg a, Seg b, int cx, int cz, AABB box) {
 		Kind kind = kindAt(level, new BlockPos(cx, 70, cz));
-		if (kind != null && kind == kindAt(level, new BlockPos(cx, 71, cz))) found.add(new Door(kind, box));
+		if (kind != null && kind == kindAt(level, new BlockPos(cx, 71, cz))) found.add(new Door(kind, box, a, b));
 	}
 
 	/** Which door a block belongs to: coal block = wither door, red terracotta = blood door. */
@@ -132,7 +197,7 @@ public final class DungeonDoors {
 	public static void render(Minecraft mc) {
 		if (!SkyToolsConfig.get().dungeons.doorHighlight || !SkyblockState.inDungeon()) return;
 		for (Door d : doors) {
-			boolean ready = d.kind() == Kind.WITHER ? witherKey : bloodKey;
+			boolean ready = d.kind() == Kind.WITHER ? witherKey && isNext(d, reached) : bloodKey;
 			var look = com.sbrat.config.SkyToolsConfig.get().look;
 			int custom = d.kind() == Kind.WITHER ? look.witherDoor : look.bloodDoor;
 			int box = ready ? KEY_READY : custom;

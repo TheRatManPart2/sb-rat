@@ -362,7 +362,7 @@ public final class SettingsRegistry {
 								c -> c.dungeons.dungeonMap, (c, v) -> c.dungeons.dungeonMap = v),
 						t("Secret counts on the map", "Each room on the mini-map shows how many of its secrets are found, like 2/5, and turns green once they all are. Rooms are recognised as soon as they're loaded, so you see the counts before you walk in. Uses the same room data as secret waypoints.",
 								c -> c.dungeons.mapSecretCounts, (c, v) -> c.dungeons.mapSecretCounts = v),
-						t("Door highlights", "Wither doors in black, the blood door in red, green once your team has the key. A door's highlight goes away when it's opened.",
+						t("Door highlights", "Wither doors in black, the blood door in red. Once your team has a wither key, only the next wither door turns green; the blood door does with its own key. A door's highlight goes away when it's opened.",
 								c -> c.dungeons.doorHighlight, (c, v) -> c.dungeons.doorHighlight = v),
 						col("Wither door color", "Click for the next color, right-click to reset.", c -> c.look.witherDoor, (c, v) -> c.look.witherDoor = v),
 						col("Blood door color", "Click for the next color, right-click to reset.", c -> c.look.bloodDoor, (c, v) -> c.look.bloodDoor = v)),

@@ -21,6 +21,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 
@@ -320,7 +321,7 @@ public final class SecretWaypoints {
 	}
 
 	/** Whether the gap between a segment and its neighbour is built over. Null if it isn't loaded. */
-	private static Boolean joined(ClientLevel level, Seg s, int dx, int dz) {
+	static Boolean joined(Level level, Seg s, int dx, int dz) {
 		int filled = 0;
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (int t = 3; t <= 27; t++) {
