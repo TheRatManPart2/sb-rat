@@ -5,6 +5,8 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 ## Unreleased
 
 ### Fixed
+- **The Livid finder waits for the fight.** It used to name Hockey Livid before the boss started, because the wool above
+  the arena is red until then. Now it names and outlines the real one about 2 seconds after everyone is blinded.
 - **Diana next-burrow guess works again.** Right-click with your spade and SB-Rat follows the particle trail to where
   the next burrow should be, with a box, a beam and a line. It no longer needs you to dig a burrow first, and it works
   with the Archaic and Deific Spades and when you're looking at the ground.

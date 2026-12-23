@@ -9,10 +9,12 @@ import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
@@ -42,6 +44,7 @@ public final class Devices {
 
 	public static void init() {
 		ChatBus.onChat((message, plain) -> {
+			LIVID_REVEAL.onChat(plain);
 			if (SkyblockState.inDungeon() && SkyToolsConfig.get().dungeons.deathCounter && isDeath(plain)) {
 				deaths++;
 				Notify.chat(Component.literal("Team deaths: ").withStyle(ChatFormatting.GRAY)
@@ -83,12 +86,17 @@ public final class Devices {
 	}
 
 	public static void tick(Minecraft mc) {
+		if (mc.level != lividLevel) {
+			lividLevel = mc.level;
+			LIVID_REVEAL.reset();
+			lividColor = "";
+			livid = null;
+		}
 		if (mc.player == null || mc.level == null || !SkyblockState.inDungeon()) {
 			deaths = 0;
 			simonReset();
 			arrowSolution = null;
 			sharpReset();
-			lividColor = "";
 			return;
 		}
 		if (SkyToolsConfig.get().solvers.devices && f7()) {
@@ -328,6 +336,8 @@ public final class Devices {
 			"purple_wool", "Purple Livid", "gray_wool", "Doctor Livid", "white_wool", "Vendetta Livid");
 	private static String lividColor = "";
 	private static Player livid;
+	private static final LividReveal LIVID_REVEAL = new LividReveal();
+	private static ClientLevel lividLevel;
 
 	/** The real Livid's name for the wool color above the arena, or "". Public for the self-test. */
 	public static String lividFor(String woolPath) {
@@ -341,6 +351,7 @@ public final class Devices {
 		String wool = BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(LIVID_WOOL).getBlock()).getPath();
 		String name = lividFor(wool);
 		if (name.isEmpty()) return;
+		if (!LIVID_REVEAL.tick(wool, mc.player.hasEffect(MobEffects.BLINDNESS))) return;
 		if (!wool.equals(lividColor)) {
 			lividColor = wool;
 			livid = null;
