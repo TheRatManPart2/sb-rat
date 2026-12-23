@@ -103,28 +103,37 @@ final class GalleryShots {
 	}
 
 	private static void build(Minecraft mc) {
-		add("world", 100, () -> mc.setScreenAndShow(null));
-		int cats = new com.sbrat.config.ui.SettingsScreen(null).categoryCount();
-		for (int i = 0; i < cats; i++) {
-			int c = i;
+		SkyToolsConfig.get().hud.events = false;
+		add("world", 300, () -> mc.setScreenAndShow(null));
+		add("world-hud", 20, () -> mc.setScreenAndShow(new Flat(widgets("quest_helper", "commissions", "powder", "cooldowns",
+				"crystal_hollows_map", "scoreboard", "calendar"), ItemStack.EMPTY, 4)));
+		add("world-hud2", 20, () -> mc.setScreenAndShow(new Flat(widgets("slayer", "garden_visitors", "jacob_contests", "trophy_fish",
+				"scoreboard", "farming", "dungeon_score", "pet"), ItemStack.EMPTY, 4)));
+		for (int i : new int[]{0, 1, 8, 10}) {
 			add("settings-" + i, 20, () -> {
 				var s = new com.sbrat.config.ui.SettingsScreen(null);
 				mc.setScreenAndShow(s);
-				s.showCategory(c);
+				s.showCategory(i);
 			});
 		}
 		for (String theme : List.of("Ocean", "Ember", "Sakura", "Aurora", "Royal", "Frost")) {
 			add("theme-" + theme, 20, () -> {
+				SkyToolsConfig.get().look.theme = theme;
 				com.sbrat.core.Theme.apply(theme);
 				var s = new com.sbrat.config.ui.SettingsScreen(null);
 				mc.setScreenAndShow(s);
 				s.showCategory(1);
 			});
 		}
-		for (String id : List.of("HYPERION", "TERMINATOR", "ENCHANTED_DIAMOND_BLOCK", "DIVAN_DRILL")) {
-			add("craft-" + id, 100, () -> {
+		for (String[] q : new String[][]{{"enchanted", "ENCHANTED_DIAMOND_BLOCK"}, {"diamond", "ENCHANTED_DIAMOND_BLOCK"}, {"aspect", "ASPECT_OF_THE_DRAGON"},
+				{"block", "ENCHANTED_GOLD_BLOCK"}, {"helmet", "ENCHANTED_DIAMOND_BLOCK"}, {"minion", "COBBLESTONE_GENERATOR_5"}, {"talisman", "SPEED_TALISMAN"}}) {
+			add("craft-" + q[0], 120, () -> {
+				SkyToolsConfig.get().look.theme = "Original";
 				com.sbrat.core.Theme.apply("Original");
-				mc.setScreenAndShow(new com.sbrat.feature.item.RecipeBrowserScreen(null, "", id));
+				var ids = com.sbrat.feature.item.RecipeBrowserScreen.search(ItemRepo.all(), q[0]);
+				long paper = ids.stream().limit(200).filter(i -> LegacyItems.icon(i).is(net.minecraft.world.item.Items.PAPER)).count();
+				SkyTools.LOGGER.info("GALLERY query {} results {} paper in first 200: {}", q[0], ids.size(), paper);
+				mc.setScreenAndShow(new com.sbrat.feature.item.RecipeBrowserScreen(null, q[0], q[1]));
 			});
 		}
 		add("party", 20, () -> {
@@ -158,11 +167,17 @@ final class GalleryShots {
 					StoragePreview.keyForItem("Backpack Slot 3"), StoragePreview.keyForItem("Backpack Slot 4")};
 			for (int p = 0; p < pages.length; p++) {
 				List<ItemStack> items = new ArrayList<>();
+				List<String> want = new ArrayList<>(List.of(pages[p]));
+				want.addAll(com.sbrat.feature.item.RecipeBrowserScreen.search(ItemRepo.all(),
+						List.of("sword", "enchanted ", "helmet", "talisman", "rod", "enchanted ").get(p)).stream().skip(p == 5 ? 60 : 0).toList());
+				want.removeIf(id -> ItemRepo.get(id) == null || LegacyItems.icon(id).is(net.minecraft.world.item.Items.PAPER));
+				want = want.stream().distinct().limit(new int[]{22, 31, 17, 25, 12, 27}[p]).toList();
+				pages[p] = want.toArray(new String[0]);
 				for (int i = 0; i < 45; i++) {
 					ItemStack st = ItemStack.EMPTY;
 					if (i < pages[p].length && ItemRepo.get(pages[p][i]) != null) {
 						st = LegacyItems.icon(pages[p][i]);
-						if (p > 0 && st.getMaxStackSize() > 1 && i % 3 != 1) st.setCount(64 - i * 3);
+						if (p > 0 && st.getMaxStackSize() > 1 && i % 3 != 1) st.setCount(Math.max(1, 64 - i * 7 % 61));
 					}
 					items.add(st);
 				}
@@ -191,10 +206,14 @@ final class GalleryShots {
 		add("hud-general", 20, () -> hud(mc, "Hub", "pet", "skill_tracker", "calendar", "mayor", "reminders", "stat_bars", "quest_helper"));
 	}
 
-	private static void hud(Minecraft mc, String area, String... ids) {
+	private static List<HudWidget> widgets(String... ids) {
 		List<HudWidget> list = new ArrayList<>();
 		for (String id : ids) for (HudWidget w : HudManager.widgets()) if (w.id.equals(id)) list.add(w);
-		mc.setScreenAndShow(new Flat(list, ItemStack.EMPTY));
+		return list;
+	}
+
+	private static void hud(Minecraft mc, String area, String... ids) {
+		mc.setScreenAndShow(new Flat(widgets(ids), ItemStack.EMPTY));
 	}
 
 	/** Real HUD boxes (their HUD-editor example lines) or a real item tooltip, on a plain background. */
@@ -202,20 +221,43 @@ final class GalleryShots {
 		private final List<HudWidget> widgets;
 		private final ItemStack stack;
 
+		/** Over the world: this many boxes down the left edge, the rest down the right. -1 = plain background. */
+		private final int left;
+
 		Flat(List<HudWidget> widgets, ItemStack stack) {
+			this(widgets, stack, -1);
+		}
+
+		Flat(List<HudWidget> widgets, ItemStack stack, int left) {
 			super(Component.literal("Gallery"));
 			this.widgets = widgets;
 			this.stack = stack;
+			this.left = left;
 		}
 
 		@Override
 		public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
-			g.fill(0, 0, width, height, 0xFF171925);
+			if (left < 0) g.fill(0, 0, width, height, 0xFF171925);
 		}
 
 		@Override
 		public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 			super.extractRenderState(g, mx, my, delta);
+			if (left >= 0) {
+				int ly = 6, ry = 6;
+				for (int i = 0; i < widgets.size(); i++) {
+					HudWidget w = widgets.get(i);
+					List<Component> lines = w.exampleLines();
+					int ww = w.width(font, lines), hh = w.height(font, lines);
+					g.pose().pushMatrix();
+					g.pose().translate(i < left ? 6 : width - ww - 6, i < left ? ly : ry);
+					w.draw(g, font, 0, 0, lines);
+					g.pose().popMatrix();
+					if (i < left) ly += hh + 6;
+					else ry += hh + 6;
+				}
+				return;
+			}
 			int x = 20, y = 20, colW = 0;
 			for (HudWidget w : widgets) {
 				List<Component> lines = w.exampleLines();
