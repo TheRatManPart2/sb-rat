@@ -12,6 +12,10 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   settles on the grass once you're close enough for it to load.
 - Start and treasure burrows get waypoints too, not only mob burrows.
 - The Diana tracker counts burrows in chains longer than 4.
+- **Alt+click to party finds the name in many more messages.** "You are now friends with [MVP] Name", friend requests,
+  "You have joined Name's party!", party promotions and kicks, guild changes, trades, auctions, island visits and any
+  other line with a ranked name. It no longer takes "You" or an NPC for a player.
+- Scam warnings also check new friends, and friend requests and party invites Hypixel sends with dashes around them.
 
 ### Changed
 - Burrow waypoints say what they are: start (green), mob (red) or treasure (gold). The guess shows its distance.
