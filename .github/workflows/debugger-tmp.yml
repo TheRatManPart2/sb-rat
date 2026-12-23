@@ -59,6 +59,7 @@ jobs:
           python3 /tmp/patch.py
           export DISPLAY=:77; (Xvfb :77 -screen 0 1280x720x24 &); sleep 2
           sed -i "s#^tasks.matching { it.name == 'runClient' }.configureEach {#&\n\tjvmArgs '-Dfabric.addMods=/tmp/SBR-DEBUGGER.jar'#" build.gradle
+          if [ $MC = 26.2 ]; then printf "\ntasks.matching { it.name == 'runClient' }.configureEach { dependsOn 'jar'; classpath = files(tasks.named('jar')) + (classpath - sourceSets.main.output) }\n" >> build.gradle; fi
           (timeout 900 ./gradlew runClient -Pmc=$MC --no-daemon --args="--width 1280 --height 720 --quickPlayMultiplayer 127.0.0.1:25565" > run/out.txt 2>&1 &)
           for i in $(seq 1 120); do grep -q "joined the game" /tmp/server/server.log && break; sleep 5; done
           sleep 25
@@ -85,11 +86,11 @@ jobs:
           type "/sbrdebug feature events.Burrows"
           type SHOT
           type "/sbrdebug save test note"
-          sleep 5
+          type "/sbrdebug save second"; sleep 3
           type "/sbrdebug"
           type SHOT; sleep 3; set -- run/screenshots/*.png; cp "$1" /tmp/a.png; cp "$2" /tmp/b.png || true
           echo "== files"; ls -la run/sbr-debugger || true
-          echo "== report"; cat run/sbr-debugger/*.txt | cut -c1-400 | head -700 || true
+          echo "== report"; cat run/sbr-debugger/*.txt | cut -c1-400 | head -900 || true
           echo "== errors"; grep -n -i "sbr-debugger\|mixin.*sbrdebugger\|debugger.*failed" run/out.txt | head -40; tail -15 run/out.txt; tail -15 /tmp/server/server.log
           convert /tmp/b.png -resize 960x -quality 60 /tmp/b.jpg; convert /tmp/a.png -resize 960x -quality 60 /tmp/a.jpg
           echo "== A"; base64 -w 0 /tmp/a.jpg; echo; echo "== B"; base64 -w 0 /tmp/b.jpg; echo

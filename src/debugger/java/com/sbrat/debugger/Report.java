@@ -3,6 +3,7 @@ package com.sbrat.debugger;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.sbrat.SkyTools;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.util.Locraw;
 import com.sbrat.util.SkyblockState;
@@ -12,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -24,7 +26,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 
 /** Writes everything the debugger knows into one text file. */
@@ -155,8 +159,16 @@ final class Report {
 
 	/** SB-Rat's feature classes as "events.Burrows", from its own jar. */
 	static List<String> featureNames() {
-		List<String> out = new ArrayList<>();
-		for (Path root : FabricLoader.getInstance().getModContainer("sbrat").orElseThrow().getRootPaths()) {
+		List<Path> roots = new ArrayList<>(FabricLoader.getInstance().getModContainer("sbrat").orElseThrow().getRootPaths());
+		// Started from Gradle, SB-Rat's classes are in a folder of their own that isn't one of the mod's roots.
+		try {
+			Path source = Path.of(SkyTools.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+			if (Files.isDirectory(source) && !roots.contains(source)) roots.add(source);
+		} catch (URISyntaxException | RuntimeException ignored) {
+			// not from a folder: the mod's roots have everything
+		}
+		Set<String> out = new TreeSet<>();
+		for (Path root : roots) {
 			Path dir = root.resolve(FEATURES);
 			if (!Files.isDirectory(dir)) continue;
 			try (Stream<Path> files = Files.walk(dir)) {
@@ -167,8 +179,7 @@ final class Report {
 				Debugger.LOGGER.warn("SBR-DEBUGGER: couldn't list SB-Rat's features", e);
 			}
 		}
-		out.sort(Comparator.naturalOrder());
-		return out;
+		return List.copyOf(out);
 	}
 
 	/** What one feature ("events.Burrows") remembers, as lines. */
