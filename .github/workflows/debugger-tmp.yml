@@ -26,6 +26,27 @@ jobs:
           MC: ${{ matrix.mc }}
         run: |
           mkdir -p run
+          cat > /tmp/patch.py <<'PY'
+          p='src/main/java/com/sbrat/SkyTools.java'; s=open(p).read()
+          s=s.replace('LOGGER.info("SB-Rat loaded");', """LOGGER.info("SB-Rat loaded");
+          net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.ALLOW_GAME.register((m, o) -> {
+            String t = m.getString();
+            if (!t.startsWith("RUN ")) return true;
+            Minecraft mc = Minecraft.getInstance();
+            mc.execute(() -> {
+              var pos = mc.player.blockPosition().east();
+              var up = net.minecraft.core.Direction.UP;
+              switch (t.substring(4)) {
+                case "OPEN" -> mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), up, pos, false));
+                case "CLOSE" -> mc.player.closeContainer();
+                case "HIT" -> mc.gameMode.startDestroyBlock(mc.player.blockPosition().below().west(), up);
+                case "SHOT" -> net.minecraft.client.Screenshot.grab(mc, true);
+                default -> mc.player.connection.sendCommand(t.substring(5));
+              }
+            });
+            return false;
+          });""",1); open(p,'w').write(s)
+          PY
           printf 'tutorialStep:none\njoinedFirstServer:true\nrenderDistance:4\nguiScale:2\nonboardAccessibility:false\nskipMultiplayerWarning:true\nsoundCategory_master:0.0\npauseOnLostFocus:false\n' > run/options.txt
           M=$(curl -fsS https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | jq -r --arg v "$MC" '.versions[]|select(.id==$v).url')
           mkdir -p /tmp/server && cd /tmp/server
@@ -35,13 +56,14 @@ jobs:
           mkfifo in; (tail -f /dev/null > in &) ; (java -Xmx2G -jar server.jar nogui < in > server.log 2>&1 &)
           say() { echo "$1" > /tmp/server/in; sleep 1; }
           cd "$GITHUB_WORKSPACE"
+          python3 /tmp/patch.py
           export DISPLAY=:77; (Xvfb :77 -screen 0 1280x720x24 &); sleep 2
           sed -i "s#^tasks.matching { it.name == 'runClient' }.configureEach {#&\n\tjvmArgs '-Dfabric.addMods=/tmp/SBR-DEBUGGER.jar'#" build.gradle
           (timeout 900 ./gradlew runClient -Pmc=$MC --no-daemon --args="--width 1280 --height 720 --quickPlayMultiplayer 127.0.0.1:25565" > run/out.txt 2>&1 &)
           for i in $(seq 1 120); do grep -q "joined the game" /tmp/server/server.log && break; sleep 5; done
           sleep 25
           grep -i "sbr-debugger\|sbrdebugger" run/out.txt | head
-          type() { W=$(xdotool search --onlyvisible --name Minecraft | head -1); xdotool windowfocus $W || true; sleep 1; xdotool key t; sleep 1; xdotool type --delay 40 "$1"; sleep 1; xdotool key Return; sleep 2; }
+          type() { say "tellraw @a \"RUN $1\""; sleep 2; }
           say 'execute as @a at @s run summon minecraft:pig ~2 ~ ~'
           say 'tellraw @a "{\"server\":\"mini1A\",\"gametype\":\"SKYBLOCK\",\"mode\":\"hub\",\"map\":\"Hub\"}"'
           say 'tellraw @a "[MVP+] Steve: my secret words"'
@@ -50,8 +72,10 @@ jobs:
           say 'execute as @a at @s run playsound minecraft:block.note_block.pling master @s ~ ~ ~ 1 1.5'
           say 'title @a subtitle "sub arrow"'
           say 'title @a title "ARROW"'
-          xdotool mousemove 640 360; xdotool click 1; sleep 1; xdotool keydown Shift; xdotool keyup Shift
-          xdotool mousemove_relative 0 600; sleep 1; xdotool click 1; sleep 1
+          say 'execute as @a at @s run setblock ~1 ~ ~ minecraft:chest{Items:[{Slot:4b,id:"minecraft:stick",count:3,components:{"minecraft:custom_name":"Aspect","minecraft:lore":["first lore","Player lore"],"minecraft:custom_data":{id:"ANCESTRAL_SPADE"}}}]}'
+          type OPEN; sleep 2; type CLOSE
+          say 'item replace entity @a weapon.mainhand with minecraft:stick[minecraft:custom_data={id:"ANCESTRAL_SPADE"}]'
+          type HIT
           say 'tellraw @a "You dug out a Griffin Burrow! (1/4)"'
           say 'execute as @a at @s run summon minecraft:armor_stand ~3 ~ ~ {CustomName:"arrow stand",Invisible:1b,equipment:{head:{id:"minecraft:arrow"}}}'
           say 'execute as @a at @s run summon minecraft:item_display ~-3 ~1 ~ {item:{id:"minecraft:spectral_arrow"}}'
@@ -59,11 +83,11 @@ jobs:
           type "/sbrdebug hud"
           type "/sbrdebug mark bug here"
           type "/sbrdebug feature events.Burrows"
-          import -window root /tmp/a.png
+          type SHOT
           type "/sbrdebug save test note"
           sleep 5
           type "/sbrdebug"
-          import -window root /tmp/b.png
+          type SHOT; sleep 3; set -- run/screenshots/*.png; cp "$1" /tmp/a.png; cp "$2" /tmp/b.png || true
           echo "== files"; ls -la run/sbr-debugger || true
           echo "== report"; cat run/sbr-debugger/*.txt | cut -c1-400 | head -700 || true
           echo "== errors"; grep -n -i "sbr-debugger\|mixin.*sbrdebugger\|debugger.*failed" run/out.txt | head -40; tail -15 run/out.txt; tail -15 /tmp/server/server.log
