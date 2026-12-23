@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc: [ '26.2', '26.3' ]
+        mc: [ '26.3' ]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -61,8 +61,9 @@ jobs:
           sed -i "s#^tasks.matching { it.name == 'runClient' }.configureEach {#&\n\tjvmArgs '-Dfabric.addMods=/tmp/SBR-DEBUGGER.jar'#" build.gradle
           if [ $MC = 26.2 ]; then printf "\ntasks.matching { it.name == 'runClient' }.configureEach { dependsOn 'jar'; classpath = files(tasks.named('jar')) + (classpath - sourceSets.main.output) }\n" >> build.gradle; fi
           (timeout 900 ./gradlew runClient -Pmc=$MC --no-daemon --args="--width 1280 --height 720 --quickPlayMultiplayer 127.0.0.1:25565" > run/out.txt 2>&1 &)
-          for i in $(seq 1 120); do grep -q "joined the game" /tmp/server/server.log && break; sleep 5; done
+          for i in $(seq 1 50); do grep -q "joined the game" /tmp/server/server.log && break; sleep 5; done
           sleep 25
+          if ! grep -q "joined the game" /tmp/server/server.log; then echo "== NOJOIN"; tail -60 run/out.txt | cut -c1-300; tail -5 /tmp/server/server.log; ps aux | grep -c "[K]notClient"; P=$(pgrep -f KnotClient | tail -1); jstack $P | grep -A25 "Render thread\|\"main\"" | head -70; D=$(ls /tmp/.X11-unix); for d in $D; do XAUTHORITY=$(ls -t /tmp/xvfb-run.*/Xauthority | head -1) DISPLAY=:${d#X} import -window root /tmp/x.png && convert /tmp/x.png -resize 800x -quality 50 /tmp/x.jpg && echo "== X $d" && base64 -w 0 /tmp/x.jpg && echo; done; exit 1; fi
           grep -i "sbr-debugger\|sbrdebugger" run/out.txt | head
           type() { say "tellraw @a \"RUN $1\""; sleep 2; }
           say 'execute as @a at @s run summon minecraft:pig ~2 ~ ~'
@@ -88,7 +89,7 @@ jobs:
           type "/sbrdebug save test note"
           type "/sbrdebug save second"; sleep 3
           type "/sbrdebug"
-          type SHOT; sleep 3; set -- run/screenshots/*.png; cp "$1" /tmp/a.png; cp "$2" /tmp/b.png || true
+          type SHOT; sleep 3; set -- run/screenshots/*.png; cp "$1" /tmp/a.png || true; cp "$2" /tmp/b.png || true
           echo "== files"; ls -la run/sbr-debugger || true
           echo "== report"; cat run/sbr-debugger/*.txt | cut -c1-400 | head -900 || true
           echo "== errors"; grep -n -i "sbr-debugger\|mixin.*sbrdebugger\|debugger.*failed" run/out.txt | head -40; tail -15 run/out.txt; tail -15 /tmp/server/server.log
