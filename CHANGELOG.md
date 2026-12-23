@@ -4,7 +4,14 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
 ## Unreleased
 
+### Added
+- **Best value dungeon chest.** Croesus now lists a run's chests from most to least profit next to the menu, with the
+  best one marked. A second chest is marked only if it's worth more than the Dungeon Chest Key it needs. At the end of
+  a run, the chests you've looked at are ranked the same way. Setting: Prices › Reward chests › Chest profit.
+
 ### Fixed
+- Dungeon chest profit no longer picks a chest you already opened, no longer shows losses while prices are still
+  loading, and counts the Spirit pet, Duplex books and stacked essence. The numbers in Croesus no longer overlap.
 - **Diana next-burrow guess works again.** Right-click with your spade and SB-Rat follows the particle trail to where
   the next burrow should be, with a box, a beam and a line. It no longer needs you to dig a burrow first, and it works
   with the Archaic and Deific Spades and when you're looking at the ground.

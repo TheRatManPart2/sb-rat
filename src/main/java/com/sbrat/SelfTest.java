@@ -1143,7 +1143,9 @@ public final class SelfTest implements Runnable {
 				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Bedrock Chest") instanceof com.sbrat.feature.solver.DungeonChests.RewardChest
 				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Paid Chest Chest") instanceof com.sbrat.feature.solver.DungeonChests.KuudraChest
 				&& com.sbrat.feature.solver.DungeonChests.kuudraCost(java.util.List.of("Cost", "Infernal Kuudra Key", "")) >= 3_000_000
-				&& com.sbrat.feature.solver.DungeonChests.kuudraKeyPrice("Not a key") == 0);
+				&& com.sbrat.feature.solver.DungeonChests.kuudraKeyPrice("Not a key") == 0
+				&& com.sbrat.feature.solver.DungeonChests.contents(java.util.List.of("Contents", "Not a real item", "", "Cost", "250,000 Coins")).unpriced() == 1
+				&& com.sbrat.feature.solver.DungeonChests.opened(java.util.List.of("", "Already opened!")));
 		check("trivia, weirdos, blaze", () -> {
 			var p = com.sbrat.feature.dungeon.Puzzles.class;
 			boolean trivia = com.sbrat.feature.dungeon.Puzzles.answersFor("What is the status of Livid?").equals(java.util.List.of("Master Necromancer"))
