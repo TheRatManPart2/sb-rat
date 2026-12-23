@@ -110,11 +110,6 @@ public final class ScamGuard {
 				.whenComplete((a, b) -> fetching.set(false));
 	}
 
-	/** Number of players on the list (0 until it has loaded). */
-	public static int listSize() {
-		return list.size();
-	}
-
 	/** What the list says about this player, or null if they aren't on it (or their UUID isn't known yet). */
 	public static ScamCheck.Entry entryFor(String name) {
 		String uuid = uuidOf(name);

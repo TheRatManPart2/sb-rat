@@ -136,8 +136,4 @@ public final class Text {
 	public static Component collapseSpaces(Component component) {
 		return removeMatches(component, Pattern.compile("(?<= ) {3,}"));
 	}
-
-	public static String stripCodes(String text) {
-		return strip(text);
-	}
 }

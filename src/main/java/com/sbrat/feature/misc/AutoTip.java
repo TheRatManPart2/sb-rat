@@ -30,13 +30,6 @@ public final class AutoTip {
 		lastTipSentAt = 0;
 	}
 
-	/** Milliseconds until the next tip, or -1 if autotip is off / not applicable. */
-	public static long millisUntilNextTip() {
-		SkyToolsConfig.Misc config = SkyToolsConfig.get().misc;
-		if (!config.autoTip || !SkyblockState.onHypixel()) return -1;
-		return Math.max(0, dueAt(config) - System.currentTimeMillis());
-	}
-
 	/** Fixed: every 15 minutes is the best rate, so it isn't a setting. */
 	private static final int INTERVAL_MINUTES = 15;
 	/** Boosters on Hypixel start in 15-minute waves; tipping just after each wave catches all of them. */

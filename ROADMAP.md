@@ -10,6 +10,7 @@ in SB-Rat. Everything is written from scratch, and nothing is automated: SB-Rat 
 - [x] Inventory search + calculator, slot numbers, rarity borders, cooldown numbers on items
 - [x] Chest / backpack / sack value
 - [x] Coins per Bit / Copper / Mote / Gem in shop tooltips
+- [x] Minion profit (`/sbr minions`: best minions by coins per hour, what yours make)
 - [x] Bazaar order highlighter (filled = green, outbid / undercut = red) · best sell method hint
 - [x] Auction highlighter (sold = green, expired = red)
 - [x] 24 h price trend in auction details
@@ -39,7 +40,7 @@ in SB-Rat. Everything is written from scratch, and nothing is automated: SB-Rat 
 - [x] Rat mod protection (blocks start-up if a mod acts like an account stealer)
 
 ## Dungeons
-- [x] Map, doors, starred mobs, every puzzle, terminals, devices, Livid, blood alerts, chest profit
+- [x] Map with secret counts per room, doors, starred mobs, every puzzle, terminals, devices, Livid, blood alerts, chest profit
 - [x] Secret waypoints (room recognition from blocks, every rotation; found secrets disappear)
 - [x] Score estimate with 270 / 300 alerts (optional party chat) · death counter
 - [x] Duplicate dungeon class warning (party panel + Party Finder joins)
@@ -60,13 +61,13 @@ in SB-Rat. Everything is written from scratch, and nothing is automated: SB-Rat 
 - [x] Mining alerts (Mineshaft portal, Suspicious Scrap, Golden / Diamond Goblin, worms) · mining event
 
 ## Farming
-- [x] Garden HUD (BPS, crops/min), pests (outline + alert), visitor cost, alert and next-visitor timer
-- [x] Jacob's contest timer + reminder · coins per Copper in Sky Mart · crop milestone numbers + ETA
+- [x] Garden HUD (BPS, crops/min), pests (outline + alert), visitors HUD (cost, copper, profit), alert and next-visitor timer
+- [x] Jacob's contest crop timers + reminder · coins per Copper in Sky Mart · crop milestone numbers + ETA
 - [x] Trevor the Trapper: accept key, area waypoint, animal glow, no blindness fog
 
 ## Fishing
-- [x] Rare sea creature alerts, double hook, "You caught …", tracker, trophy counts, bite alert, bobber timer
-- [x] Sea creatures alive nearby (cap) · hotspot circles · bait change / no bait warnings · Thunder sparks
+- [x] Rare sea creature alerts, double hook, "You caught …", tracker, trophy fish tracker, bite alert, bobber timer
+- [x] Rare sea creature glow · sea creatures alive nearby + cap warning · hotspot circles · bait change / no bait warnings · Thunder sparks
 
 ## Foraging & hunting
 - [x] Foraging HUD, hunted creature glow, hunting HUD, lasso alert, /sbr hunting guide · shard tracker
@@ -78,7 +79,7 @@ in SB-Rat. Everything is written from scratch, and nothing is automated: SB-Rat 
 - [x] Calendar: Dark Auction, Jacob's, Cult of the Fallen Star, Spooky Festival, Season of Jerry, elections · extra events inside Hypixel's /calendar, start – end times
 - [x] Diana tracker, Inquisitor alert, Griffin burrow waypoints + next-burrow guess
 - [x] Chocolate factory best upgrade + stray rabbits · Rift Enigma Souls + effigies
-- [x] Kuudra waypoints + danger warning · Crimson miniboss timers · faction quests HUD
+- [x] Kuudra waypoints, phase HUD + danger warning · faction reputation HUD · Crimson miniboss timers · faction quests HUD
 - [x] Dojo: every test (Force, Stamina, Mastery, Discipline, Swiftness, Control, Tenacity)
 - [x] Carnival: Zombie Shootout (zombies by points, lamp timer), Catch a Fish, Fruit Digging solver
 

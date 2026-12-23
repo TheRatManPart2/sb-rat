@@ -10,7 +10,6 @@ import com.sbrat.util.SkyblockItems;
 import com.sbrat.util.SkyblockState;
 import com.sbrat.util.Text;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.item.ItemStack;
 

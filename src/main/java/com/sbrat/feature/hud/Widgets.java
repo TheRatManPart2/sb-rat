@@ -5,7 +5,6 @@ import com.sbrat.core.ChatBus;
 import com.sbrat.core.HudManager;
 import com.sbrat.core.HudWidget;
 import com.sbrat.data.Election;
-import com.sbrat.data.Prices;
 import com.sbrat.util.Numbers;
 import com.sbrat.util.SkyblockState;
 import com.sbrat.util.TabList;

@@ -2,7 +2,6 @@ package com.sbrat.feature.pv;
 
 import com.sbrat.compat.Keys;
 import com.sbrat.SkyTools;
-import com.sbrat.data.ApiKey;
 import com.sbrat.util.Numbers;
 import com.sbrat.util.SkyblockItems;
 import net.minecraft.client.Minecraft;
@@ -528,10 +527,5 @@ public class ProfileViewerScreen extends Screen {
 	@Override
 	public boolean isPauseScreen() {
 		return false;
-	}
-
-	/** True when a key is saved; used by /pv to explain setup before opening. */
-	public static boolean hasKey() {
-		return ApiKey.isSet();
 	}
 }

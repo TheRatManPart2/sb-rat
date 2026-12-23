@@ -245,11 +245,6 @@ public final class Visitors extends HudWidget {
 		return level <= 0 ? "" : "ENCHANTMENT_" + e.group(1).trim().toUpperCase(Locale.ROOT).replace(' ', '_').replace("'", "") + "_" + level;
 	}
 
-	/** The offer you saw from this visitor, or null. */
-	public static Offer offerOf(String visitor) {
-		return offers.get(visitor);
-	}
-
 	// ---------------------------------------------------------------- HUD
 
 	@Override

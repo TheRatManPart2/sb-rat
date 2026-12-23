@@ -1,5 +1,5 @@
-# Keeps the pinned GitHub Actions, Gradle build dependencies and the backend's npm packages up to date: Dependabot opens a pull request (never auto-merges)
-# when a newer version comes out, so you can review it before it's used.
+# Keeps the pinned GitHub Actions, Gradle build dependencies and the backend's npm packages up to date.
+# Dependabot opens a pull request when a newer version comes out (never auto-merges), so you can review it first.
 version: 2
 updates:
   - package-ecosystem: github-actions

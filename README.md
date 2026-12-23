@@ -136,9 +136,10 @@ Every `/sbr` command also works as `/sbrat`. Most screens are also on the Tools 
 | `/sbr minions [tier]` · `/sbr minions mine` | Best minions by coins/hour · what your own minions make |
 | `/sbr calc <sum>` | Quick math with k / m / b, like `1.5m*64 - 20k` |
 | `/sbr sendcoords [party]` | Post your coordinates |
+| `/sbr quest` · `/sbr npc <name>` | Step-by-step quest guides · a waypoint to any NPC |
 | `/sbr souls` | Fairy souls found on this island |
 | `/sbr scamcheck <player>` | Check a player before trading |
-| `/sbr reset <tracker>` | Reset `slayer`, `fishing`, `diana`, `powder`, `shards`, `foraging` or `all` |
+| `/sbr reset <tracker>` | Reset `slayer`, `fishing`, `trophy`, `diana`, `powder`, `shards`, `foraging` or `all` |
 | `/sbr update` · `/sbr refresh` | Check for an update · re-download prices and item data |
 | `/sbr reload` · `/sbr debug` | Reload settings · show what SB-Rat reads |
 | `/pv [player]` | Profile viewer |
@@ -179,6 +180,7 @@ SB-Rat only downloads public data, and only once you're on SkyBlock.
 | `sky.coflnet.com` | Lowest BIN prices, and auction details for an item you hover | every 5 min / on hover (cached) |
 | `raw.githubusercontent.com/NotEnoughUpdates/...` | Recipes, level tables, fairy souls, museum and shard lists | daily or when needed |
 | `raw.githubusercontent.com/SkyblockerMod/Skyblocker/...` | Dungeon room data for secret waypoints (each file SHA-256 checked) | once per room shape |
+| `raw.githubusercontent.com/skyblockz/pricecheckbot/...` | Known scammer and ratter list for scam warnings | every 6 hours |
 | `api.mojang.com` | Player name to UUID for `/pv` | when you use `/pv` |
 | SB-Rat's profile backend (Cloudflare Worker) | SkyBlock profiles for `/pv` | when you use `/pv` (cached) |
 | `api.github.com` / `github.com` (this repo) | Update check and update download | on join, then every 3 hours |

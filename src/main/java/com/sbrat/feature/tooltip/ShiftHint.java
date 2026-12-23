@@ -1,7 +1,6 @@
 package com.sbrat.feature.tooltip;
 
 import com.sbrat.config.SkyToolsConfig;
-import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;

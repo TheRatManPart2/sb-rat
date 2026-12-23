@@ -11,7 +11,6 @@ import com.sbrat.util.Numbers;
 import com.sbrat.util.SkyblockItems;
 import com.sbrat.util.SkyblockState;
 import com.sbrat.util.Text;
-import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
