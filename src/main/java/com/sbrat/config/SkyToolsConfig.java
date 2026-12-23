@@ -337,7 +337,7 @@ public final class SkyToolsConfig {
 	}
 
 	public static final class Dungeons {
-		/** Outline starred (✯) mobs in dungeons. */
+		/** Outline the starred (✯) mobs in the dungeon room you're in. */
 		public boolean starredMobs = true;
 		/** Starred mob outlines show through walls (ESP). */
 		public boolean starredMobsThroughWalls = true;

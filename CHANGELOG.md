@@ -14,6 +14,8 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Diana waypoints clean themselves up.** A burrow's mark goes when you dig it (and doesn't come back), when its
   particles stop, or when you change servers. The guess goes once the real burrow shows up, you get there, or after
   3 minutes. `/sbr reset diana` clears them all by hand.
+- **Starred mobs only show in the room you're in.** Mobs in the rooms around you aren't outlined until you walk in, the
+  same way secret waypoints work.
 
 ## 0.30.1
 
