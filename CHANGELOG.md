@@ -2,18 +2,43 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## Unreleased
+## 0.30.2
+
+### Added
+- **Best value dungeon chest.** Croesus now lists a run's chests from most to least profit next to the menu, with the
+  best one marked. A second chest is marked only if it's worth more than the Dungeon Chest Key it needs. At the end of
+  a run, the chests you've looked at are ranked the same way. Setting: Prices › Reward chests › Chest profit.
 
 ### Fixed
+- Dungeon chest profit no longer picks a chest you already opened, no longer shows losses while prices are still
+  loading, and counts the Spirit pet, Duplex books and stacked essence. The numbers in Croesus no longer overlap.
+- **The Livid finder waits for the fight.** It used to name Hockey Livid before the boss started, because the wool above
+  the arena is red until then. Now it names and outlines the real one about 2 seconds after everyone is blinded.
+- **Drop tooltips for items missing from Hypixel's item list** (like Fel Pearl): hovering the name in chat no longer
+  says "SB-Rat has no item info". It shows the item by name, and its real tooltip once it's in your inventory.
 - **Diana next-burrow guess works again.** Right-click with your spade and SB-Rat follows the particle trail to where
   the next burrow should be, with a box, a beam and a line. It no longer needs you to dig a burrow first, and it works
   with the Archaic and Deific Spades and when you're looking at the ground.
+- Lost or stray particles no longer throw the guess off (also for the Egglocator and pest locators), and the mark
+  settles on the grass once you're close enough for it to load.
+- Start and treasure burrows get waypoints too, not only mob burrows.
 - The Diana tracker counts burrows in chains longer than 4.
+- **Alt+click to party finds the name in many more messages.** "You are now friends with [MVP] Name", friend requests,
+  "You have joined Name's party!", party promotions and kicks, guild changes, trades, auctions, island visits and any
+  other line with a ranked name. It no longer takes "You" or an NPC for a player.
+- Scam warnings also check new friends, and friend requests and party invites Hypixel sends with dashes around them.
+- **Crafting menu tabs are readable.** The tab you're not on ("Cheapest from scratch" or "Ingredients") was grey text on
+  a bright button. It's now a dark button that lights up when you hover it.
 
 ### Changed
+- Burrow waypoints say what they are: start (green), mob (red) or treasure (gold). The guess shows its distance.
+- **Only the next wither door goes green.** With a wither key, just the door you can walk up to turns green. Doors further
+  on, behind another locked door, keep their normal color.
 - **Diana waypoints clean themselves up.** A burrow's mark goes when you dig it (and doesn't come back), when its
   particles stop, or when you change servers. The guess goes once the real burrow shows up, you get there, or after
   3 minutes. `/sbr reset diana` clears them all by hand.
+- **Starred mobs only show in the room you're in.** Mobs in the rooms around you aren't outlined until you walk in, the
+  same way secret waypoints work.
 
 ## 0.30.1
 

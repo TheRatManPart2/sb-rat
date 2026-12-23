@@ -22,4 +22,11 @@ class DropTooltipsTest {
 		assertEquals(List.of("Enchanted Book (Smite VI)", "Smite VI"), DropTooltips.nameVariants("Enchanted Book (Smite VI)"));
 		assertEquals(List.of("Golden Dragon Pet", "Golden Dragon"), DropTooltips.nameVariants("Golden Dragon Pet"));
 	}
+
+	@Test
+	void guessId() {
+		assertEquals("FEL_PEARL", DropTooltips.guessId("Fel Pearl"));
+		assertEquals("ICE_RUNE_I", DropTooltips.guessId("◆ Ice Rune I"));
+		assertEquals("", DropTooltips.guessId("  "));
+	}
 }

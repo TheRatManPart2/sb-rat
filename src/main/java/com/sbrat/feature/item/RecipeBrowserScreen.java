@@ -503,8 +503,8 @@ public final class RecipeBrowserScreen extends Screen {
 			int tw = font.width(tabs[i]) + 10;
 			boolean over = mx >= tx && mx < tx + tw && my >= y && my < y + 14;
 			if (tab == i) g.fill(tx, y, tx + tw, y + 14, Theme.withAlpha(Theme.ACCENT, 0x90));
-			else Theme.accentButton(g, tx, y, tw, 14, over);
-			g.text(font, tabs[i], tx + 5, y + 3, tab == i ? Theme.TEXT : Theme.MUTED, false);
+			else Theme.panel(g, tx, y, tw, 14, over ? Theme.ROW_HOVER : Theme.ROW);
+			g.text(font, tabs[i], tx + 5, y + 3, tab == i || over ? Theme.TEXT : Theme.MUTED, false);
 			int which = i;
 			hits.add(new Hit(tx, y, tw, 14, () -> {
 				tab = which;

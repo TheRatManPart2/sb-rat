@@ -1143,7 +1143,9 @@ public final class SelfTest implements Runnable {
 				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Bedrock Chest") instanceof com.sbrat.feature.solver.DungeonChests.RewardChest
 				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Paid Chest Chest") instanceof com.sbrat.feature.solver.DungeonChests.KuudraChest
 				&& com.sbrat.feature.solver.DungeonChests.kuudraCost(java.util.List.of("Cost", "Infernal Kuudra Key", "")) >= 3_000_000
-				&& com.sbrat.feature.solver.DungeonChests.kuudraKeyPrice("Not a key") == 0);
+				&& com.sbrat.feature.solver.DungeonChests.kuudraKeyPrice("Not a key") == 0
+				&& com.sbrat.feature.solver.DungeonChests.contents(java.util.List.of("Contents", "Not a real item", "", "Cost", "250,000 Coins")).unpriced() == 1
+				&& com.sbrat.feature.solver.DungeonChests.opened(java.util.List.of("", "Already opened!")));
 		check("trivia, weirdos, blaze", () -> {
 			var p = com.sbrat.feature.dungeon.Puzzles.class;
 			boolean trivia = com.sbrat.feature.dungeon.Puzzles.answersFor("What is the status of Livid?").equals(java.util.List.of("Master Necromancer"))
@@ -1343,9 +1345,10 @@ public final class SelfTest implements Runnable {
 		});
 		check("diana waypoint cleanup", () -> {
 			// a live burrow stays, a silent one next to you goes, a far one is kept for a while, stray crits go quickly
-			return !com.sbrat.feature.events.Burrows.expired(true, 1000, 5) && com.sbrat.feature.events.Burrows.expired(true, 11_000, 5)
-					&& !com.sbrat.feature.events.Burrows.expired(true, 60_000, 80) && com.sbrat.feature.events.Burrows.expired(true, 601_000, 80)
-					&& com.sbrat.feature.events.Burrows.expired(false, 31_000, 80);
+			return !com.sbrat.feature.events.Burrows.expired(true, 1000, 60_000, 5) && com.sbrat.feature.events.Burrows.expired(true, 11_000, 11_000, 5)
+					&& !com.sbrat.feature.events.Burrows.expired(true, 60_000, 0, 5) // no spade in hand: burrows are silent
+					&& !com.sbrat.feature.events.Burrows.expired(true, 60_000, 60_000, 80) && com.sbrat.feature.events.Burrows.expired(true, 601_000, 0, 80)
+					&& com.sbrat.feature.events.Burrows.expired(false, 31_000, 0, 80);
 		});
 		check("crop milestone ETA", () -> com.sbrat.feature.solver.MoreMenus.CropMilestones.milestoneLeft(
 						java.util.List.of("Harvest Wheat crops!", "Progress to Tier 15: 42.4%", "------------- 21.2k/50k")) == 28800
@@ -1397,7 +1400,7 @@ public final class SelfTest implements Runnable {
 			boolean cookie = "not active".equals(com.sbrat.feature.misc.CookieWarning.problem("x\nCookie Buff\nNot active! Obtain booster cookies from the community shop"))
 					&& "ends in 5h 2m".equals(com.sbrat.feature.misc.CookieWarning.problem("Cookie Buff\n5h 2m"))
 					&& com.sbrat.feature.misc.CookieWarning.problem("Cookie Buff\n3d 4h") == null;
-			boolean burrow = com.sbrat.feature.events.Burrows.isBurrow(5, 6) && !com.sbrat.feature.events.Burrows.isBurrow(9, 2);
+			boolean burrow = com.sbrat.feature.events.Burrows.isBurrow(5, 6, 0) && com.sbrat.feature.events.Burrows.isBurrow(10, 0, 10) && !com.sbrat.feature.events.Burrows.isBurrow(9, 2, 9);
 			return score && slayer && event && cookie && burrow;
 		});
 		check("party slayer spawn alert", () -> {

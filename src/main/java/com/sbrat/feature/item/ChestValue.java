@@ -45,8 +45,16 @@ public final class ChestValue {
 	private static double cachedCost = Double.NaN;
 	private static final Pattern REWARD_CHEST = Pattern.compile("^(wood|gold|diamond|emerald|obsidian|bedrock) chest$");
 	private static long cachedAt;
+	/** Where the box ended the last time it was drawn, and on which screen. */
+	private static int boxBottom;
+	private static java.lang.ref.WeakReference<Object> boxScreen = new java.lang.ref.WeakReference<>(null);
 
 	private ChestValue() {}
+
+	/** The bottom of the box on this screen, or -100 if it isn't showing, so other lists can go below it. */
+	public static int bottom(AbstractContainerScreen<?> screen) {
+		return boxScreen.get() == screen ? boxBottom : -100;
+	}
 
 	public static void init() {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
@@ -58,6 +66,7 @@ public final class ChestValue {
 
 	private static void draw(AbstractContainerScreen<?> screen, GuiGraphicsExtractor g, int mouseX, int mouseY) {
 		SkyToolsConfig.Items c = SkyToolsConfig.get().items;
+		boxScreen.clear();
 		if (!c.chestValue || !SkyblockState.inSkyblock()) return;
 
 		long now = System.currentTimeMillis();
@@ -87,6 +96,8 @@ public final class ChestValue {
 		int x = leftSide ? Math.max(2, left - width - 12) : right + 8;
 		int y = acc.sbrat$top();
 		int ph = lines.size() * 10 + 6;
+		boxBottom = y - 3 + ph;
+		boxScreen = new java.lang.ref.WeakReference<>(screen);
 		com.sbrat.core.Theme.panel(g, x - 4, y - 3, width + 8, ph, com.sbrat.core.Theme.HUD_BG);
 		com.sbrat.core.Theme.outline(g, x - 4, y - 3, width + 8, ph, 0x1CFFFFFF);
 		// Hovering an item's line lights up the slots it's in.
@@ -146,7 +157,7 @@ public final class ChestValue {
 				}
 				if (name.equals("Close") || name.equals("Go Back") || BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().endsWith("stained_glass_pane")) continue;
 				String id = SkyblockItems.priceId(stack);
-				double v = id.isEmpty() ? com.sbrat.feature.solver.DungeonChests.lineValue(name) : Prices.value(id) * stack.getCount();
+				double v = com.sbrat.feature.solver.DungeonChests.itemValue(id, name, stack.getCount());
 				if (Double.isNaN(v) || v <= 0) continue;
 				total += v;
 				add(byName, name, v, stack.getCount(), index);

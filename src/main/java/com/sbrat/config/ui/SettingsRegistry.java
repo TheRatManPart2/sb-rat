@@ -135,7 +135,7 @@ public final class SettingsRegistry {
 						t("Coins per Bit / Copper / Mote", "In shops that cost Bits, Copper, Motes, Gems, North Stars… what each one is worth on that item.", c -> c.misc.currencyValue, (c, v) -> c.misc.currencyValue = v),
 						t("Bazaar order & auction highlights", "Your orders: filled green, outbid or undercut red. Your auctions: sold green, expired red.", c -> c.misc.marketHighlights, (c, v) -> c.misc.marketHighlights = v)),
 				sec("Reward chests", "",
-						t("Chest profit", "Croesus, end-of-run and Kuudra chests: what each is worth after its cost (Kuudra keys counted at what they cost to make); the best Croesus chest outlined green.",
+						t("Chest profit", "Croesus, end-of-run and Kuudra chests: what each is worth after its cost (Kuudra keys counted at what they cost to make); chests are ranked in a list with the best value one marked, and a second one if it is worth a Dungeon Chest Key.",
 								c -> c.solvers.chestProfit, (c, v) -> c.solvers.chestProfit = v)),
 				sec("Inventory value", "Totals over open chests, backpacks and sacks.",
 						t("Chest / sack value", "What the items in an open chest, backpack, ender chest or sack are worth, with how many when there's more than one. Hover a line to light up those items' slots.", c -> c.items.chestValue, (c, v) -> c.items.chestValue = v),
@@ -355,14 +355,14 @@ public final class SettingsRegistry {
 						new Action("Reset this island", "Show every soul on this island again.", "Reset",
 								s -> com.sbrat.feature.misc.FairySouls.reset()))));
 
-		Toggle starred = t("Highlight starred mobs", "Outline starred (✯) mobs in dungeons.", c -> c.dungeons.starredMobs, (c, v) -> c.dungeons.starredMobs = v);
+		Toggle starred = t("Highlight starred mobs", "Outline the starred (✯) mobs in the dungeon room you're in.", c -> c.dungeons.starredMobs, (c, v) -> c.dungeons.starredMobs = v);
 		out.add(cat("Dungeons", "☠", "Map, secret waypoints, door and starred mob highlights, blood alerts and the Livid finder. Puzzle helpers have their own page under Solvers.",
 				sec("Map & doors", "",
 						t("Dungeon mini-map", "Hypixel's dungeon map on your HUD, always visible. Move or resize it in the HUD layout editor.",
 								c -> c.dungeons.dungeonMap, (c, v) -> c.dungeons.dungeonMap = v),
 						t("Secret counts on the map", "Each room on the mini-map shows how many of its secrets are found, like 2/5, and turns green once they all are. Rooms are recognised as soon as they're loaded, so you see the counts before you walk in. Uses the same room data as secret waypoints.",
 								c -> c.dungeons.mapSecretCounts, (c, v) -> c.dungeons.mapSecretCounts = v),
-						t("Door highlights", "Wither doors in black, the blood door in red, green once your team has the key. A door's highlight goes away when it's opened.",
+						t("Door highlights", "Wither doors in black, the blood door in red. Once your team has a wither key, only the next wither door turns green; the blood door does with its own key. A door's highlight goes away when it's opened.",
 								c -> c.dungeons.doorHighlight, (c, v) -> c.dungeons.doorHighlight = v),
 						col("Wither door color", "Click for the next color, right-click to reset.", c -> c.look.witherDoor, (c, v) -> c.look.witherDoor = v),
 						col("Blood door color", "Click for the next color, right-click to reset.", c -> c.look.bloodDoor, (c, v) -> c.look.bloodDoor = v)),
