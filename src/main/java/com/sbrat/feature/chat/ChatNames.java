@@ -36,7 +36,9 @@ public final class ChatNames {
 			Pattern.compile("^" + RANK + "\\w{1,16} (?:invited|has promoted|has demoted) " + PLAYER + " to (?:the party|Party )"),
 			Pattern.compile("^You invited " + PLAYER + "\\b"),
 			// Trades and auctions
-			Pattern.compile("^(?:You have sent a trade request to |Trade completed with )" + PLAYER + "\\b"),
+			Pattern.compile("^(?:You (?:have )?sent a trade request to |Trade completed with |(?:Your|The) trade request (?:to|from) "
+					+ "|(?:Your|The) trade with |You are (?:now|already) trading with )" + PLAYER + "\\b"),
+			Pattern.compile("^You (?:denied|declined|accepted|cancell?ed) " + PLAYER + "'s? trade request\\b"),
 			Pattern.compile("^You collected .* to " + PLAYER + " in an auction!"),
 			Pattern.compile("^\\[Auction] " + PLAYER + " bought "),
 			// Dungeons and drops: "☠ Name was killed by ...", "PUZZLE FAIL! Name ...", "LOOT SHARE You received loot for assisting Name!"
@@ -47,7 +49,7 @@ public final class ChatNames {
 			// Anything a player did: "[MVP+] Name has invited you to join their party!", "Friend > Name joined.",
 			// "[SkyBlock] [VIP] Name is visiting Your Island!", ">>> [MVP++] Name joined the lobby! <<<"
 			Pattern.compile("^(?:Party Finder > |Friend > |Guild > |\\[SkyBlock] |>>> )?" + PLAYER
-					+ " (?:joined|left|removed you from their friends list|opened a WITHER door|set their class to"
+					+ " (?:joined|left|removed you from their friends list|cancell?ed the trade|(?:accepted|declined|denied) your trade request|opened a WITHER door|set their class to"
 					+ "|(?:spooked|slid|sled) into the lobby"
 					+ "|has (?:joined|left|invited|disconnected|rejoined|been removed|requested|disbanded|obtained"
 					+ "|sent you|declined|denied|accepted)"

@@ -66,6 +66,11 @@ class ChatNamesTest {
 		assertEquals("Alice_8", ChatNames.playerIn("[MVP+] Alice_8 has sent you a trade request. Click here to accept!"));
 		assertEquals("Alice_8", ChatNames.playerIn("You have sent a trade request to Alice_8."));
 		assertEquals("Alice_8", ChatNames.playerIn("Trade completed with [VIP] Alice_8!"));
+		assertEquals("Alice_8", ChatNames.playerIn("[MVP+] Alice_8 cancelled the trade!"));
+		assertEquals("Alice_8", ChatNames.playerIn("Alice_8 declined your trade request!"));
+		assertEquals("Alice_8", ChatNames.playerIn("Your trade request to [VIP] Alice_8 expired."));
+		assertEquals("Alice_8", ChatNames.playerIn("The trade request from Alice_8 expired."));
+		assertEquals("Alice_8", ChatNames.playerIn("You declined Alice_8's trade request."));
 		assertEquals("Alice_8", ChatNames.playerIn("[Auction] Alice_8 bought Hyperion for 900,000,000 coins CLICK"));
 		assertEquals("Alice_8", ChatNames.playerIn("You collected 5,000 coins from selling Aspect of the End to [VIP] Alice_8 in an auction!"));
 		assertEquals("Alice_8", ChatNames.playerIn("[SkyBlock] [MVP+] Alice_8 is visiting Your Island!"));
@@ -90,6 +95,7 @@ class ChatNamesTest {
 	@Test
 	void notPlayers() {
 		assertNull(ChatNames.playerIn("You left the party."));
+		assertNull(ChatNames.playerIn("You cancelled the trade!"));
 		assertNull(ChatNames.playerIn("You joined the party."));
 		assertNull(ChatNames.playerIn("Party Finder > Your party has been queued in the dungeon finder!"));
 		assertNull(ChatNames.playerIn("[NPC] Banker: Hello!"));
