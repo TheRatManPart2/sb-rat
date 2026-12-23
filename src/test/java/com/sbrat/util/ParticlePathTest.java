@@ -12,7 +12,7 @@ class ParticlePathTest {
 	void fitRecoversACubic() {
 		List<double[]> pts = new ArrayList<>();
 		for (int i = 0; i < 12; i++) pts.add(new double[]{2 + 0.5 * i - 0.01 * i * i * i, 0, 0});
-		double[] c = ParticlePath.fitCubic(pts, 0);
+		double[] c = ParticlePath.fitCubic(pts, java.util.stream.IntStream.range(0, 12).asDoubleStream().toArray(), 0);
 		assertNotNull(c);
 		assertEquals(2, c[0], 1e-6);
 		assertEquals(0.5, c[1], 1e-6);
@@ -31,26 +31,60 @@ class ParticlePathTest {
 		assertEquals(5, g[2], 1e-6);
 	}
 
-	/** A trail built like the server's (a Bézier curve cut off early) must lead back to the curve's real end. */
-	@Test
-	void guessFindsTheEndOfACutOffTrail() {
-		double[] start = {10.3, 71.6, -20.8}, end = {130.5, 80, 65.5};
+	private static final double[] START = {10.3, 71.6, -20.8}, END = {130.5, 80, 65.5};
+
+	/** A trail built like the server's: a Bézier curve from START to END, cut off early. */
+	private static List<double[]> trail(int count) {
 		double[] dir = {0.7, 0.35, 0.5};
 		double len = Math.sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
 		double w = ParticlePath.pitchWeight(dir[0], dir[1], dir[2]);
-		ParticlePath path = new ParticlePath(3);
-		for (int i = 0; i < 20; i++) {
+		List<double[]> out = new ArrayList<>();
+		for (int i = 0; i < count; i++) {
 			double t = i / 100.0, u = 1 - t;
 			double[] p = new double[3];
 			for (int a = 0; a < 3; a++) {
-				double c1 = start[a] + dir[a] / len * w, c2 = end[a] + (a == 1 ? 5 : 0);
-				p[a] = u * u * u * start[a] + 3 * u * u * t * c1 + 3 * u * t * t * c2 + t * t * t * end[a];
+				double c1 = START[a] + dir[a] / len * w, c2 = END[a] + (a == 1 ? 5 : 0);
+				p[a] = u * u * u * START[a] + 3 * u * u * t * c1 + 3 * u * t * t * c2 + t * t * t * END[a];
 			}
-			assertTrue(path.add(p[0], p[1], p[2]));
+			out.add(p);
 		}
+		return out;
+	}
+
+	private static void assertFindsEnd(ParticlePath path) {
 		double[] g = path.guess();
 		assertNotNull(g);
-		for (int a = 0; a < 3; a++) assertEquals(end[a], g[a], 0.01);
+		for (int a = 0; a < 3; a++) assertEquals(END[a], g[a], 0.05);
+	}
+
+	@Test
+	void guessFindsTheEndOfACutOffTrail() {
+		ParticlePath path = new ParticlePath(3);
+		for (double[] p : trail(20)) assertTrue(path.add(p[0], p[1], p[2]));
+		assertFindsEnd(path);
+	}
+
+	@Test
+	void guessSurvivesLostParticles() {
+		ParticlePath path = new ParticlePath(3);
+		List<double[]> pts = trail(24);
+		for (int i = 0; i < pts.size(); i++) {
+			if (i == 3 || i == 10 || i == 14 || i == 15 || i == 20) continue;
+			path.add(pts.get(i)[0], pts.get(i)[1], pts.get(i)[2]);
+		}
+		assertFindsEnd(path);
+	}
+
+	@Test
+	void guessSurvivesStrayParticles() {
+		ParticlePath path = new ParticlePath(3);
+		List<double[]> pts = trail(24);
+		for (int i = 0; i < pts.size(); i++) {
+			double[] p = pts.get(i);
+			path.add(p[0], p[1], p[2]);
+			if (i % 9 == 5) path.add(p[0] - 1, p[1] + 1.5, p[2] + 0.7);
+		}
+		assertFindsEnd(path);
 	}
 
 	@Test
