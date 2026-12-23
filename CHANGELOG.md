@@ -2,7 +2,7 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## Unreleased
+## 0.30.2
 
 ### Added
 - **Best value dungeon chest.** Croesus now lists a run's chests from most to least profit next to the menu, with the
@@ -25,6 +25,8 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   "You have joined Name's party!", party promotions and kicks, guild changes, trades, auctions, island visits and any
   other line with a ranked name. It no longer takes "You" or an NPC for a player.
 - Scam warnings also check new friends, and friend requests and party invites Hypixel sends with dashes around them.
+- **Crafting menu tabs are readable.** The tab you're not on ("Cheapest from scratch" or "Ingredients") was grey text on
+  a bright button. It's now a dark button that lights up when you hover it.
 
 ### Changed
 - Burrow waypoints say what they are: start (green), mob (red) or treasure (gold). The guess shows its distance.
