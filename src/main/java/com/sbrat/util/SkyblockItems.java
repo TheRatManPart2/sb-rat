@@ -37,7 +37,12 @@ public final class SkyblockItems {
 	public static CompoundTag customData(ItemStack stack) {
 		if (stack == null || stack.isEmpty()) return new CompoundTag();
 		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-		return data == null ? new CompoundTag() : TAGS.computeIfAbsent(data, SkyblockItems::readTag);
+		return data == null ? new CompoundTag() : dataOf(data);
+	}
+
+	/** The tag inside an item's data component. Public for the self-test, which can't build items. */
+	public static CompoundTag dataOf(CustomData data) {
+		return TAGS.computeIfAbsent(data, SkyblockItems::readTag);
 	}
 
 	private static CompoundTag readTag(CustomData data) {
@@ -107,7 +112,12 @@ public final class SkyblockItems {
 	public static List<String> lore(ItemStack stack) {
 		if (stack == null || stack.isEmpty()) return List.of();
 		ItemLore lore = stack.get(DataComponents.LORE);
-		return lore == null ? List.of() : LORE.computeIfAbsent(lore, l -> {
+		return lore == null ? List.of() : linesOf(lore);
+	}
+
+	/** A lore component's lines as plain text. Public for the self-test. */
+	public static List<String> linesOf(ItemLore lore) {
+		return LORE.computeIfAbsent(lore, l -> {
 			List<String> out = new ArrayList<>(l.lines().size());
 			for (Component line : l.lines()) out.add(Text.strip(line));
 			return List.copyOf(out);
@@ -118,7 +128,12 @@ public final class SkyblockItems {
 	public static String rarity(ItemStack stack) {
 		if (stack == null || stack.isEmpty()) return "";
 		ItemLore lore = stack.get(DataComponents.LORE);
-		return lore == null ? "" : RARITY.computeIfAbsent(lore, l -> rarityIn(lore(stack)));
+		return lore == null ? "" : rarityOf(lore);
+	}
+
+	/** The rarity a lore component ends with. Public for the self-test. */
+	public static String rarityOf(ItemLore lore) {
+		return RARITY.computeIfAbsent(lore, l -> rarityIn(linesOf(l)));
 	}
 
 	private static String rarityIn(List<String> lore) {
