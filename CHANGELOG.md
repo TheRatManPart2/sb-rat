@@ -26,6 +26,8 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - A HUD box that runs into an error no longer shifts or resizes everything drawn after it, and an error that keeps
   happening is logged once instead of every frame.
 - Del+click in the HUD editor now really turns off the Trophy fish box.
+- Searching the bazaar for a reforge finds its stone again for ten reforges that didn't work, because the stones have
+  other names in game (Auspicious, Dirty, Fortified, Fruitful, Headstrong, Heated, Hyper, Refined, Spiritual, Toil).
 - If the item list fails to download, SB-Rat tries again on its own instead of waiting for a restart.
 
 ## 0.30.2
