@@ -62,7 +62,7 @@ public final class QuestHelper extends HudWidget {
 	private static int tick;
 
 	public QuestHelper() {
-		super("quest_helper", "Quest helper", 4, 250);
+		super("quest_helper", "Quest helper", 4, 4);
 	}
 
 	public static void init() {

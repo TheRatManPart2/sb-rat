@@ -11,12 +11,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Every SkyBlock item's name, rarity and NPC sell price, from Hypixel's public items resource. */
 public final class ItemRepo {
 	private static final String CACHE = "items.json";
 	private static final long MAX_AGE_MS = 24 * 60 * 60 * 1000L;
+	private static final long FIRST_RETRY_MS = 30_000L;
+	private static final long LAST_RETRY_MS = 10 * 60_000L;
 
 	/**
 	 * @param material   legacy (1.8) material name, e.g. "SKULL_ITEM"
@@ -34,6 +37,10 @@ public final class ItemRepo {
 	private static volatile Map<String, Info> items = Map.of();
 	private static volatile Map<String, String> idsByName = Map.of();
 	private static final AtomicBoolean loading = new AtomicBoolean();
+	private static final AtomicBoolean readingCache = new AtomicBoolean();
+	/** After a failed download: when to try again (0: nothing to retry), and how long the wait after that is. */
+	private static volatile long retryAt;
+	private static volatile long retryWait = FIRST_RETRY_MS;
 
 	private ItemRepo() {}
 
@@ -46,7 +53,7 @@ public final class ItemRepo {
 		return idsByName.getOrDefault(name.toLowerCase(Locale.ROOT), "");
 	}
 
-	private static void setItems(Map<String, Info> map) {
+	private static synchronized void setItems(Map<String, Info> map) {
 		Map<String, String> names = new HashMap<>();
 		for (Info info : map.values()) names.putIfAbsent(info.name().toLowerCase(Locale.ROOT), info.id());
 		items = map;
@@ -67,28 +74,44 @@ public final class ItemRepo {
 		return info != null ? info.name() : id;
 	}
 
-	/** Loads from disk cache right away, then refreshes from the API if the cache is older than a day. */
+	/** Loads the disk cache in the background, then refreshes from the API if it's missing or older than a day. */
 	public static void load() {
-		Http.readCache(CACHE).ifPresent(body -> {
-			try {
-				setItems(parse(body));
-			} catch (RuntimeException e) {
-				SkyTools.LOGGER.warn("Item cache unreadable, will re-download");
-			}
-		});
-		if (items.isEmpty() || Http.cacheAgeMillis(CACHE) > MAX_AGE_MS) refresh();
+		if (!readingCache.compareAndSet(false, true)) return;
+		CompletableFuture.runAsync(() -> {
+			Http.readCache(CACHE).ifPresent(body -> {
+				try {
+					Map<String, Info> cached = parse(body);
+					synchronized (ItemRepo.class) {
+						if (items.isEmpty()) setItems(cached); // never over a list that was just downloaded
+					}
+				} catch (RuntimeException e) {
+					SkyTools.LOGGER.warn("Item cache unreadable, will re-download");
+				}
+			});
+			if (items.isEmpty() || Http.cacheAgeMillis(CACHE) > MAX_AGE_MS) refresh();
+		}).whenComplete((a, b) -> readingCache.set(false));
+	}
+
+	/** Tries a failed download again: after 30 seconds, then waiting twice as long each time, up to 10 minutes. */
+	public static void tick() {
+		long at = retryAt;
+		if (at != 0 && System.currentTimeMillis() >= at) refresh();
 	}
 
 	public static void refresh() {
 		if (!loading.compareAndSet(false, true)) return;
+		retryAt = 0;
 		Http.get(Http.Endpoints.ITEMS)
 				.thenAccept(body -> {
 					setItems(parse(body));
 					Http.writeCache(CACHE, body);
+					retryWait = FIRST_RETRY_MS;
 					SkyTools.LOGGER.info("Loaded {} SkyBlock items", items.size());
 				})
 				.exceptionally(e -> {
-					SkyTools.LOGGER.warn("Item list download failed: {}", e.toString());
+					SkyTools.LOGGER.warn("Item list download failed, trying again in {} s: {}", retryWait / 1000, e.toString());
+					retryAt = System.currentTimeMillis() + retryWait;
+					retryWait = Math.min(LAST_RETRY_MS, retryWait * 2);
 					return null;
 				})
 				.whenComplete((a, b) -> loading.set(false));

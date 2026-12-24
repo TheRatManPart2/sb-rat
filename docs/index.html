@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- The page loads nothing but its own picture and inline styles: no scripts, frames or outside content. -->
+<!-- The page loads nothing but its own pictures and inline styles: no scripts, frames or outside content. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="SB-Rat">
 <meta property="og:description" content="A free Fabric quality-of-life mod for Hypixel SkyBlock: prices, a movable HUD, dungeon and mining helpers, solvers, and safe auto-updates.">
-<meta property="og:image" content="https://theratmanpart2.github.io/sb-rat/icon.png">
+<meta property="og:image" content="https://theratmanpart2.github.io/sb-rat/gallery/01-cover.png">
 <meta property="og:url" content="https://theratmanpart2.github.io/sb-rat/">
 <meta name="theme-color" content="#8c6cff">
 <style>
@@ -53,6 +53,10 @@
   h2{font-size:27px;margin:0 0 6px}
   .sub{color:var(--dim);margin:0 0 20px}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .shots{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .shots a{display:block;line-height:0}
+  .shots img{width:100%;height:auto;border:1px solid var(--line);border-radius:12px}
+  @media(max-width:640px){.shots{grid-template-columns:1fr}}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
   .card h3{margin:0 0 8px;font-size:17px}
   .card h3 .e{margin-right:8px}
@@ -81,6 +85,7 @@
   <div class="wrap">
     <a class="brand" href="#"><img src="icon.png" alt="">SB-Rat</a>
     <div class="links">
+      <a href="#screenshots">Screenshots</a>
       <a href="#features">Features</a>
       <a href="#install">Install</a>
       <a href="#commands">Commands</a>
@@ -110,6 +115,23 @@
     </div>
   </div>
 </header>
+
+<section id="screenshots">
+  <div class="wrap">
+    <h2>See it</h2>
+    <p class="sub">Real SB-Rat screens with sample data. Click one to see it full size.</p>
+    <div class="shots">
+      <a href="gallery/02-hud.png"><img src="gallery/02-hud.png" width="1920" height="1080" loading="lazy" alt="HUD boxes: commissions, powder, cooldowns, dungeon map, health bars and scoreboard"></a>
+      <a href="gallery/03-prices.png"><img src="gallery/03-prices.png" width="1920" height="1080" loading="lazy" alt="Item tooltips with bazaar, lowest BIN and estimated value"></a>
+      <a href="gallery/04-crafting.png"><img src="gallery/04-crafting.png" width="1920" height="1080" loading="lazy" alt="Crafting menu with a recipe, its cost and whether buying is cheaper"></a>
+      <a href="gallery/05-storage.png"><img src="gallery/05-storage.png" width="1920" height="1080" loading="lazy" alt="Every ender chest page and backpack on one screen"></a>
+      <a href="gallery/06-party.png"><img src="gallery/06-party.png" width="1920" height="1080" loading="lazy" alt="Party panel with members and warp, kick and invite buttons"></a>
+      <a href="gallery/07-skills.png"><img src="gallery/07-skills.png" width="1920" height="1080" loading="lazy" alt="HUD boxes for slayer, Garden visitors, trophy fish and faction reputation"></a>
+      <a href="gallery/08-profile.png"><img src="gallery/08-profile.png" width="1920" height="1080" loading="lazy" alt="Profile viewer with skills and dungeon levels"></a>
+      <a href="gallery/09-themes.png"><img src="gallery/09-themes.png" width="1920" height="1080" loading="lazy" alt="Six of the color themes"></a>
+    </div>
+  </div>
+</section>
 
 <section id="features">
   <div class="wrap">
@@ -152,7 +174,7 @@
         <li>Channel buttons and colored channel tags</li>
         <li>Spam filters and your own chat rules</li>
         <li>Repeated messages stack into one line, and chat keeps 1000 messages of history</li>
-        <li><code>!pt</code> / <code>!w</code> party commands, <code>/bz</code> autofill</li>
+        <li><code>!pt</code> (for players you pick) / <code>!w</code> party commands, <code>/bz</code> autofill</li>
         <li>Search short names: <code>aotv</code>, <code>hpb</code>, <code>gs</code>… in AH and Bazaar searches</li>
         <li>Chat coordinates become waypoints, plus your own saved ones, with beacon beams</li>
         <li>Profile viewer: <code>/pv &lt;player&gt;</code></li>
@@ -261,6 +283,7 @@
       <div class="note safe"><strong>Rat protection</strong><br>Every time Minecraft starts, SB-Rat checks your other mods for what account-stealing "rat" mods do. If one matches, Minecraft doesn't start and SB-Rat tells you which file to delete and how to secure your account. All on your computer: nothing is uploaded.</div>
       <div class="note safe"><strong>Careful auto-updates</strong><br>An update is only installed if it's at least 12 hours old, comes from this repo over HTTPS, matches its checksum, has GitHub's build record and really is SB-Rat. Fabric API and library updates come from Modrinth and are checked against Modrinth's SHA-512. You can turn either off in settings.</div>
     </div>
+    <div class="note" style="margin:14px 0 20px"><strong>Hypixel's rules</strong><br>Hypixel doesn't approve any mod: you use them at your own risk, and it bans ones that give a significant advantage. Some SB-Rat helpers show mobs or ores through walls. <strong>Settings › Misc › Safety › Play it safe</strong> turns all of those off at once. <a href="https://support.hypixel.net/hc/en-us/articles/6472550754962/">Read Hypixel's rules</a>.</div>
     <p class="sub">Found a security problem? Please report it privately, as explained in our <a href="https://github.com/TheRatManPart2/sb-rat/blob/main/SECURITY.md">security policy</a>.</p>
   </div>
 </section>

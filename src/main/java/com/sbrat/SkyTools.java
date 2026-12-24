@@ -167,6 +167,8 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.core.WorldOverlays.register();
 		com.sbrat.core.ScreenOverlays.init();
 		com.sbrat.feature.misc.Zoom.init();
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> SkyToolsConfig.finishSaving());
+		Runtime.getRuntime().addShutdownHook(new Thread(SkyToolsConfig::finishSaving, "SB-Rat settings (closing)"));
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> AutoTip.onJoin());
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> SkyblockState.reset());
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> Commands.register(dispatcher));
@@ -184,7 +186,7 @@ public class SkyTools implements ClientModInitializer {
 		try {
 			r.run();
 		} catch (RuntimeException e) {
-			LOGGER.error("{} tick failed", what, e);
+			com.sbrat.core.ErrorLog.once(what + " tick", e);
 		}
 	}
 
@@ -232,6 +234,7 @@ public class SkyTools implements ClientModInitializer {
 		}
 
 		tickSafely("prices", Prices::tick);
+		tickSafely("item list", ItemRepo::tick);
 		tickSafely("election", Election::tick);
 		tickSafely("fire sales", FireSales::tick);
 		tickSafely("alerts", Alerts::tick);

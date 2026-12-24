@@ -170,15 +170,8 @@ public final class Hunting extends HudWidget {
 		List<Entity> out = new ArrayList<>();
 		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(48), ArmorStand::hasCustomName)) {
 			if (!Text.strip(tag.getCustomName()).contains("SPARKLING")) continue;
-			Entity under = null;
-			double bestD = 9;
-			for (Entity e : mc.level.getEntities(tag, tag.getBoundingBox().inflate(1.5, 3, 1.5), e -> !(e instanceof ArmorStand) && e != mc.player)) {
-				double d = e.distanceToSqr(tag);
-				if (d < bestD) {
-					bestD = d;
-					under = e;
-				}
-			}
+			Entity under = com.sbrat.util.NameTags.closest(mc, tag, tag.getBoundingBox().inflate(1.5, 3, 1.5), 0, 3,
+					e -> !(e instanceof ArmorStand) && e != mc.player);
 			if (under != null) out.add(under);
 		}
 		return out;

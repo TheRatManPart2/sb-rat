@@ -295,16 +295,7 @@ public final class Slayers extends HudWidget {
 		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(range), ArmorStand::hasCustomName)) {
 			String name = minibossName(Text.strip(tag.getCustomName()));
 			if (name == null || !minibossCounts(name)) continue;
-			Entity body = null;
-			double best = 9;
-			for (Entity e : mc.level.getEntities(tag, tag.getBoundingBox().inflate(1, 3, 1),
-					e -> e instanceof LivingEntity && !(e instanceof ArmorStand) && e != mc.player && e.isAlive())) {
-				double d = e.distanceToSqr(tag.getX(), tag.getY() - 1.5, tag.getZ());
-				if (d < best) {
-					best = d;
-					body = e;
-				}
-			}
+			Entity body = com.sbrat.util.NameTags.near(mc, tag, 1, 3);
 			if (body != null && !out.contains(body)) out.add(body);
 		}
 		return out;
@@ -426,17 +417,8 @@ public final class Slayers extends HudWidget {
 
 	/** The mob just under a "Spawned by" tag, or null. */
 	private static Entity bodyUnder(Minecraft mc, ArmorStand tag) {
-		Entity best = null;
-		double bestD = Double.MAX_VALUE;
 		AABB around = new AABB(tag.getX() - 1.5, tag.getY() - 4, tag.getZ() - 1.5, tag.getX() + 1.5, tag.getY() + 0.5, tag.getZ() + 1.5);
-		for (Entity e : mc.level.getEntities(tag, around, e -> e instanceof LivingEntity && !(e instanceof ArmorStand) && e != mc.player)) {
-			double d = e.distanceToSqr(tag);
-			if (d < bestD) {
-				bestD = d;
-				best = e;
-			}
-		}
-		return best;
+		return com.sbrat.util.NameTags.closest(mc, tag, around, 0, 8, e -> e instanceof LivingEntity && !(e instanceof ArmorStand) && e != mc.player);
 	}
 
 	/** The boss's health from the name tag over it. */

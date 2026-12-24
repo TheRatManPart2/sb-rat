@@ -1,6 +1,5 @@
 package com.sbrat.core;
 
-import com.sbrat.SkyTools;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
 import net.minecraft.client.Minecraft;
 
@@ -66,7 +65,7 @@ public final class WorldOverlays {
 		try {
 			r.run();
 		} catch (RuntimeException e) {
-			SkyTools.LOGGER.error("Drawing {} failed", what, e);
+			ErrorLog.once("Drawing " + what, e);
 		}
 	}
 }

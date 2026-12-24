@@ -931,19 +931,50 @@ public final class SelfTest implements Runnable {
 				return false;
 			}
 		});
-		check("HUD box on/off from the editor", () -> {
-			var hud = SkyToolsConfig.get().hud;
-			boolean before = hud.clock;
+		check("every HUD box can be turned on and off from the editor", () -> {
+			String stuck = "";
 			for (var w : com.sbrat.core.HudManager.widgets()) {
-				if (!w.id.equals("clock")) continue;
+				boolean before = w.enabled();
 				w.setEnabled(false);
 				boolean off = !w.enabled();
 				w.setEnabled(true);
-				boolean on = w.enabled();
-				hud.clock = before;
-				return off && on;
+				if (!off || !w.enabled()) stuck += w.id + " ";
+				w.setEnabled(before);
 			}
-			return false;
+			if (!stuck.isEmpty()) SkyTools.LOGGER.error("HUD boxes the editor can't switch: {}", stuck);
+			return stuck.isEmpty();
+		});
+		check("play it safe turns outlines off and brings them back", () -> {
+			SkyToolsConfig c = SkyToolsConfig.defaults();
+			c.mining.goblinEsp = false; // off by hand: must stay off
+			com.sbrat.config.SafePlay.set(c, true);
+			boolean safe = com.sbrat.config.SafePlay.isOn(c) && !c.slayer.minibossEsp && !c.dungeons.starredMobsThroughWalls
+					&& c.dungeons.starredMobs && c.misc.waypointsThroughWalls;
+			c.slayer.minibossEsp = true; // turned back on by hand: not safe any more
+			boolean noticed = !com.sbrat.config.SafePlay.isOn(c);
+			com.sbrat.config.SafePlay.set(c, true);
+			com.sbrat.config.SafePlay.set(c, false);
+			return safe && noticed && c.slayer.minibossEsp && c.dungeons.starredMobsThroughWalls && !c.mining.goblinEsp
+					&& !com.sbrat.config.SafePlay.isOn(c) && c.misc.playItSafeTurnedOff.isEmpty();
+		});
+		check("repeated errors are logged once", () -> {
+			var e = new IllegalStateException("test");
+			return com.sbrat.core.ErrorLog.firstTime("self-test", e) && !com.sbrat.core.ErrorLog.firstTime("self-test", e)
+					&& com.sbrat.core.ErrorLog.firstTime("self-test", new ArithmeticException());
+		});
+		check("item data and lore read once per item", () -> {
+			var stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK);
+			CompoundTag tag = new CompoundTag();
+			tag.putString("id", "TEST_STICK");
+			stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+			stack.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(
+					List.of(Component.literal("§7A stick."), Component.literal("§6§lLEGENDARY"))));
+			boolean first = SkyblockItems.skyblockId(stack).equals("TEST_STICK") && SkyblockItems.rarity(stack).equals("LEGENDARY")
+					&& SkyblockItems.lore(stack).equals(List.of("A stick.", "LEGENDARY"));
+			boolean same = SkyblockItems.customData(stack) == SkyblockItems.customData(stack) && SkyblockItems.lore(stack) == SkyblockItems.lore(stack);
+			tag.putString("id", "OTHER_STICK");
+			stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(tag));
+			return first && same && SkyblockItems.skyblockId(stack).equals("OTHER_STICK");
 		});
 		valueTest();
 		check("missing enchants respects groups and ultimates", () -> {
@@ -2127,10 +2158,30 @@ public final class SelfTest implements Runnable {
 				.equals("joininstance catacombs_floor_seven"));
 		check("/pt left alone for Hypixel's playtime", () -> ClientSendMessageEvents.MODIFY_COMMAND.invoker().modifySendCommandMessage("pt")
 				.equals("pt") && SkyToolsConfig.get().misc.commandAliases.stream().noneMatch(a -> a.replace(" ", "").startsWith("pt=")));
+		check("!pt only works for the players you picked", () -> {
+			SkyToolsConfig.Chat cc = SkyToolsConfig.get().chat;
+			var players = cc.partyTransferPlayers;
+			boolean anyone = cc.partyTransferAnyone;
+			cc.partyTransferAnyone = false;
+			cc.partyTransferPlayers = new ArrayList<>(List.of(" bob "));
+			boolean listed = "party transfer Bob".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > Bob: !pt", "Me"))
+					&& com.sbrat.feature.chat.PartyCommands.refusedTransfer("Party > Bob: !pt", "Me") == null;
+			boolean stranger = com.sbrat.feature.chat.PartyCommands.commandFor("Party > [VIP] Carl: !pt", "Me") == null
+					&& "Carl".equals(com.sbrat.feature.chat.PartyCommands.refusedTransfer("Party > [VIP] Carl: !pt", "Me"))
+					&& com.sbrat.feature.chat.PartyCommands.refusedTransfer("Party > Carl: hello", "Me") == null;
+			cc.partyTransferAnyone = true;
+			boolean open = "party transfer Carl".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > Carl: !pt", "Me"));
+			cc.partyTransferAnyone = anyone;
+			cc.partyTransferPlayers = players;
+			return listed && stranger && open;
+		});
+		List<String> transferPlayers = SkyToolsConfig.get().chat.partyTransferPlayers;
+		SkyToolsConfig.get().chat.partyTransferPlayers = new ArrayList<>(List.of("Bob"));
 		check("party !pt variations transfer", () -> "party transfer Bob".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > [MVP+] Bob: !pt", "Me"))
 				&& "party transfer Bob".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > [MVP+] Bob: !PT", "Me"))
 				&& "party transfer Bob".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > Bob: !Ptme", "Me"))
 				&& "party transfer Bob".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > [VIP] Bob ♲: !transfer", "Me")));
+		SkyToolsConfig.get().chat.partyTransferPlayers = transferPlayers;
 		check("party !w variations warp", () -> "party warp".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > [MVP+] Bob: !w", "Me"))
 				&& "party warp".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > Bob: !W", "Me"))
 				&& "party warp".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > Bob: !warp", "Me")));

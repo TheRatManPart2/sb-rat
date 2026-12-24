@@ -3,6 +3,7 @@ package com.sbrat.core;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import org.joml.Matrix3x2f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,10 +38,12 @@ public final class ScreenOverlays {
 		List<Overlay> list = OVERLAYS.get(screen);
 		if (list == null) return;
 		for (Overlay o : List.copyOf(list)) {
+			Matrix3x2f before = new Matrix3x2f(g.pose());
 			try {
 				o.draw(screen, g, mouseX, mouseY, delta);
 			} catch (RuntimeException e) {
-				com.sbrat.SkyTools.LOGGER.error("Screen overlay failed", e);
+				ErrorLog.once("Screen overlay " + o.getClass().getName(), e);
+				g.pose().set(before);
 			}
 		}
 	}

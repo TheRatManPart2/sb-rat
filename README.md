@@ -28,6 +28,23 @@ Coflnet and Autotip, but every line of code is our own.
 > **Not affiliated with Hypixel.** SB-Rat never touches your account, session token or anything private.
 > It only downloads public data ([full list](#network-use)).
 
+<table>
+<tr>
+<td><a href="docs/gallery/02-hud.png"><img src="docs/gallery/02-hud.png" alt="HUD boxes: commissions, powder, cooldowns, dungeon map, health bars and scoreboard"></a></td>
+<td><a href="docs/gallery/03-prices.png"><img src="docs/gallery/03-prices.png" alt="Item tooltips with bazaar, lowest BIN and estimated value"></a></td>
+</tr>
+<tr>
+<td><a href="docs/gallery/04-crafting.png"><img src="docs/gallery/04-crafting.png" alt="Crafting menu showing a recipe, its cost and whether buying is cheaper"></a></td>
+<td><a href="docs/gallery/05-storage.png"><img src="docs/gallery/05-storage.png" alt="Every ender chest page and backpack on one screen"></a></td>
+</tr>
+<tr>
+<td><a href="docs/gallery/06-party.png"><img src="docs/gallery/06-party.png" alt="Party panel with members and warp, kick and invite buttons"></a></td>
+<td><a href="docs/gallery/08-profile.png"><img src="docs/gallery/08-profile.png" alt="Profile viewer with skills and dungeon levels"></a></td>
+</tr>
+</table>
+
+*Real SB-Rat screens with sample data.*
+
 ## Install
 
 1. Install [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1 or newer for Minecraft **26.2** or **26.3**.
@@ -74,7 +91,7 @@ Solvers and helpers only show you things. You still do all the clicking.
 - Channel buttons, spam filters that really hide stuff, your own chat rules, and stacked repeats (x2, x3…).
 - Ctrl+click copies a message, Alt+click parties the player in it.
 - **Party panel (P)** with online status and dungeon classes, plus transfer, kick, warp and invite buttons.
-- `!pt` and `!w` for party members, and shortcuts like `/f7`, `/m7`, `/t5` and `/pd`.
+- `!w` for party members, `!pt` for the players you pick, and shortcuts like `/f7`, `/m7`, `/t5` and `/pd`.
 - Item autofill and short names for `/bz` and `/ahs` (`aotv`, `hpb`, `gs`…).
 
 **Waypoints & maps**
@@ -150,6 +167,17 @@ Every `/sbr` command also works as `/sbrat`. Most screens are also on the Tools 
 **Keys** (change them in Options › Controls › SB-Rat): **R** settings, **P** party panel, **O** crafting menu,
 **V** zoom, **Z** peek at chat, **L** lock item, **Y** accept the trapper's quest, **F4** wiki lookup.
 
+## Hypixel's rules
+
+Hypixel doesn't approve any mod. [Its rules](https://support.hypixel.net/hc/en-us/articles/6472550754962/) say you use
+mods at your own risk, and ban any that give a significant advantage. SB-Rat never plays for you, but some helpers
+show things you couldn't normally see, like mobs outlined through walls, and several of those are on by default.
+Nobody but Hypixel can say which ones are fine.
+
+Want less risk? Turn on **Settings › Misc › Safety › Play it safe**. It switches off every mob, boss, pest and ore
+outline that shows through walls, plus the no-blindness option, and puts them back if you turn it off again.
+Waypoints, puzzle solvers and minigame helpers stay on, so turn those off yourself if you want to go further.
+
 ## Safety
 
 - **Your account stays yours.** SB-Rat never reads or sends your Minecraft session, access token or Discord.
@@ -172,7 +200,8 @@ security problem? Please report it privately, as [SECURITY.md](SECURITY.md) expl
 
 ## Network use
 
-SB-Rat only downloads public data, and only once you're on SkyBlock.
+SB-Rat only downloads public data. Most of it waits until you're on SkyBlock. The rat-protection patterns are fetched
+when you join any world, and the crafting menu loads its item list and recipes wherever you open it.
 
 | Where | What | How often |
 |---|---|---|

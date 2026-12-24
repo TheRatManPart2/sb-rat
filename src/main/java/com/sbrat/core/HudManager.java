@@ -9,6 +9,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import org.joml.Matrix3x2f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,22 +54,32 @@ public final class HudManager {
 				shown.add(w);
 				shownLines.add(lines);
 			} catch (RuntimeException e) {
-				SkyTools.LOGGER.error("HUD widget {} failed", w.id, e);
+				ErrorLog.once("HUD box " + w.id, e);
 			}
 		}
 		List<int[]> placed = layout(shown, shownLines, font, g.guiWidth(), g.guiHeight());
 		for (int i = 0; i < shown.size(); i++) {
-			HudWidget w = shown.get(i);
-			try {
-				float scale = scaleOf(w.id);
-				g.pose().pushMatrix();
-				g.pose().translate(placed.get(i)[0], placed.get(i)[1]);
-				g.pose().scale(scale, scale);
-				w.draw(g, font, 0, 0, shownLines.get(i));
-				g.pose().popMatrix();
-			} catch (RuntimeException e) {
-				SkyTools.LOGGER.error("HUD widget {} failed", w.id, e);
-			}
+			drawBox(g, font, shown.get(i), placed.get(i)[0], placed.get(i)[1], shownLines.get(i));
+		}
+	}
+
+	/**
+	 * Draws one box with its top-left corner at (x, y), at its saved size. If it breaks halfway, everything drawn
+	 * after it still ends up in the right place.
+	 */
+	static void drawBox(GuiGraphicsExtractor g, Font font, HudWidget w, int x, int y, List<Component> lines) {
+		float scale = scaleOf(w.id);
+		Matrix3x2f before = new Matrix3x2f(g.pose());
+		g.pose().pushMatrix();
+		try {
+			g.pose().translate(x, y);
+			g.pose().scale(scale, scale);
+			w.draw(g, font, 0, 0, lines);
+		} catch (RuntimeException e) {
+			ErrorLog.once("HUD box " + w.id, e);
+		} finally {
+			g.pose().popMatrix();
+			g.pose().set(before); // a box that broke inside its own push leaves one too many: go back to where we were
 		}
 	}
 
@@ -79,7 +90,15 @@ public final class HudManager {
 	 */
 	public static List<int[]> layout(List<HudWidget> shown, List<List<Component>> lines, Font font, int screenW, int screenH) {
 		List<int[]> out = new ArrayList<>(shown.size());
-		for (int i = 0; i < shown.size(); i++) out.add(position(shown.get(i), font, lines.get(i), screenW, screenH));
+		for (int i = 0; i < shown.size(); i++) {
+			HudWidget w = shown.get(i);
+			try {
+				out.add(position(w, font, lines.get(i), screenW, screenH));
+			} catch (RuntimeException e) {
+				ErrorLog.once("HUD box " + w.id, e);
+				out.add(new int[]{w.defaultX, w.defaultY});
+			}
+		}
 		return out;
 	}
 

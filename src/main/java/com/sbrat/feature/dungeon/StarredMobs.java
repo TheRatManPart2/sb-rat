@@ -3,14 +3,16 @@ package com.sbrat.feature.dungeon;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.Waypoints;
 import com.sbrat.feature.dungeon.RoomMatcher.Seg;
+import com.sbrat.util.NameTags;
 import com.sbrat.util.SkyblockState;
 import com.sbrat.util.Text;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.phys.AABB;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -28,6 +30,11 @@ public final class StarredMobs {
 	/** When to look again because part of the room wasn't loaded yet (0: the whole room is known). */
 	private static long retryAt;
 
+	/** The starred mobs near you, looked up once a tick (their boxes still follow them every frame). */
+	private static List<Entity> starred = List.of();
+	private static ClientLevel foundIn;
+	private static int foundAt;
+
 	private StarredMobs() {}
 
 	/** True for a dungeon mob name tag that marks a starred mob. Public for the self-test. */
@@ -40,13 +47,28 @@ public final class StarredMobs {
 		SkyToolsConfig.Dungeons cfg = SkyToolsConfig.get().dungeons;
 		if (!cfg.starredMobs || mc.level == null || mc.player == null || !SkyblockState.inDungeon()) return;
 		Set<Seg> here = currentRoom(mc);
+		if (foundIn != mc.level || foundAt != mc.player.tickCount) {
+			starred = find(mc);
+			foundIn = mc.level;
+			foundAt = mc.player.tickCount;
+		}
+		for (Entity body : starred) {
+			if (!body.isRemoved() && inRoom(here, body.getBlockX(), body.getBlockZ())) {
+				Waypoints.outline(Waypoints.lerpedBox(body), SkyToolsConfig.get().look.starredMobs, cfg.starredMobsThroughWalls);
+			}
+		}
+	}
+
+	private static List<Entity> find(Minecraft mc) {
+		List<Entity> out = new ArrayList<>();
 		AABB area = mc.player.getBoundingBox().inflate(48, 24, 48);
 		List<ArmorStand> tags = mc.level.getEntitiesOfClass(ArmorStand.class, area,
 				a -> a.hasCustomName() && isStarredTag(Text.strip(a.getCustomName())));
 		for (ArmorStand tag : tags) {
-			LivingEntity body = mobUnder(mc, tag);
-			if (body != null && inRoom(here, body.getBlockX(), body.getBlockZ())) Waypoints.outline(Waypoints.lerpedBox(body), SkyToolsConfig.get().look.starredMobs, cfg.starredMobsThroughWalls);
+			Entity body = NameTags.under(mc, tag);
+			if (body != null) out.add(body);
 		}
+		return out;
 	}
 
 	/** The segments of the room you're in, or none when you're off the room grid (the boss fight). */
@@ -68,23 +90,5 @@ public final class StarredMobs {
 	/** Whether a block is in the room made of these segments. No segments (the boss fight) means everywhere counts. */
 	static boolean inRoom(Set<Seg> room, int x, int z) {
 		return room.isEmpty() || room.contains(RoomMatcher.segmentOf(x, z));
-	}
-
-	/** The mob right below a name tag: closest living thing within a block sideways and 3.5 blocks down. */
-	private static LivingEntity mobUnder(Minecraft mc, ArmorStand tag) {
-		AABB below = new AABB(tag.getX() - 0.9, tag.getY() - 3.5, tag.getZ() - 0.9,
-				tag.getX() + 0.9, tag.getY() + 0.4, tag.getZ() + 0.9);
-		LivingEntity best = null;
-		double bestD = Double.MAX_VALUE;
-		for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, below,
-				e -> !(e instanceof ArmorStand) && e != mc.player && e.isAlive())) {
-			double dx = e.getX() - tag.getX(), dz = e.getZ() - tag.getZ();
-			double d = dx * dx + dz * dz;
-			if (d < bestD) {
-				bestD = d;
-				best = e;
-			}
-		}
-		return best;
 	}
 }

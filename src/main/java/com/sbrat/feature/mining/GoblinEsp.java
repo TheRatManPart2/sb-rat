@@ -3,13 +3,17 @@ package com.sbrat.feature.mining;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.Waypoints;
 import com.sbrat.util.Locraw;
+import com.sbrat.util.NameTags;
 import com.sbrat.util.SkyblockState;
 import com.sbrat.util.Text;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.phys.AABB;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -20,6 +24,13 @@ import java.util.Locale;
 public final class GoblinEsp {
 	public static final int GOLDEN = 0xFFD700;
 	public static final int DIAMOND = 0x55FFFF;
+
+	private record Goblin(Entity body, int color) {}
+
+	/** The goblins near you, looked up once a tick (their boxes still follow them every frame). */
+	private static List<Goblin> goblins = List.of();
+	private static ClientLevel foundIn;
+	private static int foundAt;
 
 	private GoblinEsp() {}
 
@@ -45,30 +56,25 @@ public final class GoblinEsp {
 	public static void render(Minecraft mc) {
 		SkyToolsConfig cfg = SkyToolsConfig.get();
 		if (!cfg.mining.goblinEsp || mc.level == null || mc.player == null || !SkyblockState.inSkyblock() || !inMines()) return;
+		if (foundIn != mc.level || foundAt != mc.player.tickCount) {
+			goblins = find(mc, cfg);
+			foundIn = mc.level;
+			foundAt = mc.player.tickCount;
+		}
+		for (Goblin g : goblins) {
+			if (!g.body.isRemoved()) Waypoints.outline(Waypoints.lerpedBox(g.body), g.color, true);
+		}
+	}
+
+	private static List<Goblin> find(Minecraft mc, SkyToolsConfig cfg) {
+		List<Goblin> out = new ArrayList<>();
 		AABB area = mc.player.getBoundingBox().inflate(cfg.misc.espRange(), 32, cfg.misc.espRange());
 		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, area, ArmorStand::hasCustomName)) {
 			int color = colorFor(Text.strip(tag.getCustomName()), cfg.look.goblins);
 			if (color == -1) continue;
-			LivingEntity body = mobUnder(mc, tag);
-			if (body != null) Waypoints.outline(Waypoints.lerpedBox(body), color, true);
+			Entity body = NameTags.under(mc, tag);
+			if (body != null) out.add(new Goblin(body, color));
 		}
-	}
-
-	/** The mob right below a name tag: closest living thing within a block sideways and 3.5 blocks down. */
-	private static LivingEntity mobUnder(Minecraft mc, ArmorStand tag) {
-		AABB below = new AABB(tag.getX() - 0.9, tag.getY() - 3.5, tag.getZ() - 0.9,
-				tag.getX() + 0.9, tag.getY() + 0.4, tag.getZ() + 0.9);
-		LivingEntity best = null;
-		double bestD = Double.MAX_VALUE;
-		for (LivingEntity e : mc.level.getEntitiesOfClass(LivingEntity.class, below,
-				e -> !(e instanceof ArmorStand) && e != mc.player && e.isAlive())) {
-			double dx = e.getX() - tag.getX(), dz = e.getZ() - tag.getZ();
-			double d = dx * dx + dz * dz;
-			if (d < bestD) {
-				bestD = d;
-				best = e;
-			}
-		}
-		return best;
+		return out;
 	}
 }

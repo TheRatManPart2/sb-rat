@@ -65,15 +65,7 @@ public final class SeaCreatures {
 			if (cr.rarity() < c.alertRarity) continue;
 			list.add(new Nearby(cr.name(), cr.rarity(), hpIn(text), (int) tag.distanceTo(mc.player)));
 			if (!c.rareGlow) continue;
-			Entity body = null;
-			double best = 9;
-			for (Entity e : mc.level.getEntities(tag, tag.getBoundingBox().inflate(1.5, 4, 1.5), e -> !(e instanceof ArmorStand) && e != mc.player && e.isAlive())) {
-				double d = e.distanceToSqr(tag.getX(), tag.getY() - 1.5, tag.getZ());
-				if (d < best) {
-					best = d;
-					body = e;
-				}
-			}
+			Entity body = com.sbrat.util.NameTags.near(mc, tag, 1.5, 4);
 			if (body != null) next.put(body.getId(), Fishing.rarityRgb(cr.rarity()));
 		}
 		list.sort((a, b) -> Integer.compare(a.distance(), b.distance()));

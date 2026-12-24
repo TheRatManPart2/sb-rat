@@ -1,5 +1,6 @@
 package com.sbrat.util;
 
+import com.google.common.collect.MapMaker;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.core.component.DataComponents;
@@ -12,6 +13,7 @@ import net.minecraft.world.item.component.ItemLore;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /** Reads SkyBlock information from item stacks (IDs, lore, rarity, pets, enchants). */
@@ -20,12 +22,25 @@ public final class SkyblockItems {
 			"COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC", "DIVINE", "SPECIAL", "VERY SPECIAL", "ULTIMATE", "ADMIN");
 	private static final Set<String> PET_TIERS = Set.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC");
 
+	/**
+	 * What was read from each item's data and lore. Both are immutable, so the same object always reads the same;
+	 * inventories ask several times per slot per frame, and copying the data each time adds up. Entries go away
+	 * with the item (weak, compared by identity).
+	 */
+	private static final Map<CustomData, CompoundTag> TAGS = new MapMaker().weakKeys().makeMap();
+	private static final Map<ItemLore, List<String>> LORE = new MapMaker().weakKeys().makeMap();
+	private static final Map<ItemLore, String> RARITY = new MapMaker().weakKeys().makeMap();
+
 	private SkyblockItems() {}
 
+	/** An item's SkyBlock data. Shared between callers: {@code copy()} it before changing anything. */
 	public static CompoundTag customData(ItemStack stack) {
 		if (stack == null || stack.isEmpty()) return new CompoundTag();
 		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-		if (data == null) return new CompoundTag();
+		return data == null ? new CompoundTag() : TAGS.computeIfAbsent(data, SkyblockItems::readTag);
+	}
+
+	private static CompoundTag readTag(CustomData data) {
 		CompoundTag tag = data.copyTag();
 		// Older format nested everything under "ExtraAttributes".
 		if (!tag.contains("id") && tag.contains("ExtraAttributes")) {
@@ -88,17 +103,25 @@ public final class SkyblockItems {
 		return lore == null ? List.of() : lore.lines();
 	}
 
-	/** Lore lines as plain text. */
+	/** Lore lines as plain text. The list can't be changed. */
 	public static List<String> lore(ItemStack stack) {
-		List<Component> lines = loreComponents(stack);
-		List<String> out = new ArrayList<>(lines.size());
-		for (Component line : lines) out.add(Text.strip(line));
-		return out;
+		if (stack == null || stack.isEmpty()) return List.of();
+		ItemLore lore = stack.get(DataComponents.LORE);
+		return lore == null ? List.of() : LORE.computeIfAbsent(lore, l -> {
+			List<String> out = new ArrayList<>(l.lines().size());
+			for (Component line : l.lines()) out.add(Text.strip(line));
+			return List.copyOf(out);
+		});
 	}
 
 	/** Rarity from the last lore line, e.g. "LEGENDARY", or empty. */
 	public static String rarity(ItemStack stack) {
-		List<String> lore = lore(stack);
+		if (stack == null || stack.isEmpty()) return "";
+		ItemLore lore = stack.get(DataComponents.LORE);
+		return lore == null ? "" : RARITY.computeIfAbsent(lore, l -> rarityIn(lore(stack)));
+	}
+
+	private static String rarityIn(List<String> lore) {
 		for (int i = lore.size() - 1; i >= 0 && i >= lore.size() - 3; i--) {
 			String line = lore.get(i).trim();
 			if (line.isEmpty()) continue;

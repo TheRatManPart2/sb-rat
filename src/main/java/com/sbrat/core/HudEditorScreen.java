@@ -28,16 +28,34 @@ public class HudEditorScreen extends Screen {
 		// Toolbar in the middle of the screen, where HUD boxes rarely sit (they hug the edges).
 		int y = height / 2 + 14;
 		addRenderableWidget(Button.builder(Component.literal("Reset all"), b -> {
-			SkyToolsConfig.get().hudPositions.clear();
-			SkyToolsConfig.get().hudScales.clear();
+			SkyToolsConfig c = SkyToolsConfig.get();
+			if (c.hudPositions.isEmpty() && c.hudScales.isEmpty()) return;
+			var positions = new java.util.HashMap<>(c.hudPositions);
+			var scales = new java.util.HashMap<>(c.hudScales);
+			c.hudPositions.clear();
+			c.hudScales.clear();
+			undo.addLast(() -> {
+				SkyToolsConfig now = SkyToolsConfig.get();
+				now.hudPositions.clear();
+				now.hudPositions.putAll(positions);
+				now.hudScales.clear();
+				now.hudScales.putAll(scales);
+				say("Your layout is back");
+			});
+			say("Reset every box · Ctrl+Z to undo");
 		}).bounds(width / 2 - 82, y, 80, 18).build());
 		addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
 				.bounds(width / 2 + 2, y, 80, 18).build());
 	}
 
 	private List<Component> linesFor(HudWidget w) {
-		List<Component> live = w.visible() ? w.lines() : List.of();
-		return live.isEmpty() ? w.exampleLines() : live;
+		try {
+			List<Component> live = w.visible() ? w.lines() : List.of();
+			return live.isEmpty() ? w.exampleLines() : live;
+		} catch (RuntimeException e) {
+			ErrorLog.once("HUD box " + w.id, e);
+			return List.of(Component.literal(w.title));
+		}
 	}
 
 	@Override
@@ -54,11 +72,7 @@ public class HudEditorScreen extends Screen {
 			int hh = Math.round(w.height(font, lines) * scale);
 			boolean hovered = mouseX >= pos[0] && mouseX < pos[0] + ww && mouseY >= pos[1] && mouseY < pos[1] + hh;
 
-			g.pose().pushMatrix();
-			g.pose().translate(pos[0], pos[1]);
-			g.pose().scale(scale, scale);
-			w.draw(g, font, 0, 0, lines);
-			g.pose().popMatrix();
+			HudManager.drawBox(g, font, w, pos[0], pos[1], lines);
 
 			boolean deleting = hovered && deleteHeld();
 			int border = deleting ? 0xFFFF5555 : hovered || w == dragging ? 0xFFFFFF55 : 0x80FFFFFF;
@@ -79,8 +93,8 @@ public class HudEditorScreen extends Screen {
 		g.centeredText(font, Component.literal(help), width / 2, height / 2 - 1, 0xFFC8C8D8);
 	}
 
-	/** Boxes turned off with Delete + click, newest last (Ctrl+Z brings the last one back). */
-	private final java.util.ArrayDeque<HudWidget> hidden = new java.util.ArrayDeque<>();
+	/** How to undo each reset and each box turned off, newest last (Ctrl+Z runs the last one). */
+	private final java.util.ArrayDeque<Runnable> undo = new java.util.ArrayDeque<>();
 	private String message = "";
 	private long messageUntil;
 
@@ -96,11 +110,9 @@ public class HudEditorScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
-		if (event.key() == com.sbrat.compat.Keys.KEY_Z && event.hasControlDown() && !hidden.isEmpty()) {
-			HudWidget w = hidden.pollLast();
-			w.setEnabled(true);
+		if (event.key() == com.sbrat.compat.Keys.KEY_Z && event.hasControlDown() && !undo.isEmpty()) {
+			undo.pollLast().run();
 			SkyToolsConfig.save();
-			say("Turned " + w.title + " back on");
 			return true;
 		}
 		return super.keyPressed(event);
@@ -116,7 +128,10 @@ public class HudEditorScreen extends Screen {
 				if (w.enabled() && hit(w, event.x(), event.y())) {
 					w.setEnabled(false);
 					SkyToolsConfig.save();
-					hidden.addLast(w);
+					undo.addLast(() -> {
+						w.setEnabled(true);
+						say("Turned " + w.title + " back on");
+					});
 					say("Turned off " + w.title + " · Ctrl+Z to undo");
 					return true;
 				}
@@ -128,8 +143,16 @@ public class HudEditorScreen extends Screen {
 			for (int i = list.size() - 1; i >= 0; i--) {
 				HudWidget w = list.get(i);
 				if (w.enabled() && hit(w, event.x(), event.y())) {
-					SkyToolsConfig.get().hudPositions.remove(w.id);
-					SkyToolsConfig.get().hudScales.remove(w.id);
+					SkyToolsConfig.HudPos position = SkyToolsConfig.get().hudPositions.remove(w.id);
+					Float scale = SkyToolsConfig.get().hudScales.remove(w.id);
+					if (position != null || scale != null) {
+						undo.addLast(() -> {
+							if (position != null) SkyToolsConfig.get().hudPositions.put(w.id, position);
+							if (scale != null) SkyToolsConfig.get().hudScales.put(w.id, scale);
+							say("Put " + w.title + " back");
+						});
+						say("Reset " + w.title + " · Ctrl+Z to undo");
+					}
 					return true;
 				}
 			}
