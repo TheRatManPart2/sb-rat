@@ -93,6 +93,7 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - The bazaar sell hint uses the tax you set, not always 1.25%.
 - The Crimson miniboss box forgets times from another server, and times older than 15 minutes.
 - Auction averages load for items that share an ID (wool, dyes, logs).
+- If a data server is down for a moment, SB-Rat asks again a few seconds later instead of giving up.
 - If Hypixel doesn't say which island you're on right after you join, SB-Rat asks once more.
 
 ## 0.30.2
