@@ -126,6 +126,8 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.events.HoppityEggs.init();
 		com.sbrat.feature.dungeon.DungeonScore.init();
 		com.sbrat.feature.dungeon.F7Roles.init();
+		com.sbrat.feature.dungeon.DungeonTimers.init();
+		com.sbrat.feature.dungeon.FireFreeze.init();
 		com.sbrat.feature.mining.MetalDetector.init();
 		com.sbrat.feature.mining.MiningAlerts.init();
 		com.sbrat.feature.mining.MiningEvents.init();
@@ -282,6 +284,9 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("kuudra", () -> com.sbrat.feature.crimson.Kuudra.tick(mc));
 		tickSafely("dungeon score", () -> com.sbrat.feature.dungeon.DungeonScore.tick(mc));
 		tickSafely("f7 roles", () -> com.sbrat.feature.dungeon.F7Roles.tick(mc));
+		tickSafely("server ticks", () -> com.sbrat.util.ServerTicks.tick(mc));
+		tickSafely("dungeon timers", () -> com.sbrat.feature.dungeon.DungeonTimers.tick(mc));
+		tickSafely("fire freeze", () -> com.sbrat.feature.dungeon.FireFreeze.tick(mc));
 		tickSafely("secret waypoints", () -> com.sbrat.feature.dungeon.SecretWaypoints.tick(mc));
 		tickSafely("scam guard", () -> ScamGuard.tick(mc));
 		tickSafely("reminders", () -> com.sbrat.feature.misc.Reminders.tick(mc));

@@ -428,6 +428,16 @@ public final class SkyToolsConfig {
 		public boolean secretRouteSpots = true;
 		/** F7 / M7: what your class does now and next (standard roles), with a phase timer. */
 		public boolean roleHelper = true;
+		/** HUD: time of each part of the run next to your best on that floor. */
+		public boolean runTimers = true;
+		/** A chat line at the end of a won run: your time against your best, and which parts were your fastest. */
+		public boolean runSummary = true;
+		/** Floor -> part of the run (or "Total") -> your best time in milliseconds. */
+		public Map<String, Map<String, Long>> bestTimes = new HashMap<>();
+		/** F3 / M3: countdown to when to use the Fire Freeze Staff. */
+		public boolean fireFreezeTimer = true;
+		/** Tenths of a second between the Professor's line and using the staff. */
+		public int fireFreezeDelay = 55;
 		/** Party panel shows each member's class and flags two people on the same class; chat warning when a Party Finder join doubles one up. */
 		public boolean dupeClassWarning = true;
 		/** A sign in the Blacksmith's salvage menu that adds every common dungeon mob drop. Off: one press makes several clicks. */
@@ -930,6 +940,10 @@ public final class SkyToolsConfig {
 		if (misc == null) misc = d.misc;
 		if (mining == null) mining = d.mining;
 		if (dungeons == null) dungeons = d.dungeons;
+		if (dungeons.bestTimes == null) dungeons.bestTimes = new HashMap<>();
+		dungeons.bestTimes.values().removeIf(java.util.Objects::isNull);
+		dungeons.bestTimes.values().forEach(m -> m.values().removeIf(java.util.Objects::isNull));
+		dungeons.fireFreezeDelay = Math.max(20, Math.min(90, dungeons.fireFreezeDelay));
 		if (winter == null) winter = d.winter;
 		if (end == null) end = d.end;
 		if (solvers == null) solvers = d.solvers;

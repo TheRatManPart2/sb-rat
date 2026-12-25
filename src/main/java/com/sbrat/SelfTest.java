@@ -3043,6 +3043,23 @@ public final class SelfTest implements Runnable {
 			for (var r : com.sbrat.feature.dungeon.F7Roles.ROLES.values()) full &= r.length == com.sbrat.feature.dungeon.F7Roles.STEPS.length;
 			return cls && steps && p.matches() && p.group(1).equals("7") && full && com.sbrat.feature.dungeon.F7Roles.ROLES.size() == 5;
 		});
+		check("dungeon run timers and Fire Freeze", () -> {
+			var run = new com.sbrat.feature.dungeon.RunSplits();
+			var best = new java.util.HashMap<String, Long>(java.util.Map.of("Blood open", 50_000L, "Total", 100_000L));
+			run.onLine("[NPC] Mort: Here, I found this map when I first entered the dungeon.", "F4", best, 0);
+			run.onLine("The BLOOD DOOR has been opened!", "F4", best, 40_000);
+			run.onLine("[BOSS] The Watcher: You have proven yourself. You may pass.", "F4", best, 60_000);
+			run.onLine("[BOSS] Thorn: Welcome Adventurers!", "F4", best, 65_000);
+			run.onLine("☠ Defeated Thorn in 01m 30s", "F4", best, 90_000);
+			String box = String.join("|", com.sbrat.feature.dungeon.DungeonTimers.build(run, best, 99_000).stream().map(Component::getString).toList());
+			boolean hook = false;
+			for (var m : net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl.class.getDeclaredMethods()) hook |= m.getName().contains("sbrat$serverTick");
+			return hook && box.equals("F4 run  1:30|Blood open: 40.0s  -10.0s|Blood clear: 20.0s|Boss entry: 5.0s|Thorn: 25.0s|Best run: 1:40  -10.0s")
+					&& com.sbrat.feature.dungeon.DungeonTimers.summary(run).getString().equals("F4 in 1:30, 10.0s faster than your best. New best: Blood open 40.0s")
+					&& com.sbrat.feature.dungeon.FireFreeze.isStart("[BOSS] The Professor: Oh? You found my Guardians' one weakness?")
+					&& com.sbrat.feature.dungeon.FireFreeze.line(64).getString().equals("Fire Freeze: 3.2s")
+					&& com.sbrat.feature.dungeon.FireFreeze.line(0).getString().equals("Fire Freeze: NOW");
+		});
 		check("inventory potion effects hook", () -> {
 			int hooks = 0;
 			for (var m : net.minecraft.client.gui.screens.inventory.EffectsInInventory.class.getDeclaredMethods())

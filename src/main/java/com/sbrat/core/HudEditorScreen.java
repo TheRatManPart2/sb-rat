@@ -43,7 +43,7 @@ public class HudEditorScreen extends Screen {
 				case "foraging", "hunting" -> FORAGING;
 				case "crimson_minibosses", "faction_quests", "faction_rep" -> CRIMSON;
 				case "kuudra" -> KUUDRA;
-				case "dungeon_map", "dungeon_score", "f7_roles" -> DUNGEONS;
+				case "dungeon_map", "dungeon_score", "f7_roles", "dungeon_timers", "fire_freeze" -> DUNGEONS;
 				case "dance_room", "fruit_digging" -> OTHER;
 				default -> EVERYWHERE;
 			};

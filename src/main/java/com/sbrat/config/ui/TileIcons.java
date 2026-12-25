@@ -63,6 +63,7 @@ final class TileIcons {
 			// dungeons and solvers
 			word("mini-map", Icon.MAP), word("map", Icon.MAP), word("secret", Icon.CHEST), word("door", Icon.DOOR), word("starred", Icon.STAR),
 			word("route", Icon.ROUTE), word("this room", Icon.MAP), word("blood", Icon.DROP), word("livid", Icon.EYE), word("score", Icon.TROPHY),
+			word("fire freeze", Icon.SNOW), word("run timers", Icon.CLOCK), word("run summary", Icon.CHAT),
 			word("death", Icon.SKULL), word("class", Icon.HELMET), word("role", Icon.HELMET), word("salvage", Icon.REFRESH),
 			word("chronomatron", Icon.NOTE), word("ultrasequencer", Icon.PUZZLE), word("superpairs", Icon.COPY), word("weirdos", Icon.PERSON),
 			word("trivia", Icon.INFO), word("blaze", Icon.FIRE), word("creeper", Icon.MOB), word("tic tac", Icon.CRAFT), word(" ice ", Icon.SNOW),

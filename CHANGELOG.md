@@ -40,6 +40,10 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   one left click.
 - **Desert Temple helper.** The color buttons outside are numbered in the order to press them, and arrows inside show
   which way each statue has to look. All three are under Settings › Skills › Foraging.
+- **Dungeon run timers.** A HUD box times each part of the run (blood, boss entry and every boss phase) next to your best
+  on that floor. After a win, a chat line says how you did against your best and which parts were your fastest yet.
+- **Fire Freeze timer for F3 / M3.** With the staff in your inventory, SB-Rat counts down to when to use it on the
+  Professor. It follows the server's speed, and you can change the delay. Both are in Settings › Dungeons › Run timers.
 
 ### Changed
 - **`!pt` only works for players you pick.** Add names in Settings › Chat › Party commands › Who can use !pt. When
