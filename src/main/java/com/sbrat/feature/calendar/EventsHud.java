@@ -1,6 +1,7 @@
 package com.sbrat.feature.calendar;
 
 import com.sbrat.config.SkyToolsConfig;
+import com.sbrat.core.HudEditorScreen;
 import com.sbrat.core.HudManager;
 import com.sbrat.core.HudWidget;
 import com.sbrat.feature.mining.CrystalHollowsMap;
@@ -14,13 +15,15 @@ import java.util.List;
 /** HUD box: the current SkyBlock date/time and the next few events. */
 public final class EventsHud extends HudWidget {
 	public EventsHud() {
-		super("calendar", "Calendar & events", 4, 270);
+		super("calendar", "Calendar & events", 171, 4);
 	}
 
-	/** Top-right corner, or on the left where a map has that corner. */
+	/** Top-right corner, or further left where a map has that corner. */
 	@Override
 	public int[] defaultPosition(int screenW, int screenH, int width, int height) {
-		boolean map = SkyblockState.inDungeon() || CrystalHollowsMap.inHollows();
+		SkyToolsConfig c = SkyToolsConfig.get();
+		boolean map = c.dungeons.dungeonMap && (SkyblockState.inDungeon() || HudEditorScreen.showing("dungeon_map"))
+				|| c.mining.crystalHollowsMap && (CrystalHollowsMap.inHollows() || HudEditorScreen.showing("crystal_hollows_map"));
 		return new int[]{map ? defaultX : screenW - width - 2, map ? defaultY : 2};
 	}
 

@@ -34,8 +34,8 @@ public class HudEditorScreen extends Screen {
 			this.label = label;
 		}
 
-		static View of(HudWidget w) {
-			return switch (w.id) {
+		static View of(String id) {
+			return switch (id) {
 				case "commissions", "powder", "treasure_chests", "crystal_hollows_map" -> MINING;
 				case "farming", "garden_visitors", "jacob_contests" -> GARDEN;
 				case "fishing", "fishing_tracker", "trophy_fish" -> FISHING;
@@ -55,15 +55,20 @@ public class HudEditorScreen extends Screen {
 	/** The place you're at right now, going by which of its boxes has something to show. */
 	private static View here() {
 		for (HudWidget w : HudManager.widgets()) {
-			if (View.of(w) != View.EVERYWHERE && w.enabled() && w.visible() && !w.lines().isEmpty()) return View.of(w);
+			if (View.of(w.id) != View.EVERYWHERE && w.enabled() && w.visible() && !w.lines().isEmpty()) return View.of(w.id);
 		}
 		return View.EVERYWHERE;
 	}
 
 	/** Turned on and in this view. The boxes that show everywhere are in every view, since they'd be there too. */
 	private boolean shown(HudWidget w) {
-		View of = View.of(w);
+		View of = View.of(w.id);
 		return w.enabled() && (of == View.EVERYWHERE || of == view);
+	}
+
+	/** Is the editor open on the place this box is for? */
+	public static boolean showing(String id) {
+		return Minecraft.getInstance().gui.screen() instanceof HudEditorScreen s && s.view == View.of(id);
 	}
 
 	private static final int PANEL_W = 276, PANEL_H = 84;
@@ -126,12 +131,12 @@ public class HudEditorScreen extends Screen {
 			List<Component> lines = linesFor(w);
 			float scale = HudManager.scaleOf(w.id);
 			int ww = Math.round(w.width(font, lines) * scale), hh = Math.round(w.height(font, lines) * scale);
-			int[] at = placed.get(w), best = free(taken, at[0], at[1], ww, hh) ? at : null;
+			int[] at = placed.get(w), best = free(taken, at[0], at[1], ww, hh, 0) ? at : null;
 			if (best == null) {
 				long nearest = Long.MAX_VALUE;
 				for (int x = 4; x + ww <= width - 4; x += 4) for (int y = 4; y + hh <= height - 4; y += 4) {
 					long dx = x - at[0], dy = y - at[1], away = dx * dx + dy * dy;
-					if (away < nearest && free(taken, x, y, ww, hh)) {
+					if (away < nearest && free(taken, x, y, ww, hh, 4)) {
 						nearest = away;
 						best = new int[]{x, y};
 					}
@@ -143,8 +148,8 @@ public class HudEditorScreen extends Screen {
 		}
 	}
 
-	private static boolean free(List<int[]> taken, int x, int y, int w, int h) {
-		for (int[] t : taken) if (x < t[0] + t[2] + 4 && t[0] < x + w + 4 && y < t[1] + t[3] + 4 && t[1] < y + h + 4) return false;
+	private static boolean free(List<int[]> taken, int x, int y, int w, int h, int gap) {
+		for (int[] t : taken) if (x < t[0] + t[2] + gap && t[0] < x + w + gap && y < t[1] + t[3] + gap && t[1] < y + h + gap) return false;
 		return true;
 	}
 

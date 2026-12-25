@@ -61,7 +61,7 @@ public final class ScoreboardHud extends HudWidget {
 	 */
 	@Override
 	public int[] defaultPosition(int screenW, int screenH, int width, int height) {
-		return new int[]{screenW - width - 2, Math.max(2, screenH / 2 - 75)};
+		return new int[]{screenW - width - 2, Math.max(2, screenH / 2 - 60)};
 	}
 
 	@Override
