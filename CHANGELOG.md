@@ -2,6 +2,16 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Fixed
+- **Forge recipes show in the crafting menu.** Drills, refined ores, perfect gems and everything else made in the Forge
+  said "No crafting recipe". Now you see what goes in, what it costs (coins included) and how long it takes.
+- **Recipes with dyes, logs, fish, wool and other items that share an ID work.** Lapis Lazuli, Spruce Log and the like
+  had no recipe, and showed up as "INK_SACK-4" on a piece of paper with no price inside other recipes, which also
+  threw off the craft cost.
+- When a recipe can't be downloaded, the crafting menu says so instead of "Loading recipe…".
+
 ## 0.30.2
 
 ### Added

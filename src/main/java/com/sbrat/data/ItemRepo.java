@@ -64,7 +64,7 @@ public final class ItemRepo {
 
 	public static String displayName(String id) {
 		Info info = items.get(id);
-		return info != null ? info.name() : id;
+		return info != null ? info.name() : Recipes.COINS.equals(id) ? "Coins" : id;
 	}
 
 	/** Loads from disk cache right away, then refreshes from the API if the cache is older than a day. */

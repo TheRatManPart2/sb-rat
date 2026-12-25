@@ -25,7 +25,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The crafting menu (O, or Tools › Recipes): search every SkyBlock item and see its 3×3 crafting grid, what each
+ * The crafting menu (O, or Tools › Recipes): search every SkyBlock item and see its 3×3 crafting grid (or what the Forge needs), what each
  * ingredient costs for however many you want to make, and the cheapest way to make it from scratch. Click any
  * ingredient (in the grid or the list) to open its recipe; right-click, Backspace or the trail at the top goes back.
  * Recipes come from the NotEnoughUpdates repo, prices from the bazaar and auction house.
@@ -310,14 +310,16 @@ public final class RecipeBrowserScreen extends Screen {
 					java.net.URI.create(ItemHotkeys.wikiSearchUrl(name)))));
 			g.text(font, font.plainSubstrByWidth(name, wx - rx - 40), rx + 30, y + 1, Theme.TEXT, false);
 			double buy = Recipes.buyPrice(selected);
-			g.text(font, "Buy: " + (Double.isNaN(buy) ? "not for sale" : Numbers.coins(buy) + " each"), rx + 30, y + 11, Theme.MUTED, false);
+			List<Recipes.Recipe> rs = recipes();
+			long forge = rs == null || rs.isEmpty() ? 0 : rs.get(Math.floorMod(variant, rs.size())).forgeSeconds();
+			g.text(font, "Buy: " + (Double.isNaN(buy) ? "not for sale" : Numbers.coins(buy) + " each")
+					+ (forge > 0 ? " · Forge: " + Numbers.duration(forge * 1000) : ""), rx + 30, y + 11, Theme.MUTED, false);
 
 			y += 26;
-			List<Recipes.Recipe> rs = recipes();
 			if (rs == null) {
-				g.text(font, "Loading recipe…", rx + 8, y, Theme.MUTED, false);
+				g.text(font, Recipes.failed(selected) ? "Couldn't load the recipe. Trying again in a minute." : "Loading recipe…", rx + 8, y, Theme.MUTED, false);
 			} else if (rs.isEmpty()) {
-				g.text(font, "No crafting recipe.", rx + 8, y, Theme.MUTED, false);
+				g.text(font, "No crafting or forge recipe.", rx + 8, y, Theme.MUTED, false);
 				ItemRepo.Info info = ItemRepo.get(selected);
 				if (info != null && info.npcSellPrice() > 0) g.text(font, "NPC pays " + Numbers.coins(info.npcSellPrice()), rx + 8, y + 12, Theme.MUTED, false);
 			} else {

@@ -17,13 +17,17 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 /**
- * Crafting recipes from the NotEnoughUpdates item repo (one small file per item, fetched only when you ask for
+ * Crafting and forge recipes from the NotEnoughUpdates item repo (one small file per item, fetched only when you ask for
  * it, then cached). An item file has its recipe either in "recipe" or as a list under "recipes" (enchanted items
- * and anything with more than one way to craft it); both are read.
+ * and anything with more than one way to craft it); both are read. The repo writes the old damage values with a dash
+ * ("INK_SACK-4") where Hypixel uses a colon ("INK_SACK:4"); everything outside this class sees Hypixel's IDs.
  */
 public final class Recipes {
-	private static final Pattern SAFE_ID = Pattern.compile("^[A-Z0-9_\\-;]{1,64}$");
+	private static final Pattern SAFE_ID = Pattern.compile("^[A-Z0-9_\\-;:]{1,64}$");
 	private static final Pattern SLOT = Pattern.compile("[ABC][123]");
+	private static final Pattern NEU_DAMAGE = Pattern.compile("-(\\d+)$");
+	/** What the repo calls plain coins in a recipe that costs some. */
+	public static final String COINS = "SKYBLOCK_COIN";
 	private static final String BASE = "https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/items/";
 	/** How deep "cheapest from scratch" breaks ingredients down. */
 	private static final int MAX_DEPTH = 4;
@@ -33,11 +37,12 @@ public final class Recipes {
 
 	/**
 	 * One way to craft an item: the 3×3 grid (row by row, null for an empty slot), the ingredients added up per
-	 * item ID, and how many items one craft makes.
+	 * item ID, and how many items one craft makes. A forge recipe has its inputs in the first slots of the grid and
+	 * takes {@code forgeSeconds}; that's 0 for one made in a crafting table.
 	 */
-	public record Recipe(List<Slot> grid, Map<String, Integer> totals, int makes) {}
+	public record Recipe(List<Slot> grid, Map<String, Integer> totals, int makes, long forgeSeconds) {}
 
-	/** Recipes per item; an empty list means "no crafting recipe". */
+	/** Recipes per item; an empty list means "no recipe". */
 	private static final Map<String, List<Recipe>> cache = new ConcurrentHashMap<>();
 	private static final Set<String> inFlight = ConcurrentHashMap.newKeySet();
 	private static volatile long lastRequestAt;
@@ -54,7 +59,17 @@ public final class Recipes {
 		return all.isEmpty() ? Map.of() : all.get(0).totals();
 	}
 
-	/** Every crafting recipe for an item (empty = none), or null while it's being fetched. */
+	/** Hypixel's ID for an item in the repo: "INK_SACK-4" is "INK_SACK:4". */
+	static String hypixelId(String neuId) {
+		return NEU_DAMAGE.matcher(neuId).replaceFirst(":$1");
+	}
+
+	/** True if the last download of this item's recipe failed; {@link #all} tries again after a minute. */
+	public static boolean failed(String id) {
+		return id != null && failedAt.containsKey(id);
+	}
+
+	/** Every crafting or forge recipe for an item (empty = none), or null while it's being fetched. */
 	public static List<Recipe> all(String id) {
 		if (id == null || !SAFE_ID.matcher(id).matches()) return List.of();
 		List<Recipe> r = cache.get(id);
@@ -75,8 +90,11 @@ public final class Recipes {
 		if (failed != null && now - failed < RETRY_MS) return;
 		if (now - lastRequestAt < 150 || !inFlight.add(id)) return;
 		lastRequestAt = now;
-		Http.get(URI.create(BASE + id + ".json"))
-				.thenAccept(body -> cache.put(id, parseAll(body, id)))
+		Http.get(URI.create(BASE + id.replace(':', '-') + ".json"))
+				.thenAccept(body -> {
+					cache.put(id, parseAll(body, id));
+					failedAt.remove(id);
+				})
 				.exceptionally(e -> {
 					Throwable cause = com.sbrat.util.Retry.unwrap(e);
 					if (cause instanceof Http.HttpError h && h.status == 404) {
@@ -98,7 +116,7 @@ public final class Recipes {
 	}
 
 	/**
-	 * Every crafting recipe in an NEU item file: "recipe" (slots A1..C3 of "ID:count") and the crafting entries
+	 * Every recipe in an NEU item file: "recipe" (slots A1..C3 of "ID:count") and the crafting and forge entries
 	 * of "recipes". Entries that make a different item ("overrideOutputId") are skipped. Public for the self-test.
 	 */
 	public static List<Recipe> parseAll(String json, String itemId) {
@@ -111,7 +129,7 @@ public final class Recipes {
 					if (!e.isJsonObject()) continue;
 					JsonObject r = e.getAsJsonObject();
 					String type = r.has("type") && r.get("type").isJsonPrimitive() ? r.get("type").getAsString() : "crafting";
-					if (type.equals("crafting")) addRecipe(r, itemId, out);
+					if (type.equals("crafting") || type.equals("forge")) addRecipe(r, itemId, out);
 				}
 			}
 		} catch (RuntimeException e) {
@@ -122,26 +140,26 @@ public final class Recipes {
 
 	private static void addRecipe(JsonObject r, String itemId, List<Recipe> out) {
 		if (itemId != null && r.has("overrideOutputId") && r.get("overrideOutputId").isJsonPrimitive()
-				&& !itemId.equals(r.get("overrideOutputId").getAsString())) return;
+				&& !hypixelId(itemId).equals(hypixelId(r.get("overrideOutputId").getAsString()))) return;
 		Slot[] grid = new Slot[9];
 		Map<String, Integer> totals = new LinkedHashMap<>();
 		for (Map.Entry<String, JsonElement> e : r.entrySet()) {
 			if (!SLOT.matcher(e.getKey()).matches() || !e.getValue().isJsonPrimitive()) continue;
-			String v = e.getValue().getAsString().trim();
-			if (v.isEmpty()) continue;
-			int colon = v.lastIndexOf(':');
-			String ing = colon > 0 ? v.substring(0, colon) : v;
-			int n = 1;
-			if (colon > 0) {
-				try {
-					n = Math.max(1, (int) Double.parseDouble(v.substring(colon + 1)));
-				} catch (NumberFormatException ignored) {
-					// keep 1
-				}
+			Slot slot = slot(e.getValue().getAsString());
+			if (slot == null) continue;
+			grid[(e.getKey().charAt(0) - 'A') * 3 + (e.getKey().charAt(1) - '1')] = slot;
+			totals.merge(slot.id(), slot.count(), Integer::sum);
+		}
+		long forgeSeconds = 0;
+		if (r.has("inputs") && r.get("inputs").isJsonArray()) {
+			int next = 0;
+			for (JsonElement e : r.getAsJsonArray("inputs")) {
+				Slot slot = e.isJsonPrimitive() ? slot(e.getAsString()) : null;
+				if (slot == null) continue;
+				if (next < grid.length) grid[next++] = slot;
+				totals.merge(slot.id(), slot.count(), Integer::sum);
 			}
-			int index = (e.getKey().charAt(0) - 'A') * 3 + (e.getKey().charAt(1) - '1');
-			grid[index] = new Slot(ing, n);
-			totals.merge(ing, n, Integer::sum);
+			if (r.has("duration") && r.get("duration").isJsonPrimitive()) forgeSeconds = Math.max(0, (long) r.get("duration").getAsDouble());
 		}
 		if (totals.isEmpty()) return;
 		int makes = 1;
@@ -154,11 +172,27 @@ public final class Recipes {
 		}
 		List<Slot> slots = new ArrayList<>(9);
 		Collections.addAll(slots, grid);
-		out.add(new Recipe(Collections.unmodifiableList(slots), Map.copyOf(totals), makes));
+		out.add(new Recipe(Collections.unmodifiableList(slots), Collections.unmodifiableMap(totals), makes, forgeSeconds));
+	}
+
+	/** An "ID:count" ingredient (the count may be missing), or null for an empty slot. */
+	private static Slot slot(String s) {
+		String v = s.trim();
+		if (v.isEmpty()) return null;
+		int colon = v.lastIndexOf(':');
+		if (colon <= 0) return new Slot(hypixelId(v), 1);
+		int n = 1;
+		try {
+			n = Math.max(1, (int) Double.parseDouble(v.substring(colon + 1)));
+		} catch (NumberFormatException ignored) {
+			// keep 1
+		}
+		return new Slot(hypixelId(v.substring(0, colon)), n);
 	}
 
 	/** What it costs to buy one of an ingredient: bazaar buy price, else lowest BIN; NaN if unknown. */
 	public static double buyPrice(String id) {
+		if (COINS.equals(id)) return 1;
 		Prices.Bazaar bz = Prices.bazaar(id);
 		if (bz != null && bz.instaBuy() > 0) return bz.instaBuy();
 		return Prices.lowestBin(id);
