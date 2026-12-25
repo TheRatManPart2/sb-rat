@@ -2,7 +2,7 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## Unreleased
+## 0.31.0
 
 ### Added
 - **The HUD editor shows one place at a time** (mining, Garden, fishing, dungeons...) instead of every box at once, and

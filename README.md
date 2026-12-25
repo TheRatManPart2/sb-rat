@@ -30,16 +30,16 @@ Coflnet and Autotip, but every line of code is our own.
 
 <table>
 <tr>
-<td><a href="docs/gallery/02-hud.png"><img src="docs/gallery/02-hud.png" alt="HUD boxes: commissions, powder, cooldowns, dungeon map, health bars and scoreboard"></a></td>
-<td><a href="docs/gallery/03-prices.png"><img src="docs/gallery/03-prices.png" alt="Item tooltips with bazaar, lowest BIN and estimated value"></a></td>
+<td><a href="docs/ui/hud.jpg"><img src="docs/ui/hud.jpg" alt="HUD boxes: a quest, commissions, powder, cooldowns, map, scoreboard and calendar"></a></td>
+<td><a href="docs/ui/settings.jpg"><img src="docs/ui/settings.jpg" alt="Settings with a search box, pages on the left and the price options open"></a></td>
 </tr>
 <tr>
-<td><a href="docs/gallery/04-crafting.png"><img src="docs/gallery/04-crafting.png" alt="Crafting menu showing a recipe, its cost and whether buying is cheaper"></a></td>
-<td><a href="docs/gallery/05-storage.png"><img src="docs/gallery/05-storage.png" alt="Every ender chest page and backpack on one screen"></a></td>
+<td><a href="docs/ui/crafting.jpg"><img src="docs/ui/crafting.jpg" alt="Crafting menu showing a recipe, its cost and whether buying is cheaper"></a></td>
+<td><a href="docs/ui/storage.jpg"><img src="docs/ui/storage.jpg" alt="Every ender chest page and backpack on one screen, with the total value and the most valuable items"></a></td>
 </tr>
 <tr>
-<td><a href="docs/gallery/06-party.png"><img src="docs/gallery/06-party.png" alt="Party panel with members and warp, kick and invite buttons"></a></td>
-<td><a href="docs/gallery/08-profile.png"><img src="docs/gallery/08-profile.png" alt="Profile viewer with skills and dungeon levels"></a></td>
+<td><a href="docs/ui/party.jpg"><img src="docs/ui/party.jpg" alt="Party panel with members and warp, kick and invite buttons"></a></td>
+<td><a href="docs/ui/profile.jpg"><img src="docs/ui/profile.jpg" alt="Profile viewer with skill levels"></a></td>
 </tr>
 </table>
 
