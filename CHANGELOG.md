@@ -30,6 +30,9 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Hover your catches in chat.** Sea creatures show their rarity, where they live, fishing XP and how many you caught
   this session. Trophy fish show how to catch them and how many you have of each tier. Treasure and "You caught…" items
   show the item with its prices. Setting: Skills › Fishing extras › Catch tooltips.
+- **Fishing alerts.** A title and a sound when your inventory is full, when your bobber misses the water or lava or sticks
+  to a mob, when nothing bites for 40 seconds (you pick how long), and when something hits or moves you while your
+  bobber is out. Settings › Skills › Fishing alerts.
 - **Forge and composter alerts.** SB-Rat tells you when a Forge item is done, and when your composter is about to run
   out or has stopped, whichever island you're on. Each message has a button to warp there. It reads the Forge and
   Composter widgets in the tab list, so turn those on in `/tablist`, and open Composter Upgrades once. `/sbr ready`
