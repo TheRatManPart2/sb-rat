@@ -401,6 +401,48 @@ public final class SelfTest implements Runnable {
 			cc.chatWaypointKeywords = new ArrayList<>();
 			return skip && hit;
 		});
+		check("chat waypoints: plain numbers, several at once, no NPCs", () -> {
+			int before = com.sbrat.core.ChatWaypoints.all().size();
+			var e = com.sbrat.core.ChatWaypoints.onChat("Party > [MVP+] Bob: temple -300 100 400, divan -500 90 600");
+			boolean two = e != null && e.label().equals("Bob · temple") && com.sbrat.core.ChatWaypoints.all().size() == before + 2;
+			boolean npc = com.sbrat.core.ChatWaypoints.onChat("[NPC] Odawa: x: 700, y: 70, z: 700") == null;
+			boolean price = com.sbrat.core.ChatWaypoints.onChat("[287] Dan: selling 200 100 300") == null;
+			var all = com.sbrat.core.ChatWaypoints.all();
+			for (int i = before; i < all.size(); i++) com.sbrat.core.ChatWaypoints.remove(all.get(i).id);
+			return two && npc && price;
+		});
+		check("chat waypoint buttons", () -> {
+			var line = Component.literal("Party > Bob: x: 1500, y: 70, z: 1500 chest");
+			var kept = com.sbrat.core.ChatWaypoints.onChat(line.getString());
+			boolean keep = com.sbrat.core.ChatWaypoints.addButton(line).getString().endsWith(" [Keep]")
+					&& com.sbrat.core.ChatWaypoints.addButton(line).getString().equals(line.getString());
+			com.sbrat.core.ChatWaypoints.remove(kept.id);
+			cc.chatWaypointsFromParty = false;
+			boolean skipped = com.sbrat.core.ChatWaypoints.onChat(line.getString()) == null
+					&& com.sbrat.core.ChatWaypoints.addButton(line).getString().endsWith(" [Waypoint]");
+			cc.chatWaypointsFromParty = true;
+			int before = com.sbrat.core.ChatWaypoints.all().size();
+			com.sbrat.core.ChatWaypoints.clicked(kept.id); // gone from the list, so the button adds it again
+			boolean back = com.sbrat.core.ChatWaypoints.all().size() == before + 1;
+			com.sbrat.core.ChatWaypoints.remove(kept.id);
+			return keep && skipped && back;
+		});
+		check("saved waypoints copy, paste, next name", () -> {
+			var list = com.sbrat.core.Waypoints.forCurrentIsland();
+			var old = new ArrayList<>(list);
+			list.clear();
+			com.sbrat.core.Waypoints.add("Waypoint 2", new BlockPos(1, 2, 3), 0x55FFFF);
+			boolean name = com.sbrat.core.Waypoints.nextName().equals("Waypoint 3");
+			String text = com.sbrat.core.Waypoints.copyText();
+			boolean again = com.sbrat.core.Waypoints.paste(text)[0] == 0;
+			list.clear();
+			boolean pasted = com.sbrat.core.Waypoints.paste(text + "\n-20 70 30 shop")[0] == 2
+					&& list.get(0).color == 0x55FFFF && list.get(1).name.equals("shop") && !list.get(1).hidden;
+			list.clear();
+			list.addAll(old);
+			SkyToolsConfig.save();
+			return name && again && pasted;
+		});
 		check("chat waypoint hide, keep, delete", () -> {
 			var list = com.sbrat.core.ChatWaypoints.all();
 			int before = list.size();

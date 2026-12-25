@@ -78,7 +78,8 @@ Solvers and helpers only show you things. You still do all the clicking.
 - Item autofill and short names for `/bz` and `/ahs` (`aotv`, `hpb`, `gs`…).
 
 **Waypoints & maps**
-- Coordinates from chat become waypoints you can manage, with optional beacon beams.
+- Coordinates from chat become waypoints, however people write them. Keep one with a click in chat.
+- Your own waypoints: name, color, hide, share with your party, copy and paste whole lists, optional beacon beams.
 - Fairy soul finder, quest guides (`/sbr quest`: the Dean, the Lapis Miner, the Lazy Miner and more) with a waypoint to each NPC you need, `/sbr npc <name>` for any NPC, and Ender Node ESP in The End.
 
 **Dungeons**
@@ -130,6 +131,7 @@ Every `/sbr` command also works as `/sbrat`. Most screens are also on the Tools 
 | `/sbr crafting [item]` | Crafting menu (or press **O**) |
 | `/sbr remind <time> <message>` | Reminder: `10m`, `1h30m`, `at 18:30`, `every 20m`. `/sbr remind list` to manage them |
 | `/sbr storage` · `/sbr waypoints` · `/sbr customise` | Storage · your waypoints · item customisation |
+| `/sbr waypoints add [name]` | Save a waypoint where you're standing |
 | `/sbr calendar` · `/sbr mayor` | Upcoming events · current mayor and minister |
 | `/sbr museum` · `/sbr accessories` | Cheapest museum donations · cheapest missing accessories |
 | `/sbr hunting` · `/sbr flips [count]` | Hunting guide · best bazaar flips right now |

@@ -22,6 +22,7 @@ public final class PlayerChat {
 	public static void init() {
 		ChatBus.onChat(PlayerChat::onChat);
 		ChatBus.modifyChat(PlayerChat::modify);
+		ChatBus.modifyChat((message, plain) -> SkyblockState.onHypixel() ? ChatWaypoints.addButton(message) : message);
 	}
 
 	/** Name of the player who sent this chat line, or empty if it isn't player chat. */
@@ -37,7 +38,7 @@ public final class PlayerChat {
 
 	private static void onChat(Component message, String plain) {
 		if (!SkyblockState.onHypixel()) return;
-		if (SkyToolsConfig.get().chat.coordsToWaypoint) ChatWaypoints.onChat(plain);
+		ChatWaypoints.onChat(plain);
 	}
 
 	private static Component modify(Component message, String plain) {

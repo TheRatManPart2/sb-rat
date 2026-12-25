@@ -2,6 +2,31 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Chat waypoints read almost any coordinates.** Plain numbers (`-123 70 45`), `X=1 Y=2 Z=3`, `(1, 2, 3)` with a word
+  like "at" or "coords", and several spots in one message all work, not only `x: 1, y: 2, z: 3`. Prices, dates and
+  counting are left alone. Setting: Misc › Chat waypoints › Plain numbers.
+- **Buttons in chat.** A message with coordinates gets **[Keep]**, which saves its waypoint for good. If your settings
+  skipped the message, it gets **[Waypoint]** instead, which makes one. Setting: Misc › Chat waypoints › Chat buttons.
+- **Edit your saved waypoints.** In Tools › Waypoints you can now change a waypoint's name and spot, hide it, pick its
+  color, post it in party chat, and undo a delete.
+- **Copy and paste waypoint lists.** Copy puts an island's waypoints on your clipboard as text. Paste reads that, any
+  list of coordinates, or a JSON list.
+- Save a waypoint where you're standing with `/sbr waypoints add [name]` or a key (Controls › SB-Rat, not set at first).
+- Hide saved waypoints that are far away: Misc › Waypoints › Show your waypoints within.
+
+### Changed
+- Chat waypoint names are cleaner: "I'm at ... come here pls" is just the player's name, and "A MINOS INQUISITOR has
+  spawned near ..." is "MINOS INQUISITOR".
+- Waypoints from all chat only show in the lobby they were posted in, so old ones don't follow you into a new Crystal
+  Hollows.
+
+### Fixed
+- Chat waypoints work for players with a symbol after their name, and NPC lines no longer count as players.
+- Keeping a chat waypoint from another island saves it on that island, not the one you're on.
+
 ## 0.30.2
 
 ### Added
