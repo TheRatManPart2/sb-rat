@@ -10,7 +10,7 @@ mkfifo in; (tail -f /dev/null > in &); (java -Xmx2G -jar server.jar nogui < in >
 for i in $(seq 60); do grep -q "Done (" server.log && break; sleep 3; done
 cd "$ROOT"; say() { echo "$1" > "$RUNNER_TEMP/server/in"; sleep 0.3; }
 export DISPLAY=:77; (Xvfb :77 -screen 0 1920x1080x24 >/dev/null 2>&1 &); sleep 2
-(timeout 900 ./gradlew runClient -Pselftest --no-daemon --args="--width 1920 --height 1080 --username CheeseBaron --quickPlayMultiplayer 127.0.0.1:25565" > run/out.txt 2>&1 &)
+(timeout 900 env -u CI ./gradlew runClient -Pselftest --no-daemon --args="--width 1920 --height 1080 --username CheeseBaron --quickPlayMultiplayer 127.0.0.1:25565" > run/out.txt 2>&1 &)
 for i in $(seq 150); do grep -q "GALLERY ready=true" run/out.txt && break; sleep 4; done; sleep 15
 hover() { echo "tellraw @a $1"; say "tellraw @a $1"; }
 hover '{"text":"[MVP+] Bob: look at my sword","color":"aqua","hover_event":{"action":"show_text","value":"Click here to view Bobs profile\nSecond line"}}'
@@ -24,10 +24,10 @@ hover '["",{"text":"⛃ GOOD CATCH! ","color":"gold","bold":true},{"text":"You c
 hover '["",{"text":"Party > ","color":"blue"},{"text":"[MVP+] Bob","color":"aqua"},{"text":": x: 10, y: 70, z: -20","color":"white"}]'
 hover '["",{"text":"[Sacks] ","color":"gold"},{"text":"+128 items","color":"green","hover_event":{"action":"show_text","value":"Added items:\n +64 Wheat (Agronomy Sack)\n +64 Carrot (Agronomy Sack)"}},{"text":". (Last 30s.)","color":"gray"}]'
 sleep 1
-W=$(xdotool search --onlyvisible --name Minecraft | tail -1); xdotool windowfocus "$W"; xdotool getwindowgeometry "$W"
+ls run/shots; W=$(xdotool search --onlyvisible --name Minecraft | tail -1); xdotool windowfocus "$W"; xdotool getwindowgeometry "$W"
 xdotool mousemove 1000 300 click 1; sleep 1; xdotool key t; sleep 2
 xdotool mousemove 1500 200; sleep 1; import -window root run/shots/00.png
-for r in $(seq 0 12); do
+xdotool getmouselocation; for r in $(seq 0 12); do
   y=$((1080 - 120 - 13 - r * 27)); xdotool mousemove 330 $y; sleep 0.8
   import -window root -crop 1300x900+0+180 +repage run/shots/r$(printf %02d $r).png
 done
