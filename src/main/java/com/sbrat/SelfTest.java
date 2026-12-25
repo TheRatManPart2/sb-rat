@@ -2457,6 +2457,33 @@ public final class SelfTest implements Runnable {
 			}
 			return dt != null && names && id && split && tooltip;
 		});
+		check("wheel scrolls a tall tooltip, not chat, only while it shows", () -> {
+			List<net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent> all = new ArrayList<>();
+			for (int i = 0; i < 80; i++) {
+				all.add(net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent.create(
+						Component.literal("Line " + i).getVisualOrderText()));
+			}
+			var font = Minecraft.getInstance().font;
+			com.sbrat.feature.tooltip.TooltipScroll.window(all, font, 240);
+			boolean tall = com.sbrat.feature.tooltip.TooltipScroll.takesWheel() == com.sbrat.feature.tooltip.TooltipScroll.enabled();
+			com.sbrat.feature.tooltip.TooltipScroll.window(all.subList(0, 5), font, 240);
+			return tall && !com.sbrat.feature.tooltip.TooltipScroll.takesWheel();
+		});
+		check("dropped pets, colors from chat", () -> {
+			var msg = Component.literal("PET DROP! ").append(Component.literal("Baby Yeti").withStyle(net.minecraft.ChatFormatting.DARK_PURPLE));
+			boolean color = com.sbrat.feature.chat.DropTooltips.nameColor("Baby Yeti", msg) == 0xAA00AA
+					&& com.sbrat.feature.chat.DropTooltips.nameColor("Fel Pearl", Component.literal("§6§lRARE DROP! §r§9Fel Pearl")) == 0x5555FF;
+			if (Minecraft.getInstance().level == null) return color; // items can't be built without a world
+			var row = com.sbrat.feature.chat.DropTooltips.withHovers(Component.literal("§r§6§lREWARDS\n    §r§9Enchanted Diamond §r§8x2\nDone"));
+			List<String> hovered = new ArrayList<>();
+			row.visit((style, text) -> {
+				if (style.getHoverEvent() != null) hovered.add(com.sbrat.util.Text.strip(text));
+				return java.util.Optional.empty();
+			}, net.minecraft.network.chat.Style.EMPTY);
+			color &= ItemRepo.count() == 0 || hovered.equals(List.of("Enchanted Diamond"));
+			var pet = com.sbrat.feature.chat.DropTooltips.petStandIn("BABY_YETI;3", "Baby Yeti");
+			return color && "BABY_YETI;3".equals(com.sbrat.util.SkyblockItems.priceId(pet)) && "EPIC".equals(com.sbrat.util.SkyblockItems.rarity(pet));
+		});
 		check("search short names point at real items", () -> {
 			if (ItemRepo.count() == 0) return true;
 			var pets = java.util.Set.of("Golden Dragon", "Ender Dragon");

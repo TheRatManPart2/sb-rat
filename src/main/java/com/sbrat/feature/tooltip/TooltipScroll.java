@@ -25,8 +25,16 @@ public final class TooltipScroll {
 	private static int maxScrollLines;
 	private static boolean needsScroll;
 	private static int lastKey = Integer.MIN_VALUE;
+	/** A too-tall tooltip drawn longer ago than this isn't on screen any more. */
+	private static final long GONE_AFTER_MS = 250;
+	private static long drawnAt;
 
 	private TooltipScroll() {}
+
+	/** Whether the wheel belongs to a tooltip now. Once it's gone, the screen (chat, a list) scrolls again. */
+	public static boolean takesWheel() {
+		return enabled() && needsScroll && System.currentTimeMillis() - drawnAt < GONE_AFTER_MS;
+	}
 
 	public static boolean enabled() {
 		return SkyToolsConfig.get().items.scrollableTooltips;
@@ -36,7 +44,7 @@ public final class TooltipScroll {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			reset();
 			ScreenMouseEvents.allowMouseScroll(screen).register((s, mouseX, mouseY, horizontal, vertical) -> {
-				if (!enabled() || !needsScroll || vertical == 0) return true;
+				if (vertical == 0 || !takesWheel()) return true;
 				int step = Minecraft.getInstance().hasShiftDown() ? 5 : 1;
 				// wheel up (vertical > 0) -> towards the top; wheel down -> further down
 				scrollLines = clamp(scrollLines - (int) Math.signum(vertical) * step, 0, maxScrollLines);
@@ -77,6 +85,7 @@ public final class TooltipScroll {
 			return all;
 		}
 		needsScroll = true;
+		drawnAt = System.currentTimeMillis();
 
 		int bodyBudget = Math.max(font.lineHeight + 1, budget - PADDING - h[0] - TITLE_GAP);
 		int bodyCount = n - 1;

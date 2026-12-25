@@ -25,7 +25,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Hover the item's name in a RARE DROP! (or VERY RARE, CRAZY RARE, RNGesus, PET…) chat line to see its tooltip.
+ * Hover the name of an item you got in chat to see its tooltip: drops, slayer and dungeon loot, reward lists, pests,
+ * shards, gemstones... ({@link LootLine} finds the names; fishing is in CatchTooltips).
  * The tooltip is worked out when you hover: if the item is in your inventory you get its real tooltip (the
  * newest one if you have several); otherwise its name, rarity and prices from the item list.
  */
@@ -33,6 +34,11 @@ public final class DropTooltips {
 	public static final Pattern DROP = Pattern.compile("^(?:RARE DROP!|VERY RARE DROP!|CRAZY RARE DROP!|INSANE DROP!|PRAY TO RNGESUS DROP!"
 			+ "|RNGESUS INCARNATE DROP!|PET DROP!|SPECIAL DROP!) (.+?)(?: \\(\\+[\\d,.]+%? ?(?:✯ ?)?Magic Find\\))?$");
 	private static final Pattern BOOK = Pattern.compile("^Enchanted Book \\((.+)\\)$");
+	/** "Couture Rune I", "Smite VI" */
+	private static final Pattern LEVELED = Pattern.compile("^(?:◆ )?(.+?)( Rune)?(?: ([IVX]+))?$");
+	private static final Pattern ESSENCE = Pattern.compile("^(\\w+) Essence$");
+	/** What drop lines also give that isn't an item. */
+	private static final Pattern NOT_ITEMS = Pattern.compile("(?i)(?:.* )?(?:coins?|xp|exp|experience|bits|loot|(?:mithril|gemstone|glacite) powder)");
 	private static final Pattern DUG = Pattern.compile("^You dug out (?:an? )?(.+?)!?$");
 	/** Marks the chat tooltip's stand-in item, so the tooltip hook knows to look for the real one. */
 	private static final String MARKER = "sbrat_drop";
@@ -45,25 +51,42 @@ public final class DropTooltips {
 	public static void init() {
 		ChatBus.modifyChat((message, plain) -> {
 			if (!SkyToolsConfig.get().chat.dropTooltips || !SkyblockState.onHypixel()) return message;
-			String name = dropName(plain);
-			if (name == null) return message;
-			HoverEvent hover = hoverFor(idFor(name), name);
-			if (hover == null) return message;
-			String raw = Text.raw(message);
-			int at = raw.indexOf(name, Math.max(0, raw.indexOf("DROP!")));
-			if (at < 0) return message.copy().withStyle(s -> s.getHoverEvent() == null ? s.withHoverEvent(hover) : s);
-			return Text.restyle(message, at, at + name.length(), s -> s.withHoverEvent(hover));
+			return withHovers(message);
 		});
 		com.sbrat.core.SafeTooltip.register((stack, context, flag, lines) -> {
 			if (!SkyblockItems.customData(stack).contains(MARKER)) return;
 			CompoundTag data = SkyblockItems.customData(stack);
-			ItemStack real = newestInInventory(SkyblockItems.skyblockId(stack), data.getStringOr(NAME_KEY, ""));
+			ItemStack real = newestInInventory(SkyblockItems.priceId(stack), data.getStringOr(NAME_KEY, ""));
 			if (real.isEmpty()) return;
 			Minecraft mc = Minecraft.getInstance();
 			List<Component> realLines = real.getTooltipLines(context, mc.player, flag);
 			lines.clear();
 			lines.addAll(realLines);
 		});
+	}
+
+	/** The message with a hover on each item its lines say you got. Public for the self-test. */
+	public static Component withHovers(Component message) {
+		String raw = Text.raw(message);
+		Component out = message;
+		int start = 0, added = 0; // each hover put on can add color codes, which moves what comes after it
+		for (String line : raw.split("\n", -1)) {
+			LootLine.Found found = LootLine.find(Text.strip(line));
+			if (found != null) {
+				for (String name : found.names()) {
+					HoverEvent hover = hoverFor(name, message, found.pet(), found.sure());
+					if (hover == null) continue;
+					int at = line.indexOf(name), from = start + added + Math.max(0, at), to = at < 0 ? from + line.length() : from + name.length();
+					int before = Text.raw(out).length();
+					// Keep a hover Hypixel put there itself, unless it's a drop line, where ours says more.
+					out = Text.restyle(out, from, to, s -> s.getHoverEvent() == null || found.sure() ? s.withHoverEvent(hover) : s);
+					added += Text.raw(out).length() - before;
+					break;
+				}
+			}
+			start += line.length() + 1;
+		}
+		return out;
 	}
 
 	/** The item's name in a drop line, or null if it isn't one. Public for the self-test. */
@@ -148,13 +171,115 @@ public final class DropTooltips {
 		}
 	}
 
+	/**
+	 * The chat hover for an item named in a chat line, which also tells its color and, for pets, its rarity. Null when
+	 * no such item is known, unless the line is {@code sure} to name one: then it's shown by its name.
+	 */
+	private static HoverEvent hoverFor(String name, Component message, boolean pet, boolean sure) {
+		if (NOT_ITEMS.matcher(name).matches()) return null;
+		try {
+			ItemStack stand = ItemStack.EMPTY;
+			if (pet || name.startsWith("[Lvl ")) {
+				String bare = nameVariants(name).getLast();
+				stand = petStandIn(com.sbrat.feature.profit.ProfitTracker.petId(bare, message), bare);
+				if (!sure && !priced(stand)) stand = ItemStack.EMPTY;
+			}
+			if (stand.isEmpty()) {
+				String id = idFor(name);
+				Matcher essence = ESSENCE.matcher(name);
+				if (id.isEmpty() && essence.matches()) {
+					String known = "ESSENCE_" + essence.group(1).toUpperCase(Locale.ROOT);
+					if (com.sbrat.data.Prices.bazaar(known) != null) id = known;
+				}
+				if (!id.isEmpty()) stand = standIn(id, name);
+				else {
+					stand = standIn(guessId(name), name);
+					// A reward list may say only "Smite VI" for the book.
+					if (!priced(stand)) {
+						ItemStack book = standIn(guessId(name), "Enchanted Book (" + name + ")");
+						if (priced(book)) stand = book;
+						else if (!sure) return null;
+					}
+				}
+				if (id.isEmpty()) {
+					int color = nameColor(name, message);
+					stand.set(DataComponents.CUSTOM_NAME, Component.literal(name).withStyle(st -> st.withItalic(false).withColor(color)));
+				}
+			}
+			return stand.isEmpty() ? null : new HoverEvent.ShowItem(ItemStackTemplate.fromNonEmptyStack(stand));
+		} catch (RuntimeException e) {
+			return null; // same as above
+		}
+	}
+
+	private static boolean priced(ItemStack stand) {
+		if (stand.isEmpty()) return false;
+		String id = SkyblockItems.priceId(stand);
+		return com.sbrat.data.Prices.bazaar(id) != null || !Double.isNaN(com.sbrat.data.Prices.lowestBin(id));
+	}
+
+	/** A pet by its price ID ("BABY_YETI;3"), stored like Hypixel stores pets so the price lines work. Public for the self-test. */
+	public static ItemStack petStandIn(String petId, String name) {
+		int semi = petId.indexOf(';');
+		if (semi < 0) return ItemStack.EMPTY;
+		String tier = SkyblockItems.RARITIES.get(Integer.parseInt(petId.substring(semi + 1)));
+		int color = SkyblockItems.rarityColor(tier);
+		ItemStack s = new ItemStack(Items.PAPER);
+		CompoundTag data = new CompoundTag();
+		data.putString("id", "PET");
+		data.putString("petInfo", "{\"type\":\"" + petId.substring(0, semi) + "\",\"tier\":\"" + tier + "\"}");
+		data.putBoolean(MARKER, true);
+		CustomData.set(DataComponents.CUSTOM_DATA, s, data);
+		s.set(DataComponents.CUSTOM_NAME, Component.literal(name).withStyle(st -> st.withItalic(false).withColor(color)));
+		s.set(DataComponents.LORE, new ItemLore(List.of(
+				Component.literal("Not in your inventory right now").withStyle(st -> st.withItalic(false).withColor(ChatFormatting.DARK_GRAY)),
+				Component.empty(),
+				Component.literal(tier + " PET").withStyle(st -> st.withItalic(false).withBold(true).withColor(color)))));
+		return s;
+	}
+
+	/** The color a name has in a chat line, white if it can't be told. Public for the self-test. */
+	public static int nameColor(String name, Component message) {
+		java.util.Optional<Integer> color = message.visit((style, text) -> {
+			int i = text.indexOf(name);
+			if (i < 0) return java.util.Optional.empty();
+			String codes = Text.legacyCodesBefore(text, i);
+			ChatFormatting code = codes.isEmpty() ? null : ChatFormatting.getByCode(codes.charAt(1));
+			var legacy = code == null ? null : net.minecraft.network.chat.TextColor.fromLegacyFormat(code);
+			if (legacy != null) return java.util.Optional.of(legacy.getValue());
+			return java.util.Optional.of(style.getColor() == null ? 0xFFFFFF : style.getColor().getValue());
+		}, net.minecraft.network.chat.Style.EMPTY);
+		return color.orElse(0xFFFFFF);
+	}
+
+	/** A rune's or enchanted book's data the way Hypixel stores it, so its price is found; null for anything else. */
+	private static CompoundTag runeOrBook(String name) {
+		Matcher book = BOOK.matcher(name);
+		boolean isBook = book.matches();
+		Matcher m = LEVELED.matcher(isBook ? book.group(1) : name);
+		if (!m.matches() || isBook == (m.group(2) != null)) return null;
+		String type = guessId(m.group(1).replace("'", "")).toLowerCase(Locale.ROOT);
+		if (isBook && type.equals("duplex")) type = "reiterate"; // its old name, still used by the bazaar
+		int level = m.group(3) == null ? 1 : com.sbrat.util.Numbers.roman(m.group(3));
+		if (type.isEmpty() || level <= 0) return null;
+		if (isBook && com.sbrat.data.Prices.bazaar("ENCHANTMENT_ULTIMATE_" + type.toUpperCase(Locale.ROOT) + "_" + level) != null) type = "ultimate_" + type;
+		CompoundTag levels = new CompoundTag(), data = new CompoundTag();
+		levels.putInt(type, level);
+		data.putString("id", isBook ? "ENCHANTED_BOOK" : "RUNE");
+		data.put(isBook ? "enchantments" : "runes", levels);
+		return data;
+	}
+
 	/** What the tooltip shows until the real item is in your inventory: name, rarity line, and SB-Rat's prices. */
 	private static ItemStack standIn(String id, String name) {
 		if (id.isEmpty()) return ItemStack.EMPTY;
 		ItemRepo.Info info = ItemRepo.get(id);
 		ItemStack s = (info != null ? LegacyItems.icon(id) : new ItemStack(Items.PAPER)).copy();
-		CompoundTag data = SkyblockItems.customData(s).copy();
-		data.putString("id", id);
+		CompoundTag data = info == null ? runeOrBook(name) : null;
+		if (data == null) {
+			data = SkyblockItems.customData(s).copy();
+			data.putString("id", id);
+		}
 		data.putBoolean(MARKER, true);
 		if (!name.isEmpty()) data.putString(NAME_KEY, name);
 		CustomData.set(DataComponents.CUSTOM_DATA, s, data);
@@ -175,11 +300,11 @@ public final class DropTooltips {
 	}
 
 	/**
-	 * The item with this id (or, failing that, this name) in your inventory, the newest if there are several (by
+	 * The item with this price ID (or, failing that, this name) in your inventory, the newest if there are several (by
 	 * Hypixel's timestamp).
 	 */
 	private static ItemStack newestInInventory(String id, String name) {
-		ItemStack byId = newestInInventory(s -> !id.isEmpty() && id.equals(SkyblockItems.skyblockId(s)));
+		ItemStack byId = newestInInventory(s -> !id.isEmpty() && id.equals(SkyblockItems.priceId(s)));
 		if (!byId.isEmpty() || name.isEmpty()) return byId;
 		return newestInInventory(s -> name.equalsIgnoreCase(Text.strip(s.getHoverName())));
 	}
