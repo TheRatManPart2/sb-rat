@@ -1,23 +1,27 @@
 package com.sbrat.feature.solver;
 
-import com.sbrat.util.Numbers;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Puts dungeon reward chests in order of profit and picks the one to open (and a second one worth a key). */
+/** Puts a run's reward chests in order of profit and picks the one to open (and a second one worth a key). */
 public final class ChestRanking {
-	/**
-	 * One reward chest. `slot` is where it is in the open menu (-1 if it isn't in it), `unpriced` how many of its
-	 * items have no known price and so aren't counted.
-	 */
-	public record Chest(String name, int slot, double value, double cost, int unpriced, boolean opened) {
-		public double profit() { return value - cost; }
+	/** Something in a chest and what you'd get for it: NaN when it has no known price. */
+	public record Item(String name, double value) {
+		public boolean priced() { return !Double.isNaN(value); }
 	}
 
-	/** One line of the list next to the menu. */
-	public record Line(String text, int slot) {}
+	/** One reward chest. `slot` is where it is in the open menu (-1 if it isn't in it). */
+	public record Chest(String name, int slot, List<Item> items, double cost, boolean opened) {
+		/** Most valuable first, the ones without a price last. */
+		public Chest {
+			items = items.stream().sorted(Comparator.comparingDouble((Item i) -> i.priced() ? -i.value() : Double.MAX_VALUE)).toList();
+		}
+
+		public double value() { return items.stream().filter(Item::priced).mapToDouble(Item::value).sum(); }
+		public double profit() { return value() - cost; }
+		public int unpriced() { return (int) items.stream().filter(i -> !i.priced()).count(); }
+	}
 
 	/** Best profit first, with chests you already opened at the end. */
 	public final List<Chest> chests;
@@ -25,36 +29,37 @@ public final class ChestRanking {
 	public final Chest best;
 	/** The next one, only if it still makes money after paying for a Dungeon Chest Key. Null otherwise. */
 	public final Chest second;
+	private final double keyPrice;
 
+	/** Dungeon chests: a run gives one, or two with a key that costs `keyPrice`. */
 	public ChestRanking(List<Chest> all, double keyPrice) {
+		this(all, keyPrice, 2);
+	}
+
+	/** `most`: how many chests of one run you can open. */
+	public ChestRanking(List<Chest> all, double keyPrice, int most) {
+		this.keyPrice = keyPrice;
 		List<Chest> sorted = new ArrayList<>(all);
 		sorted.sort(Comparator.comparing(Chest::opened).thenComparing(Comparator.comparingDouble(Chest::profit).reversed()));
 		chests = List.copyOf(sorted);
 		List<Chest> left = chests.stream().filter(c -> !c.opened()).toList();
 		int opened = chests.size() - left.size();
-		// A run gives one chest, or two with a key.
-		best = opened < 2 && !left.isEmpty() && left.get(0).profit() > 0 ? left.get(0) : null;
-		second = opened == 0 && best != null && left.size() > 1 && left.get(1).profit() > keyPrice ? left.get(1) : null;
+		best = opened < most && !left.isEmpty() && left.get(0).profit() > 0 ? left.get(0) : null;
+		second = most > 1 && opened == 0 && best != null && left.size() > 1 && left.get(1).profit() > keyPrice ? left.get(1) : null;
 	}
 
-	public List<Line> lines() {
-		List<Line> out = new ArrayList<>();
-		for (Chest c : chests) {
-			String text;
-			if (c.opened()) text = "§8" + c.name() + " (opened)";
-			else {
-				text = (c == best ? "§a§l" : c == second ? "§e" : "§7") + c.name() + "§r " + signed(c.profit());
-				if (c == best) text += " §a← best";
-				else if (c == second) text += " §e← worth a key";
-				if (c.unpriced() > 0) text += " §8(" + c.unpriced() + " unpriced)";
-			}
-			out.add(new Line(text, c.slot()));
-		}
-		return out;
+	/** What's left of a chest's worth if you open it: the second one also pays for the key. */
+	public double shownProfit(Chest c) {
+		return c.value() - shownCost(c);
 	}
 
-	/** "+1.2M" in green or "-300K" in red. */
-	private static String signed(double profit) {
-		return (profit >= 0 ? "§a+" : "§c-") + Numbers.coins(Math.abs(profit));
+	/** What opening a chest costs, with the key for the second one. */
+	public double shownCost(Chest c) {
+		return c == second ? c.cost() + keyPrice : c.cost();
+	}
+
+	/** The chest with this name, or null. */
+	public Chest named(String name) {
+		return chests.stream().filter(c -> c.name().equals(name)).findFirst().orElse(null);
 	}
 }

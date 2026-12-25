@@ -43,30 +43,24 @@ public final class ChestValue {
 	private static double cachedTotal;
 	/** In a dungeon reward chest: what opening it costs (NaN anywhere else). */
 	private static double cachedCost = Double.NaN;
-	private static final Pattern REWARD_CHEST = Pattern.compile("^(wood|gold|diamond|emerald|obsidian|bedrock) chest$");
+	private static final Pattern REWARD_CHEST = Pattern.compile("^(wood|gold|diamond|emerald|obsidian|bedrock|paid|free) chest(?: chest)?$");
 	private static long cachedAt;
-	/** Where the box ended the last time it was drawn, and on which screen. */
-	private static int boxBottom;
-	private static java.lang.ref.WeakReference<Object> boxScreen = new java.lang.ref.WeakReference<>(null);
 
 	private ChestValue() {}
-
-	/** The bottom of the box on this screen, or -100 if it isn't showing, so other lists can go below it. */
-	public static int bottom(AbstractContainerScreen<?> screen) {
-		return boxScreen.get() == screen ? boxBottom : -100;
-	}
 
 	public static void init() {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (!(screen instanceof AbstractContainerScreen<?> container) || screen instanceof InventoryScreen) return;
 			if (!STORAGE_TITLE.matcher(screen.getTitle().getString()).find()) return;
+			// Chest profit already says all of this for reward chests, after what they cost
+			if (SkyToolsConfig.get().solvers.chestProfit && com.sbrat.feature.solver.ContainerSolvers.forTitle(
+					com.sbrat.util.Text.strip(screen.getTitle()).trim()) instanceof com.sbrat.feature.solver.DungeonChests.RewardChest) return;
 			com.sbrat.core.ScreenOverlays.add(screen, (s, g, mouseX, mouseY, delta) -> draw(container, g, mouseX, mouseY));
 		});
 	}
 
 	private static void draw(AbstractContainerScreen<?> screen, GuiGraphicsExtractor g, int mouseX, int mouseY) {
 		SkyToolsConfig.Items c = SkyToolsConfig.get().items;
-		boxScreen.clear();
 		if (!c.chestValue || !SkyblockState.inSkyblock()) return;
 
 		long now = System.currentTimeMillis();
@@ -96,8 +90,6 @@ public final class ChestValue {
 		int x = leftSide ? Math.max(2, left - width - 12) : right + 8;
 		int y = acc.sbrat$top();
 		int ph = lines.size() * 10 + 6;
-		boxBottom = y - 3 + ph;
-		boxScreen = new java.lang.ref.WeakReference<>(screen);
 		com.sbrat.core.Theme.panel(g, x - 4, y - 3, width + 8, ph, com.sbrat.core.Theme.HUD_BG);
 		com.sbrat.core.Theme.outline(g, x - 4, y - 3, width + 8, ph, 0x1CFFFFFF);
 		// Hovering an item's line lights up the slots it's in.
