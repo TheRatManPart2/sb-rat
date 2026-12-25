@@ -199,7 +199,8 @@ public final class DropTooltips {
 			if (i < 0) return java.util.Optional.empty();
 			String codes = Text.legacyCodesBefore(text, i);
 			ChatFormatting code = codes.isEmpty() ? null : ChatFormatting.getByCode(codes.charAt(1));
-			if (code != null && code.getColor() != null) return java.util.Optional.of(code.getColor());
+			var legacy = code == null ? null : net.minecraft.network.chat.TextColor.fromLegacyFormat(code);
+			if (legacy != null) return java.util.Optional.of(legacy.getValue());
 			return java.util.Optional.of(style.getColor() == null ? 0xFFFFFF : style.getColor().getValue());
 		}, net.minecraft.network.chat.Style.EMPTY);
 		return color.orElse(0xFFFFFF);
