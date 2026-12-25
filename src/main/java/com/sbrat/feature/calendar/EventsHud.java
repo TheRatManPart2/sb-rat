@@ -15,16 +15,16 @@ import java.util.List;
 /** HUD box: the current SkyBlock date/time and the next few events. */
 public final class EventsHud extends HudWidget {
 	public EventsHud() {
-		super("calendar", "Calendar & events", 4, 270);
+		super("calendar", "Calendar & events", 171, 4);
 	}
 
-	/** Top-right corner, or on the left where a map has that corner. */
+	/** Top-right corner, or further left where a map has that corner. */
 	@Override
 	public int[] defaultPosition(int screenW, int screenH, int width, int height) {
 		SkyToolsConfig c = SkyToolsConfig.get();
-		if (c.dungeons.dungeonMap && (SkyblockState.inDungeon() || HudEditorScreen.showing("dungeon_map"))) return new int[]{defaultX, defaultY};
-		if (c.mining.crystalHollowsMap && (CrystalHollowsMap.inHollows() || HudEditorScreen.showing("crystal_hollows_map"))) return new int[]{171, 4};
-		return new int[]{screenW - width - 2, 2};
+		boolean map = c.dungeons.dungeonMap && (SkyblockState.inDungeon() || HudEditorScreen.showing("dungeon_map"))
+				|| c.mining.crystalHollowsMap && (CrystalHollowsMap.inHollows() || HudEditorScreen.showing("crystal_hollows_map"));
+		return new int[]{map ? defaultX : screenW - width - 2, map ? defaultY : 2};
 	}
 
 	public static void init() {
