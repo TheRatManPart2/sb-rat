@@ -25,7 +25,8 @@ class FishingWatchTest {
 
 	private List<Alert> run(double seconds) {
 		List<Alert> out = new ArrayList<>();
-		for (int i = 0; i < seconds * 20; i++) {
+		int ticks = (int) Math.round(seconds * 20);
+		for (int i = 0; i < ticks; i++) {
 			now += 50;
 			out.addAll(watch.tick(new FishingWatch.Tick(now, bobber, inFluid, bobberX, 0, 0, grabbed, bite, coming, full, hurt, steering, x, 0, 0),
 					40, () -> fluidNearby));
