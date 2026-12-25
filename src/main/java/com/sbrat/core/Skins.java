@@ -1,10 +1,10 @@
 package com.sbrat.core;
 
 import com.sbrat.SkyTools;
+import com.sbrat.compat.Compat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerModelType;
@@ -60,7 +60,7 @@ public final class Skins {
 	/** One body part and the outer layer over it. */
 	private static void part(GuiGraphicsExtractor g, Identifier t, int x, int y, int s, int px, int py, int u, int v, int w, int h,
 							 int overU, int overV, int tint) {
-		g.blit(RenderPipelines.GUI_TEXTURED, t, x + px * s, y + py * s, u, v, w * s, h * s, w, h, 64, 64, tint);
-		g.blit(RenderPipelines.GUI_TEXTURED, t, x + px * s, y + py * s, overU, overV, w * s, h * s, w, h, 64, 64, tint);
+		Compat.blit(g, t, x + px * s, y + py * s, u, v, w * s, h * s, w, h, 64, 64, tint);
+		Compat.blit(g, t, x + px * s, y + py * s, overU, overV, w * s, h * s, w, h, 64, 64, tint);
 	}
 }
