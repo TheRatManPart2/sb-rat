@@ -60,8 +60,25 @@ public final class SelfTest implements Runnable {
 	public void run() {
 		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> {
 			SkyTools.LOGGER.info("SB-Rat self-test starting");
+			if (Boolean.getBoolean("sbrat.gallery")) {
+				ClientTickEvents.END_CLIENT_TICK.register(SelfTest::tmpTick);
+				return;
+			}
 			ClientTickEvents.END_CLIENT_TICK.register(SelfTest::tick);
 		});
+	}
+
+	private static int tmpTicks;
+
+	/** Temporary, for looking at chat tooltips. */
+	private static void tmpTick(Minecraft mc) {
+		if (tmpTicks++ == 0) {
+			Prices.refreshAll();
+			ItemRepo.refresh();
+		}
+		SkyblockState.overrideForSelfTest("Hub");
+		if (tmpTicks % 40 == 0 && mc.level != null) SkyTools.LOGGER.info("GALLERY ready={} screen={}",
+				Prices.bazaarCount() > 0 && ItemRepo.count() > 0, mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName());
 	}
 
 	private static void check(String name, boolean ok, String detail) {
