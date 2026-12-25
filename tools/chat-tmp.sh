@@ -27,8 +27,8 @@ sleep 1
 ls run/shots; W=$(xdotool search --onlyvisible --name Minecraft | tail -1); xdotool windowfocus "$W"; xdotool getwindowgeometry "$W"
 xdotool mousemove 1000 300 click 1; sleep 1; xdotool key t; sleep 2
 xdotool mousemove 1500 200; sleep 1; import -window root run/shots/00.png
-xdotool getmouselocation; for r in $(seq 0 12); do
-  y=$((1080 - 120 - 13 - r * 27)); xdotool mousemove 330 $y; sleep 0.8
+xdotool getmouselocation; for r in $(seq 0 11); do
+  y=$((1080 - 120 - 13 - r * 27)); xdotool mousemove 120 $y; xdotool mousemove $((r==0?60:330)) $y; sleep 0.8
   import -window root -crop 1300x900+0+180 +repage run/shots/r$(printf %02d $r).png
 done
 # x positions along the second newest lines, and a scroll check
