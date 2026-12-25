@@ -15,7 +15,7 @@ import java.util.List;
 /** HUD box: the current SkyBlock date/time and the next few events. */
 public final class EventsHud extends HudWidget {
 	public EventsHud() {
-		super("calendar", "Calendar & events", 171, 4);
+		super("calendar", "Calendar & events", 208, 4);
 	}
 
 	/** Top-right corner, or further left where a map has that corner. */

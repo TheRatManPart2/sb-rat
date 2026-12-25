@@ -21,7 +21,7 @@ import java.util.List;
  * model), an armor dye, a trim or a glint. Changes show straight away and are saved when you close the screen.
  */
 public final class ItemCustomiseScreen extends Screen {
-	private static final int SLOT = 18, W = 304, H = 212, PAD = 12;
+	private static final int SLOT = 18, W = 304, H = 212, PAD = 10;
 	private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
 	private final Screen parent;
@@ -30,7 +30,7 @@ public final class ItemCustomiseScreen extends Screen {
 	private boolean picked;
 
 	public ItemCustomiseScreen(Screen parent) {
-		super(Minecraft.getInstance(), Ui.FONT, Component.literal("Customise items"));
+		super(Minecraft.getInstance(), Ui.font(), Component.literal("Customise items"));
 		this.parent = parent;
 	}
 
@@ -74,17 +74,17 @@ public final class ItemCustomiseScreen extends Screen {
 			int by = y + 66;
 			addRenderableWidget(cycle(x, by, (w - 4) / 2, "Trim", true));
 			addRenderableWidget(cycle(x + (w + 4) / 2, by, (w - 4) / 2, "Material", false));
-			addRenderableWidget(Ui.button(Component.literal("Glint: " + glintLabel()), x, by + 22, (w - 4) / 2, 18, Ui.Kind.NEUTRAL, b -> {
+			addRenderableWidget(Ui.button("Glint: " + glintLabel(), x, by + 22, (w - 4) / 2, 18, Ui.Kind.NEUTRAL, b -> {
 				SkyToolsConfig.ItemLook lk = look();
 				lk.glint = lk.glint.isEmpty() ? "on" : lk.glint.equals("on") ? "off" : "";
 				b.setMessage(Component.literal("Glint: " + glintLabel()));
 			}));
-			addRenderableWidget(Ui.button(Component.literal("Reset item"), x + (w + 4) / 2, by + 22, (w - 4) / 2, 18, Ui.Kind.NEUTRAL, b -> {
+			addRenderableWidget(Ui.button("Reset item", x + (w + 4) / 2, by + 22, (w - 4) / 2, 18, Ui.Kind.NEUTRAL, b -> {
 				SkyToolsConfig.get().items.looks.remove(uuid());
 				rebuild();
 			}));
 		}
-		addRenderableWidget(Ui.button(Component.literal("Done"), x + w - 60, top() + H - PAD - 18, 60, 18, Ui.Kind.PRIMARY, b -> onClose()));
+		addRenderableWidget(Ui.button("Done", x + w - 60, top() + H - PAD - 18, 60, 18, Ui.Kind.PRIMARY, b -> onClose()));
 	}
 
 	private void box(int x, int y, int w, String value, String hint, java.util.function.Consumer<String> set) {
@@ -104,7 +104,7 @@ public final class ItemCustomiseScreen extends Screen {
 	/** A button that steps through the trim patterns (or materials), then "none". */
 	private Button cycle(int x, int y, int w, String label, boolean pattern) {
 		List<String> options = ItemCustomiser.trimOptions(pattern);
-		return Ui.button(Component.literal(label + ": " + shortName(current(pattern))), x, y, w, 18, Ui.Kind.NEUTRAL, b -> {
+		return Ui.button(label + ": " + shortName(current(pattern)), x, y, w, 18, Ui.Kind.NEUTRAL, b -> {
 			String now = current(pattern);
 			int i = options.indexOf(now);
 			String next = i + 1 < options.size() ? options.get(i + 1) : "";
@@ -146,31 +146,35 @@ public final class ItemCustomiseScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		int x = left(), y = top();
 		Theme.window(g, x, y, W, H);
-		int end = Ui.header(g, "Customise items", x + PAD, y, W - PAD * 2);
+		int end = Ui.header(g, "Customise items", x + PAD, y);
 		String note = "Only you see this";
-		if (end + 8 + Ui.SMALL.width(note) <= x + W - PAD) Ui.left(g, Ui.SMALL, note, x + W - PAD - Ui.SMALL.width(note), y + 8, 16, Theme.FAINT);
+		if (end + 8 + font.width(note) <= x + W - PAD) Ui.right(g, note, x + W - PAD, y + 9, Theme.FAINT);
 		for (int i = 0; i < items.size(); i++) {
 			int sx = slotX(i), sy = rowY();
-			boolean sel = i == selected;
-			com.sbrat.core.Shapes.slot(g, sx, sy, sel ? Theme.ACCENT : Theme.TILE);
+			Ui.slot(g, sx, sy);
 			if (!items.get(i).isEmpty()) g.item(items.get(i), sx, sy);
+			if (mx >= sx - 1 && mx < sx + 17 && my >= sy - 1 && my < sy + 17) Ui.slotHover(g, sx, sy);
+			if (i == selected) Theme.outline(g, sx - 1, sy - 1, 18, 18, Theme.ACCENT);
 		}
-		int fy = rowY() + SLOT + 10, ew = W - PAD * 2, eh = H - PAD - 18 - 8 - (fy - y);
-		var wand = com.sbrat.core.Icon.WAND;
+		int fy = rowY() + SLOT + 10, ew = W - PAD * 2;
 		if (minecraft.player == null) {
-			Ui.empty(g, wand, "Join SkyBlock first", "Your hotbar and armor show up here.", x + PAD, rowY(), ew, eh + fy - rowY());
+			Ui.empty(g, "Join SkyBlock first", "Your hotbar and armor show up here.", x + PAD, rowY(), ew);
 		} else if (stack().isEmpty()) {
-			Ui.empty(g, wand, "Pick an item", "Click one from your hotbar or armor.", x + PAD, fy, ew, eh);
+			Ui.empty(g, "Pick an item", "Click one from your hotbar or armor.", x + PAD, fy, ew);
 		} else if (uuid().isEmpty()) {
-			Ui.empty(g, wand, "This item can't be customised", "It has no SkyBlock id.", x + PAD, fy, ew, eh);
+			Ui.empty(g, "This item can't be customised", "It has no SkyBlock ID.", x + PAD, fy, ew);
 		} else {
-			Ui.left(g, font, "Name", x + PAD, fy, 18, Theme.MUTED);
-			Ui.left(g, font, "Look", x + PAD, fy + 22, 18, Theme.MUTED);
-			Ui.left(g, font, "Dye", x + PAD, fy + 44, 18, Theme.MUTED);
+			Ui.left(g, "Name", x + PAD, fy, 18, Theme.MUTED);
+			Ui.left(g, "Look", x + PAD, fy + 22, 18, Theme.MUTED);
+			Ui.left(g, "Dye", x + PAD, fy + 44, 18, Theme.MUTED);
 			g.item(stack(), x + W - PAD - 17, fy + 23);
 			SkyToolsConfig.ItemLook l = SkyToolsConfig.get().items.looks.get(uuid());
-			if (l != null && l.dye >= 0) Theme.soft(g, x + PAD + 130, fy + 44, 18, 18, 0xFF000000 | l.dye);
-			Ui.left(g, Ui.SMALL, "Names: & for colors", x + W - PAD - Ui.SMALL.width("Names: & for colors"), fy + 44, 18, Theme.FAINT);
+			if (l != null && l.dye >= 0) {
+				g.fill(x + PAD + 130, fy + 44, x + PAD + 148, fy + 62, 0xFF000000 | l.dye);
+				Theme.outline(g, x + PAD + 130, fy + 44, 18, 18, Theme.EDGE);
+			}
+			String help = "& adds colors to a name";
+			Ui.left(g, help, x + W - PAD - font.width(help), fy + 44, 18, Theme.FAINT);
 		}
 		super.extractRenderState(g, mx, my, delta);
 	}

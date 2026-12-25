@@ -2968,8 +2968,16 @@ public final class SelfTest implements Runnable {
 			com.sbrat.core.Theme.apply("Ocean");
 			boolean ocean = com.sbrat.core.Theme.ACCENT != original;
 			com.sbrat.core.Theme.apply(SkyToolsConfig.get().look.theme);
-			return changed && back && ocean && com.sbrat.core.Theme.ACCENT == original && com.sbrat.core.Theme.names().size() == 13
+			return changed && back && ocean && com.sbrat.core.Theme.ACCENT == original && com.sbrat.core.Theme.names().size() == 12
 					&& com.sbrat.core.Theme.names().getFirst().equals("Original");
+		});
+		check("bold text is measured the way it's drawn", () -> {
+			// between plain and the game's own bold, so the gaps between letters came from font/gaps.json and not a missing letter
+			var font = Minecraft.getInstance().font;
+			Component plain = Component.literal("Mm Ww"), bold = Component.literal("Mm Ww").withStyle(net.minecraft.ChatFormatting.BOLD);
+			int width = com.sbrat.core.RichText.width(bold);
+			return com.sbrat.core.RichText.width(plain) == font.width(plain) && width > font.width(plain) && width <= font.width(bold)
+					&& com.sbrat.core.RichText.width(Component.literal("§lMm Ww")) == width;
 		});
 		check("HUD boxes stay at their own spot", () -> {
 			// fixed layout: each box is drawn exactly where position() says, nothing slides around other boxes

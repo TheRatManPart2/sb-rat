@@ -275,10 +275,9 @@ public final class Minions {
 		int x = Math.max(2, left - width - 12);
 		int y = acc.sbrat$top() + acc.sbrat$imageHeight() - lines.size() * 10 - 6;
 		int ph = lines.size() * 10 + 6;
-		com.sbrat.core.Theme.panel(g, x - 4, y - 3, width + 8, ph, com.sbrat.core.Theme.HUD_BG);
-		com.sbrat.core.Theme.outline(g, x - 4, y - 3, width + 8, ph, 0x1CFFFFFF);
+		com.sbrat.core.Theme.hudBox(g, x - 4, y - 3, width + 8, ph);
 		for (String l : lines) {
-			g.text(font, l, x, y, 0xFFFFFFFF, false);
+			com.sbrat.core.RichText.draw(g, Component.literal(l), x, y, 0xFFFFFFFF, false);
 			y += 10;
 		}
 	}
