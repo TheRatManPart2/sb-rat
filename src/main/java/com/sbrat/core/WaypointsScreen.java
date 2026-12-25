@@ -22,7 +22,9 @@ import java.util.List;
  * Tools › Waypoints — manage waypoints.
  * Chat tab: everything people posted in chat; pick which chats count and (optionally) keywords a message
  * must mention; click a row to hide/show it, ★ to keep it, ✕ to delete it.
- * Saved tab: your own waypoints on this island; add one at your position or at typed coordinates.
+ * Saved tab: your own waypoints on this island; add one at your position or at typed coordinates; click a row to
+ * hide/show it, its dot for the next color, Edit to change it, Share to post it in party chat, ✕ to delete it
+ * (Undo brings it back). Copy and Paste move the whole list through the clipboard.
  */
 public final class WaypointsScreen extends Screen {
 	private static final int HEADER = 26;
@@ -39,6 +41,14 @@ public final class WaypointsScreen extends Screen {
 	private EditBox keywords, name, bx, by, bz;
 	private String message = "";
 	private int messageColor = Theme.MUTED;
+	/** The saved waypoint in the boxes at the top, or null when they're for a new one. */
+	private SkyToolsConfig.Waypoint editing;
+	/** The last one deleted, where it was in which list. */
+	private SkyToolsConfig.Waypoint deleted;
+	private int deletedIndex;
+	private List<SkyToolsConfig.Waypoint> deletedFrom;
+
+	private static final int[] COLORS = {0x55FF55, 0x55FFFF, 0x6C8CFF, 0xB04DFF, 0xFF77E0, 0xFF5555, 0xFFAA00, 0xFFFF55, 0xFFFFFF};
 
 	public WaypointsScreen(Screen parent) {
 		super(Minecraft.getInstance(), Ui.FONT, Component.literal("SB-Rat Waypoints"));
@@ -72,7 +82,8 @@ public final class WaypointsScreen extends Screen {
 			by = box(yFrame + 4, top + 2, 36, "Y", 8);
 			bz = box(zFrame + 4, top + 2, 36, "Z", 8);
 			name = box(cx + 4, top + 2, Math.max(30, xFrame - 6 - cx - 8), "Name", 40);
-			fillHere();
+			if (editing != null) fillFrom(editing);
+			else fillHere();
 		}
 	}
 
@@ -92,6 +103,13 @@ public final class WaypointsScreen extends Screen {
 		bz.setValue(Integer.toString(p.getZ()));
 	}
 
+	private void fillFrom(SkyToolsConfig.Waypoint wp) {
+		name.setValue(wp.name);
+		bx.setValue(Integer.toString(wp.x));
+		by.setValue(Integer.toString(wp.y));
+		bz.setValue(Integer.toString(wp.z));
+	}
+
 	// ---------------------------------------------------------------- layout
 
 	private int listTop() { return y0 + HEADER + (tab == 0 ? 44 : 26); }
@@ -108,6 +126,18 @@ public final class WaypointsScreen extends Screen {
 	private int[] closeRect() { return new int[]{x0 + w - 21, y0 + 5, 16, 16}; }
 	private int[] doneRect() { return new int[]{x0 + w - 8 - 48, y0 + h - FOOTER + 6, 48, 16}; }
 	private int[] clearRect() { int[] d = doneRect(); return new int[]{d[0] - 6 - 58, d[1], 58, 16}; }
+
+	// Saved tab footer: [Undo] [Copy] [Paste] [Done]
+	private int[] pasteRect() { int[] d = doneRect(); return new int[]{d[0] - 6 - 40, d[1], 40, 16}; }
+	private int[] copyRect() { int[] p = pasteRect(); return new int[]{p[0] - 4 - 38, p[1], 38, 16}; }
+	private int[] undoRect() { int[] c = copyRect(); return new int[]{c[0] - 4 - 38, c[1], 38, 16}; }
+	private boolean canUndo() { return deleted != null && deletedFrom == savedRows(); }
+
+	// Saved tab rows: ... [Edit] [Share] [✕]
+	private int[] rowDelete(int y) { return new int[]{rowX() + rowW() - 14, y + 2, 14, 13}; }
+	private int[] rowShare(int y) { return new int[]{rowX() + rowW() - 14 - 4 - 38, y + 2, 38, 13}; }
+	private int[] rowEdit(int y) { int[] s = rowShare(y); return new int[]{s[0] - 4 - 30, s[1], 30, 13}; }
+	private int[] rowColor(int y) { return new int[]{rowX() - 4, y, 13, ROW - 1}; }
 
 	private int[] sourceRect(int i) {
 		int x = x0 + PAD + font.width("From") + 8;
@@ -161,9 +191,15 @@ public final class WaypointsScreen extends Screen {
 		// footer
 		String foot = !message.isEmpty() ? message : hint;
 		int footColor = !message.isEmpty() ? messageColor : Theme.FAINT;
-		int maxW = (tab == 0 ? clearRect()[0] : doneRect()[0]) - 8 - (x0 + PAD);
+		int maxW = (tab == 0 ? clearRect()[0] : canUndo() ? undoRect()[0] : copyRect()[0]) - 8 - (x0 + PAD);
 		g.text(font, fit(foot, maxW), x0 + PAD, y0 + h - FOOTER + 10, footColor, false);
-		if (tab == 0) pill(g, clearRect(), "Clear all", in(clearRect(), mx, my), false);
+		if (tab == 0) {
+			pill(g, clearRect(), "Clear all", in(clearRect(), mx, my), false);
+		} else {
+			if (canUndo()) pill(g, undoRect(), "Undo", in(undoRect(), mx, my), false);
+			pill(g, copyRect(), "Copy", in(copyRect(), mx, my), false);
+			pill(g, pasteRect(), "Paste", in(pasteRect(), mx, my), false);
+		}
 		int[] d = doneRect();
 		boolean hd = in(d, mx, my);
 		Theme.panel(g, d[0], d[1], d[2], d[3], hd ? Theme.mix(Theme.ACCENT, 0xFFFFFFFF, 0.2f) : Theme.ACCENT);
@@ -208,7 +244,7 @@ public final class WaypointsScreen extends Screen {
 				int[] del = {right - 14, y + 2, 14, 13};
 				int[] keep = {right - 32, y + 2, 14, 13};
 				Theme.panel(g, rowX(), y + 6, 5, 5, 0xFF000000 | e.source.color);
-				String meta = distance(e.pos) + " · " + ago(now - e.createdAt) + (ChatWaypoints.onThisIsland(e) ? "" : " · " + e.island);
+				String meta = distance(e.pos) + " · " + ago(now - e.createdAt) + (ChatWaypoints.onThisIsland(e) ? "" : ChatWaypoints.otherLobby(e) ? " · other lobby" : " · " + e.island);
 				int metaW = font.width(meta);
 				int labelMax = keep[0] - 8 - metaW - (rowX() + 10);
 				String coords = "  " + e.pos.getX() + ", " + e.pos.getY() + ", " + e.pos.getZ();
@@ -219,7 +255,7 @@ public final class WaypointsScreen extends Screen {
 				pill(g, keep, "★", in(keep, mx, my), false);
 				pill(g, del, "✕", in(del, mx, my), true);
 				if (e.hidden) g.fill(rowX() - 4, y, rowX() + rowW() + 4, y + ROW - 1, Theme.withAlpha(Theme.WINDOW, 0x70));
-				if (in(keep, mx, my)) hint = "Keep it: save as a waypoint on this island";
+				if (in(keep, mx, my)) hint = "Keep it: save it under Saved";
 				else if (in(del, mx, my)) hint = "Delete this chat waypoint";
 				else if (hov) hint = e.hidden ? "Hidden · click to show it again" : "Click to hide it (it stays in the list)";
 			}
@@ -240,10 +276,13 @@ public final class WaypointsScreen extends Screen {
 		int[] add = addRect();
 		boolean ha = in(add, mx, my);
 		Theme.panel(g, add[0], add[1], add[2], add[3], ha ? Theme.mix(Theme.ACCENT, 0xFFFFFFFF, 0.2f) : Theme.ACCENT);
-		g.text(font, "+ Add", add[0] + (add[2] - font.width("+ Add")) / 2, add[1] + 3, Theme.ON_ACCENT, false);
+		String addLabel = editing != null ? "Save" : "+ Add";
+		g.text(font, addLabel, add[0] + (add[2] - font.width(addLabel)) / 2, add[1] + 3, Theme.ON_ACCENT, false);
 
 		String island = SkyblockState.area().isEmpty() ? "this island" : SkyblockState.area();
-		String hint = "Waypoints on " + island;
+		String hint = editing != null ? "Editing " + editing.name : "Waypoints on " + island;
+		if (in(copyRect(), mx, my)) hint = "Copy this island's list";
+		else if (in(pasteRect(), mx, my)) hint = "Add the ones you copied";
 		List<SkyToolsConfig.Waypoint> rows = savedRows();
 		int lt = listTop(), lb = listBottom();
 		g.enableScissor(x0 + 1, lt, x0 + w - 1, lb);
@@ -253,18 +292,27 @@ public final class WaypointsScreen extends Screen {
 			if (y + ROW > lt && y < lb) {
 				boolean hov = mx >= rowX() - 4 && mx < rowX() + rowW() + 4 && my >= y && my < y + ROW && my >= lt && my < lb;
 				if (hov) Theme.panel(g, rowX() - 4, y, rowW() + 8, ROW - 1, Theme.ROW_HOVER);
-				int right = rowX() + rowW();
-				int[] del = {right - 14, y + 2, 14, 13};
+				int[] del = rowDelete(y), share = rowShare(y), edit = rowEdit(y), dot = rowColor(y);
+				if (wp == editing) Theme.outline(g, rowX() - 4, y, rowW() + 8, ROW - 1, Theme.withAlpha(Theme.ACCENT, 0xCC));
 				BlockPos pos = new BlockPos(wp.x, wp.y, wp.z);
 				Theme.panel(g, rowX(), y + 6, 5, 5, 0xFF000000 | wp.color);
 				String dist = distance(pos);
 				String coords = "  " + wp.x + ", " + wp.y + ", " + wp.z;
-				String label = fit(wp.name, Math.max(20, del[0] - 8 - font.width(dist) - (rowX() + 10) - font.width(coords)));
-				g.text(font, label, rowX() + 10, y + 5, Theme.TEXT, false);
+				String label = fit(wp.name, Math.max(20, edit[0] - 8 - font.width(dist) - (rowX() + 10) - font.width(coords)));
+				g.text(font, label, rowX() + 10, y + 5, wp.hidden ? Theme.FAINT : Theme.TEXT, false);
 				g.text(font, coords, rowX() + 10 + font.width(label), y + 5, Theme.FAINT, false);
-				g.text(font, dist, del[0] - 8 - font.width(dist), y + 5, Theme.MUTED, false);
-				pill(g, del, "✕", in(del, mx, my), true);
-				if (in(del, mx, my)) hint = "Delete " + wp.name;
+				g.text(font, dist, edit[0] - 8 - font.width(dist), y + 5, Theme.MUTED, false);
+				pill(g, edit, "Edit", hov && in(edit, mx, my), false);
+				pill(g, share, "Share", hov && in(share, mx, my), false);
+				pill(g, del, "✕", hov && in(del, mx, my), true);
+				if (wp.hidden) g.fill(rowX() - 4, y, rowX() + rowW() + 4, y + ROW - 1, Theme.withAlpha(Theme.WINDOW, 0x70));
+				if (hov) {
+					if (in(del, mx, my)) hint = "Delete " + wp.name;
+					else if (in(share, mx, my)) hint = "Post it in party chat";
+					else if (in(edit, mx, my)) hint = wp == editing ? "Stop editing" : "Change its name or spot";
+					else if (in(dot, mx, my)) hint = "Click for the next color";
+					else hint = wp.hidden ? "Hidden · click to show it" : "Click to hide it";
+				}
 			}
 			y += ROW;
 		}
@@ -317,6 +365,7 @@ public final class WaypointsScreen extends Screen {
 		SkyToolsConfig.save();
 		tab = t;
 		lastTab = t;
+		editing = null;
 		scroll = 0;
 		message = "";
 		init(width, height);
@@ -371,7 +420,7 @@ public final class WaypointsScreen extends Screen {
 					ChatWaypoints.remove(e.id);
 				} else if (in(new int[]{right - 32, y + 2, 14, 13}, mx, my)) {
 					ChatWaypoints.save(e.id);
-					message = "Saved \"" + e.label() + "\" on " + Waypoints.islandKey() + ".";
+					message = "Saved \"" + e.label() + "\" on " + (e.island.isEmpty() ? Waypoints.islandKey() : e.island) + ".";
 					messageColor = Theme.GOOD;
 				} else {
 					ChatWaypoints.toggleHidden(e.id);
@@ -394,17 +443,37 @@ public final class WaypointsScreen extends Screen {
 			addSaved();
 			return true;
 		}
+		if (canUndo() && in(undoRect(), mx, my)) {
+			click();
+			deletedFrom.add(Math.min(deletedIndex, deletedFrom.size()), deleted);
+			say("Brought back " + deleted.name + ".", Theme.GOOD);
+			deleted = null;
+			SkyToolsConfig.save();
+			return true;
+		}
+		if (in(copyRect(), mx, my)) {
+			click();
+			int n = savedRows().size();
+			if (n > 0) minecraft.keyboardHandler.setClipboard(Waypoints.copyText());
+			say(n == 0 ? "Nothing to copy yet." : "Copied " + count(n) + ".", n == 0 ? Theme.MUTED : Theme.GOOD);
+			return true;
+		}
+		if (in(pasteRect(), mx, my)) {
+			click();
+			int[] r = Waypoints.paste(minecraft.keyboardHandler.getClipboard());
+			if (r[1] == 0) say("No coordinates in what you copied.", Theme.BAD);
+			else if (r[0] == 0) say("You already have those.", Theme.MUTED);
+			else say("Added " + count(r[0]) + ".", Theme.GOOD);
+			return true;
+		}
 		int lt = listTop(), lb = listBottom();
 		if (my < lt || my >= lb) return false;
 		int y = lt + 2 - (int) scroll;
-		int right = rowX() + rowW();
 		List<SkyToolsConfig.Waypoint> rows = savedRows();
 		for (int i = 0; i < rows.size(); i++) {
-			if (my >= y && my < y + ROW && in(new int[]{right - 14, y + 2, 14, 13}, mx, my)) {
+			if (my >= y && my < y + ROW && mx >= rowX() - 4 && mx < rowX() + rowW() + 4) {
 				click();
-				message = "Deleted " + rows.get(i).name + ".";
-				messageColor = Theme.MUTED;
-				Waypoints.removeAt(i);
+				clickRow(rows, i, y, mx, my);
 				return true;
 			}
 			y += ROW;
@@ -412,13 +481,73 @@ public final class WaypointsScreen extends Screen {
 		return false;
 	}
 
+	private void clickRow(List<SkyToolsConfig.Waypoint> rows, int i, int y, double mx, double my) {
+		SkyToolsConfig.Waypoint wp = rows.get(i);
+		if (in(rowDelete(y), mx, my)) {
+			deleted = wp;
+			deletedIndex = i;
+			deletedFrom = rows;
+			if (wp == editing) stopEditing();
+			say("Deleted " + wp.name + ".", Theme.MUTED);
+			Waypoints.removeAt(i);
+		} else if (in(rowShare(y), mx, my)) {
+			if (minecraft.getConnection() == null) return;
+			minecraft.getConnection().sendCommand("pc x: " + wp.x + ", y: " + wp.y + ", z: " + wp.z + " | " + wp.name);
+			say("Posted " + wp.name + " in party chat.", Theme.GOOD);
+		} else if (in(rowEdit(y), mx, my)) {
+			message = "";
+			if (wp == editing) {
+				stopEditing();
+			} else {
+				editing = wp;
+				fillFrom(wp);
+			}
+		} else {
+			if (in(rowColor(y), mx, my)) wp.color = nextColor(wp.color);
+			else wp.hidden = !wp.hidden;
+			message = "";
+			SkyToolsConfig.save();
+		}
+	}
+
+	private void stopEditing() {
+		editing = null;
+		name.setValue("");
+		fillHere();
+	}
+
+	private void say(String text, int color) {
+		message = text;
+		messageColor = color;
+	}
+
+	private static String count(int n) {
+		return n + (n == 1 ? " waypoint" : " waypoints");
+	}
+
+	/** The next color to pick from; any other color goes to the first. Public for the self-test. */
+	public static int nextColor(int color) {
+		for (int i = 0; i < COLORS.length; i++) if (COLORS[i] == color) return COLORS[(i + 1) % COLORS.length];
+		return COLORS[0];
+	}
+
 	private void addSaved() {
 		try {
 			BlockPos pos = new BlockPos(Integer.parseInt(bx.getValue().trim()), Integer.parseInt(by.getValue().trim()),
 					Integer.parseInt(bz.getValue().trim()));
 			String n = name.getValue().trim();
-			if (n.isEmpty()) n = "Waypoint " + (savedRows().size() + 1);
-			Waypoints.add(n, pos, 0x55FF55);
+			if (editing != null) {
+				if (!n.isEmpty()) editing.name = n;
+				editing.x = pos.getX();
+				editing.y = pos.getY();
+				editing.z = pos.getZ();
+				SkyToolsConfig.save();
+				say("Changed " + editing.name + ".", Theme.GOOD);
+				stopEditing();
+				return;
+			}
+			if (n.isEmpty()) n = Waypoints.nextName();
+			Waypoints.add(n, pos, WaypointText.DEFAULT_COLOR);
 			name.setValue("");
 			message = "Added " + n + " on " + Waypoints.islandKey() + ".";
 			messageColor = Theme.GOOD;

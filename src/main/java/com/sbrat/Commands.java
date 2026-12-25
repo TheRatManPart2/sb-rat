@@ -190,7 +190,13 @@ public final class Commands {
 				.then(crafting("recipe"))
 				.then(crafting("recipes"))
 				.then(literal("storage").executes(c -> ok(() -> openLater(com.sbrat.feature.item.StorageOverlayScreen::new))))
-				.then(literal("waypoints").executes(c -> ok(() -> openLater(com.sbrat.core.WaypointsScreen::new))))
+				.then(literal("waypoints").executes(c -> ok(() -> openLater(com.sbrat.core.WaypointsScreen::new)))
+						.then(literal("add").executes(c -> ok(() -> com.sbrat.core.Waypoints.addHere("")))
+								.then(argument("name", StringArgumentType.greedyString())
+										.executes(c -> ok(() -> com.sbrat.core.Waypoints.addHere(StringArgumentType.getString(c, "name"))))))
+						// The [Keep] / [Waypoint] buttons in chat
+						.then(literal("chat").then(argument("id", IntegerArgumentType.integer(1))
+								.executes(c -> ok(() -> com.sbrat.core.ChatWaypoints.clicked(IntegerArgumentType.getInteger(c, "id")))))))
 				.then(literal("customise").executes(c -> ok(() -> openLater(com.sbrat.feature.item.ItemCustomiseScreen::new))))
 				.then(literal("souls").executes(c -> ok(com.sbrat.feature.misc.FairySouls::summary)))
 				.then(literal("quest")
@@ -308,6 +314,7 @@ public final class Commands {
 				"/pd - disband your party",
 				"/sbr calendar · mayor · museum · accessories · hunting · flips - the lists from Tools",
 				"/sbr crafting [item] · storage · waypoints · customise - open a Tools screen",
+				"/sbr waypoints add [name] - save a waypoint where you're standing",
 				"/sbr minions [tier] · minions mine - best minions by coins/hour, and what yours make",
 				"/sbr calc <sum> - quick math with k / m / b (1.5m*64 - 20k)",
 				"/sbr reset <slayer|fishing|trophy|diana|powder|shards|foraging|all> - start a tracker over",

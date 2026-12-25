@@ -120,6 +120,10 @@ public final class SkyToolsConfig {
 		public boolean chatWaypointsFromPrivate = true;
 		/** Only make a waypoint if the message mentions one of these words. Empty = any message with coords. */
 		public List<String> chatWaypointKeywords = new ArrayList<>();
+		/** Also read coordinates without x, y and z ("-123 70 45"). */
+		public boolean chatWaypointPlainNumbers = true;
+		/** [Keep] / [Waypoint] after chat messages with coordinates. */
+		public boolean chatWaypointButtons = true;
 		/** Party members can type !pt (party transfer to them) and !w (party warp) in party chat. */
 		public boolean partyCommands = true;
 		public boolean partyCommandTransfer = true;
@@ -595,6 +599,8 @@ public final class SkyToolsConfig {
 		public boolean chatWaypointBeacons = true;
 		/** Waypoint label size in percent (50-200). Labels also shrink as you get close. */
 		public int waypointTextScale = 100;
+		/** Saved waypoints further away than this many blocks aren't drawn. 0 = always drawn. */
+		public int waypointMaxDistance = 0;
 		/** How far out (blocks) ESP boxes and mob glows look for mobs: miniboss, goblin, mob highlights, far ender nodes. */
 		public int espRange = 96;
 
@@ -773,6 +779,8 @@ public final class SkyToolsConfig {
 		public String name;
 		public int x, y, z;
 		public int color;
+		/** Kept in the list but not drawn. */
+		public boolean hidden;
 
 		public Waypoint(String name, int x, int y, int z, int color) {
 			this.name = name;

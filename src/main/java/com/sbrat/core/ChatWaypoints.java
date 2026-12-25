@@ -1,26 +1,36 @@
 package com.sbrat.core;
 
 import com.sbrat.config.SkyToolsConfig;
+import com.sbrat.feature.chat.ChatNames;
 import com.sbrat.feature.chat.PlayerChat;
 import com.sbrat.util.SkyblockState;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Matcher;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
  * Coordinates posted in chat, kept as a list you can manage in Tools › Waypoints.
  *
- * Smart bits: only from the chats you pick (all chat / party / guild / co-op / private), optionally only
- * when the message mentions one of your keywords; the same spot posted twice updates one entry instead
- * of stacking; each one is labelled with who posted it plus any text next to the coordinates
- * ("Bob · Inquisitor"); it's only shown on the island it was posted on; and it disappears when you get
- * there or when its time runs out.
+ * Smart bits: {@link ChatCoords} reads almost any way of writing coordinates, several in one message too; only
+ * from the chats you pick (all chat / party / guild / co-op / private), optionally only when the message mentions
+ * one of your keywords; the same spot posted twice updates one entry instead of stacking; each one is labelled
+ * with who posted it plus what they said is there ("Bob · Inquisitor"); it's only shown on the island it was
+ * posted on, and for all chat only in that lobby; and it disappears when you get there or when its time runs out.
+ *
+ * The chat line gets a button: [Keep] saves the waypoint for good, and [Waypoint] makes one from a message your
+ * chat or keyword settings skipped.
  */
 public final class ChatWaypoints {
 	public enum Source {
@@ -41,8 +51,10 @@ public final class ChatWaypoints {
 
 	public static final class Entry {
 		public final int id;
-		public final Source source;
+		public Source source;
 		public final String island;
+		/** The lobby (server id) you were in when it was posted, "" if unknown. */
+		public String server;
 		public String sender;
 		public String note;
 		public BlockPos pos;
@@ -54,6 +66,7 @@ public final class ChatWaypoints {
 			this.id = id;
 			this.source = source;
 			this.island = island;
+			this.server = SkyblockState.serverId();
 			this.sender = sender;
 			this.note = note;
 			this.pos = pos;
@@ -66,14 +79,18 @@ public final class ChatWaypoints {
 		}
 	}
 
-	static final Pattern COORDS = Pattern.compile(
-			"x:? ?(-?\\d{1,7})(?:\\.\\d+)?,? ?y:? ?(-?\\d{1,4})(?:\\.\\d+)?,? ?z:? ?(-?\\d{1,7})(?:\\.\\d+)?", Pattern.CASE_INSENSITIVE);
+	private static final Pattern NOT_PLAYERS = Pattern.compile("^\\s*\\[(?:NPC|BOSS|STATUE|CROWD|SECRETS)]");
 	private static final int MAX = 40;
 	private static final double SAME_SPOT_SQ = 5 * 5;
 	private static final double ARRIVED_SQ = 4 * 4;
 
 	private static final List<Entry> entries = new ArrayList<>();
 	private static int nextId = 1;
+	/** Recent spots by id for the chat buttons, including ones that weren't added or have run out. */
+	private static final int REMEMBER = 100;
+	private static final Map<Integer, Entry> recent = new LinkedHashMap<>();
+	/** Spots in the chat line being handled right now, for {@link #addButton}. */
+	private static List<Entry> inThisLine = List.of();
 
 	private ChatWaypoints() {}
 
@@ -109,45 +126,105 @@ public final class ChatWaypoints {
 		}
 	}
 
-	/** Looks at a chat line and adds (or refreshes) a waypoint if it qualifies. Returns it, or null. */
+	/** Looks at a chat line and adds (or refreshes) a waypoint for each spot in it. Returns the first, or null. */
 	public static Entry onChat(String plain) {
+		inThisLine = List.of();
 		SkyToolsConfig.Chat c = SkyToolsConfig.get().chat;
 		if (!c.coordsToWaypoint) return null;
 		Source source = sourceOf(plain);
-		if (source == null || !allowed(source)) return null;
-		String sender = PlayerChat.sender(plain);
+		if (source == null) return null;
+		String sender = sender(plain);
 		if (sender.isEmpty() || isMe(sender)) return null;
-		String body = plain.substring(plain.indexOf(": ") + 2);
-		Matcher m = COORDS.matcher(body);
-		if (!m.find()) return null;
-		if (!mentionsKeyword(body, c.chatWaypointKeywords)) return null;
+		int colon = plain.indexOf(": ");
+		if (colon < 0) return null;
+		String body = plain.substring(colon + 2);
+		List<ChatCoords.Found> spots = ChatCoords.find(body, c.chatWaypointPlainNumbers);
+		if (spots.isEmpty()) return null;
 
-		BlockPos pos;
-		try {
-			pos = new BlockPos(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3)));
-		} catch (NumberFormatException e) {
-			return null;
+		boolean wanted = allowed(source) && mentionsKeyword(body, c.chatWaypointKeywords);
+		List<Entry> line = new ArrayList<>();
+		for (ChatCoords.Found f : spots) {
+			Entry e = new Entry(nextId++, source, SkyblockState.area(), sender, f.note(), new BlockPos(f.x(), f.y(), f.z()),
+					System.currentTimeMillis(), 0);
+			if (wanted) e = show(e);
+			if (!line.contains(e)) line.add(e); // two spots right next to each other share one
 		}
-		String note = note(body.substring(0, m.start()), body.substring(m.end()));
-		String island = SkyblockState.area();
-		long now = System.currentTimeMillis();
-		long expires = now + Math.max(10, c.coordsWaypointSeconds) * 1000L;
+		for (Entry e : line) remember(e);
+		inThisLine = line;
+		return wanted ? line.get(0) : null;
+	}
 
+	/** Puts a spot on the list, or refreshes the one already there. Returns the one on the list. */
+	private static Entry show(Entry fresh) {
+		long now = System.currentTimeMillis();
+		fresh.createdAt = now;
+		fresh.expiresAt = now + Math.max(10, SkyToolsConfig.get().chat.coordsWaypointSeconds) * 1000L;
 		for (Entry e : entries) {
-			if (e.island.equalsIgnoreCase(island) && e.pos.distSqr(pos) <= SAME_SPOT_SQ) {
-				e.sender = sender;
-				if (!note.isEmpty()) e.note = note;
-				e.pos = pos;
+			if (e.island.equalsIgnoreCase(fresh.island) && e.pos.distSqr(fresh.pos) <= SAME_SPOT_SQ) {
+				e.source = fresh.source;
+				e.server = fresh.server;
+				e.sender = fresh.sender;
+				if (!fresh.note.isEmpty()) e.note = fresh.note;
+				e.pos = fresh.pos;
 				e.createdAt = now;
-				e.expiresAt = expires;
+				e.expiresAt = fresh.expiresAt;
 				e.hidden = false;
 				return e;
 			}
 		}
-		Entry e = new Entry(nextId++, source, island, sender, note, pos, now, expires);
-		entries.add(e);
+		fresh.hidden = false;
+		entries.add(fresh);
 		while (entries.size() > MAX) entries.remove(0);
-		return e;
+		return fresh;
+	}
+
+	private static void remember(Entry e) {
+		recent.remove(e.id);
+		recent.put(e.id, e);
+		while (recent.size() > REMEMBER) recent.remove(recent.keySet().iterator().next());
+	}
+
+	/** Who posted the line, or "" for NPCs, bosses and Hypixel's own messages. */
+	private static String sender(String plain) {
+		String name = ChatNames.speaker(plain);
+		if (name != null) return name;
+		return NOT_PLAYERS.matcher(plain).find() ? "" : PlayerChat.sender(plain);
+	}
+
+	/** Adds the [Keep] or [Waypoint] button to the chat line {@link #onChat} just read. */
+	public static Component addButton(Component message) {
+		List<Entry> line = inThisLine;
+		inThisLine = List.of();
+		if (line.isEmpty() || !SkyToolsConfig.get().chat.chatWaypointButtons) return message;
+		MutableComponent out = message.copy();
+		for (Entry e : line) {
+			boolean shown = entries.contains(e);
+			String what = e.pos.getX() + ", " + e.pos.getY() + ", " + e.pos.getZ() + (e.note.isEmpty() ? "" : " · " + e.note);
+			String tip = (shown ? "Save this waypoint for good\n" : "Make a waypoint here\n") + what;
+			out.append(Component.literal(shown ? " [Keep]" : " [Waypoint]").withStyle(s -> s
+					.withColor(shown ? ChatFormatting.GREEN : ChatFormatting.AQUA).withBold(false).withItalic(false)
+					.withUnderlined(false).withStrikethrough(false).withObfuscated(false)
+					.withClickEvent(new ClickEvent.RunCommand("/sbrat waypoints chat " + e.id))
+					.withHoverEvent(new HoverEvent.ShowText(Component.literal(tip)))));
+		}
+		return out;
+	}
+
+	/** A chat button was clicked: keeps the waypoint if it's showing, otherwise shows it. */
+	public static void clicked(int id) {
+		Entry e = recent.get(id);
+		if (e == null) {
+			Notify.chat("That waypoint is too old. Ask for the coordinates again.");
+			return;
+		}
+		prune();
+		if (!entries.contains(e)) {
+			remember(show(e));
+			Notify.chat("Waypoint added: " + e.label() + ".");
+		} else {
+			save(id);
+			Notify.chat("Saved " + e.label() + ". It's under Tools › Waypoints.");
+		}
 	}
 
 	private static boolean isMe(String sender) {
@@ -165,18 +242,6 @@ public final class ChatWaypoints {
 			if (text.contains(k.trim().toLowerCase(Locale.ROOT))) return true;
 		}
 		return !any;
-	}
-
-	/** The text around the coordinates ("Inquisitor here!"), tidied and kept short. */
-	static String note(String before, String after) {
-		String a = tidy(after);
-		String b = tidy(before).replaceAll("(?i)\\s*(?:at|@|here)$", "");
-		String n = !a.isEmpty() ? a : b;
-		return n.length() > 28 ? n.substring(0, 27).trim() + "…" : n;
-	}
-
-	private static String tidy(String s) {
-		return s.replaceAll("^[\\s|,:;\\-–—>]+", "").replaceAll("[\\s|,:;\\-–—<]+$", "").trim();
 	}
 
 	/** Current chat waypoints, newest last (expired ones dropped). */
@@ -197,11 +262,11 @@ public final class ChatWaypoints {
 		for (Entry e : entries) if (e.id == id) e.hidden = !e.hidden;
 	}
 
-	/** Keeps a chat waypoint for good, as a saved waypoint on the current island. */
+	/** Keeps a chat waypoint for good, as a saved waypoint on the island it was posted on. */
 	public static void save(int id) {
 		for (Entry e : List.copyOf(entries)) {
 			if (e.id != id) continue;
-			Waypoints.add(e.label(), e.pos, e.source.color);
+			Waypoints.add(e.island.isEmpty() ? Waypoints.islandKey() : e.island.toLowerCase(Locale.ROOT), e.label(), e.pos, e.source.color);
 			entries.remove(e);
 			return;
 		}
@@ -212,10 +277,17 @@ public final class ChatWaypoints {
 		entries.removeIf(e -> e.expiresAt < now);
 	}
 
-	/** True if this waypoint belongs on the island you're on. */
+	/** True if this waypoint belongs on the island you're on (and in this lobby, when it's from all chat). */
 	public static boolean onThisIsland(Entry e) {
-		return !SkyToolsConfig.get().chat.chatWaypointsSameIsland || e.island.isEmpty()
-				|| SkyblockState.area().isEmpty() || e.island.equalsIgnoreCase(SkyblockState.area());
+		if (!SkyToolsConfig.get().chat.chatWaypointsSameIsland) return true;
+		boolean island = e.island.isEmpty() || SkyblockState.area().isEmpty() || e.island.equalsIgnoreCase(SkyblockState.area());
+		return island && !otherLobby(e);
+	}
+
+	/** All chat only reaches your own lobby, so its spots mean nothing in another one. Parties and guilds can be spread out. */
+	public static boolean otherLobby(Entry e) {
+		String here = SkyblockState.serverId();
+		return e.source == Source.ALL_CHAT && !e.server.isEmpty() && !here.isEmpty() && !e.server.equalsIgnoreCase(here);
 	}
 
 	public static void tick(Minecraft mc) {

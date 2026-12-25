@@ -9,6 +9,17 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   through walls, plus the no-blindness option. Turn it off and what it changed comes back. The README now explains
   Hypixel's rules on mods.
 - **Ctrl+Z in the HUD editor** also undoes "Reset all" and a right-click reset.
+- **Chat waypoints read almost any coordinates.** Plain numbers (`-123 70 45`), `X=1 Y=2 Z=3`, `(1, 2, 3)` with a word
+  like "at" or "coords", and several spots in one message all work, not only `x: 1, y: 2, z: 3`. Prices, dates and
+  counting are left alone. Setting: Misc › Chat waypoints › Plain numbers.
+- **Buttons in chat.** A message with coordinates gets **[Keep]**, which saves its waypoint for good. If your settings
+  skipped the message, it gets **[Waypoint]** instead, which makes one. Setting: Misc › Chat waypoints › Chat buttons.
+- **Edit your saved waypoints.** In Tools › Waypoints you can now change a waypoint's name and spot, hide it, pick its
+  color, post it in party chat, and undo a delete.
+- **Copy and paste waypoint lists.** Copy puts an island's waypoints on your clipboard as text. Paste reads that, any
+  list of coordinates, or a JSON list.
+- Save a waypoint where you're standing with `/sbr waypoints add [name]` or a key (Controls › SB-Rat, not set at first).
+- Hide saved waypoints that are far away: Misc › Waypoints › Show your waypoints within.
 
 ### Changed
 - **`!pt` only works for players you pick.** Add names in Settings › Chat › Party commands › Who can use !pt. When
@@ -21,6 +32,10 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - Price and item downloads are compressed when the server supports it.
 - The Quest helper box starts in the top left corner, so it no longer covers the calendar. If you moved it, it stays
   where you put it.
+- Chat waypoint names are cleaner: "I'm at ... come here pls" is just the player's name, and "A MINOS INQUISITOR has
+  spawned near ..." is "MINOS INQUISITOR".
+- Waypoints from all chat only show in the lobby they were posted in, so old ones don't follow you into a new Crystal
+  Hollows.
 
 ### Fixed
 - A HUD box that runs into an error no longer shifts or resizes everything drawn after it, and an error that keeps
@@ -41,6 +56,8 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - When several items share a name (Terminator, Hay Bale, Midas' Sword…), SB-Rat no longer picks one at random: it uses
   the one that's for sale, and the plain one over the dungeon-starred one.
 - When a recipe can't be downloaded, the crafting menu says so instead of "Loading recipe…".
+- Chat waypoints work for players with a symbol after their name, and NPC lines no longer count as players.
+- Keeping a chat waypoint from another island saves it on that island, not the one you're on.
 
 ## 0.30.2
 

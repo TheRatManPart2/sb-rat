@@ -183,6 +183,7 @@ public final class CrystalHollowsMap extends HudWidget {
 		if (live) {
 			// waypoints: saved for this island + chat ones posted here
 			for (SkyToolsConfig.Waypoint wp : Waypoints.forCurrentIsland()) {
+				if (wp.hidden) continue;
 				dot(g, mx + toMap(wp.x), my + toMap(wp.z), 0xFF000000 | wp.color, 1);
 			}
 			for (ChatWaypoints.Entry e : ChatWaypoints.all()) {
