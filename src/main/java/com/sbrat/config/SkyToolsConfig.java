@@ -720,6 +720,10 @@ public final class SkyToolsConfig {
 		public boolean fruitDigging = true;
 		/** Diana tracker HUD (burrows, mobs, since Inquisitor). */
 		public boolean dianaTracker = true;
+		/** HUD: items, coins and coins per hour from slayer, fishing, Diana and pests. */
+		public boolean profitTracker = true;
+		/** How many of the most valuable items the profit box lists. */
+		public int profitItems = 5;
 		/** Big title when you dig out a Minos Inquisitor. */
 		public boolean inquisitorAlert = true;
 		/** Post your coordinates in party chat when you dig out an Inquisitor (off unless you turn it on). */
@@ -946,6 +950,7 @@ public final class SkyToolsConfig {
 		if (rift == null) rift = d.rift;
 		if (crimson == null) crimson = d.crimson;
 		if (rift.foundEnigma == null) rift.foundEnigma = new ArrayList<>();
+		misc.profitItems = Math.max(0, Math.min(15, misc.profitItems));
 		if (misc.reminderList == null) misc.reminderList = new ArrayList<>();
 		misc.reminderList.removeIf(r -> r == null || r.text == null);
 		if (items.museumMissing == null) items.museumMissing = new ArrayList<>();

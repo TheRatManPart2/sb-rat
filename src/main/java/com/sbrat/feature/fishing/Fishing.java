@@ -5,6 +5,7 @@ import com.sbrat.core.ChatBus;
 import com.sbrat.core.HudManager;
 import com.sbrat.core.HudWidget;
 import com.sbrat.core.Notify;
+import com.sbrat.feature.profit.ProfitTracker;
 import com.sbrat.util.SkyblockItems;
 import com.sbrat.util.SkyblockState;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
@@ -183,6 +184,7 @@ public final class Fishing extends HudWidget {
 		Creature cr = creatureFor(plain);
 		if (cr != null) {
 			toldAt = now;
+			ProfitTracker.onCatch();
 			if (sessionStart == 0) sessionStart = now;
 			seaCreatures++;
 			caught.merge(cr.name(), 1, Integer::sum);
@@ -208,11 +210,15 @@ public final class Fishing extends HudWidget {
 		Matcher t = TROPHY.matcher(plain);
 		if (t.matches()) {
 			toldAt = now;
+			ProfitTracker.onCatch();
 			trophies[switch (t.group(2)) { case "SILVER" -> 1; case "GOLD" -> 2; case "DIAMOND" -> 3; default -> 0; }]++;
 			TrophyFish.onCatch(t.group(1), t.group(2));
 			return;
 		}
-		if (TOLD_ALREADY.matcher(plain).find()) toldAt = now;
+		if (TOLD_ALREADY.matcher(plain).find()) {
+			toldAt = now;
+			ProfitTracker.onCatch();
+		}
 	}
 
 	public static void tick(Minecraft mc) {
@@ -245,7 +251,10 @@ public final class Fishing extends HudWidget {
 			Map<String, Integer> got = new LinkedHashMap<>(fromEntities);
 			if (got.isEmpty()) got = gained(inventoryBefore, inventory(mc));
 			boolean told = toldAt >= reelAt - 1500;
-			if (!got.isEmpty() && !told && SkyToolsConfig.get().fishing.catchMessages) announce(got);
+			if (!got.isEmpty() && !told) {
+				ProfitTracker.onCatch();
+				if (SkyToolsConfig.get().fishing.catchMessages) announce(got);
+			}
 			reelAt = 0;
 			flying.clear();
 		}

@@ -442,6 +442,11 @@ public final class SettingsRegistry {
 
 		Toggle seaAlert = t("Rare sea creature alert", "Title and sound when you catch a rare sea creature.", c -> c.fishing.rareAlert, (c, v) -> c.fishing.rareAlert = v);
 		out.add(cat("Skills", Icon.BARS, "Helpers for slayer, fishing, farming, foraging and hunting.",
+				sec("Profit tracker", "Counts on its own. /sbr profit lists everything, /sbr reset profit starts over.",
+						t("Profit tracker", "What slayer, fishing, Diana and pests bring in: your most valuable drops, coins and coins per hour. Items are worth what the bazaar pays right now, or the lowest BIN.",
+								c -> c.misc.profitTracker, (c, v) -> c.misc.profitTracker = v),
+						s("Profit items shown", "How many of your most valuable drops the box lists.", 0, 15, 1, Integer::toString,
+								c -> c.misc.profitItems, (c, v) -> c.misc.profitItems = v)),
 				sec("Slayer", "",
 						t("Slayer HUD", "Your quest and progress, kills, average and best kill time, bosses and XP per hour, XP to the next level.",
 								c -> c.slayer.hud, (c, v) -> c.slayer.hud = v),

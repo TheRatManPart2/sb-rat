@@ -65,6 +65,7 @@ Font Name. Every font keeps its own license (the full text ships in the jar). Th
 | Sharpshooter target positions (in `Devices.java`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/blob/e37d416/src/main/java/de/hysky/skyblocker/skyblock/dungeon/device/TargetPractice.java |
 | Forest and Desert Temple block positions and wall-to-floor directions (in `TemplePuzzles.java`), Tune Frequency slots, color order, pitches and speed timings (in `BeaconTuner.java`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/tree/a82a6ab/src/main/java/de/hysky/skyblocker/skyblock/foraging |
 | Dance Room move list (in `Mirrorverse.java`) | SkyHanni repo (hannibal002) | MIT | https://github.com/hannibal002/SkyHanni-REPO/blob/main/constants/DanceRoomInstructions.json |
+| Drops per activity and Magma Fish per trophy fish (`assets/sbrat/data/profit_drops.json`, written by `tools/make_profit_drops.py`) | SkyHanni repo (hannibal002) | MIT | https://github.com/hannibal002/SkyHanni-REPO/tree/main/constants |
 | Sea creature places, rarities and XP (in `CatchTooltips.java`, `Fishing.java`), and how each trophy fish is caught (in `TrophyFish.java`, reworded) | SkyHanni repo (hannibal002) | MIT | https://github.com/hannibal002/SkyHanni-REPO/tree/main/constants |
 
 ## Skyblocker data (Water Board timings, Enigma Soul and Kuudra positions) — GNU LGPL 3.0

@@ -40,6 +40,10 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   one left click.
 - **Desert Temple helper.** The color buttons outside are numbered in the order to press them, and arrows inside show
   which way each statue has to look. All three are under Settings › Skills › Foraging.
+- **Profit tracker.** A box with your most valuable drops, coins and coins per hour from slayer, fishing, Diana and
+  pests. It switches to what you're doing, counts items that go to your sacks, takes off what slayer quests cost, and
+  pauses when you take a break. `/sbr profit` lists everything and `/sbr reset profit` starts over. Settings › Skills ›
+  Profit tracker.
 
 ### Changed
 - **`!pt` only works for players you pick.** Add names in Settings › Chat › Party commands › Who can use !pt. When
