@@ -65,7 +65,7 @@ public final class CompactTab {
 		int[] widths = new int[cols.size()];
 		int total = pad * 2 - gap, rows = 0;
 		for (int i = 0; i < cols.size(); i++) {
-			for (Component c : cols.get(i)) widths[i] = Math.max(widths[i], font.width(c));
+			for (Component c : cols.get(i)) widths[i] = Math.max(widths[i], font.width(Ui.bold(c)));
 			total += widths[i] + gap;
 			rows = Math.max(rows, cols.get(i).size());
 		}
@@ -88,7 +88,7 @@ public final class CompactTab {
 				} else if (r % 2 == 1) {
 					g.fill(x - 3, y - 1, x + widths[i] + 3, y + line - 1, 0x06FFFFFF); // faint zebra rows
 				}
-				g.text(font, col.get(r), x, y, 0xFFFFFFFF, false);
+				g.text(font, Ui.bold(col.get(r)), x, y, 0xFFFFFFFF, false);
 				y += line;
 			}
 			x += widths[i] + gap;

@@ -1,8 +1,11 @@
 {
   "providers": [
     {
-      "type": "reference",
-      "id": "minecraft:include/space"
+      "type": "space",
+      "advances": {
+        " ": 2.6667,
+        "\u200c": 0
+      }
     },
     {
       "type": "ttf",

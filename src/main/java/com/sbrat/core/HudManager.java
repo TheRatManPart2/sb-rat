@@ -51,7 +51,7 @@ public final class HudManager {
 				List<Component> lines = w.lines();
 				if (lines.isEmpty()) continue;
 				shown.add(w);
-				shownLines.add(lines);
+				shownLines.add(lines.stream().map(Ui::bold).toList());
 			} catch (RuntimeException e) {
 				SkyTools.LOGGER.error("HUD widget {} failed", w.id, e);
 			}

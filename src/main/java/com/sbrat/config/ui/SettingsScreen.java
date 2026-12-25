@@ -146,7 +146,7 @@ public final class SettingsScreen extends Screen {
 	}
 
 	private int[] hudRect() {
-		return new int[]{searchRect()[0] - 6 - 58, y0 + 8, 58, 16};
+		return new int[]{searchRect()[0] - 6 - 64, y0 + 8, 64, 16};
 	}
 
 	/** The ✕ inside the search box that clears it. */
@@ -435,9 +435,9 @@ public final class SettingsScreen extends Screen {
 			int color = sel ? Theme.ON_ACCENT : Theme.TEXT;
 			Font f = sel ? Ui.BOLD : font;
 			if (icons) {
-				int top = r[1] + (r[3] - 25) / 2;
+				int top = r[1] + (r[3] - 27) / 2;
 				g.item(TileIcons.item(c.icon()), r[0] + (r[2] - 16) / 2, top);
-				Ui.center(g, f, c.name(), r[0], r[2], top + 18, color);
+				Ui.center(g, f, c.name(), r[0], r[2], top + 17, color);
 			} else {
 				Ui.center(g, f, c.name(), r[0], r[2], r[1] + (r[3] - 8) / 2, color);
 			}
@@ -468,7 +468,7 @@ public final class SettingsScreen extends Screen {
 				case CHIP -> {
 					boolean now = r.sec() == current && scroll > 0;
 					Theme.soft(g, rx, ry, r.w(), r.height(), hov || now ? Theme.BUTTON : Theme.TILE);
-					Ui.center(g, Ui.SMALL, r.title(), rx, r.w(), ry + 3, hov || now ? Theme.TEXT : Theme.MUTED);
+					Ui.center(g, Ui.SMALL, r.title(), rx, r.w(), ry + 2, hov || now ? Theme.TEXT : Theme.MUTED);
 				}
 				case SECTION -> {
 					boolean link = hov && onHeadingLink(r, mx);

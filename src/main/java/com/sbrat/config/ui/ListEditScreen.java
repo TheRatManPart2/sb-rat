@@ -32,7 +32,7 @@ public final class ListEditScreen extends Screen {
 
 	private int panelW() { return Math.min(width - 20, 380); }
 	private int panelX() { return (width - panelW()) / 2; }
-	private int listTop() { return 52; }
+	private int listTop() { return 58; }
 	private int visibleRows() { return Math.max(1, (height - listTop() - 44) / ROW_H); }
 
 	@Override
@@ -82,11 +82,11 @@ public final class ListEditScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		int x = panelX();
 		int w = panelW();
-		Theme.window(g, x - 8, 8, w + 16, height - 12);
-		Ui.title(g, setting.name, x, 14, Theme.TEXT);
-		int y = 28;
+		Theme.window(g, x - 12, 8, w + 24, height - 12);
+		Ui.title(g, setting.name, x, 18, Theme.TEXT);
+		int y = 34;
 		for (FormattedCharSequence line : font.split(Component.literal(setting.description), w)) {
-			if (y > 40) break;
+			if (y > 46) break;
 			g.text(font, line, x, y, Theme.MUTED, false);
 			y += 10;
 		}

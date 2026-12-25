@@ -11,10 +11,13 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.font.glyphs.EffectGlyph;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /** The pieces SB-Rat's screens are built from: its fonts, tiles, buttons, switches, bars and search fields. */
 public final class Ui {
@@ -23,9 +26,13 @@ public final class Ui {
 	/** Sharp at GUI scales 1 to 6: letters are drawn at exactly the size they show up on the screen. */
 	private static final int SCALES = 6;
 
+	/** Asks for {@link #BOLD}'s letters in the middle of other text; see {@link #bold}. */
+	private static final FontDescription REAL_BOLD = new FontDescription.Resource(Identifier.fromNamespaceAndPath("sbrat", "ui/bold"));
+	private static final Letters BOLD_LETTERS = new Letters("bold");
+
 	/** Normal text, bold names, small descriptions and window titles. All 9 high per line except {@link #TITLE}. */
 	public static final Font FONT = new Font(new Letters("text"));
-	public static final Font BOLD = new Font(new Letters("bold"));
+	public static final Font BOLD = new Font(BOLD_LETTERS);
 	public static final Font SMALL = new Font(new Letters("small"));
 	public static final Font TITLE = new Font(new Letters("title"));
 
@@ -45,6 +52,7 @@ public final class Ui {
 
 		@Override
 		public GlyphSource glyphs(FontDescription asked) {
+			if (REAL_BOLD.equals(asked)) return BOLD_LETTERS.glyphs(FontDescription.DEFAULT);
 			if (!FontDescription.DEFAULT.equals(asked) || !SkyToolsConfig.get().look.ownFont) return game().glyphs(asked);
 			int scale = (int) Math.round(Minecraft.getInstance().getWindow().getGuiScale());
 			return game().glyphs(bySize[Math.max(1, Math.min(SCALES, scale)) - 1]);
@@ -97,6 +105,20 @@ public final class Ui {
 			rest = rest.substring(part.length()).stripLeading();
 		}
 		return out;
+	}
+
+	/** Swaps Minecraft's bold (every letter drawn twice, 1px apart) for the font's own bold letters. */
+	public static Component bold(Component text) {
+		if (!SkyToolsConfig.get().look.ownFont) return text;
+		boolean[] any = {false};
+		MutableComponent out = Component.empty();
+		text.visit((style, part) -> {
+			boolean swap = style.isBold() && FontDescription.DEFAULT.equals(style.getFont());
+			any[0] |= swap;
+			out.append(Component.literal(part).withStyle(swap ? style.withBold(false).withFont(REAL_BOLD) : style));
+			return Optional.empty();
+		}, Style.EMPTY);
+		return any[0] ? out : text;
 	}
 
 	/** A window's title. {@code y} is the top of the capitals. */
@@ -235,7 +257,7 @@ public final class Ui {
 	}
 
 	public static Component hint(String text) {
-		return Component.literal(text).withStyle(s -> s.withColor(Theme.FAINT & 0xFFFFFF));
+		return Component.literal(text).withStyle(s -> s.withColor(Theme.FAINT & 0xFFFFFF).withShadowColor(0));
 	}
 
 	/** A text field that draws its own box; made and placed like a bordered EditBox. */

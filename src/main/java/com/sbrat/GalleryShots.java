@@ -259,7 +259,7 @@ final class GalleryShots {
 				int ly = 6, ry = 6;
 				for (int i = 0; i < widgets.size(); i++) {
 					HudWidget w = widgets.get(i);
-					List<Component> lines = w.exampleLines();
+					List<Component> lines = w.exampleLines().stream().map(com.sbrat.core.Ui::bold).toList();
 					int ww = w.width(com.sbrat.core.Ui.FONT, lines), hh = w.height(com.sbrat.core.Ui.FONT, lines);
 					g.pose().pushMatrix();
 					g.pose().translate(i < left ? 6 : width - ww - 6, i < left ? ly : ry);
@@ -272,7 +272,7 @@ final class GalleryShots {
 			}
 			int x = 20, y = 20, colW = 0;
 			for (HudWidget w : widgets) {
-				List<Component> lines = w.exampleLines();
+				List<Component> lines = w.exampleLines().stream().map(com.sbrat.core.Ui::bold).toList();
 				int ww = w.width(com.sbrat.core.Ui.FONT, lines), hh = w.height(com.sbrat.core.Ui.FONT, lines);
 				if (y + hh > height - 10) {
 					x += colW + 20;

@@ -175,10 +175,10 @@ public final class StorageOverlayScreen extends Screen {
 			int bx = px0 + half + GAP;
 			Ui.tile(g, bx, rowY, w - PAD * 2 - 7 - half - GAP, sumH);
 			g.text(Ui.BOLD, "Worth the most", bx + 9, rowY + 8, Theme.TEXT, false);
-			int bw = w - PAD * 2 - 7 - half - GAP - 18, cw = (bw - 12) / 2;
-			for (int i = 0; i < worth.size(); i++) {
+			int bw = w - PAD * 2 - 7 - half - GAP - 18, across = bw < 220 ? 1 : 2, cw = (bw - 12 * (across - 1)) / across;
+			for (int i = 0; i < Math.min(worth.size(), across * 2); i++) {
 				Worth it = worth.get(i);
-				int ix = bx + 9 + (i % 2) * (cw + 12), iy = rowY + 20 + (i / 2) * 18;
+				int ix = bx + 9 + (i % across) * (cw + 12), iy = rowY + 20 + (i / across) * 18;
 				g.item(it.stack(), ix, iy);
 				String value = Numbers.coins(it.value());
 				Ui.right(g, Ui.BOLD, value, ix + cw, iy + 4, Theme.GOLD);

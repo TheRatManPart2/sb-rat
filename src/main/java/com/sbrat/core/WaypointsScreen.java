@@ -3,7 +3,6 @@ package com.sbrat.core;
 import com.sbrat.compat.Keys;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.util.SkyblockState;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -57,7 +56,7 @@ public final class WaypointsScreen extends Screen {
 		int top = y0 + HEADER + 6;
 		if (tab == 0) {
 			int labelW = font.width("Only if it mentions ") + 4;
-			keywords = box(cx + labelW + 4, top + 20, w - PAD * 2 - labelW - 8, "inquis, corpse, treasure", 120);
+			keywords = box(cx + labelW + 4, top + 18, w - PAD * 2 - labelW - 8, "inquis, corpse, treasure", 120);
 			keywords.setValue(String.join(", ", SkyToolsConfig.get().chat.chatWaypointKeywords));
 			keywords.setResponder(v -> {
 				List<String> list = new ArrayList<>();
@@ -79,10 +78,8 @@ public final class WaypointsScreen extends Screen {
 
 	private EditBox box(int x, int y, int bw, String hint, int max) {
 		EditBox b = new EditBox(font, x, y + 3, bw, 10, Component.literal(hint));
-		b.setBordered(false);
 		b.setMaxLength(max);
-		b.setTextColor(Theme.TEXT);
-		b.setHint(Component.literal(hint).withStyle(ChatFormatting.DARK_GRAY));
+		Ui.style(b, hint);
 		addRenderableWidget(b);
 		return b;
 	}
@@ -104,7 +101,7 @@ public final class WaypointsScreen extends Screen {
 
 	private int[] tabRect(int i) {
 		int tw = 72;
-		int start = x0 + 10 + font.width("Waypoints") + 14;
+		int start = x0 + 10 + Ui.TITLE.width("Waypoints") + 12;
 		return new int[]{start + i * (tw + 4), y0 + 5, tw, 16};
 	}
 
@@ -235,7 +232,7 @@ public final class WaypointsScreen extends Screen {
 
 	private String drawSavedTab(GuiGraphicsExtractor g, int mx, int my) {
 		for (EditBox b : new EditBox[]{name, bx, by, bz}) {
-			int fx = b.getX() - 4, fy = b.getY() - 3;
+			int fx = b.getX() - 4, fy = b.getY() - 4;
 			Theme.panel(g, fx, fy, b.getWidth() + 8, 16, b.isFocused() ? Theme.TILE_HOVER : Theme.TILE);
 			Theme.outline(g, fx, fy, b.getWidth() + 8, 16, b.isFocused() ? Theme.withAlpha(Theme.ACCENT, 0xCC) : 0);
 		}

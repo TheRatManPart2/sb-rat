@@ -45,7 +45,7 @@ public class ProfileViewerScreen extends Screen {
 
 	private static final int HEADER = 32, PAD = 12, GAP = 4, SLOT = 18;
 	/** The two columns of page tiles, and the card with the player's skin next to them. */
-	private static final int NAV_W = 47, NAV = NAV_W * 2 + GAP, CARD = 104;
+	private static final int NAV_W = 52, NAV = NAV_W * 2 + GAP, CARD = 100;
 	/** Pets on a page. */
 	private static final int PETS = 32;
 	private static final Map<String, String> SLAYER_NAMES = Map.of("zombie", "Revenant Horror", "spider", "Tarantula Broodfather",
@@ -224,7 +224,7 @@ public class ProfileViewerScreen extends Screen {
 			int[] r = tabRect(t.ordinal());
 			boolean on = t == tab;
 			Theme.soft(g, r[0], r[1], r[2], r[3], on ? Theme.ACCENT : Ui.in(r, mouseX, mouseY) ? Theme.BUTTON : Theme.TILE);
-			Font f = Ui.FONT.width(t.label) > r[2] - 3 ? Ui.SMALL : on ? Ui.BOLD : Ui.FONT;
+			Font f = (on ? Ui.BOLD : Ui.FONT).width(t.label) > r[2] - 4 ? Ui.SMALL : on ? Ui.BOLD : Ui.FONT;
 			Ui.center(g, f, t.label, r[0], r[2], r[1] + (r[3] - 8) / 2, on ? Theme.ON_ACCENT : Theme.TEXT);
 		}
 		if (showCard()) card(g, p, x0 + PAD + NAV + 10, y0 + HEADER, CARD, contentH());
@@ -414,7 +414,7 @@ public class ProfileViewerScreen extends Screen {
 		}
 		int fy = y + classesH + GAP;
 		Ui.tile(g, x, fy, cw, floorsH);
-		int labelW = 58, colW = (cw - 20 - labelW) / 8;
+		int labelW = 40, colW = (cw - 20 - labelW) / 8;
 		g.text(Ui.BOLD, "Floors", x + 10, fy + 8, Theme.TEXT, false);
 		g.text(font, "Normal", x + 10, fy + 25, Theme.MUTED, false);
 		g.text(font, "Master", x + 10, fy + 42, Theme.MUTED, false);
