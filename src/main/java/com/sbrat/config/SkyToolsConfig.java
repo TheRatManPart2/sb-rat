@@ -32,6 +32,14 @@ public final class SkyToolsConfig {
 	private static final Path BACKUP = FILE.resolveSibling("sbrat.json.bak");
 
 	private static SkyToolsConfig instance = new SkyToolsConfig();
+	/** Writes the settings file in the background, so saving never makes the game stutter. */
+	private static final com.sbrat.util.LatestWriter WRITER = new com.sbrat.util.LatestWriter("SB-Rat settings", text -> {
+		try {
+			writeAtomically(FILE, text);
+		} catch (IOException | RuntimeException e) {
+			SkyTools.LOGGER.error("Could not save {}", FILE, e);
+		}
+	});
 	private static final List<Runnable> reloadListeners = new ArrayList<>();
 
 	public int configVersion = 5;
@@ -115,6 +123,9 @@ public final class SkyToolsConfig {
 		/** Party members can type !pt (party transfer to them) and !w (party warp) in party chat. */
 		public boolean partyCommands = true;
 		public boolean partyCommandTransfer = true;
+		/** Who !pt works for. Everyone else in your party is ignored, unless partyTransferAnyone is on. */
+		public List<String> partyTransferPlayers = new ArrayList<>();
+		public boolean partyTransferAnyone = false;
 		public boolean partyCommandWarp = true;
 		/** Remove a chat waypoint once you're standing at it. */
 		public boolean chatWaypointsRemoveOnArrival = true;
@@ -599,6 +610,9 @@ public final class SkyToolsConfig {
 		public boolean scamWarnings = true;
 		/** Stop Minecraft from starting when a mod looks like a rat (account stealer). Warnings show either way. */
 		public boolean blockRatMods = true;
+		/** "Play it safe" is on, and which settings it turned off (see SafePlay). */
+		public boolean playItSafe = false;
+		public List<String> playItSafeTurnedOff = new ArrayList<>();
 		/** Item-name suggestions (Tab) for /bz and /ahs. */
 		public boolean marketAutofill = true;
 		/** Short names in Auction House / Bazaar searches ("aotv" -> "Aspect of the Void"), on the search sign and in /ahs and /bz. */
@@ -780,6 +794,7 @@ public final class SkyToolsConfig {
 	}
 
 	public static void load() {
+		finishSaving();
 		SkyToolsConfig loaded = loadFrom(FILE, BACKUP);
 		if (loaded != null && loaded.configVersion >= 2) {
 			instance = loaded;
@@ -885,6 +900,8 @@ public final class SkyToolsConfig {
 		if (chat.customFilters == null) chat.customFilters = new ArrayList<>();
 		if (chat.chatRules == null) chat.chatRules = new ArrayList<>();
 		if (chat.chatWaypointKeywords == null) chat.chatWaypointKeywords = new ArrayList<>();
+		if (chat.partyTransferPlayers == null) chat.partyTransferPlayers = new ArrayList<>();
+		if (misc.playItSafeTurnedOff == null) misc.playItSafeTurnedOff = new ArrayList<>();
 		if (hud.customTextLines == null) hud.customTextLines = new ArrayList<>();
 		if (hud.tabWidgetNames == null) hud.tabWidgetNames = new ArrayList<>();
 		if (misc.commandAliases == null) misc.commandAliases = new ArrayList<>();
@@ -915,13 +932,19 @@ public final class SkyToolsConfig {
 		chat.chatHistory = com.sbrat.feature.chat.ChatStack.clampHistory(chat.chatHistory);
 	}
 
+	/** Saves the settings as they are right now. The file itself is written in the background. */
 	public static void save() {
 		try {
-			writeAtomically(FILE, GSON.toJson(instance));
-		} catch (IOException | RuntimeException e) {
+			WRITER.write(GSON.toJson(instance));
+		} catch (RuntimeException e) {
 			SkyTools.LOGGER.error("Could not save {}", FILE, e);
 		}
 		for (Runnable r : reloadListeners) r.run();
+	}
+
+	/** Waits (up to 5 seconds) until every save so far is on disk. Called when the game closes. */
+	public static void finishSaving() {
+		if (!WRITER.flush(5000)) SkyTools.LOGGER.warn("Saving {} is taking long", FILE);
 	}
 
 	/**

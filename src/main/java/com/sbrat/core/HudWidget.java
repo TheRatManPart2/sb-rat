@@ -48,6 +48,7 @@ public abstract class HudWidget {
 			case "crystal_hollows_map" -> c.mining.crystalHollowsMap = on;
 			case "treasure_chests" -> c.mining.treasureChestHud = on;
 			case "slayer" -> c.slayer.hud = on;
+			case "trophy_fish" -> c.fishing.trophyHud = on;
 			case "fishing_tracker" -> c.fishing.trackerHud = on;
 			case "farming" -> c.farming.hud = on;
 			case "foraging" -> c.foraging.hud = on;

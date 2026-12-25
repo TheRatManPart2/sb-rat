@@ -2,6 +2,34 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Play it safe** (Settings › Misc › Safety). One switch turns off every mob, boss, pest and ore outline that shows
+  through walls, plus the no-blindness option. Turn it off and what it changed comes back. The README now explains
+  Hypixel's rules on mods.
+- **Ctrl+Z in the HUD editor** also undoes "Reset all" and a right-click reset.
+
+### Changed
+- **`!pt` only works for players you pick.** Add names in Settings › Chat › Party commands › Who can use !pt. When
+  someone else asks, you get a [Transfer] button in chat. To let every party member use it again, turn on "Anyone can
+  use !pt".
+- Less work per frame in inventories: item data, lore and rarity are read once per item instead of several times per
+  slot every frame. Goblin and starred mob outlines look for mobs once a tick instead of every frame.
+- Settings are saved, and last session's prices and items loaded, in the background, so neither can freeze the game
+  for a moment.
+- Price and item downloads are compressed when the server supports it.
+- The Quest helper box starts in the top left corner, so it no longer covers the calendar. If you moved it, it stays
+  where you put it.
+
+### Fixed
+- A HUD box that runs into an error no longer shifts or resizes everything drawn after it, and an error that keeps
+  happening is logged once instead of every frame.
+- Del+click in the HUD editor now really turns off the Trophy fish box.
+- Searching the bazaar for a reforge finds its stone again for ten reforges that didn't work, because the stones have
+  other names in game (Auspicious, Dirty, Fortified, Fruitful, Headstrong, Heated, Hyper, Refined, Spiritual, Toil).
+- If the item list fails to download, SB-Rat tries again on its own instead of waiting for a restart.
+
 ## 0.30.2
 
 ### Added

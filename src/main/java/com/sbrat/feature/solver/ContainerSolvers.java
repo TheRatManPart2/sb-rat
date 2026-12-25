@@ -1,6 +1,5 @@
 package com.sbrat.feature.solver;
 
-import com.sbrat.SkyTools;
 import com.sbrat.core.Theme;
 import com.sbrat.feature.item.ChestValue;
 import com.sbrat.feature.item.QuickNav;
@@ -214,7 +213,7 @@ public final class ContainerSolvers {
 		try {
 			r.run();
 		} catch (RuntimeException e) {
-			SkyTools.LOGGER.error("Menu helper failed", e);
+			com.sbrat.core.ErrorLog.once("Menu helper " + r.getClass().getName(), e);
 		}
 	}
 }

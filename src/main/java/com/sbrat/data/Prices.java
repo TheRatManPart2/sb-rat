@@ -9,6 +9,7 @@ import com.sbrat.util.SkyblockState;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -69,13 +70,25 @@ public final class Prices {
 	public static int binCount() { return lowestBin.size(); }
 	public static long bazaarUpdatedAt() { return bazaarUpdatedAt; }
 
+	/** Shows the prices from last time until the first download arrives. Read in the background (the files are big). */
 	public static void loadCache() {
-		Http.readCache("bazaar.json").ifPresent(b -> {
-			try { bazaar = parseBazaar(b); } catch (RuntimeException ignored) { }
+		CompletableFuture.runAsync(() -> {
+			Http.readCache("bazaar.json").ifPresent(b -> {
+				try { setBazaar(parseBazaar(b), true); } catch (RuntimeException ignored) { }
+			});
+			Http.readCache("lowestbin.json").ifPresent(b -> {
+				try { setBins(parseBins(b), true); } catch (RuntimeException ignored) { }
+			});
 		});
-		Http.readCache("lowestbin.json").ifPresent(b -> {
-			try { lowestBin = parseBins(b); } catch (RuntimeException ignored) { }
-		});
+	}
+
+	/** Prices from the cache never replace ones that are already here. */
+	private static synchronized void setBazaar(Map<String, Bazaar> prices, boolean fromCache) {
+		if (!fromCache || bazaar.isEmpty()) bazaar = prices;
+	}
+
+	private static synchronized void setBins(Map<String, Double> prices, boolean fromCache) {
+		if (!fromCache || lowestBin.isEmpty()) lowestBin = prices;
 	}
 
 	public static void tick() {
@@ -96,7 +109,7 @@ public final class Prices {
 		lastBazaarFetch = System.currentTimeMillis();
 		Http.get(Http.Endpoints.BAZAAR)
 				.thenAccept(body -> {
-					bazaar = parseBazaar(body);
+					setBazaar(parseBazaar(body), false);
 					bazaarUpdatedAt = System.currentTimeMillis();
 					Http.writeCache("bazaar.json", body);
 				})
@@ -112,7 +125,7 @@ public final class Prices {
 		lastBinFetch = System.currentTimeMillis();
 		Http.get(Http.Endpoints.LOWEST_BIN)
 				.thenAccept(body -> {
-					lowestBin = parseBins(body);
+					setBins(parseBins(body), false);
 					Http.writeCache("lowestbin.json", body);
 				})
 				.exceptionally(e -> {

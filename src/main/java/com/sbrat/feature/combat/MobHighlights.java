@@ -112,15 +112,7 @@ public final class MobHighlights {
 				commission = name != null;
 			}
 			if (name == null) continue;
-			Entity body = null;
-			double best = 9;
-			for (Entity e : mc.level.getEntities(tag, tag.getBoundingBox().inflate(1, 3, 1), e -> !(e instanceof ArmorStand) && e != mc.player && e.isAlive())) {
-				double d = e.distanceToSqr(tag.getX(), tag.getY() - 1.5, tag.getZ());
-				if (d < best) {
-					best = d;
-					body = e;
-				}
-			}
+			Entity body = com.sbrat.util.NameTags.near(mc, tag, 1, 3);
 			if (body != null) next.put(body.getId(), commission ? 0x55FFFF : colorFor(name));
 		}
 		if (SkyToolsConfig.get().mining.corpseGlow && com.sbrat.util.Locraw.mode().equalsIgnoreCase("mineshaft")) {

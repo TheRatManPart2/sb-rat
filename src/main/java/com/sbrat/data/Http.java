@@ -104,6 +104,7 @@ public final class Http {
 				.timeout(Duration.ofSeconds(30))
 				.header("User-Agent", "SB-Rat")
 				.header("Accept", "application/json")
+				.header("Accept-Encoding", "gzip") // the price lists are megabytes of text: ask for them compressed
 				.GET();
 		if (hypixelKey != null) builder.header("API-Key", hypixelKey);
 		// Redirects are followed by hand so each hop can be checked. A request carrying the player's API key
@@ -158,9 +159,8 @@ public final class Http {
 			if (response.headers().firstValueAsLong("content-length").orElse(-1) > maxBytes) {
 				throw new IllegalStateException("Response from " + host + " too large");
 			}
-			byte[] data = in.readNBytes(maxBytes + 1);
-			if (data.length > maxBytes) throw new IllegalStateException("Response from " + host + " too large");
-			String body = new String(data, StandardCharsets.UTF_8);
+			String encoding = response.headers().firstValue("content-encoding").orElse(null);
+			String body = new String(HttpBody.read(in, encoding, maxBytes, host), StandardCharsets.UTF_8);
 			if (response.statusCode() != 200) throw new HttpError(response.statusCode(), host, body);
 			return body;
 		} catch (IOException e) {

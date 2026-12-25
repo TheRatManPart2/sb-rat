@@ -30,7 +30,8 @@ Cloudflare. See [backend/README.md](backend/README.md).
 | Self-test with screenshots | add `-Pscreenshots` (saved in `run/screenshots/`) |
 
 The self-test opens every screen and settings page, feeds in sample Hypixel chat and items, and downloads real
-data (prices, a release, dungeon rooms). Run it before every release.
+data (prices, a release, dungeon rooms). GitHub runs it on every pull request, on each supported Minecraft version. If
+only a download check failed, run that job again.
 
 ## Ground rules
 
