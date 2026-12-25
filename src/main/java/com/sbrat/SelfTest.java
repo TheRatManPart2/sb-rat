@@ -2474,6 +2474,24 @@ public final class SelfTest implements Runnable {
 			}
 			return dt != null && names && id && split && tooltip;
 		});
+		check("tooltip box stays on screen, wheel goes back to chat", () -> {
+			net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner bottom = (sw, sh, x, y, w, h) -> new org.joml.Vector2i(sw - w, sh - h - 3);
+			boolean was = SkyToolsConfig.get().look.tooltips;
+			SkyToolsConfig.get().look.tooltips = true;
+			var at = com.sbrat.core.Ui.tooltipPlace(bottom).positionTooltip(640, 360, 0, 0, 100, 80);
+			SkyToolsConfig.get().look.tooltips = false;
+			boolean off = com.sbrat.core.Ui.tooltipPlace(bottom) == bottom;
+			SkyToolsConfig.get().look.tooltips = was;
+			return off && at.x() + 100 + 6 <= 640 && at.y() + 80 + 5 <= 360 && com.sbrat.core.Ui.inside(-40, 7, -10) == -40;
+		});
+		check("dropped pets, colors from chat", () -> {
+			var msg = Component.literal("PET DROP! ").append(Component.literal("Baby Yeti").withStyle(net.minecraft.ChatFormatting.DARK_PURPLE));
+			boolean color = com.sbrat.feature.chat.DropTooltips.nameColor("Baby Yeti", msg) == 0xAA00AA
+					&& com.sbrat.feature.chat.DropTooltips.nameColor("Fel Pearl", Component.literal("§6§lRARE DROP! §r§9Fel Pearl")) == 0x5555FF;
+			if (Minecraft.getInstance().level == null) return color; // items can't be built without a world
+			var pet = com.sbrat.feature.chat.DropTooltips.petStandIn("BABY_YETI;3", "Baby Yeti");
+			return color && "BABY_YETI;3".equals(com.sbrat.util.SkyblockItems.priceId(pet)) && "EPIC".equals(com.sbrat.util.SkyblockItems.rarity(pet));
+		});
 		check("search short names point at real items", () -> {
 			if (ItemRepo.count() == 0) return true;
 			var pets = java.util.Set.of("Golden Dragon", "Ender Dragon");

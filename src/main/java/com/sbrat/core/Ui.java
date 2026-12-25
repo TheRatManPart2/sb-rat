@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GlyphSource;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.font.glyphs.EffectGlyph;
@@ -17,6 +18,8 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.util.FormattedCharSequence;
+import org.joml.Vector2i;
+import org.joml.Vector2ic;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -143,6 +146,23 @@ public final class Ui {
 	public static Font tooltipFont(Font asked) {
 		SkyToolsConfig.Look look = SkyToolsConfig.get().look;
 		return look.tooltips && look.ownFont && asked == Minecraft.getInstance().font ? FONT : asked;
+	}
+
+	/** How far the tooltip box reaches past its text, plus a pixel of air: left, top and right, and at the bottom. */
+	private static final int TOOLTIP_SIDE = 7, TOOLTIP_BOTTOM = 6;
+
+	/** The same spot for a tooltip, moved just enough that SB-Rat's box isn't cut off by the edge of the screen. */
+	public static ClientTooltipPositioner tooltipPlace(ClientTooltipPositioner asked) {
+		if (!SkyToolsConfig.get().look.tooltips) return asked;
+		return (screenW, screenH, x, y, w, h) -> {
+			Vector2ic at = asked.positionTooltip(screenW, screenH, x, y, w, h);
+			return new Vector2i(inside(at.x(), TOOLTIP_SIDE, screenW - w - TOOLTIP_SIDE), inside(at.y(), TOOLTIP_SIDE, screenH - h - TOOLTIP_BOTTOM));
+		};
+	}
+
+	/** {@code v} between the two, or as it was when the tooltip is too big to fit anyway. Public for the self-test. */
+	public static int inside(int v, int min, int max) {
+		return max < min ? v : Math.max(min, Math.min(max, v));
 	}
 
 	/** Draws SB-Rat's tooltip box around a text area; false when the tooltip has another look. */

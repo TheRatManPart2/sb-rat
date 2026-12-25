@@ -79,6 +79,11 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   Hollows.
 
 ### Fixed
+- **Tooltips in chat aren't cut off any more.** The new tooltip box could run off the bottom of the screen, right where
+  chat is. It now stays on screen everywhere.
+- **Pet, rune and enchanted book drops in chat show a real tooltip**: the right color, a pet's rarity and the price,
+  instead of only a white name.
+- After hovering a very tall tooltip, the mouse wheel scrolls chat again.
 - A HUD box that runs into an error no longer shifts or resizes everything drawn after it, and an error that keeps
   happening is logged once instead of every frame.
 - Del+click in the HUD editor now really turns off the Trophy fish box.

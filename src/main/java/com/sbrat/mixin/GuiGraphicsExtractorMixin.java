@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -40,6 +41,16 @@ public abstract class GuiGraphicsExtractorMixin {
 			return Ui.tooltipFont(font);
 		} catch (Throwable t) {
 			return font;
+		}
+	}
+
+	/** SB-Rat's box is bigger than Minecraft's: keep all of it on screen (chat sits right at the bottom edge). */
+	@ModifyVariable(method = "tooltip", at = @At("HEAD"), argsOnly = true)
+	private ClientTooltipPositioner sbrat$tooltipPlace(ClientTooltipPositioner positioner) {
+		try {
+			return Ui.tooltipPlace(positioner);
+		} catch (Throwable t) {
+			return positioner;
 		}
 	}
 
