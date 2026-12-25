@@ -43,7 +43,7 @@ public final class TreasureChests extends HudWidget {
 	private static final ArrayDeque<Long> uncovered = new ArrayDeque<>();
 
 	public TreasureChests() {
-		super("treasure_chests", "Treasure chests", 4, 160);
+		super("treasure_chests", "Treasure chests", 4, 274);
 	}
 
 	public static void init() {
@@ -171,8 +171,8 @@ public final class TreasureChests extends HudWidget {
 		for (Map.Entry<BlockPos, Long> e : chests.entrySet()) {
 			int left = secondsLeft(e.getValue(), now);
 			int away = mc.player == null ? 0 : (int) Math.round(Math.sqrt(e.getKey().distToCenterSqr(mc.player.position())));
-			out.add(Component.literal(left + "s").withStyle(chatColor(left))
-					.append(Component.literal("  " + away + " blocks away").withStyle(ChatFormatting.GRAY)));
+			out.add(Component.literal(away + " blocks away").withStyle(ChatFormatting.GRAY)
+					.append(Component.literal("  " + left + "s").withStyle(chatColor(left))));
 		}
 		return out;
 	}
@@ -180,6 +180,6 @@ public final class TreasureChests extends HudWidget {
 	@Override
 	public List<Component> exampleLines() {
 		return List.of(title("Treasure chests", ChatFormatting.GOLD),
-				Component.literal("42s").withStyle(ChatFormatting.GREEN).append(Component.literal("  3 blocks away").withStyle(ChatFormatting.GRAY)));
+				Component.literal("3 blocks away").withStyle(ChatFormatting.GRAY).append(Component.literal("  42s").withStyle(ChatFormatting.GREEN)));
 	}
 }

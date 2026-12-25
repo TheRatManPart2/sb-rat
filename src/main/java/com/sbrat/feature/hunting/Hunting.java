@@ -89,7 +89,7 @@ public final class Hunting extends HudWidget {
 	private static boolean reelAlerted;
 
 	public Hunting() {
-		super("hunting", "Hunting", 4, 175);
+		super("hunting", "Hunting", 4, 221);
 	}
 
 	public static final java.util.regex.Pattern CAPTURE = java.util.regex.Pattern.compile("^CAPTURE! You caught an? .+? and gained (?:an? |(\\d+)x )(.+?) Shard!$");

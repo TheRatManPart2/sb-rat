@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 /**
  * SB-Rat's colors and a few drawing helpers shared by the HUD and the settings screen. The colors come from
  * the theme picked in Settings › General ("Original" is SB-Rat's own look). Everything is flat: a window with
- * stepped pixel corners, lighter tiles on it, and the accent only on what's on, selected or the main button.
+ * smooth rounded corners ({@link Shapes}), lighter tiles on it, and the accent only on what's on, selected or the main button.
  */
 public final class Theme {
 	private Theme() {}
@@ -34,6 +34,8 @@ public final class Theme {
 	public static int ACCENT, ACCENT_DIM, TEAL, BG, BG_SIDE, ROW, ROW_HOVER, HUD_BG;
 	/** The window, a tile on it, a tile that's off, a button on a tile, an empty bar, and the darkest strip (footers). */
 	public static int WINDOW, TILE, TILE_HOVER, TILE_OFF, BUTTON, BUTTON_HOVER, TRACK, FOOT;
+	/** The base of an icon (its detail is in the accent). */
+	public static int ICON;
 	/** Text on top of the accent color. */
 	public static int ON_ACCENT;
 	public static final int GOOD = 0xFF7FE0B0;
@@ -85,6 +87,7 @@ public final class Theme {
 		ON_ACCENT = luminance(ACCENT) > 0.4f ? mix(ACCENT, 0xFF000000, 0.82f) : 0xFFFFFFFF;
 		TEXT = mix(0xFFF2F5FA, p.accent(), 0.02f);
 		MUTED = mix(0xFFB4C0D4, p.accent(), 0.05f);
+		ICON = mix(0xFFD6DFEE, p.accent(), 0.04f);
 		FAINT = mix(0xFF8593AB, p.accent(), 0.05f);
 	}
 
@@ -92,22 +95,11 @@ public final class Theme {
 		return (0.299f * ((c >> 16) & 0xFF) + 0.587f * ((c >> 8) & 0xFF) + 0.114f * (c & 0xFF)) / 255f;
 	}
 
-	/** A window: flat, with corners cut in pixel steps and a plain shadow under it. */
+	/** A window: flat and rounded, with a soft shadow under it and a hairline that lifts it off the world. */
 	public static void window(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		stepped(g, x - 1, y, w + 2, h + 2, 0x30000000);
-		stepped(g, x - 3, y + 1, w + 6, h + 4, 0x18000000);
-		stepped(g, x, y, w, h, WINDOW);
-	}
-
-	/** A filled box whose corners are cut in three pixel steps. */
-	public static void stepped(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
-		g.fill(x + 4, y, x + w - 4, y + 1, color);
-		g.fill(x + 2, y + 1, x + w - 2, y + 2, color);
-		g.fill(x + 1, y + 2, x + w - 1, y + 4, color);
-		g.fill(x, y + 4, x + w, y + h - 4, color);
-		g.fill(x + 1, y + h - 4, x + w - 1, y + h - 2, color);
-		g.fill(x + 2, y + h - 2, x + w - 2, y + h - 1, color);
-		g.fill(x + 4, y + h - 1, x + w - 4, y + h, color);
+		Shapes.shadow(g, x, y, w, h, 0x90);
+		Shapes.box(g, x, y, w, h, 16, WINDOW);
+		Shapes.ring(g, x, y, w, h, 16, false, 0x16FFFFFF);
 	}
 
 	/** A plain 1px dividing line. */
@@ -120,62 +112,40 @@ public final class Theme {
 		soft(g, x, y, w, h, hover ? mix(ACCENT, 0xFFFFFFFF, 0.2f) : ACCENT);
 	}
 
-	/** A filled box with 1px-rounded corners. */
+	/** How round a box's corners are: big tiles more than small buttons. */
+	private static int round(int w, int h) {
+		int least = Math.min(w, h);
+		return least >= 28 ? 10 : least >= 18 ? 9 : least >= 13 ? 8 : 5;
+	}
+
+	/** A filled box with barely rounded corners. */
 	public static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
-		if (w <= 2 || h <= 2) {
-			g.fill(x, y, x + w, y + h, color);
-			return;
-		}
-		g.fill(x + 1, y, x + w - 1, y + h, color);
-		g.fill(x, y + 1, x + 1, y + h - 1, color);
-		g.fill(x + w - 1, y + 1, x + w, y + h - 1, color);
+		Shapes.box(g, x, y, w, h, 4, color);
 	}
 
-	/** A 1px outline with rounded corners. */
+	/** A thin outline that follows {@link #panel}'s corners. */
 	public static void outline(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
-		g.fill(x + 1, y, x + w - 1, y + 1, color);
-		g.fill(x + 1, y + h - 1, x + w - 1, y + h, color);
-		g.fill(x, y + 1, x + 1, y + h - 1, color);
-		g.fill(x + w - 1, y + 1, x + w, y + h - 1, color);
+		Shapes.ring(g, x, y, w, h, 4, false, color);
 	}
 
-	/** A filled box with 2px-rounded corners (a softer, glassier corner than {@link #panel}). */
+	/** A filled box with rounded corners. */
 	public static void soft(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
-		if (w <= 4 || h <= 4) {
-			panel(g, x, y, w, h, color);
-			return;
-		}
-		g.fill(x + 2, y, x + w - 2, y + 1, color);
-		g.fill(x + 1, y + 1, x + w - 1, y + 2, color);
-		g.fill(x, y + 2, x + w, y + h - 2, color);
-		g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, color);
-		g.fill(x + 2, y + h - 1, x + w - 2, y + h, color);
+		Shapes.box(g, x, y, w, h, round(w, h), color);
 	}
 
-	/** A 1px outline that follows {@link #soft}'s rounded corners. */
+	/** A thin outline that follows {@link #soft}'s corners. */
 	public static void softOutline(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
-		if (w <= 4 || h <= 4) {
-			outline(g, x, y, w, h, color);
-			return;
-		}
-		g.fill(x + 2, y, x + w - 2, y + 1, color);
-		g.fill(x + 2, y + h - 1, x + w - 2, y + h, color);
-		g.fill(x, y + 2, x + 1, y + h - 2, color);
-		g.fill(x + w - 1, y + 2, x + w, y + h - 2, color);
-		g.fill(x + 1, y + 1, x + 2, y + 2, color);
-		g.fill(x + w - 2, y + 1, x + w - 1, y + 2, color);
-		g.fill(x + 1, y + h - 2, x + 2, y + h - 1, color);
-		g.fill(x + w - 2, y + h - 2, x + w - 1, y + h - 1, color);
+		Shapes.ring(g, x, y, w, h, round(w, h), false, color);
+	}
+
+	/** A 1px outline that follows {@link #soft}'s corners, for what's picked. */
+	public static void picked(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
+		Shapes.ring(g, x, y, w, h, round(w, h), true, color);
 	}
 
 	/** A HUD box: one flat, almost solid tile, so text stays readable over the world. */
 	public static void hudBox(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		soft(g, x, y, w, h, HUD_BG);
-	}
-
-	/** The thin line under a HUD box's title. */
-	public static void hudHeader(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		g.fill(x + 4, y + h, x + w - 4, y + h + 1, LINE);
+		Shapes.box(g, x, y, w, h, 10, HUD_BG);
 	}
 
 	/** Left-to-right gradient (drawn in thin strips). */

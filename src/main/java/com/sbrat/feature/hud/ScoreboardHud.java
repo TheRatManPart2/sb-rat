@@ -3,14 +3,11 @@ package com.sbrat.feature.hud;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.HudManager;
 import com.sbrat.core.HudWidget;
-import com.sbrat.core.Theme;
 import com.sbrat.util.Numbers;
 import com.sbrat.util.SkyblockState;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -64,7 +61,7 @@ public final class ScoreboardHud extends HudWidget {
 	 */
 	@Override
 	public int[] defaultPosition(int screenW, int screenH, int width, int height) {
-		return new int[]{screenW - width - 2, Math.max(2, screenH / 2 - 75)};
+		return new int[]{screenW - width - 2, Math.max(2, screenH / 2 - 60)};
 	}
 
 	@Override
@@ -154,28 +151,6 @@ public final class ScoreboardHud extends HudWidget {
 				Component.empty(),
 				Component.literal("Purse: ").withStyle(ChatFormatting.WHITE).append(Component.literal("12.35M").withStyle(ChatFormatting.GOLD)),
 				Component.literal("Bits: ").withStyle(ChatFormatting.WHITE).append(Component.literal("45.2K").withStyle(ChatFormatting.AQUA)));
-	}
-
-	@Override
-	public int height(Font font, List<Component> lines) {
-		return lines.size() * (font.lineHeight + 1) + 7;
-	}
-
-	@Override
-	public void draw(GuiGraphicsExtractor g, Font font, int x, int y, List<Component> lines) {
-		int w = width(font, lines);
-		int h = height(font, lines);
-		if (HudManager.backgrounds()) {
-			Theme.hudBox(g, x, y, w, h);
-			Theme.hudHeader(g, x, y, w, font.lineHeight + 4);
-		}
-		Component title = lines.get(0);
-		g.text(font, title, x + (w - font.width(title)) / 2, y + 3, 0xFFFFFFFF, true);
-		int ty = y + font.lineHeight + 7;
-		for (int i = 1; i < lines.size(); i++) {
-			g.text(font, lines.get(i), x + 4, ty, 0xFFFFFFFF, true);
-			ty += font.lineHeight + 1;
-		}
 	}
 
 	/**

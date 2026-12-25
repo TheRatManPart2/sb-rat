@@ -61,7 +61,7 @@ public final class Widgets {
 		private static final Pattern DESPAWN = Pattern.compile("^You despawned your .+!$");
 		private static String fromChat = "";
 
-		Pet() { super("pet", "Pet", 4, 150); }
+		Pet() { super("pet", "Pet", 4, 120); }
 
 		static void listen() {
 			ChatBus.onChat((message, plain) -> {
@@ -79,7 +79,7 @@ public final class Widgets {
 			String pet = widget.size() > 1 ? widget.get(1).trim() : fromChat;
 			if (pet.isEmpty()) return List.of();
 			List<Component> out = new ArrayList<>();
-			out.add(kv("Pet", pet, ChatFormatting.GREEN));
+			out.add(title(pet, ChatFormatting.GREEN));
 			if (SkyToolsConfig.get().hud.petDetails) {
 				// Everything Hypixel lists under the pet in the tab list (pet growth, XP, …), a few lines at most.
 				for (int i = 2; i < widget.size() && out.size() < 5; i++) {
@@ -92,14 +92,19 @@ public final class Widgets {
 
 		@Override
 		public List<Component> exampleLines() {
-			if (!SkyToolsConfig.get().hud.petDetails) return List.of(kv("Pet", "[Lvl 100] Golden Dragon", ChatFormatting.GREEN));
-			return List.of(kv("Pet", "[Lvl 100] Golden Dragon", ChatFormatting.GREEN),
+			Component name = title("[Lvl 100] Golden Dragon", ChatFormatting.GREEN);
+			if (!SkyToolsConfig.get().hud.petDetails) return List.of(name);
+			return List.of(name,
 					Component.literal("MAX LEVEL").withStyle(ChatFormatting.GRAY));
 		}
 	}
 
 	static final class Mayor extends HudWidget {
-		Mayor() { super("mayor", "Mayor", 4, 170); }
+		Mayor() { super("mayor", "Mayor", 4, 184); }
+
+		private static Component mayorLine(String name) {
+			return title(name, ChatFormatting.GOLD).append(Component.literal("  Mayor").withStyle(s -> s.withColor(ChatFormatting.GRAY).withBold(false)));
+		}
 
 		@Override public boolean enabled() { return SkyToolsConfig.get().hud.mayor; }
 
@@ -108,7 +113,7 @@ public final class Widgets {
 			Election.Official mayor = Election.mayor();
 			if (mayor == null) return List.of();
 			List<Component> out = new ArrayList<>();
-			out.add(kv("Mayor", mayor.name(), ChatFormatting.GOLD));
+			out.add(mayorLine(mayor.name()));
 			for (String perk : mayor.perks()) out.add(Component.literal(" " + perk).withStyle(ChatFormatting.GRAY));
 			Election.Official minister = Election.minister();
 			if (minister != null) {
@@ -120,7 +125,7 @@ public final class Widgets {
 
 		@Override
 		public List<Component> exampleLines() {
-			return List.of(kv("Mayor", "Diana", ChatFormatting.GOLD), Component.literal(" Mythological Ritual").withStyle(ChatFormatting.GRAY));
+			return List.of(mayorLine("Diana"), Component.literal(" Mythological Ritual").withStyle(ChatFormatting.GRAY));
 		}
 	}
 
@@ -188,7 +193,8 @@ public final class Widgets {
 				List<String> lines = TabList.widget(name.trim());
 				if (lines.isEmpty()) continue;
 				if (!out.isEmpty()) out.add(Component.empty());
-				out.add(Component.literal(lines.get(0)).withStyle(ChatFormatting.YELLOW));
+				String head = lines.get(0).trim().replaceAll(":$", "");
+				out.add(out.isEmpty() ? title(head, ChatFormatting.YELLOW) : Component.literal(head).withStyle(ChatFormatting.YELLOW));
 				for (int i = 1; i < lines.size(); i++) out.add(Component.literal(lines.get(i).trim()).withStyle(ChatFormatting.WHITE));
 			}
 			return out;
@@ -196,7 +202,7 @@ public final class Widgets {
 
 		@Override
 		public List<Component> exampleLines() {
-			return List.of(Component.literal("Commissions:").withStyle(ChatFormatting.YELLOW),
+			return List.of(title("Commissions", ChatFormatting.YELLOW),
 					Component.literal("Mithril Miner: 45%"), Component.literal("Goblin Slayer: DONE"));
 		}
 	}

@@ -23,34 +23,140 @@ public class HudEditorScreen extends Screen {
 		this.parent = parent;
 	}
 
+	/** Boxes only show where they're useful, so the editor shows one kind of place at a time. */
+	private enum View {
+		EVERYWHERE("Everywhere"), MINING("Mining"), GARDEN("Garden"), FISHING("Fishing"), COMBAT("Slayer & Diana"),
+		FORAGING("Foraging & hunting"), CRIMSON("Crimson Isle"), KUUDRA("Kuudra"), DUNGEONS("Dungeons"), OTHER("Rift & events");
+
+		private final String label;
+
+		View(String label) {
+			this.label = label;
+		}
+
+		static View of(String id) {
+			return switch (id) {
+				case "commissions", "powder", "treasure_chests", "crystal_hollows_map" -> MINING;
+				case "farming", "garden_visitors", "jacob_contests" -> GARDEN;
+				case "fishing", "fishing_tracker", "trophy_fish" -> FISHING;
+				case "slayer", "diana" -> COMBAT;
+				case "foraging", "hunting" -> FORAGING;
+				case "crimson_minibosses", "faction_quests", "faction_rep" -> CRIMSON;
+				case "kuudra" -> KUUDRA;
+				case "dungeon_map", "dungeon_score", "f7_roles" -> DUNGEONS;
+				case "dance_room", "fruit_digging" -> OTHER;
+				default -> EVERYWHERE;
+			};
+		}
+	}
+
+	private View view;
+
+	/** The place you're at right now, going by which of its boxes has something to show. */
+	private static View here() {
+		for (HudWidget w : HudManager.widgets()) {
+			if (View.of(w.id) != View.EVERYWHERE && w.enabled() && w.visible() && !w.lines().isEmpty()) return View.of(w.id);
+		}
+		return View.EVERYWHERE;
+	}
+
+	/** Turned on and in this view. The boxes that show everywhere are in every view, since they'd be there too. */
+	private boolean shown(HudWidget w) {
+		View of = View.of(w.id);
+		return w.enabled() && (of == View.EVERYWHERE || of == view);
+	}
+
+	/** Is the editor open on the place this box is for? */
+	public static boolean showing(String id) {
+		return Minecraft.getInstance().gui.screen() instanceof HudEditorScreen s && s.view == View.of(id);
+	}
+
+	private static final int PANEL_W = 276, PANEL_H = 84;
+
+	/** The controls, in the middle of the screen where boxes rarely sit (they hug the edges). */
+	private int[] panel() {
+		return new int[]{(width - PANEL_W) / 2, (height - PANEL_H) / 2, PANEL_W, PANEL_H};
+	}
+
+	private void turn(int by) {
+		view = View.values()[Math.floorMod(view.ordinal() + by, View.values().length)];
+	}
+
 	@Override
 	protected void init() {
-		// Toolbar in the middle of the screen, where HUD boxes rarely sit (they hug the edges).
-		int y = height / 2 + 14;
-		addRenderableWidget(Ui.button(Component.literal("Reset all"), width / 2 - 82, y, 80, 18, Ui.Kind.NEUTRAL, b -> {
+		if (view == null) view = here();
+		int x = panel()[0] + 12, y = panel()[1] + PANEL_H - 12 - 18, bw = (PANEL_W - 24 - 8) / 3;
+		addRenderableWidget(Ui.button(Component.literal("◀"), x, panel()[1] + 10, 18, 16, Ui.Kind.NEUTRAL, b -> turn(-1)));
+		addRenderableWidget(Ui.button(Component.literal("▶"), x + PANEL_W - 24 - 18, panel()[1] + 10, 18, 16, Ui.Kind.NEUTRAL, b -> turn(1)));
+		addRenderableWidget(Ui.button(Component.literal("Spread out"), x, y, bw, 18, Ui.Kind.NEUTRAL, b -> {
+			rememberLayout();
+			spreadOut();
+			say("Moved the boxes apart · Ctrl+Z to undo");
+		}));
+		addRenderableWidget(Ui.button(Component.literal("Reset all"), x + bw + 4, y, bw, 18, Ui.Kind.NEUTRAL, b -> {
 			SkyToolsConfig c = SkyToolsConfig.get();
 			if (c.hudPositions.isEmpty() && c.hudScales.isEmpty()) return;
-			var positions = new java.util.HashMap<>(c.hudPositions);
-			var scales = new java.util.HashMap<>(c.hudScales);
+			rememberLayout();
 			c.hudPositions.clear();
 			c.hudScales.clear();
-			undo.addLast(() -> {
-				SkyToolsConfig now = SkyToolsConfig.get();
-				now.hudPositions.clear();
-				now.hudPositions.putAll(positions);
-				now.hudScales.clear();
-				now.hudScales.putAll(scales);
-				say("Your layout is back");
-			});
 			say("Reset every box · Ctrl+Z to undo");
 		}));
-		addRenderableWidget(Ui.button(Component.literal("Done"), width / 2 + 2, y, 80, 18, Ui.Kind.PRIMARY, b -> onClose()));
+		addRenderableWidget(Ui.button(Component.literal("Done"), x + (bw + 4) * 2, y, bw, 18, Ui.Kind.PRIMARY, b -> onClose()));
+	}
+
+	/** Lets Ctrl+Z bring back every spot and size as they are now. */
+	private void rememberLayout() {
+		var positions = new java.util.HashMap<>(SkyToolsConfig.get().hudPositions);
+		var scales = new java.util.HashMap<>(SkyToolsConfig.get().hudScales);
+		undo.addLast(() -> {
+			SkyToolsConfig now = SkyToolsConfig.get();
+			now.hudPositions.clear();
+			now.hudPositions.putAll(positions);
+			now.hudScales.clear();
+			now.hudScales.putAll(scales);
+			say("Your layout is back");
+		});
+	}
+
+	/**
+	 * Moves boxes that overlap to the nearest free spot. A box that's on its own stays where it is, and so does one
+	 * there's no room for.
+	 */
+	private void spreadOut() {
+		List<int[]> taken = new java.util.ArrayList<>();
+		taken.add(panel());
+		java.util.Map<HudWidget, int[]> placed = placed();
+		for (HudWidget w : HudManager.widgets()) {
+			if (!shown(w)) continue;
+			List<Component> lines = linesFor(w);
+			float scale = HudManager.scaleOf(w.id);
+			int ww = Math.round(w.width(font, lines) * scale), hh = Math.round(w.height(font, lines) * scale);
+			int[] at = placed.get(w), best = free(taken, at[0], at[1], ww, hh) ? at : null;
+			if (best == null) {
+				long nearest = Long.MAX_VALUE;
+				for (int x = 4; x + ww <= width - 4; x += 4) for (int y = 4; y + hh <= height - 4; y += 4) {
+					long dx = x - at[0], dy = y - at[1], away = dx * dx + dy * dy;
+					if (away < nearest && free(taken, x, y, ww, hh)) {
+						nearest = away;
+						best = new int[]{x, y};
+					}
+				}
+				if (best == null) continue;
+				HudManager.setPosition(w, best[0], best[1], ww, hh, width, height);
+			}
+			taken.add(new int[]{best[0], best[1], ww, hh});
+		}
+	}
+
+	private static boolean free(List<int[]> taken, int x, int y, int w, int h) {
+		for (int[] t : taken) if (x < t[0] + t[2] + 4 && t[0] < x + w + 4 && y < t[1] + t[3] + 4 && t[1] < y + h + 4) return false;
+		return true;
 	}
 
 	private List<Component> linesFor(HudWidget w) {
 		try {
 			List<Component> live = w.visible() ? w.lines() : List.of();
-			return (live.isEmpty() ? w.exampleLines() : live).stream().map(Ui::bold).toList();
+			return live.isEmpty() ? w.exampleLines() : live;
 		} catch (RuntimeException e) {
 			ErrorLog.once("HUD box " + w.id, e);
 			return List.of(Component.literal(w.title));
@@ -59,37 +165,43 @@ public class HudEditorScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(g, mouseX, mouseY, delta);
 		Font font = Ui.FONT;
 		java.util.Map<HudWidget, int[]> placed = placed();
-		for (HudWidget w : HudManager.widgets()) {
-			if (!w.enabled()) continue;
+		HudWidget under = dragging; // the one the mouse is on goes on top of the others
+		if (under == null && !Ui.in(panel(), mouseX, mouseY)) for (HudWidget w : HudManager.widgets()) if (shown(w) && hit(w, mouseX, mouseY)) under = w;
+		List<HudWidget> order = new java.util.ArrayList<>(HudManager.widgets());
+		if (under != null && order.remove(under)) order.add(under);
+		for (HudWidget w : order) {
+			if (!shown(w)) continue;
 			List<Component> lines = linesFor(w);
 			float scale = HudManager.scaleOf(w.id);
 			int[] pos = placed.get(w);
 			int ww = Math.round(w.width(font, lines) * scale);
 			int hh = Math.round(w.height(font, lines) * scale);
-			boolean hovered = mouseX >= pos[0] && mouseX < pos[0] + ww && mouseY >= pos[1] && mouseY < pos[1] + hh;
+			boolean hovered = w == under;
 
 			HudManager.drawBox(g, font, w, pos[0], pos[1], lines);
 
 			boolean deleting = hovered && deleteHeld();
-			int border = deleting ? 0xFFFF5555 : hovered || w == dragging ? 0xFFFFFF55 : 0x80FFFFFF;
-			if (deleting) g.fill(pos[0], pos[1], pos[0] + ww, pos[1] + hh, 0x40FF5555);
-			g.fill(pos[0], pos[1], pos[0] + ww, pos[1] + 1, border);
-			g.fill(pos[0], pos[1] + hh - 1, pos[0] + ww, pos[1] + hh, border);
-			g.fill(pos[0], pos[1], pos[0] + 1, pos[1] + hh, border);
-			g.fill(pos[0] + ww - 1, pos[1], pos[0] + ww, pos[1] + hh, border);
-			if (hovered || w == dragging) {
+			int border = deleting ? Theme.BAD : hovered ? Theme.ACCENT : 0x60FFFFFF;
+			int round = Math.max(2, Math.round(10 * scale));
+			if (deleting) Shapes.box(g, pos[0], pos[1], ww, hh, round, 0x40FF8A8A);
+			Shapes.ring(g, pos[0], pos[1], ww, hh, round, hovered, border);
+			if (hovered) {
 				String tag = deleting ? w.title + " §c· click to turn off" : w.title + " §7" + Math.round(scale * 100) + "%";
-				g.text(font, tag, pos[0], pos[1] - 10, deleting ? 0xFFFF5555 : 0xFFFFFF55, true);
+				int th = 13, ty = pos[1] >= th + 3 ? pos[1] - th - 3 : pos[1] + hh + 3;
+				int tx = Math.max(2, Math.min(pos[0], width - font.width(tag) - 14));
+				Theme.soft(g, tx, ty, font.width(tag) + 12, th, Theme.HUD_BG);
+				Ui.left(g, font, tag, tx + 6, ty, th, deleting ? Theme.BAD : Theme.ACCENT);
 			}
 		}
 		String help = System.currentTimeMillis() < messageUntil ? message
 				: "Drag to move · scroll to resize · right-click to reset · Del+click to hide";
-		int tw = font.width(help) + 12;
-		Theme.soft(g, width / 2 - tw / 2, height / 2 - 4, tw, 14, Theme.HUD_BG);
-		g.centeredText(font, Component.literal(help), width / 2, height / 2 - 1, 0xFFC8C8D8);
+		int[] p = panel();
+		Theme.window(g, p[0], p[1], p[2], p[3]);
+		Ui.middle(g, Ui.TITLE, view.label, p[0], p[1] + 10, p[2], 16, Theme.TEXT);
+		Ui.middle(g, Ui.SMALL, help, p[0], p[1] + 32, p[2], 14, Theme.MUTED);
+		super.extractRenderState(g, mouseX, mouseY, delta); // the buttons
 	}
 
 	/** How to undo each reset and each box turned off, newest last (Ctrl+Z runs the last one). */
@@ -119,12 +231,13 @@ public class HudEditorScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (Ui.in(panel(), event.x(), event.y())) return super.mouseClicked(event, doubleClick);
 		if (event.button() == Keys.MOUSE_BUTTON_LEFT && deleteHeld()) {
 			// Delete (or Backspace) + click: turn that box off.
 			List<HudWidget> list = HudManager.widgets();
 			for (int i = list.size() - 1; i >= 0; i--) {
 				HudWidget w = list.get(i);
-				if (w.enabled() && hit(w, event.x(), event.y())) {
+				if (shown(w) && hit(w, event.x(), event.y())) {
 					w.setEnabled(false);
 					SkyToolsConfig.save();
 					undo.addLast(() -> {
@@ -141,7 +254,7 @@ public class HudEditorScreen extends Screen {
 			List<HudWidget> list = HudManager.widgets();
 			for (int i = list.size() - 1; i >= 0; i--) {
 				HudWidget w = list.get(i);
-				if (w.enabled() && hit(w, event.x(), event.y())) {
+				if (shown(w) && hit(w, event.x(), event.y())) {
 					SkyToolsConfig.HudPos position = SkyToolsConfig.get().hudPositions.remove(w.id);
 					Float scale = SkyToolsConfig.get().hudScales.remove(w.id);
 					if (position != null || scale != null) {
@@ -161,7 +274,7 @@ public class HudEditorScreen extends Screen {
 			List<HudWidget> list = HudManager.widgets();
 			for (int i = list.size() - 1; i >= 0; i--) {
 				HudWidget w = list.get(i);
-				if (!w.enabled()) continue;
+				if (!shown(w)) continue;
 				if (hit(w, event.x(), event.y())) {
 					dragging = w;
 					int[] pos = placed().get(w);
@@ -198,10 +311,14 @@ public class HudEditorScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double dx, double dy) {
+		if (Ui.in(panel(), mouseX, mouseY)) {
+			if (dy != 0) turn(dy > 0 ? -1 : 1);
+			return true;
+		}
 		List<HudWidget> list = HudManager.widgets();
 		for (int i = list.size() - 1; i >= 0; i--) {
 			HudWidget w = list.get(i);
-			if (w.enabled() && hit(w, mouseX, mouseY)) {
+			if (shown(w) && hit(w, mouseX, mouseY)) {
 				HudManager.nudgeScale(w, dy);
 				return true;
 			}
@@ -214,7 +331,7 @@ public class HudEditorScreen extends Screen {
 		List<HudWidget> on = new java.util.ArrayList<>();
 		List<List<Component>> lines = new java.util.ArrayList<>();
 		for (HudWidget w : HudManager.widgets()) {
-			if (!w.enabled()) continue;
+			if (!shown(w)) continue;
 			on.add(w);
 			lines.add(linesFor(w));
 		}

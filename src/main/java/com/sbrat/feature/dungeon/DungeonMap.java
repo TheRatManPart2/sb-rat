@@ -186,7 +186,7 @@ public final class DungeonMap extends HudWidget {
 		Theme.hudBox(g, x, y, w, h);
 		if (!hasMap) {
 			Component t = lines.isEmpty() ? Component.literal("Dungeon map") : lines.get(0);
-			g.text(font, t, x + (w - font.width(t)) / 2, y + h / 2 - 4, 0xFF9A9AB2, false);
+			g.text(font, t, x + (w - font.width(t)) / 2, y + h / 2 - 4, Theme.MUTED, false);
 			return;
 		}
 		g.pose().pushMatrix();

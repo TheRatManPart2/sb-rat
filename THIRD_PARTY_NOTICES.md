@@ -42,13 +42,15 @@ Distributed unmodified, as published by FabricMC.
 | Font | License | Source | In the jar |
 |---|---|---|---|
 | Inter Medium (by Rasmus Andersson / The Inter Project Authors) | SIL Open Font License 1.1 | https://github.com/rsms/inter (file from https://github.com/google/fonts/tree/main/ofl/inter) | `assets/sbrat/font/inter.ttf`, license in `licenses/Inter-OFL.txt` |
-| Nunito SemiBold (The Nunito Project Authors) | SIL Open Font License 1.1 | https://github.com/googlefonts/nunito (file from https://github.com/google/fonts/tree/main/ofl/nunito) | `assets/sbrat/font/nunito.ttf`, license in `licenses/Nunito-OFL.txt` |
+| Nunito (The Nunito Project Authors) | SIL Open Font License 1.1 | https://github.com/googlefonts/nunito (file from https://github.com/google/fonts/tree/main/ofl/nunito) | `assets/sbrat/font/nunito.ttf` (chat font) and `nunito_ui.ttf`, `nunito_ui_bold.ttf` (SB-Rat's screens), license in `licenses/Nunito-OFL.txt` |
+| DejaVu Sans Bold (DejaVu Fonts, based on Bitstream Vera) | Bitstream Vera license | https://dejavu-fonts.github.io | `assets/sbrat/font/symbols.ttf` (the stars, hearts and arrows on SB-Rat's screens), license in `licenses/DejaVu-LICENSE.txt` |
 | Rubik Medium (The Rubik Project Authors) | SIL Open Font License 1.1 | https://github.com/googlefonts/rubik (file from https://github.com/google/fonts/tree/main/ofl/rubik) | `assets/sbrat/font/rubik.ttf`, license in `licenses/Rubik-OFL.txt` |
 | Open Sans Regular (The Open Sans Project Authors) | SIL Open Font License 1.1 | https://github.com/googlefonts/opensans | `assets/sbrat/font/open_sans.ttf`, license in `licenses/OpenSans-OFL.txt` |
 
 Open Sans is included unmodified. Inter, Nunito and Rubik are the variable fonts from Google Fonts pinned to one
-weight with fontTools' instancer (Inter at weight 500, Nunito 600, Rubik 500) so they read better at Minecraft's
-small text size; Nunito and Rubik are also trimmed to Latin letters and punctuation. None of them use a Reserved
+weight with fontTools' instancer (Inter at weight 500, Nunito 600, 650 and 800, Rubik 500) so they read better at Minecraft's
+small text size; Nunito and Rubik are also trimmed to Latin letters and punctuation. The symbols are cut out of DejaVu
+Sans Bold and renamed to "SB-Rat Symbols", as its license asks. None of them use a Reserved
 Font Name. Every font keeps its own license (the full text ships in the jar). The font picker only points Minecraft's default font at them.
 
 # Third-party data

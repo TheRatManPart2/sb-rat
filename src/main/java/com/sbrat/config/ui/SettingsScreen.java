@@ -10,11 +10,12 @@ import com.sbrat.config.ui.Setting.Slider;
 import com.sbrat.config.ui.Setting.StringList;
 import com.sbrat.config.ui.Setting.Toggle;
 import com.sbrat.core.HudEditorScreen;
+import com.sbrat.core.Icon;
 import com.sbrat.core.SearchClear;
+import com.sbrat.core.Shapes;
 import com.sbrat.core.Theme;
 import com.sbrat.core.Ui;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -24,7 +25,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -33,7 +33,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * SB-Rat's settings: one tile per setting with an item icon, its name, what it does and its control, a grid of
+ * SB-Rat's settings: one tile per setting with an icon, its name, what it does and its control, a grid of
  * category tiles on the left, a search field, and a bar along the bottom with the full text of whatever you're
  * hovering. Tiles go dark while they're off. Right-click a tile to reset it. Opened with /sbr (or /sbrat), Mod Menu,
  * or the keybind.
@@ -48,10 +48,12 @@ public final class SettingsScreen extends Screen {
 	private static final int NAV_W = 47, NAV_H = 43, NAV = NAV_W * 2 + GAP;
 	/** The bar with the full description, along the bottom. */
 	private static final int ABOUT = 30;
-	private static final int TILE_H = 44, SECTION = 16, CHIP_H = 13;
+	private static final int TILE_H = 46, SECTION = 17, CHIP_H = 14;
 	/** A tile is never narrower than this, so there are three columns on a wide window, else two, else one. */
 	private static final int MIN_TILE = 146;
-	private static final int BTN_H = 13, LINE = 9;
+	private static final int BTN_H = 14;
+	/** Where a tile's text starts, right of its icon, and the space around it. */
+	private static final int TEXT_LEFT = 31, TILE_PAD = 8;
 	/** Friendly tips the bottom bar cycles through while you're not hovering anything. */
 	private static final String[] TIPS = {
 			"Just start typing to search for any setting.",
@@ -79,6 +81,8 @@ public final class SettingsScreen extends Screen {
 	private final Screen parent;
 	private final List<Category> categories = SettingsRegistry.categories();
 	private final Map<Toggle, Float> anim = new HashMap<>();
+	/** Shortened descriptions, so they aren't worked out again every frame. */
+	private final Map<String, List<String>> brief = new HashMap<>();
 	private final String version = FabricLoader.getInstance().getModContainer("sbrat")
 			.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("dev");
 	private static final String MINECRAFT = com.sbrat.feature.misc.AutoUpdater.targetMinecraft();
@@ -119,7 +123,7 @@ public final class SettingsScreen extends Screen {
 
 		String query = search == null ? "" : search.getValue();
 		int[] sr = searchRect();
-		search = new EditBox(font, sr[0] + 7, sr[1] + 4, sr[2] - 11 - SearchClear.SPACE, 10, Component.literal("Search"));
+		search = new EditBox(font, sr[0] + Ui.SEARCH, sr[1] + 4, sr[2] - Ui.SEARCH - 4 - SearchClear.SPACE, 10, Component.literal("Search"));
 		search.setMaxLength(40);
 		Ui.style(search, "Search settings");
 		search.setValue(query);
@@ -141,12 +145,12 @@ public final class SettingsScreen extends Screen {
 	}
 
 	private int[] searchRect() {
-		int sw = Math.min(130, w / 4);
+		int sw = Math.min(136, w / 4);
 		return new int[]{closeRect()[0] - 6 - sw, y0 + 8, sw, 16};
 	}
 
 	private int[] hudRect() {
-		return new int[]{searchRect()[0] - 6 - 64, y0 + 8, 64, 16};
+		return new int[]{searchRect()[0] - 6 - 70, y0 + 8, 70, 16};
 	}
 
 	/** The ✕ inside the search box that clears it. */
@@ -249,7 +253,7 @@ public final class SettingsScreen extends Screen {
 		} else {
 			int found = 0;
 			List<Row> results = new ArrayList<>();
-			int ry = LINE + 7;
+			int ry = 16;
 			for (int ci = 0; ci < categories.size(); ci++) {
 				Category c = categories.get(ci);
 				if (c.name().equals("General")) continue; // its quick switches repeat other rows
@@ -333,7 +337,8 @@ public final class SettingsScreen extends Screen {
 
 	// ---- what's on a tile
 
-	private static int textLeft() { return TileIcons.item("compass").isEmpty() ? 8 : 28; }
+	/** The height of a line of a description. */
+	private static int line() { return SkyToolsConfig.get().look.ownFont ? 8 : 9; }
 
 	private static boolean hasButton(Setting s) {
 		return s instanceof Action || s instanceof StringList || s instanceof Setting.Choice;
@@ -341,26 +346,25 @@ public final class SettingsScreen extends Screen {
 
 	/** Space the control in the tile's top right corner takes from the name. */
 	private int cornerWidth(Setting s) {
-		if (s instanceof Toggle || s instanceof Setting.Color) return 16 + 5;
-		if (s instanceof Slider sl) return Ui.BOLD.width(sl.display()) + 5;
+		if (s instanceof Toggle || s instanceof Setting.Color) return Ui.TOGGLE_W + 6;
+		if (s instanceof Slider sl) return Ui.BOLD.width(sl.display()) + 6;
 		return 0;
 	}
 
 	private List<String> nameLines(Setting s, int tw) {
-		return Ui.wrap(Ui.BOLD, s.name, tw - textLeft() - 7 - cornerWidth(s), 2);
+		return Ui.wrap(Ui.BOLD, s.name, tw - TEXT_LEFT - TILE_PAD - cornerWidth(s), 2);
 	}
 
-	/** The description lines on a tile; the bar at the bottom always shows all of it. */
-	private List<String> descLines(Setting s, int tw, int nameLines) {
-		int max = hasButton(s) ? 1 : nameLines > 1 && s instanceof Slider ? 1 : 2;
-		return Ui.wrap(Ui.SMALL, s.shownDescription(), tw - textLeft() - 7, max);
+	/** The description on a tile, as much as fits in a few lines; the bar at the bottom always shows all of it. */
+	private List<String> descLines(Setting s, int tw) {
+		int room = tw - TEXT_LEFT - TILE_PAD, max = hasButton(s) ? 2 : 3;
+		return brief.computeIfAbsent(room + "/" + max + "/" + s.shownDescription(), k -> Ui.brief(Ui.SMALL, s.shownDescription(), room, max));
 	}
 
 	private int tileHeight(Setting s, int tw) {
-		int names = nameLines(s, tw).size();
-		int height = 6 + names * 10 + descLines(s, tw, names).size() * LINE + 6;
-		if (hasButton(s)) height += BTN_H + 3;
-		if (s instanceof Slider) height += 7;
+		int height = TILE_PAD + nameLines(s, tw).size() * 10 + 1 + descLines(s, tw).size() * line() + TILE_PAD - 2;
+		if (hasButton(s)) height += BTN_H + 4;
+		if (s instanceof Slider) height += 11;
 		return height;
 	}
 
@@ -372,7 +376,7 @@ public final class SettingsScreen extends Screen {
 
 	/** The part of a tile that drags its slider: {x, width} of the bar. */
 	private int[] sliderBar(int tx, int tw) {
-		return new int[]{tx + textLeft(), tw - textLeft() - 8};
+		return new int[]{tx + TEXT_LEFT, tw - TEXT_LEFT - TILE_PAD};
 	}
 
 	private Row rowAt(double mx, double my) {
@@ -410,37 +414,28 @@ public final class SettingsScreen extends Screen {
 	private void drawHeader(GuiGraphicsExtractor g, int mx, int my) {
 		int[] hud = hudRect();
 		String title = query().isEmpty() ? categories.get(category).name() : "Search";
-		Ui.title(g, title, x0 + PAD, y0 + 11, Theme.TEXT);
+		int titleEnd = Ui.header(g, title, x0 + PAD, y0, hud[0] - x0 - PAD - 8);
 		if (query().isEmpty() && scroll > 12 && categories.get(category).sections().size() > 1) {
 			// once the page has scrolled, say which section you're in
 			String sec = categories.get(category).sections().get(currentSection()).title();
-			int sx = Math.max(contentX(), x0 + PAD + Ui.TITLE.width(title) + 8);
-			g.text(font, Ui.fit(font, sec, hud[0] - sx - 8), sx, y0 + 13, Theme.MUTED, false);
+			int sx = titleEnd + 10;
+			if (hud[0] - sx > 40) Ui.left(g, font, Ui.fit(font, sec, hud[0] - sx - 8), sx, y0 + 8, 16, Theme.MUTED);
 		}
-		Ui.button(g, hud, "HUD layout", Ui.Kind.NEUTRAL, true, in(hud, mx, my));
+		Ui.button(g, Icon.LAYOUT, hud, "HUD layout", Ui.Kind.NEUTRAL, true, in(hud, mx, my));
 		int[] sr = searchRect();
-		Ui.field(g, sr[0], sr[1], sr[2], sr[3], search.isFocused());
+		Ui.search(g, sr[0], sr[1], sr[2], sr[3], search.isFocused());
 		SearchClear.draw(g, font, clearRect(), mx, my, 0, !search.getValue().isEmpty());
 		int[] cr = closeRect();
 		Ui.button(g, cr, "✕", Ui.Kind.PLAIN, true, in(cr, mx, my));
 	}
 
 	private void drawNav(GuiGraphicsExtractor g, int mx, int my) {
-		boolean icons = navH() >= 27 && !TileIcons.item("compass").isEmpty();
 		for (int i = 0; i < categories.size(); i++) {
 			Category c = categories.get(i);
 			int[] r = navRect(i);
 			boolean sel = i == category && !searching;
 			Theme.soft(g, r[0], r[1], r[2], r[3], sel ? Theme.ACCENT : in(r, mx, my) ? Theme.BUTTON : Theme.TILE);
-			int color = sel ? Theme.ON_ACCENT : Theme.TEXT;
-			Font f = sel ? Ui.BOLD : font;
-			if (icons) {
-				int top = r[1] + (r[3] - 27) / 2;
-				g.item(TileIcons.item(c.icon()), r[0] + (r[2] - 16) / 2, top);
-				Ui.center(g, f, c.name(), r[0], r[2], top + 17, color);
-			} else {
-				Ui.center(g, f, c.name(), r[0], r[2], r[1] + (r[3] - 8) / 2, color);
-			}
+			Ui.nav(g, c.icon(), sel ? Ui.BOLD : font, c.name(), r, sel);
 		}
 		g.text(Ui.SMALL, "v" + version + (MINECRAFT == null ? "" : " · MC " + MINECRAFT), x0 + PAD, y0 + h - 14, Theme.FAINT, false);
 	}
@@ -468,7 +463,7 @@ public final class SettingsScreen extends Screen {
 				case CHIP -> {
 					boolean now = r.sec() == current && scroll > 0;
 					Theme.soft(g, rx, ry, r.w(), r.height(), hov || now ? Theme.BUTTON : Theme.TILE);
-					Ui.center(g, Ui.SMALL, r.title(), rx, r.w(), ry + 2, hov || now ? Theme.TEXT : Theme.MUTED);
+					Ui.middle(g, Ui.SMALL, r.title(), rx, ry, r.w(), r.height(), hov || now ? Theme.TEXT : Theme.MUTED);
 				}
 				case SECTION -> {
 					boolean link = hov && onHeadingLink(r, mx);
@@ -477,7 +472,7 @@ public final class SettingsScreen extends Screen {
 					int after = rx + Ui.BOLD.width(r.title()) + 7;
 					if (searching) g.text(font, "›", after - 3, ry + 3, link ? Theme.ACCENT : Theme.FAINT, false);
 					else if (!r.subtitle().isEmpty()) {
-						g.text(Ui.SMALL, Ui.fit(Ui.SMALL, r.subtitle(), rx + r.w() - after), after, ry + 4, Theme.FAINT, false);
+						g.text(Ui.SMALL, Ui.fit(Ui.SMALL, r.subtitle(), rx + r.w() - after), after, ry + 3, Theme.FAINT, false);
 					}
 				}
 				case SETTING -> {
@@ -496,24 +491,22 @@ public final class SettingsScreen extends Screen {
 		int body = off ? Theme.TILE_OFF : Theme.TILE;
 		if (hov) body = Theme.mix(body, 0xFFC8DAFF, 0.07f);
 		Theme.soft(g, x, y, tw, th, body);
-		if (s.modified()) g.fill(x + 3, y + 3, x + 6, y + 6, Theme.ACCENT);
-		ItemStack icon = TileIcons.of(s, iconOfCategory(s));
-		if (!icon.isEmpty()) {
-			g.item(icon, x + 7, y + 7);
-			if (off) g.fill(x + 7, y + 7, x + 23, y + 23, Theme.withAlpha(body, 0x90));
-		}
-		int tx = x + textLeft(), right = x + tw - 7;
+		if (s.modified()) Shapes.circle(g, x + 3, y + 3, 4, Theme.ACCENT);
+		int iconColor = off ? Theme.mix(Theme.ICON, body, 0.55f) : Theme.ICON;
+		TileIcons.of(s, iconOfCategory(s)).draw(g, x + TILE_PAD, y + TILE_PAD, 16, iconColor, off ? Theme.mix(Theme.MUTED, body, 0.35f) : Theme.ACCENT);
+		int tx = x + TEXT_LEFT, right = x + tw - TILE_PAD;
 		int nameColor = off ? Theme.mix(Theme.TEXT, body, 0.32f) : Theme.TEXT;
 		int descColor = off ? Theme.mix(Theme.MUTED, body, 0.25f) : Theme.MUTED;
 		List<String> names = nameLines(s, tw);
-		int ty = y + 7;
+		int ty = y + TILE_PAD;
 		for (String line : names) {
 			g.text(Ui.BOLD, line, tx, ty, nameColor, false);
 			ty += 10;
 		}
-		for (String line : descLines(s, tw, names.size())) {
+		ty++;
+		for (String line : descLines(s, tw)) {
 			g.text(Ui.SMALL, line, tx, ty, descColor, false);
-			ty += LINE;
+			ty += line();
 		}
 
 		if (s instanceof Toggle t) {
@@ -522,28 +515,28 @@ public final class SettingsScreen extends Screen {
 			a += (target - a) * 0.35f;
 			if (Math.abs(target - a) < 0.02f) a = target;
 			anim.put(t, a);
-			Ui.toggle(g, right - 16, y + 7, a, faded);
+			Ui.toggle(g, right - Ui.TOGGLE_W, y + TILE_PAD, a, faded);
 		} else if (s instanceof Slider sl) {
 			boolean active = dragging == sl;
-			Ui.right(g, Ui.BOLD, sl.display(), right, y + 7, faded ? nameColor : Theme.ACCENT);
+			Ui.right(g, Ui.BOLD, sl.display(), right, y + TILE_PAD, faded ? nameColor : Theme.ACCENT);
 			int[] bar = sliderBar(x, tw);
-			int by = y + th - 10, fx = bar[0] + Math.round(sl.fraction() * bar[1]);
-			Ui.bar(g, bar[0], by, bar[1], 4, sl.fraction(), faded ? Theme.mix(Theme.ACCENT, body, 0.55f) : Theme.ACCENT);
-			if (active || hov) g.fill(fx - 2, by - 2, fx + 2, by + 6, Theme.TEXT);
+			int by = y + th - 12, knob = active ? 8 : 7;
+			Ui.bar(g, bar[0], by, bar[1], 3, sl.fraction(), faded ? Theme.mix(Theme.ACCENT, body, 0.55f) : Theme.ACCENT);
+			Shapes.circle(g, bar[0] + sl.fraction() * (bar[1] - knob), by + 1.5f - knob / 2f, knob, faded ? Theme.mix(Theme.TEXT, body, 0.5f) : Theme.TEXT);
 		} else if (hasButton(s)) {
 			String label = buttonLabel(s);
-			int bw = Math.min(right - tx, Math.max(44, Ui.SMALL.width(label) + 14));
-			int[] r = {tx, y + th - BTN_H - 6, bw, BTN_H};
+			int bw = Math.min(right - tx, Math.max(46, Ui.SMALL.width(label) + 16));
+			int[] r = {tx, y + th - BTN_H - TILE_PAD + 1, bw, BTN_H};
 			Ui.button(g, Ui.SMALL, r, label, Ui.Kind.NEUTRAL, true, hov);
 		} else if (s instanceof Setting.Color col) {
-			Theme.panel(g, right - 16, y + 7, 16, 9, Theme.mix(Theme.TRACK, Theme.TEXT, hov ? 0.6f : 0.2f));
-			g.fill(right - 15, y + 8, right - 1, y + 15, 0xFF000000 | col.get());
+			Shapes.box(g, right - Ui.TOGGLE_W, y + TILE_PAD, Ui.TOGGLE_W, Ui.TOGGLE_H, Ui.TOGGLE_H, 0xFF000000 | col.get());
+			Shapes.ring(g, right - Ui.TOGGLE_W, y + TILE_PAD, Ui.TOGGLE_W, Ui.TOGGLE_H, Ui.TOGGLE_H, false, hov ? 0xB0FFFFFF : 0x50FFFFFF);
 		}
 	}
 
-	private String iconOfCategory(Setting s) {
+	private Icon iconOfCategory(Setting s) {
 		for (Category c : categories) if (c.name().equals(s.category)) return c.icon();
-		return "nether_star";
+		return Icon.SHAPES;
 	}
 
 	/** The bar at the bottom: the whole description of what you're hovering, or a tip. */

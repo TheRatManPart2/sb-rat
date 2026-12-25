@@ -7,8 +7,6 @@ import com.sbrat.core.Notify;
 import com.sbrat.core.Theme;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
@@ -83,26 +81,12 @@ public final class CooldownHud extends HudWidget {
 	}
 
 	@Override
-	public int height(Font font, List<Component> lines) {
-		return lines.size() * (font.lineHeight + 3) + 3;
+	protected double progress(int line) {
+		return line < 1 || line > shown.size() ? -1 : shown.get(line - 1).fractionDone();
 	}
 
 	@Override
-	public void draw(GuiGraphicsExtractor g, Font font, int x, int y, List<Component> lines) {
-		int w = width(font, lines);
-		int h = height(font, lines);
-		if (HudManager.backgrounds()) Theme.hudBox(g, x, y, w, h);
-		int ty = y + 3;
-		for (int i = 0; i < lines.size(); i++) {
-			g.text(font, lines.get(i), x + 4, ty, 0xFFFFFFFF, true);
-			if (i > 0 && i - 1 < shown.size()) {
-				double f = shown.get(i - 1).fractionDone();
-				int barW = w - 8;
-				int by = ty + font.lineHeight;
-				g.fill(x + 4, by, x + 4 + barW, by + 1, 0x40FFFFFF);
-				g.fill(x + 4, by, x + 4 + (int) Math.round(barW * f), by + 1, f >= 1 ? Theme.GOOD : Theme.TEAL);
-			}
-			ty += font.lineHeight + 3;
-		}
+	protected int progressColor(int line) {
+		return progress(line) >= 1 ? Theme.GOOD : Theme.ACCENT;
 	}
 }

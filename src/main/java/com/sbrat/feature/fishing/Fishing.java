@@ -149,7 +149,7 @@ public final class Fishing extends HudWidget {
 	private static Map<String, Integer> inventoryBefore = Map.of();
 
 	public Fishing() {
-		super("fishing_tracker", "Fishing tracker", 4, 245);
+		super("fishing_tracker", "Fishing tracker", 4, 177);
 	}
 
 	public static void init() {

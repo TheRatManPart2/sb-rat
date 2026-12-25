@@ -210,7 +210,7 @@ public final class Kuudra {
 	/** Kuudra HUD: the phase, supplies placed and how long this phase has run. */
 	public static final class Hud extends HudWidget {
 		public Hud() {
-			super("kuudra", "Kuudra", 4, 285);
+			super("kuudra", "Kuudra", 4, 156);
 		}
 
 		@Override

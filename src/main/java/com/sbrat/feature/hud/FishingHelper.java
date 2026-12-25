@@ -37,7 +37,7 @@ public final class FishingHelper extends HudWidget {
 	private static long biteUntil, titleUntil;
 
 	public FishingHelper() {
-		super("fishing", "Fishing timer", 4, 110);
+		super("fishing", "Fishing timer", 4, 156);
 	}
 
 	public static void init() {

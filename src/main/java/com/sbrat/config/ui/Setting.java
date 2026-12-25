@@ -223,5 +223,5 @@ public abstract class Setting {
 	public record Section(String title, String description, List<Setting> settings) {}
 
 	/** {@code icon} is the Minecraft item shown on the category's tile. */
-	public record Category(String name, String icon, String blurb, List<Section> sections) {}
+	public record Category(String name, com.sbrat.core.Icon icon, String blurb, List<Section> sections) {}
 }

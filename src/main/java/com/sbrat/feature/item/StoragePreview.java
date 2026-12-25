@@ -233,10 +233,9 @@ public final class StoragePreview {
 			for (int i = 0; i < shown.size(); i++) {
 				ItemStack s = shown.get(i);
 				int sx = px + 4 + (i % cols) * 18, sy = py + 4 + (i / cols) * 18;
-				g.fill(sx, sy, sx + 17, sy + 17, Theme.WINDOW);
+				com.sbrat.core.Ui.slot(g, sx, sy);
 				if (!s.isEmpty()) {
-					g.item(s, sx, sy);
-					g.itemDecorations(Minecraft.getInstance().font, s, sx, sy);
+					com.sbrat.core.Ui.item(g, s, sx, sy);
 				}
 			}
 			return;
@@ -249,6 +248,10 @@ public final class StoragePreview {
 				.comparing((String k) -> k.startsWith("ec") ? 0 : 1).thenComparingInt(k -> Integer.parseInt(k.substring(2))));
 		out.putAll(pages);
 		return out;
+	}
+
+	public static void rememberForTest(String key, List<ItemStack> items) {
+		pages.put(key, items);
 	}
 
 	/** For the self-test. */

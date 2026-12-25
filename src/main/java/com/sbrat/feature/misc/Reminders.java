@@ -171,7 +171,13 @@ public final class Reminders {
 	/** HUD box with your reminders counting down. Hidden when you have none. */
 	public static final class Hud extends HudWidget {
 		Hud() {
-			super("reminders", "Reminders", 4, 300);
+			super("reminders", "Reminders", 4, 315);
+		}
+
+		/** Bottom-left corner. */
+		@Override
+		public int[] defaultPosition(int screenW, int screenH, int width, int height) {
+			return new int[]{defaultX, screenH - height - 2};
 		}
 
 		@Override
@@ -194,7 +200,7 @@ public final class Reminders {
 			for (int i = 0; i < Math.min(5, all.size()); i++) {
 				SkyToolsConfig.Reminder r = all.get(i);
 				out.add(Component.literal(r.text.length() > 30 ? r.text.substring(0, 29) + "…" : r.text).withStyle(ChatFormatting.WHITE)
-						.append(Component.literal(" " + ReminderTime.left(r.atMs - now)).withStyle(ChatFormatting.YELLOW)));
+						.append(Component.literal("  " + ReminderTime.left(r.atMs - now)).withStyle(ChatFormatting.YELLOW)));
 			}
 			if (all.size() > 5) out.add(Component.literal("+" + (all.size() - 5) + " more").withStyle(ChatFormatting.DARK_GRAY));
 			return out;
@@ -204,9 +210,9 @@ public final class Reminders {
 		public List<Component> exampleLines() {
 			return List.of(title("Reminders", ChatFormatting.GOLD),
 					Component.literal("Check the minions").withStyle(ChatFormatting.WHITE)
-							.append(Component.literal(" 12m 5s").withStyle(ChatFormatting.YELLOW)),
+							.append(Component.literal("  12m 5s").withStyle(ChatFormatting.YELLOW)),
 					Component.literal("Dark Auction").withStyle(ChatFormatting.WHITE)
-							.append(Component.literal(" 1h 4m").withStyle(ChatFormatting.YELLOW)));
+							.append(Component.literal("  1h 4m").withStyle(ChatFormatting.YELLOW)));
 		}
 	}
 }

@@ -2,6 +2,7 @@ package com.sbrat.feature.item;
 
 import com.sbrat.compat.Keys;
 import com.sbrat.core.SearchClear;
+import com.sbrat.core.Shapes;
 import com.sbrat.core.Theme;
 import com.sbrat.core.Ui;
 import com.sbrat.data.ItemValue;
@@ -26,7 +27,7 @@ import java.util.Map;
  * box that dims everything that doesn't match, and what it's all worth. Read-only: open the page in game to move items.
  */
 public final class StorageOverlayScreen extends Screen {
-	private static final int CELL = 18, COLS = 9, PAD = 12, INNER = 7, GAP = 4, HEADER = 32, TITLE = 17;
+	private static final int CELL = 18, COLS = 9, PAD = 12, INNER = 7, GAP = 4, HEADER = 32, TITLE = 17, SUMMARY = 58;
 	private static final int PAGE_W = COLS * CELL - 1 + INNER * 2;
 
 	/** One stack somewhere in your storage and what it's worth. */
@@ -52,9 +53,9 @@ public final class StorageOverlayScreen extends Screen {
 	protected void init() {
 		perRow = Math.max(1, Math.min(3, (width - 16 - PAD * 2 - 7 + GAP) / (PAGE_W + GAP)));
 		w = perRow * (PAGE_W + GAP) - GAP + PAD * 2 + 7;
-		h = height - 16;
+		h = fitting();
 		x0 = (width - w) / 2;
-		y0 = 8;
+		y0 = (height - h) / 2;
 		String typed = search == null ? "" : search.getValue();
 		int sw = Math.min(130, w / 3);
 		search = new SearchClear.Box(font, x0 + w - PAD - 20 - sw, y0 + 8, sw, 16, "Search items");
@@ -66,6 +67,23 @@ public final class StorageOverlayScreen extends Screen {
 	private int[] closeRect() { return new int[]{x0 + w - PAD - 16, y0 + 8, 16, 16}; }
 	private int top() { return y0 + HEADER; }
 	private int bottom() { return y0 + h - PAD; }
+
+	/** As high as everything in it, or as the screen when that's less. */
+	private int fitting() {
+		int need = HEADER + SUMMARY + PAD, row = 0, col = 0;
+		for (List<ItemStack> items : StoragePreview.pages().values()) {
+			row = Math.max(row, pageH(items));
+			if (++col < perRow) continue;
+			need += GAP + row;
+			row = col = 0;
+		}
+		if (row > 0) need += GAP + row;
+		return Math.min(height - 16, Math.max(180, need));
+	}
+
+	private static int pageH(List<ItemStack> items) {
+		return TITLE + (int) Math.ceil(items.size() / (double) COLS) * CELL - 1 + INNER;
+	}
 
 	private int maxScroll() {
 		return Math.max(0, contentHeight - (bottom() - top()));
@@ -145,19 +163,17 @@ public final class StorageOverlayScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+		if (fitting() != h) rebuildWidgets();
 		Map<String, List<ItemStack>> pages = StoragePreview.pages();
 		addUp(pages);
 		scroll = Math.max(0, Math.min(maxScroll(), scroll));
 		String q = search.getValue();
 		Theme.window(g, x0, y0, w, h);
-		Ui.title(g, "Storage", x0 + PAD, y0 + 11, Theme.TEXT);
+		Ui.header(g, "Storage", x0 + PAD, y0, w / 2);
 		Ui.button(g, closeRect(), "✕", Ui.Kind.PLAIN, true, Ui.in(closeRect(), mx, my));
 		ItemStack hovered = ItemStack.EMPTY;
 		if (pages.isEmpty()) {
-			Ui.tile(g, x0 + PAD, top(), w - PAD * 2, bottom() - top());
-			int cy = (top() + bottom()) / 2;
-			Ui.center(g, Ui.BOLD, "Nothing here yet", x0, w, cy - 9, Theme.TEXT);
-			Ui.center(g, font, "Open your backpacks and ender chest pages once.", x0, w, cy + 3, Theme.MUTED);
+			Ui.empty(g, com.sbrat.core.Icon.CHEST, "Nothing here yet", "Open your backpacks and ender chest pages once.", x0 + PAD, top(), w - PAD * 2, bottom() - top());
 			super.extractRenderState(g, mx, my, delta);
 			return;
 		}
@@ -166,7 +182,7 @@ public final class StorageOverlayScreen extends Screen {
 		g.enableScissor(x0, top(), x0 + w, bottom());
 		// everything together first: what it's worth, and what's worth the most
 		int half = perRow == 1 ? PAGE_W : (w - PAD * 2 - 7 - GAP) / 2;
-		int px0 = x0 + PAD, sumH = 58;
+		int px0 = x0 + PAD, sumH = SUMMARY;
 		Ui.tile(g, px0, rowY, half, sumH);
 		g.text(Ui.BOLD, "Total value", px0 + 9, rowY + 8, Theme.TEXT, false);
 		Ui.title(g, total > 0 ? Numbers.coins(total) : "…", px0 + 9, rowY + 22, Theme.GOLD);
@@ -189,8 +205,7 @@ public final class StorageOverlayScreen extends Screen {
 		rowY += sumH + GAP;
 		for (Map.Entry<String, List<ItemStack>> e : pages.entrySet()) {
 			List<ItemStack> items = e.getValue();
-			int rows = (int) Math.ceil(items.size() / (double) COLS);
-			int ph = TITLE + rows * CELL - 1 + INNER;
+			int ph = pageH(items);
 			int px = px0 + col * (PAGE_W + GAP);
 			if (rowY + ph >= top() && rowY <= bottom()) {
 				Ui.tile(g, px, rowY, PAGE_W, ph);
@@ -203,11 +218,10 @@ public final class StorageOverlayScreen extends Screen {
 					boolean over = inside && mx >= sx && mx < sx + CELL && my >= sy && my < sy + CELL && !s.isEmpty();
 					boolean match = !s.isEmpty() && matches(s, q);
 					Ui.slot(g, sx, sy);
-					if (match && !q.isBlank()) g.fill(sx, sy, sx + 17, sy + 17, Theme.mix(Theme.WINDOW, Theme.ACCENT, 0.55f));
-					if (over) g.fill(sx, sy, sx + 17, sy + 17, Theme.ACCENT);
+					if (match && !q.isBlank()) Shapes.slot(g, sx, sy, Theme.mix(Theme.WINDOW, Theme.ACCENT, 0.55f));
+					if (over) Shapes.slot(g, sx, sy, Theme.ACCENT);
 					if (s.isEmpty()) continue;
-					g.item(s, sx, sy);
-					g.itemDecorations(font, s, sx, sy);
+					Ui.item(g, s, sx, sy);
 					if (!match) g.fill(sx, sy, sx + 17, sy + 17, Theme.withAlpha(Theme.WINDOW, 0xC8));
 					if (over) hovered = s;
 				}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="#fff">
+	<style>.l{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round} .j{stroke:#fff;stroke-width:.8;stroke-linejoin:round} .e{fill-rule:evenodd}</style>
+	<g id="base">
+		<rect class="l" stroke-width="1.5" x="1.75" y="2.25" width="12.5" height="11.5" rx="2"/>
+	</g>
+	<g id="accent">
+		<rect x="4" y="4.5" width="4.5" height="2.5" rx="0.6"/>
+		<rect x="9.75" y="9" width="2.25" height="2.5" rx="0.6"/>
+		<rect x="4" y="9" width="3" height="2.5" rx="0.6"/>
+	</g>
+</svg>

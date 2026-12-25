@@ -147,7 +147,7 @@ public final class PartyPanelScreen extends Screen {
 		Theme.window(g, x0, y0, w, h);
 		List<Party.Member> members = Party.members();
 		boolean leader = iAmLeader();
-		Ui.title(g, "Party", x0 + PAD, y0 + 11, Theme.TEXT);
+		int titleEnd = Ui.header(g, "Party", x0 + PAD, y0, w / 2);
 		int[] close = {x0 + w - PAD - 16, y0 + 8, 16, 16};
 		refreshRect = new int[]{close[0] - 4 - 50, y0 + 8, 50, 16};
 		pills.add(new Pill(close, "✕", Ui.Kind.PLAIN, true, this::onClose));
@@ -162,8 +162,8 @@ public final class PartyPanelScreen extends Screen {
 		String summary = classSummary(classOf, dupes);
 		String head = !message.isEmpty() ? message : !summary.isEmpty() ? summary : Party.inParty() ? members.size() + (members.size() == 1 ? " player" : " players") : "";
 		int headColor = !message.isEmpty() ? messageColor : !summary.isEmpty() && !dupes.isEmpty() ? Theme.WARN : Theme.MUTED;
-		int hx = x0 + PAD + Ui.TITLE.width("Party") + 9;
-		g.text(font, Ui.fit(font, head, refreshRect[0] - 8 - hx), hx, y0 + 13, headColor, false);
+		int hx = titleEnd + 10;
+		Ui.left(g, font, Ui.fit(font, head, refreshRect[0] - 8 - hx), hx, y0 + 8, 16, headColor);
 		if (spinSince != 0 && (Party.updatedAt() != spinUpdate || now - spinSince > SPIN_MAX_MS)) {
 			boolean got = Party.updatedAt() != spinUpdate;
 			spinSince = 0;

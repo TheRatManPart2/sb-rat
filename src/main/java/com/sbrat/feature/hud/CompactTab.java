@@ -61,11 +61,11 @@ public final class CompactTab {
 		if (cols.isEmpty()) return false;
 
 		Font font = Ui.FONT;
-		int pad = 5, gap = 12, line = font.lineHeight + 1;
+		int pad = 7, gap = 14, line = font.lineHeight + 1;
 		int[] widths = new int[cols.size()];
 		int total = pad * 2 - gap, rows = 0;
 		for (int i = 0; i < cols.size(); i++) {
-			for (Component c : cols.get(i)) widths[i] = Math.max(widths[i], font.width(Ui.bold(c)));
+			for (Component c : cols.get(i)) widths[i] = Math.max(widths[i], font.width(c));
 			total += widths[i] + gap;
 			rows = Math.max(rows, cols.get(i).size());
 		}
@@ -74,11 +74,10 @@ public final class CompactTab {
 		g.pose().pushMatrix();
 		g.pose().translate((screenWidth - total * scale) / 2f, 8);
 		g.pose().scale(scale, scale);
-		// frosted glass, with a glowing line along the top
 		Theme.hudBox(g, 0, 0, total, height);
 		int x = pad;
 		for (int i = 0; i < cols.size(); i++) {
-			if (i > 0) Theme.vgrad(g, x - gap / 2, pad, 1, height - pad * 2, 0x00FFFFFF, 0x18FFFFFF);
+			if (i > 0) g.fill(x - gap / 2, pad, x - gap / 2 + 1, height - pad, Theme.LINE);
 			int y = pad;
 			List<Component> col = cols.get(i);
 			for (int r = 0; r < col.size(); r++) {
@@ -88,7 +87,7 @@ public final class CompactTab {
 				} else if (r % 2 == 1) {
 					g.fill(x - 3, y - 1, x + widths[i] + 3, y + line - 1, 0x06FFFFFF); // faint zebra rows
 				}
-				g.text(font, Ui.bold(col.get(r)), x, y, 0xFFFFFFFF, false);
+				g.text(font, col.get(r), x, y, 0xFFFFFFFF, false);
 				y += line;
 			}
 			x += widths[i] + gap;

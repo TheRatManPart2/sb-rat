@@ -107,7 +107,7 @@ public final class Slayers extends HudWidget {
 	private static int xpToNext = -1;
 
 	public Slayers() {
-		super("slayer", "Slayer", 4, 175);
+		super("slayer", "Slayer", 4, 156);
 	}
 
 	/** /sbr reset slayer: starts the session over (kills, kill times, XP gained). */

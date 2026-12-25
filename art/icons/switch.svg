@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="#fff">
+	<style>.l{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round} .j{stroke:#fff;stroke-width:.8;stroke-linejoin:round} .e{fill-rule:evenodd}</style>
+	<g id="base">
+		<rect x="1" y="4" width="14" height="8" rx="4"/>
+	</g>
+	<g id="accent">
+		<circle cx="11" cy="8" r="2.4"/>
+	</g>
+</svg>
