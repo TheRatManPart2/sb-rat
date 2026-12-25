@@ -32,8 +32,8 @@ public final class Compat {
 	private static final MethodHandles.Lookup L = MethodHandles.publicLookup();
 	private static final String INPUT = "com.mojang.blaze3d.platform.InputConstants";
 
-	/** A server particle packet, read the same way on every version. */
-	public record Particle(ParticleType<?> type, double x, double y, double z, int count) {}
+	/** A server particle packet, read the same way on every version. dx, dy and dz are its spread (or direction, if count is 0). */
+	public record Particle(ParticleType<?> type, double x, double y, double z, int count, double dx, double dy, double dz) {}
 
 	// 26.2: getParticle(), getX()...; 26.3 (record): particle(), x()...
 	private static final MethodHandle P_PARTICLE = getter(ClientboundLevelParticlesPacket.class, "getParticle", "particle");
@@ -41,15 +41,24 @@ public final class Compat {
 	private static final MethodHandle P_Y = getter(ClientboundLevelParticlesPacket.class, "getY", "y");
 	private static final MethodHandle P_Z = getter(ClientboundLevelParticlesPacket.class, "getZ", "z");
 	private static final MethodHandle P_COUNT = getter(ClientboundLevelParticlesPacket.class, "getCount", "count");
+	private static final MethodHandle P_DX = getter(ClientboundLevelParticlesPacket.class, "getXDist", "xDist");
+	private static final MethodHandle P_DY = getter(ClientboundLevelParticlesPacket.class, "getYDist", "yDist");
+	private static final MethodHandle P_DZ = getter(ClientboundLevelParticlesPacket.class, "getZDist", "zDist");
 
 	public static Particle particle(ClientboundLevelParticlesPacket p) {
 		try {
 			ParticleOptions options = (ParticleOptions) P_PARTICLE.invoke(p);
 			return new Particle(options.getType(), ((Number) P_X.invoke(p)).doubleValue(), ((Number) P_Y.invoke(p)).doubleValue(),
-					((Number) P_Z.invoke(p)).doubleValue(), ((Number) P_COUNT.invoke(p)).intValue());
+					((Number) P_Z.invoke(p)).doubleValue(), ((Number) P_COUNT.invoke(p)).intValue(),
+					spread(P_DX, p), spread(P_DY, p), spread(P_DZ, p));
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
+	}
+
+	/** 0 if this version has no such getter, so the helpers that only need the position keep working. */
+	private static double spread(MethodHandle getter, ClientboundLevelParticlesPacket p) throws Throwable {
+		return getter == null ? 0 : ((Number) getter.invoke(p)).doubleValue();
 	}
 
 	// 26.3: InputConstants.isKeyDown(int); 26.2: InputConstants.isKeyDown(Window, int)
@@ -104,7 +113,8 @@ public final class Compat {
 	/** Null if every lookup found a match on this Minecraft, else what's missing (for the self-test). */
 	public static String missing() {
 		StringBuilder sb = new StringBuilder();
-		if (P_PARTICLE == null || P_X == null || P_Y == null || P_Z == null || P_COUNT == null) sb.append("particle packet getters; ");
+		if (P_PARTICLE == null || P_X == null || P_Y == null || P_Z == null || P_COUNT == null
+				|| P_DX == null || P_DY == null || P_DZ == null) sb.append("particle packet getters; ");
 		if (KEY_DOWN_SDL == null && KEY_DOWN_GLFW == null) sb.append("InputConstants.isKeyDown; ");
 		if (LINK_SCREEN_URI == null && LINK_SCREEN_STRING == null) sb.append("ConfirmLinkScreen constructor; ");
 		if (OPEN_URI_BLAZE == null && !hasClass("net.minecraft.util.Util")) sb.append("openUri; ");

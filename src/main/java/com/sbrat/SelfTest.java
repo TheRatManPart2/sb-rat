@@ -1890,6 +1890,20 @@ public final class SelfTest implements Runnable {
 					&& got.equals(java.util.Map.of("Raw Fish", 2, "Sponge", 1))
 					&& line.equals("You caught 2× Raw Fish, 1× Sponge");
 		});
+		check("fish trail: ? then !", () -> {
+			var trail = new com.sbrat.feature.fishing.FishTrail();
+			for (int i = 0; i < 20; i++) trail.add(0, 3 - i * 0.1, 0.04, 0, i * 50L);
+			boolean coming = trail.state(950) == com.sbrat.feature.fishing.FishTrail.State.COMING;
+			for (int i = 20; i < 30; i++) trail.add(0, 3 - i * 0.1, 0.04, 0, i * 50L);
+			return coming && trail.state(1450) == com.sbrat.feature.fishing.FishTrail.State.BITING;
+		});
+		check("catch tooltips in chat", () -> {
+			var creature = com.sbrat.feature.fishing.CatchTooltips.hoverFor("You have angered a legendary creature... Lord Jawbus has arrived.");
+			var trophy = com.sbrat.feature.fishing.CatchTooltips.hoverFor("♔ TROPHY FISH! You caught Lavahorse SILVER!");
+			return creature instanceof net.minecraft.network.chat.HoverEvent.ShowText c && c.value().getString().contains("Fishing XP: 40,000")
+					&& trophy instanceof net.minecraft.network.chat.HoverEvent.ShowText t && t.value().getString().startsWith("Lava Horse SILVER\nRare trophy fish")
+					&& com.sbrat.feature.fishing.CatchTooltips.hoverFor("[MVP+] Bob: You caught a Sea Walker.") == null;
+		});
 		check("sea creature tags and trophy fish", () -> {
 			var grubber = com.sbrat.feature.fishing.SeaCreatures.creatureInTag("[Lv30] Large Mithril Grubber 12k/12k❤");
 			var jawbus = com.sbrat.feature.fishing.SeaCreatures.creatureInTag("[Lv600] Lord Jawbus 75M/100M❤");

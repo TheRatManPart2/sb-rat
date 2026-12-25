@@ -251,6 +251,14 @@ public final class Waypoints {
 		if (throughWalls) g.setAlwaysOnTop();
 	}
 
+	/** One big symbol standing on a point, the same size on screen near or far and always on top (fishing's ? and !). */
+	public static void mark(Minecraft mc, String symbol, Vec3 at, int rgb) {
+		if (mc.player == null) return;
+		float scale = 3 * labelScale(mc.player.position().distanceTo(at), 100);
+		Vec3 anchor = new Vec3(at.x, labelAnchorY(at.y, scale), at.z);
+		Gizmos.billboardText(symbol, anchor, TextGizmo.Style.forColorAndCentered(0xFF000000 | rgb).withScale(scale)).setAlwaysOnTop();
+	}
+
 	/** A text label at a point, without the distance (a number on a puzzle piece, a boss name). */
 	public static void text(Minecraft mc, String text, Vec3 at, int rgb) {
 		if (mc.player == null) return;

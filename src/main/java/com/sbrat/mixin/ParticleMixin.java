@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Lets the Wishing Compass, Griffin burrow, Egglocator, pest locator and ender node helpers see the particles the server sends. Read-only. */
+/** Lets the Wishing Compass, Griffin burrow, Egglocator, pest locator, ender node and fishing helpers see the particles the server sends. Read-only. */
 @Mixin(ClientPacketListener.class)
 public abstract class ParticleMixin {
 	@Inject(method = "handleParticleEvent", at = @At("HEAD"))
@@ -38,6 +38,7 @@ public abstract class ParticleMixin {
 				: type == ParticleTypes.ENCHANT ? Burrows.ENCHANT : type == ParticleTypes.DRIPPING_LAVA && p.count() == 2 ? Burrows.LAVA : -1;
 		if (type == ParticleTypes.PORTAL || type == ParticleTypes.WITCH)
 			com.sbrat.feature.misc.EnderNodes.onParticle(type == ParticleTypes.PORTAL, p.x(), p.y(), p.z());
+		if (type == ParticleTypes.FISHING || type == ParticleTypes.SMOKE || type == ParticleTypes.FLAME) com.sbrat.feature.hud.FishingHelper.onParticle(p);
 		if (burrowKind != -1) Burrows.onParticle(burrowKind, p.x(), p.y(), p.z());
 	}
 }
