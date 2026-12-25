@@ -284,6 +284,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("secret waypoints", () -> com.sbrat.feature.dungeon.SecretWaypoints.tick(mc));
 		tickSafely("scam guard", () -> ScamGuard.tick(mc));
 		tickSafely("reminders", () -> com.sbrat.feature.misc.Reminders.tick(mc));
+		tickSafely("ready alerts", () -> com.sbrat.feature.misc.ReadyAlerts.tick(mc));
 		tickSafely("cookie", () -> com.sbrat.feature.misc.CookieWarning.tick(mc));
 		tickSafely("rift", () -> com.sbrat.feature.rift.Rift.tick(mc));
 		tickSafely("mirrorverse", () -> com.sbrat.feature.rift.Mirrorverse.tick(mc));

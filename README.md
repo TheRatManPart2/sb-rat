@@ -129,7 +129,7 @@ Solvers and helpers only show you things. You still do all the clicking.
 - **Jerry's Workshop:** sea creature popups, frozen treasure, and a finder for all 20 White Gifts.
 
 **Everything else**
-- Zoom (**V**), auto tip, reminders (`/sbr remind 10m check minions`), a SkyBlock calendar with extra events right
+- Zoom (**V**), auto tip, reminders (`/sbr remind 10m check minions`), Forge and composter alerts, a SkyBlock calendar with extra events right
   inside Hypixel's /calendar, a profile viewer (`/pv`), Century Cake timers, and Catharsis built in so SkyBlock
   texture packs just work.
 
@@ -147,6 +147,7 @@ Every `/sbr` command also works as `/sbrat`. Most screens are also on the Tools 
 | `/sbr price <item>` | Bazaar, lowest BIN and NPC price |
 | `/sbr crafting [item]` | Crafting menu (or press **O**) |
 | `/sbr remind <time> <message>` | Reminder: `10m`, `1h30m`, `at 18:30`, `every 20m`. `/sbr remind list` to manage them |
+| `/sbr ready` | What's in the Forge, and how long your composter lasts |
 | `/sbr storage` · `/sbr waypoints` · `/sbr customise` | Storage · your waypoints · item customisation |
 | `/sbr waypoints add [name]` | Save a waypoint where you're standing |
 | `/sbr calendar` · `/sbr mayor` | Upcoming events · current mayor and minister |

@@ -189,6 +189,7 @@ public final class Commands {
 				.then(crafting("crafting"))
 				.then(crafting("recipe"))
 				.then(crafting("recipes"))
+				.then(literal("ready").executes(c -> ok(com.sbrat.feature.misc.ReadyAlerts::show)))
 				.then(literal("storage").executes(c -> ok(() -> openLater(com.sbrat.feature.item.StorageOverlayScreen::new))))
 				.then(literal("waypoints").executes(c -> ok(() -> openLater(com.sbrat.core.WaypointsScreen::new)))
 						.then(literal("add").executes(c -> ok(() -> com.sbrat.core.Waypoints.addHere("")))
@@ -316,6 +317,7 @@ public final class Commands {
 				"/sbr crafting [item] · storage · waypoints · customise - open a Tools screen",
 				"/sbr waypoints add [name] - save a waypoint where you're standing",
 				"/sbr minions [tier] · minions mine - best minions by coins/hour, and what yours make",
+				"/sbr ready - what's in the Forge and how long your composter lasts",
 				"/sbr calc <sum> - quick math with k / m / b (1.5m*64 - 20k)",
 				"/sbr reset <slayer|fishing|trophy|diana|powder|shards|foraging|all> - start a tracker over",
 				"/sbr quest [guide|next|back|stop] - step-by-step quest guides with waypoints",

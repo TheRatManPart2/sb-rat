@@ -34,6 +34,7 @@ public final class ContainerSolvers {
 			new DungeonChests.Croesus(), new DungeonChests.RewardChest(), new DungeonChests.KuudraChest(),
 			new MarketMenus.BazaarOrders(), new MarketMenus.Auctions(),
 			new MoreMenus.ChocolateFactory(), new MoreMenus.CropMilestones(), new MoreMenus.Anvil(), new MoreMenus.MuseumPages(),
+			new com.sbrat.feature.misc.ReadyAlerts.ForgeMenu(), new com.sbrat.feature.misc.ReadyAlerts.ComposterUpgrades(),
 			new FossilSolver(), new NetworkRelay(), new Harp(), new LeapMenu());
 
 	private static ContainerSolver active;
