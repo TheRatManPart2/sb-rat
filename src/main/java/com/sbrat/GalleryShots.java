@@ -220,7 +220,7 @@ final class GalleryShots {
 		add("customise", 20, () -> mc.setScreenAndShow(new com.sbrat.feature.item.ItemCustomiseScreen(null)));
 		add("hud-mining", 20, () -> hud(mc, "Hub", "commissions", "powder", "treasure_chests", "crystal_hollows_map"));
 		add("hud-farming", 20, () -> hud(mc, "Hub", "farming", "garden_visitors", "jacob_contests"));
-		add("hud-slayer", 20, () -> hud(mc, "Hub", "slayer", "fishing_tracker", "trophy_fish", "diana"));
+		add("hud-slayer", 20, () -> hud(mc, "Hub", "slayer", "fishing_tracker", "trophy_fish", "diana", "profit"));
 		add("hud-crimson", 20, () -> hud(mc, "Hub", "kuudra", "faction_rep", "faction_quests", "crimson_minibosses"));
 		add("hud-general", 20, () -> hud(mc, "Hub", "pet", "skill_tracker", "calendar", "mayor", "reminders", "stat_bars", "quest_helper"));
 	}

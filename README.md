@@ -120,6 +120,7 @@ Solvers and helpers only show you things. You still do all the clicking.
 - **Slayer:** quest HUD, kill times, XP per hour, boss and miniboss alerts, boss outline and mechanics.
 - **Fishing:** a ? over your bobber when a fish is coming and a ! when to reel in (water and lava), rare sea creature alerts, double hook, catch messages, tooltips when you hover a catch in chat, a tracker, bait warnings, and alerts for a full inventory, a bad cast, no bite, or getting hit or moved.
 - **Garden:** blocks per second, crops per minute, milestone ETA, pest alerts, a visitors HUD with each request's cost, copper and profit (rare rewards flagged), and Jacob's contest crop timers.
+- **Profit tracker:** your drops and coins per hour from slayer, fishing, Diana and pests.
 - **Trapper:** one key to accept the quest, a waypoint to the animal, and no blindness fog.
 - **Foraging and hunting:** Moonglade Beacon, Forest and Desert Temple helpers, trees per hour, creature glow, shard prices and a lasso alert.
 
@@ -160,7 +161,8 @@ Every `/sbr` command also works as `/sbrat`. Most screens are also on the Tools 
 | `/sbr quest` · `/sbr npc <name>` | Step-by-step quest guides · a waypoint to any NPC |
 | `/sbr souls` | Fairy souls found on this island |
 | `/sbr scamcheck <player>` | Check a player before trading |
-| `/sbr reset <tracker>` | Reset `slayer`, `fishing`, `trophy`, `diana`, `powder`, `shards`, `foraging` or `all` |
+| `/sbr profit` | What slayer, fishing, Diana and pests made you, item by item |
+| `/sbr reset <tracker>` | Reset `slayer`, `fishing`, `trophy`, `diana`, `profit`, `powder`, `shards`, `foraging` or `all` |
 | `/sbr update` · `/sbr refresh` | Check for an update · re-download prices and item data |
 | `/sbr reload` · `/sbr debug` | Reload settings · show what SB-Rat reads |
 | `/pv [player]` | Profile viewer |

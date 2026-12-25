@@ -325,7 +325,7 @@ public final class Slayers extends HudWidget {
 	}
 
 	/** "zombie", "spider", ... from a slayer boss or miniboss name, or "". */
-	private static String slayerFamily(String name) {
+	public static String slayerFamily(String name) {
 		if (name.contains("Revenant") || name.contains("Atoned")) return "zombie";
 		if (name.contains("Tarantula") || name.contains("Brood") || name.contains("Primordial")) return "spider";
 		if (name.contains("Sven") || name.contains("Pack Enforcer") || name.contains("Soul")) return "wolf";

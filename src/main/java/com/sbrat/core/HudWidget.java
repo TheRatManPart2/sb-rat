@@ -55,6 +55,7 @@ public abstract class HudWidget {
 			case "hunting" -> c.hunting.hud = on;
 			case "powder" -> c.mining.powderTracker = on;
 			case "diana" -> c.misc.dianaTracker = on;
+			case "profit" -> c.misc.profitTracker = on;
 			case "dungeon_score" -> c.dungeons.scoreHud = on;
 			case "crimson_minibosses" -> c.crimson.minibossTimers = on;
 			case "faction_quests" -> c.crimson.factionQuests = on;

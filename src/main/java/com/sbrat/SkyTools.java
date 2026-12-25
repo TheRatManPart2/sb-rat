@@ -123,6 +123,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.combat.MobHighlights.init();
 		com.sbrat.feature.events.Diana.init();
 		com.sbrat.feature.events.Burrows.init();
+		com.sbrat.feature.profit.ProfitTracker.init();
 		com.sbrat.feature.events.HoppityEggs.init();
 		com.sbrat.feature.dungeon.DungeonScore.init();
 		com.sbrat.feature.dungeon.F7Roles.init();
@@ -255,6 +256,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("devices", () -> com.sbrat.feature.dungeon.Devices.tick(mc));
 		tickSafely("slayer", () -> com.sbrat.feature.slayer.Slayers.tick(mc));
 		tickSafely("fishing", () -> com.sbrat.feature.fishing.Fishing.tick(mc));
+		tickSafely("profit", () -> com.sbrat.feature.profit.ProfitTracker.tick(mc));
 		tickSafely("sea creatures", () -> com.sbrat.feature.fishing.SeaCreatures.tick(mc));
 		tickSafely("garden", () -> com.sbrat.feature.farming.Garden.tick(mc));
 		tickSafely("pest locator", () -> com.sbrat.feature.farming.PestLocator.tick(mc));

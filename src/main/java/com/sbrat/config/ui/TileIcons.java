@@ -71,7 +71,7 @@ final class TileIcons {
 			word("terminals", Icon.TERMINAL), word("devices", Icon.SWITCH), word("puzzler", Icon.PUZZLE), word("fetchur", Icon.GIFT), word("relay", Icon.ROUTE),
 			word("harp", Icon.NOTE), word("spirit leap", Icon.WARP),
 			// skills
-			word("slayer", Icon.SWORDS), word("carry", Icon.COINS), word("miniboss", Icon.SKULL), word("kill", Icon.SWORD), word("boss mechanics", Icon.BOLT),
+			word("profit tracker", Icon.COINS), word("profit items", Icon.LIST), word("slayer", Icon.SWORDS), word("carry", Icon.COINS), word("miniboss", Icon.SKULL), word("kill", Icon.SWORD), word("boss mechanics", Icon.BOLT),
 			word("boss", Icon.SKULL), word("trophy", Icon.TROPHY), word("creature", Icon.FISH), word("cap warning", Icon.BELL), word("double hook", Icon.HOOK),
 			word("bait", Icon.BUG),
 			word("fish marks", Icon.FISH), word("fishing timer", Icon.CLOCK), word("fishing", Icon.HOOK), word("hook", Icon.HOOK), word("bite", Icon.HOOK),

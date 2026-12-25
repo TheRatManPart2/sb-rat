@@ -1956,6 +1956,21 @@ public final class SelfTest implements Runnable {
 					&& com.sbrat.feature.fishing.TrophyFish.ordinal(1).equals("1st") && com.sbrat.feature.fishing.TrophyFish.ordinal(12).equals("12th")
 					&& com.sbrat.feature.fishing.TrophyFish.ordinal(23).equals("23rd");
 		});
+		check("profit tracker", () -> {
+			SkyblockState.overrideForSelfTest("Hub");
+			com.sbrat.feature.profit.ProfitTracker.reset();
+			var diana = com.sbrat.feature.profit.ProfitTracker.session(com.sbrat.feature.profit.ProfitTracker.Activity.DIANA);
+			for (String l : java.util.List.of("Wow! You dug out 5,000 coins!", "You dug out a Griffin Burrow! (2/4)", "[MVP+] Steve: Wow! You dug out 9,000 coins!"))
+				com.sbrat.feature.profit.ProfitTracker.onChat(Component.literal(l), l, 1_000_000);
+			boolean dug = diana.coins() == 5000 && diana.count() == 1;
+			var pet = Component.literal("PET DROP! ").append(Component.literal("Slug").withStyle(net.minecraft.ChatFormatting.DARK_PURPLE)).append(" (+1300☘)");
+			boolean pets = com.sbrat.feature.profit.ProfitTracker.petId("Slug", pet).equals("SLUG;3")
+					&& com.sbrat.feature.profit.ProfitTracker.petId("Slug", Component.literal("§6§lPET DROP! §r§6Slug")).equals("SLUG;4");
+			var box = com.sbrat.feature.profit.ProfitTracker.build(com.sbrat.feature.profit.ProfitTracker.Activity.DIANA, diana, 5, 1_000_000)
+					.stream().map(Component::getString).toList();
+			com.sbrat.feature.profit.ProfitTracker.reset();
+			return dug && pets && box.equals(java.util.List.of("Diana profit", "Coins: 5K", "Burrows: 1", "Profit: 5K")) && diana.isEmpty();
+		});
 		check("garden pests and visitors, foraging", () -> {
 			var m1 = com.sbrat.feature.farming.Garden.PEST_SPAWN.matcher("GROSS! A Pest has appeared in Plot - 4!");
 			var m2 = com.sbrat.feature.farming.Garden.PEST_SPAWN.matcher("EWW! 2 Pests have spawned in Plot - 12!");
