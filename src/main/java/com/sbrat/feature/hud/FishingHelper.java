@@ -60,7 +60,7 @@ public final class FishingHelper extends HudWidget {
 		}
 		SkyToolsConfig config = SkyToolsConfig.get();
 		boolean marks = config.fishing.fishMarks;
-		if ((!marks && !config.hud.biteAlert) || !SkyblockState.inSkyblock()) {
+		if ((!marks && !config.hud.biteAlert && !config.fishing.noBiteAlert) || !SkyblockState.inSkyblock()) {
 			resetBite();
 			return;
 		}
@@ -89,6 +89,16 @@ public final class FishingHelper extends HudWidget {
 			}
 			titleUntil = now + BITE_SHOW_MS;
 		}
+	}
+
+	/** A fish is biting right now. */
+	public static boolean biting() {
+		return shown == FishTrail.State.BITING;
+	}
+
+	/** A fish is swimming to your bobber (only known with the fish marks on). */
+	public static boolean fishComing() {
+		return shown == FishTrail.State.COMING;
 	}
 
 	private static void resetBite() {

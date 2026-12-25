@@ -273,6 +273,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("carnival", () -> com.sbrat.feature.events.Carnival.tick(mc));
 		tickSafely("fruit digging", () -> com.sbrat.feature.events.FruitDigging.tick(mc));
 		tickSafely("item customisation", () -> com.sbrat.feature.item.ItemCustomiser.tick(mc));
+		tickSafely("fishing alerts", () -> com.sbrat.feature.fishing.FishingAlerts.tick(mc));
 		tickSafely("bait", () -> com.sbrat.feature.fishing.Bait.tick(mc));
 		tickSafely("wishing compass", () -> com.sbrat.feature.mining.WishingCompass.tick(mc));
 		tickSafely("mineshaft corpses", () -> com.sbrat.feature.mining.MineshaftCorpses.tick(mc));

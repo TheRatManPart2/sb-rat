@@ -514,6 +514,15 @@ public final class SkyToolsConfig {
 		public boolean fishMarks = true;
 		/** A soft note with the "?" and a high ding with the "!". */
 		public boolean fishMarkSounds = true;
+		/** Title when your inventory fills up while you're fishing. */
+		public boolean fullAlert = true;
+		/** Title when your bobber lands outside water and lava, or sticks to a mob. */
+		public boolean badCastAlert = true;
+		/** Title when nothing bites for {@link #noBiteSeconds}. */
+		public boolean noBiteAlert = true;
+		public int noBiteSeconds = 40;
+		/** Title when something hits you or moves you while your bobber is out. */
+		public boolean disturbedAlert = true;
 		/** Title when your fishing bait changes or runs out. */
 		public boolean baitChangeWarning = true;
 		/** Title when you cast without bait. */
@@ -953,6 +962,7 @@ public final class SkyToolsConfig {
 		fishing.trophyCounts.values().removeIf(java.util.Objects::isNull);
 		fishing.trophyCounts.values().forEach(m -> m.values().removeIf(java.util.Objects::isNull));
 		fishing.trophyAlertTier = Math.max(0, Math.min(3, fishing.trophyAlertTier));
+		fishing.noBiteSeconds = Math.max(15, Math.min(120, fishing.noBiteSeconds));
 		fishing.capWarnAt = Math.max(5, Math.min(60, fishing.capWarnAt));
 		if (farming == null) farming = d.farming;
 		if (foraging == null) foraging = d.foraging;
