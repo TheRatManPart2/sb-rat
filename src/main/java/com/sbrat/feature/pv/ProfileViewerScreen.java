@@ -210,7 +210,7 @@ public class ProfileViewerScreen extends Screen {
 			int[] r = tabRect(t.ordinal());
 			boolean on = t == tab, hov = Ui.in(r, mouseX, mouseY);
 			if (on || hov) Theme.panel(g, r[0], r[1], r[2], r[3], on ? Theme.ROW_HOVER : Theme.ROW);
-			Ui.left(g, t.label, r[0] + 7, r[1], r[3], on ? Theme.ACCENT : hov ? Theme.TEXT : Theme.MUTED);
+			Ui.left(g, t.label, r[0] + 7, r[1], r[3], on || hov ? Theme.TEXT : Theme.MUTED);
 		}
 		if (pageCount(p) > 1) Ui.middle(g, (page + 1) + " / " + pageCount(p), cx + 16, y0 + h - PAD - 14, PAGER - 32, 14, Theme.MUTED);
 		switch (tab) {

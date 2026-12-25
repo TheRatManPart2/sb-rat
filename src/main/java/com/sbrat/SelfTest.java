@@ -2968,7 +2968,7 @@ public final class SelfTest implements Runnable {
 			com.sbrat.core.Theme.apply("Ocean");
 			boolean ocean = com.sbrat.core.Theme.ACCENT != original;
 			com.sbrat.core.Theme.apply(SkyToolsConfig.get().look.theme);
-			return changed && back && ocean && com.sbrat.core.Theme.ACCENT == original && com.sbrat.core.Theme.names().size() == 13
+			return changed && back && ocean && com.sbrat.core.Theme.ACCENT == original && com.sbrat.core.Theme.names().size() == 12
 					&& com.sbrat.core.Theme.names().getFirst().equals("Original");
 		});
 		check("bold text is measured the way it's drawn", () -> {

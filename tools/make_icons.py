@@ -2,8 +2,8 @@
 """Draws textures/gui/icons.png from the pixel art below (needs Pillow): python3 tools/make_icons.py
 
 SB-Rat's icons are 11x11 pixel art made to sit next to the game's own font: 1 pixel of an icon is 1 pixel of a letter.
-'#' is solid, '+' is a lighter shade, '.' is empty; the mod colors them when it draws them. The rat's face has its
-own colors. The order is the one in core/Icon.java.
+'#' is solid, '+' is a lighter shade, '.' is empty; the mod colors them when it draws them. The order is the
+one in core/Icon.java.
 """
 from pathlib import Path
 
@@ -275,21 +275,6 @@ ICONS = {
     """,
 }
 
-RAT = """
-    pP.......Pp
-    pPP.....PPp
-    .PhhhhhhhP.
-    ..hHHHHHh..
-    .hHHHHHHHh.
-    .hbbHHHbbh.
-    .hbeHHHebh.
-    w.hHHHHHh.w
-    .w.hHHHh.w.
-    w...hnh...w
-    ....nnn....
-"""
-RAT_COLORS = {"p": "c3917f", "P": "e0a08d", "h": "5a4a44", "H": "75625a", "b": "15151b", "e": "f4f4f4", "n": "e8a394", "w": "9a9290"}
-
 
 def rows(art):
     lines = [line.strip() for line in art.strip().splitlines()]
@@ -298,16 +283,12 @@ def rows(art):
 
 
 def main():
-    sheet = Image.new("RGBA", ((len(ICONS) + 1) * SIZE, SIZE))
+    sheet = Image.new("RGBA", (len(ICONS) * SIZE, SIZE))
     for i, art in enumerate(ICONS.values()):
         for y, line in enumerate(rows(art)):
             for x, c in enumerate(line):
                 if c != ".":
                     sheet.putpixel((i * SIZE + x, y), (255, 255, 255, 255 if c == "#" else 110))
-    for y, line in enumerate(rows(RAT)):
-        for x, c in enumerate(line):
-            if c != ".":
-                sheet.putpixel((len(ICONS) * SIZE + x, y), (*bytes.fromhex(RAT_COLORS[c]), 255))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(OUT)
 

@@ -96,10 +96,9 @@ public final class Ui {
 		text(g, fit(label, w - font().width(value) - 6), x, y, Theme.MUTED);
 	}
 
-	/** The top left of a window: the rat and a title. {@code y} is the window's top. Returns where the title ends. */
+	/** The title in the top left of a window. {@code y} is the window's top. Returns where the title ends. */
 	public static int header(GuiGraphicsExtractor g, String title, int x, int y) {
-		Icon.rat(g, x, y + 7);
-		return bold(g, title, x + 17, y + 9, Theme.TEXT);
+		return bold(g, title, x, y + 9, Theme.TEXT);
 	}
 
 	// ---------------------------------------------------------------- shapes
@@ -188,7 +187,7 @@ public final class Ui {
 			return hover ? Theme.TEXT : Theme.MUTED;
 		}
 		int color = switch (kind) {
-			case PRIMARY -> Theme.ACCENT;
+			case PRIMARY -> Theme.MAIN;
 			case DANGER_SOLID -> Theme.BAD;
 			default -> hover ? Theme.ROW_HOVER : Theme.ROW;
 		};
@@ -198,13 +197,13 @@ public final class Ui {
 		g.fill(x + 1, y + 1, x + w - 1, y + 2, Theme.mix(color, 0xFFFFFFFF, solid ? 0.25f : 0.08f));
 		g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, Theme.mix(color, 0xFF000000, 0.22f));
 		Theme.outline(g, x, y, w, h, !hover ? Theme.TRACK : kind == Kind.DANGER ? Theme.BAD : solid ? Theme.TRACK : Theme.MUTED);
-		return kind == Kind.PRIMARY ? Theme.ON_ACCENT : kind == Kind.DANGER_SOLID ? 0xFF2B0E0C : kind == Kind.DANGER ? Theme.BAD : Theme.TEXT;
+		return kind == Kind.PRIMARY ? Theme.ON_MAIN : kind == Kind.DANGER_SOLID ? 0xFF2B0E0C : kind == Kind.DANGER ? Theme.BAD : Theme.TEXT;
 	}
 
-	/** One of a few tabs: a lighter box with its name in the accent color while it's open. */
+	/** One of a few tabs: a lighter box and a bright name while it's open. */
 	public static void tab(GuiGraphicsExtractor g, int[] r, String label, boolean on, boolean hover) {
 		if (on || hover) Theme.panel(g, r[0], r[1], r[2], r[3], on ? Theme.ROW_HOVER : Theme.ROW);
-		middle(g, label, r[0], r[1], r[2], r[3], on ? Theme.ACCENT : hover ? Theme.TEXT : Theme.MUTED);
+		middle(g, label, r[0], r[1], r[2], r[3], on || hover ? Theme.TEXT : Theme.MUTED);
 	}
 
 	/** A real button widget (focus, narration, sound) with SB-Rat's look. */

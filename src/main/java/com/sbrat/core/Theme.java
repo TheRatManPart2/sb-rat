@@ -16,8 +16,7 @@ public final class Theme {
 	private record Palette(String name, String blurb, int accent, int window) {}
 
 	private static final List<Palette> THEMES = List.of(
-			new Palette("Original", "charcoal and rat-ear pink", 0xFFE0A08D, 0xFF1D1B1B),
-			new Palette("Violet", "the violet from before", 0xFF9A82F5, 0xFF17161D),
+			new Palette("Original", "violet, SB-Rat's own look", 0xFF8C6CFF, 0xFF111118),
 			new Palette("Ocean", "deep blue", 0xFF5AA2F5, 0xFF121A25),
 			new Palette("Forest", "moss green", 0xFF6CC481, 0xFF141C16),
 			new Palette("Ember", "orange", 0xFFF0915A, 0xFF1E1614),
@@ -30,8 +29,10 @@ public final class Theme {
 			new Palette("Frost", "ice blue", 0xFF9BD3F2, 0xFF131A20),
 			new Palette("Royal", "gold on purple", 0xFFEFC062, 0xFF191521));
 
-	/** The color of what's on, selected or the main button, and of text on top of it. */
-	public static int ACCENT, ON_ACCENT;
+	/** The color of what's on or selected. */
+	public static int ACCENT;
+	/** The main button, and the text on it: white on a darker accent, near black on a light one. */
+	public static int MAIN, ON_MAIN;
 	/** A window, its darker header and sidebar, a box on it (fields, buttons), the same hovered, and an empty bar or slot. */
 	public static int WINDOW, SIDE, ROW, ROW_HOVER, TRACK;
 	/** The edge of a window or button, and the quieter lines between parts. */
@@ -65,7 +66,9 @@ public final class Theme {
 		Palette p = THEMES.stream().filter(t -> t.name().equalsIgnoreCase(name)).findFirst().orElse(THEMES.getFirst());
 		blurb = p.blurb();
 		ACCENT = p.accent();
-		ON_ACCENT = mix(ACCENT, 0xFF000000, 0.86f);
+		int brightness = ((ACCENT >> 16 & 0xFF) * 299 + (ACCENT >> 8 & 0xFF) * 587 + (ACCENT & 0xFF) * 114) / 1000;
+		MAIN = brightness < 140 ? mix(ACCENT, 0xFF000000, 0.14f) : ACCENT;
+		ON_MAIN = brightness < 140 ? 0xFFFFFFFF : mix(ACCENT, 0xFF000000, 0.86f);
 		WINDOW = p.window();
 		int light = mix(0xFFFFFFFF, p.accent(), 0.12f);
 		SIDE = mix(WINDOW, 0xFF000000, 0.24f);
@@ -76,8 +79,8 @@ public final class Theme {
 		EDGE = mix(WINDOW, light, 0.24f);
 		HUD_BG = withAlpha(mix(WINDOW, 0xFF000000, 0.45f), 0xA8);
 		TEXT = mix(0xFFF0F0F0, p.accent(), 0.03f);
-		MUTED = mix(0xFFB0AEAE, p.accent(), 0.06f);
-		FAINT = mix(0xFF8A8888, p.accent(), 0.08f);
+		MUTED = mix(0xFFAEAEB4, p.accent(), 0.06f);
+		FAINT = mix(0xFF88888F, p.accent(), 0.08f);
 	}
 
 	/** A window with the darker header along its top. */

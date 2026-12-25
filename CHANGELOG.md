@@ -54,7 +54,7 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 ### Changed
 - **Every screen got a cleanup.** Same layout as before, but flat and calmer: no more gradients, glow or mixed symbols,
   one accent color, icons drawn pixel by pixel to match Minecraft's font, and buttons, search boxes and lists that look
-  the same on every screen. The new default colors are charcoal and rat-ear pink; the old ones are the "Violet" theme.
+  the same on every screen. The colors stay violet.
 - **HUD boxes are easier to read.** The darkest grey, blue, purple and red are lighter, bold titles no longer smudge
   letters like M and w, and progress bars don't touch the text.
 - Settings show the whole description: up to three lines in the row, and all of it when you point at a longer one.
