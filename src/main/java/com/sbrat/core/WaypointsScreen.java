@@ -4,6 +4,7 @@ import com.sbrat.compat.Keys;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.util.SkyblockState;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -41,7 +42,7 @@ public final class WaypointsScreen extends Screen {
 	private int messageColor = Theme.MUTED;
 
 	public WaypointsScreen(Screen parent) {
-		super(Component.literal("SB-Rat Waypoints"));
+		super(Minecraft.getInstance(), Ui.FONT, Component.literal("SB-Rat Waypoints"));
 		this.parent = parent;
 	}
 
@@ -137,22 +138,19 @@ public final class WaypointsScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		scroll = Math.max(0, Math.min(maxScroll(), scroll));
-		Theme.panel(g, x0 - 1, y0 - 1, w + 2, h + 2, 0x60000000);
-		Theme.panel(g, x0, y0, w, h, Theme.BG);
-		Theme.outline(g, x0, y0, w, h, 0x26FFFFFF);
-		g.fill(x0 + 1, y0, x0 + w - 1, y0 + 1, Theme.withAlpha(Theme.ACCENT, 0xAA));
+		Theme.window(g, x0, y0, w, h);
 		g.fill(x0, y0 + HEADER - 1, x0 + w, y0 + HEADER, Theme.LINE);
 		g.fill(x0 + 1, listBottom(), x0 + w - 1, listBottom() + 1, Theme.LINE);
 
 		// header: title, tabs, close
-		g.text(font, Component.literal("Waypoints").withStyle(s -> s.withBold(true)), x0 + 10, y0 + 9, Theme.TEXT, false);
+		Ui.title(g, "Waypoints", x0 + 10, y0 + 8, Theme.TEXT);
 		String[] tabs = {"Chat · " + chatRows().size(), "Saved · " + savedRows().size()};
 		for (int i = 0; i < 2; i++) {
 			int[] r = tabRect(i);
 			boolean sel = i == tab;
 			boolean hov = in(r, mx, my);
-			Theme.panel(g, r[0], r[1], r[2], r[3], sel ? Theme.ACCENT : hov ? 0xFF262636 : 0xFF1A1A24);
-			g.text(font, tabs[i], r[0] + (r[2] - font.width(tabs[i])) / 2, r[1] + 4, sel ? 0xFF0E0E14 : Theme.TEXT, false);
+			Theme.panel(g, r[0], r[1], r[2], r[3], sel ? Theme.ACCENT : hov ? Theme.BUTTON : Theme.TILE);
+			g.text(font, tabs[i], r[0] + (r[2] - font.width(tabs[i])) / 2, r[1] + 4, sel ? Theme.ON_ACCENT : Theme.TEXT, false);
 		}
 		int[] cr = closeRect();
 		boolean hc = in(cr, mx, my);
@@ -171,8 +169,8 @@ public final class WaypointsScreen extends Screen {
 		if (tab == 0) pill(g, clearRect(), "Clear all", in(clearRect(), mx, my), false);
 		int[] d = doneRect();
 		boolean hd = in(d, mx, my);
-		Theme.panel(g, d[0], d[1], d[2], d[3], hd ? 0xFFA48CFF : Theme.ACCENT);
-		g.text(font, "Done", d[0] + (d[2] - font.width("Done")) / 2, d[1] + 4, 0xFF0E0E14, false);
+		Theme.panel(g, d[0], d[1], d[2], d[3], hd ? Theme.mix(Theme.ACCENT, 0xFFFFFFFF, 0.2f) : Theme.ACCENT);
+		g.text(font, "Done", d[0] + (d[2] - font.width("Done")) / 2, d[1] + 4, Theme.ON_ACCENT, false);
 
 		super.extractRenderState(g, mx, my, delta); // edit boxes
 	}
@@ -185,14 +183,14 @@ public final class WaypointsScreen extends Screen {
 			boolean on = ChatWaypoints.allowed(s);
 			boolean hov = in(r, mx, my);
 			int color = 0xFF000000 | s.color;
-			Theme.panel(g, r[0], r[1], r[2], r[3], on ? Theme.withAlpha(color, 0xC8) : hov ? 0xFF262636 : 0xFF17171F);
+			Theme.panel(g, r[0], r[1], r[2], r[3], on ? Theme.withAlpha(color, 0xC8) : hov ? Theme.BUTTON : Theme.TILE);
 			if (!on) Theme.outline(g, r[0], r[1], r[2], r[3], Theme.withAlpha(color, hov ? 0xFF : 0x70));
 			g.text(font, s.label, r[0] + 7, r[1] + 3, on ? 0xFF0B0B10 : color, false);
 		}
 		g.text(font, "Only if it mentions", x0 + PAD, top + 28, Theme.MUTED, false);
 		int kx = keywords.getX() - 4;
-		Theme.panel(g, kx, top + 23, keywords.getWidth() + 8, 16, keywords.isFocused() ? 0xFF1E1E2C : 0xFF17171F);
-		Theme.outline(g, kx, top + 23, keywords.getWidth() + 8, 16, keywords.isFocused() ? Theme.withAlpha(Theme.ACCENT, 0xCC) : 0x22FFFFFF);
+		Theme.panel(g, kx, top + 23, keywords.getWidth() + 8, 16, keywords.isFocused() ? Theme.TILE_HOVER : Theme.TILE);
+		Theme.outline(g, kx, top + 23, keywords.getWidth() + 8, 16, keywords.isFocused() ? Theme.withAlpha(Theme.ACCENT, 0xCC) : 0);
 
 		List<ChatWaypoints.Entry> rows = chatRows();
 		String hint = SkyToolsConfig.get().chat.coordsToWaypoint
@@ -223,7 +221,7 @@ public final class WaypointsScreen extends Screen {
 				g.text(font, meta, keep[0] - 8 - metaW, y + 5, Theme.MUTED, false);
 				pill(g, keep, "★", in(keep, mx, my), false);
 				pill(g, del, "✕", in(del, mx, my), true);
-				if (e.hidden) g.fill(rowX() - 4, y, rowX() + rowW() + 4, y + ROW - 1, 0x50111118);
+				if (e.hidden) g.fill(rowX() - 4, y, rowX() + rowW() + 4, y + ROW - 1, Theme.withAlpha(Theme.WINDOW, 0x70));
 				if (in(keep, mx, my)) hint = "Keep it: save as a waypoint on this island";
 				else if (in(del, mx, my)) hint = "Delete this chat waypoint";
 				else if (hov) hint = e.hidden ? "Hidden · click to show it again" : "Click to hide it (it stays in the list)";
@@ -238,14 +236,14 @@ public final class WaypointsScreen extends Screen {
 	private String drawSavedTab(GuiGraphicsExtractor g, int mx, int my) {
 		for (EditBox b : new EditBox[]{name, bx, by, bz}) {
 			int fx = b.getX() - 4, fy = b.getY() - 3;
-			Theme.panel(g, fx, fy, b.getWidth() + 8, 16, b.isFocused() ? 0xFF1E1E2C : 0xFF17171F);
-			Theme.outline(g, fx, fy, b.getWidth() + 8, 16, b.isFocused() ? Theme.withAlpha(Theme.ACCENT, 0xCC) : 0x22FFFFFF);
+			Theme.panel(g, fx, fy, b.getWidth() + 8, 16, b.isFocused() ? Theme.TILE_HOVER : Theme.TILE);
+			Theme.outline(g, fx, fy, b.getWidth() + 8, 16, b.isFocused() ? Theme.withAlpha(Theme.ACCENT, 0xCC) : 0);
 		}
 		pill(g, hereRect(), "Here", in(hereRect(), mx, my), false);
 		int[] add = addRect();
 		boolean ha = in(add, mx, my);
-		Theme.panel(g, add[0], add[1], add[2], add[3], ha ? 0xFFA48CFF : Theme.ACCENT);
-		g.text(font, "+ Add", add[0] + (add[2] - font.width("+ Add")) / 2, add[1] + 3, 0xFF0E0E14, false);
+		Theme.panel(g, add[0], add[1], add[2], add[3], ha ? Theme.mix(Theme.ACCENT, 0xFFFFFFFF, 0.2f) : Theme.ACCENT);
+		g.text(font, "+ Add", add[0] + (add[2] - font.width("+ Add")) / 2, add[1] + 3, Theme.ON_ACCENT, false);
 
 		String island = SkyblockState.area().isEmpty() ? "this island" : SkyblockState.area();
 		String hint = "Waypoints on " + island;
@@ -284,15 +282,14 @@ public final class WaypointsScreen extends Screen {
 		int lt = listTop(), lb = listBottom(), ch = lb - lt;
 		int barH = Math.max(14, ch * ch / Math.max(1, rowCount() * ROW));
 		int barY = lt + (int) ((ch - barH) * (scroll / max));
-		Theme.panel(g, x0 + w - 5, barY, 3, barH, 0x50FFFFFF);
+		Theme.panel(g, x0 + w - 5, barY, 3, barH, Theme.BUTTON_HOVER);
 	}
 
 	private void pill(GuiGraphicsExtractor g, int[] r, String label, boolean hover, boolean danger) {
 		int hoverBg = danger ? Theme.BAD : Theme.ACCENT;
-		Theme.panel(g, r[0], r[1], r[2], r[3], hover ? hoverBg : 0xFF262636);
-		if (!hover) Theme.outline(g, r[0], r[1], r[2], r[3], 0x30FFFFFF);
+		Theme.panel(g, r[0], r[1], r[2], r[3], hover ? hoverBg : Theme.BUTTON);
 		g.text(font, label, r[0] + (r[2] - font.width(label)) / 2 + (r[2] % 2 == 0 ? 0 : 1), r[1] + (r[3] - 8) / 2,
-				hover ? 0xFF0E0E14 : Theme.TEXT, false);
+				hover ? Theme.ON_ACCENT : Theme.TEXT, false);
 	}
 
 	private String distance(BlockPos pos) {

@@ -1,0 +1,22 @@
+{
+  "providers": [
+    {
+      "type": "reference",
+      "id": "minecraft:include/space"
+    },
+    {
+      "type": "ttf",
+      "file": "sbrat:nunito_bold.ttf",
+      "shift": [
+        0,
+        1.0
+      ],
+      "size": 14.0,
+      "oversample": 1.0
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

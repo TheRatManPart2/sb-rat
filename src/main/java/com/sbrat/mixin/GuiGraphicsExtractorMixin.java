@@ -1,9 +1,11 @@
 package com.sbrat.mixin;
 
+import com.sbrat.core.Ui;
 import com.sbrat.feature.tooltip.TooltipScroll;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -27,6 +29,16 @@ public abstract class GuiGraphicsExtractorMixin {
 			return TooltipScroll.window(components, Minecraft.getInstance().font, screenHeight);
 		} catch (Throwable t) {
 			return components;
+		}
+	}
+
+	/** Tooltips without a look of their own get SB-Rat's (Settings › General › Tile tooltips). */
+	@ModifyVariable(method = "tooltip", at = @At("HEAD"), argsOnly = true)
+	private Identifier sbrat$tooltipLook(Identifier style) {
+		try {
+			return style != null ? style : Ui.tooltipStyle();
+		} catch (Throwable t) {
+			return style;
 		}
 	}
 }

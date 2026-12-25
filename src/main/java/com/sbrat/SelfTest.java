@@ -60,7 +60,8 @@ public final class SelfTest implements Runnable {
 	public void run() {
 		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> {
 			SkyTools.LOGGER.info("SB-Rat self-test starting");
-			ClientTickEvents.END_CLIENT_TICK.register(SelfTest::tick);
+			if (Boolean.getBoolean("sbrat.gallery")) ClientTickEvents.END_CLIENT_TICK.register(GalleryShots::tick);
+		else ClientTickEvents.END_CLIENT_TICK.register(SelfTest::tick);
 		});
 	}
 
@@ -2804,7 +2805,7 @@ public final class SelfTest implements Runnable {
 			com.sbrat.core.Theme.apply("Ocean");
 			boolean ocean = com.sbrat.core.Theme.ACCENT != original;
 			com.sbrat.core.Theme.apply(SkyToolsConfig.get().look.theme);
-			return changed && back && ocean && com.sbrat.core.Theme.ACCENT == original && com.sbrat.core.Theme.names().size() == 12
+			return changed && back && ocean && com.sbrat.core.Theme.ACCENT == original && com.sbrat.core.Theme.names().size() == 13
 					&& com.sbrat.core.Theme.names().getFirst().equals("Original");
 		});
 		check("HUD boxes stay at their own spot", () -> {

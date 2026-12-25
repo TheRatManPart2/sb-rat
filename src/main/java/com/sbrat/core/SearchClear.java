@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * The little "✕" on the far right inside a search box. It's always there (dim while the box is empty), and a
- * left click on it clears the box. {@link Box} is a ready-made bordered search box with it built in.
+ * left click on it clears the box. {@link Box} is a ready-made search box with it built in.
  */
 public final class SearchClear {
 	/** Width the ✕ takes inside a box, so the text can stop short of it. */
@@ -45,34 +45,35 @@ public final class SearchClear {
 		return box.visible && !box.getValue().isEmpty() && event.button() == Keys.MOUSE_BUTTON_LEFT && hit(r, event.x(), event.y());
 	}
 
-	/** A normal bordered text box with the ✕ inside it on the right. */
+	/** A search field in SB-Rat's look with the ✕ inside it on the right. */
 	public static class Box extends EditBox {
 		private final Font font;
+		private final int[] area;
 
-		public Box(Font font, int x, int y, int width, int height, Component name) {
-			super(font, x, y, width, height, name);
+		public Box(Font font, int x, int y, int width, int height, String hint) {
+			super(font, x + 7, y + (height - 8) / 2, width - 11 - SPACE, height - (height - 8) / 2, Component.literal("Search"));
 			this.font = font;
+			this.area = new int[]{x, y, width, height};
+			Ui.style(this, hint);
 		}
 
 		private int[] clearRect() {
-			return rect(getX(), getY(), getWidth(), getHeight());
+			return rect(area[0], area[1], area[2], area[3]);
 		}
 
-		@Override
-		public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-			if (clicked(this, clearRect(), event)) {
-				setValue("");
-				setFocused(true);
-				return true;
-			}
-			return super.mouseClicked(event, doubleClick);
+		/** For screens to ask before their own clicks: true (and handled) when the ✕ was clicked. */
+		public boolean clearClicked(MouseButtonEvent event) {
+			if (!clicked(this, clearRect(), event)) return false;
+			setValue("");
+			setFocused(true);
+			return true;
 		}
 
 		@Override
 		public void extractWidgetRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+			if (visible) Ui.field(g, area[0], area[1], area[2], area[3], isFocused());
 			super.extractWidgetRenderState(g, mx, my, delta);
-			// The inside of a vanilla box is black, so long text slides under the ✕ instead of through it.
-			if (visible) draw(g, font, clearRect(), mx, my, 0xFF000000, !getValue().isEmpty());
+			if (visible) draw(g, font, clearRect(), mx, my, 0, !getValue().isEmpty());
 		}
 	}
 }

@@ -18,6 +18,7 @@
 		"DamageSplashMixin",
 		"DropProtectionGameModeMixin",
 		"DropProtectionMixin",
+		"FontAccessor",
 		"FontMixin",
 		"GuiGraphicsExtractorMixin",
 		"HuntingGlowColorMixin",
