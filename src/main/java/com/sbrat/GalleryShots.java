@@ -216,17 +216,21 @@ final class GalleryShots {
 		});
 		add("hud-dungeon", 20, () -> hud(mc, "Catacombs", "dungeon_score", "f7_roles", "cooldowns", "scoreboard"));
 		add("hud-editor", 20, () -> mc.setScreenAndShow(new com.sbrat.core.HudEditorScreen(null)));
-		add("hud-editor-spread", 20, () -> {
-			if (mc.gui.screen() instanceof com.sbrat.core.HudEditorScreen s) for (var c : s.children())
-				if (c instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().equals("Spread out"))
-					s.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(b.getX() + 5, b.getY() + 5, new net.minecraft.client.input.MouseButtonInfo(0, 0)), false);
-		});
+		add("hud-editor-mining", 20, () -> press(mc, "▶"));
+		add("hud-editor-garden", 20, () -> press(mc, "▶"));
+		add("hud-editor-spread", 20, () -> press(mc, "Spread out"));
 		add("customise", 20, () -> mc.setScreenAndShow(new com.sbrat.feature.item.ItemCustomiseScreen(null)));
 		add("hud-mining", 20, () -> hud(mc, "Hub", "commissions", "powder", "treasure_chests", "crystal_hollows_map"));
 		add("hud-farming", 20, () -> hud(mc, "Hub", "farming", "garden_visitors", "jacob_contests"));
 		add("hud-slayer", 20, () -> hud(mc, "Hub", "slayer", "fishing_tracker", "trophy_fish", "diana"));
 		add("hud-crimson", 20, () -> hud(mc, "Hub", "kuudra", "faction_rep", "faction_quests", "crimson_minibosses"));
 		add("hud-general", 20, () -> hud(mc, "Hub", "pet", "skill_tracker", "calendar", "mayor", "reminders", "stat_bars", "quest_helper"));
+	}
+
+	private static void press(Minecraft mc, String label) {
+		if (mc.gui.screen() instanceof com.sbrat.core.HudEditorScreen s) for (var c : List.copyOf(s.children()))
+			if (c instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().equals(label))
+				s.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(b.getX() + 5, b.getY() + 5, new net.minecraft.client.input.MouseButtonInfo(0, 0)), false);
 	}
 
 	private static List<HudWidget> widgets(String... ids) {

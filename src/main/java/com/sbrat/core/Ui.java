@@ -15,6 +15,7 @@ import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayList;
@@ -190,8 +191,8 @@ public final class Ui {
 		return out;
 	}
 
-	/** Where a text may stop early: after a sentence, else before a comma, bracket or colon. */
-	private static final Pattern SENTENCE = Pattern.compile("(?<=[a-z)\"'][.!?]) "), PART = Pattern.compile("[,;:] | \\(");
+	/** Where a text may stop early: after a sentence, else before a colon or bracket, else before a comma. */
+	private static final Pattern SENTENCE = Pattern.compile("(?<=[a-z)\"'][.!?]) "), PART = Pattern.compile("[;:] | \\("), COMMA = Pattern.compile(", ");
 
 	/**
 	 * Wraps text to at most {@code max} lines like {@link #wrap}, but when it's too long, stops at the end of a sentence
@@ -200,13 +201,13 @@ public final class Ui {
 	public static List<String> brief(Font font, String text, int maxW, int max) {
 		List<String> all = wrap(font, text, maxW, max + 1);
 		if (all.size() <= max) return all;
-		for (Pattern stop : new Pattern[]{SENTENCE, PART}) {
+		for (Pattern stop : new Pattern[]{SENTENCE, PART, COMMA}) {
 			List<String> best = null;
 			Matcher m = stop.matcher(text);
 			while (m.find()) {
 				String start = text.substring(0, m.start()).stripTrailing();
 				if (start.lastIndexOf('(') > start.lastIndexOf(')')) continue; // not in the middle of a bracket
-				if (stop == PART) start += ".";
+				if (stop != SENTENCE) start += ".";
 				List<String> lines = wrap(font, start, maxW, max + 1);
 				if (lines.size() > max) break;
 				if (start.length() >= 16) best = lines;
@@ -308,6 +309,23 @@ public final class Ui {
 		Shapes.slot(g, x, y, Theme.WINDOW);
 	}
 
+	/** An item in the middle of a {@link #slot}, with its durability bar and SB-Rat's own amount in the corner. */
+	public static void item(GuiGraphicsExtractor g, ItemStack stack, int x, int y) {
+		if (stack.isEmpty()) return;
+		float s = Math.max(1, Shapes.zoom(g)), half = Math.round(s / 2) / s;
+		g.pose().pushMatrix();
+		g.pose().translate(half, half);
+		g.item(stack, x, y);
+		g.itemDecorations(FONT, stack, x, y, "");
+		g.pose().popMatrix();
+		if (stack.getCount() > 1) amount(g, String.valueOf(stack.getCount()), x, y);
+	}
+
+	/** An amount in the bottom right corner of a {@link #slot}. */
+	public static void amount(GuiGraphicsExtractor g, String amount, int x, int y) {
+		g.text(BOLD, amount, x + 17 - BOLD.width(amount), y + 8, 0xFFFFFFFF, true);
+	}
+
 	public static void scrollbar(GuiGraphicsExtractor g, int x, int y, int h, double scroll, int max) {
 		if (max <= 0) return;
 		int barH = Math.max(18, h * h / (h + max));
@@ -322,7 +340,7 @@ public final class Ui {
 	public enum Kind { PRIMARY, NEUTRAL, DANGER, DANGER_SOLID, PLAIN }
 
 	/** Labels that are drawn as an icon instead. */
-	private static final java.util.Map<String, Icon> SYMBOLS = java.util.Map.of("✕", Icon.CLOSE, "★", Icon.STAR, "◀", Icon.LEFT, "▶", Icon.RIGHT, "+", Icon.PLUS);
+	private static final java.util.Map<String, Icon> SYMBOLS = java.util.Map.of("✕", Icon.CLOSE, "★", Icon.STAR, "◀", Icon.LEFT, "▶", Icon.RIGHT, "+", Icon.PLUS, "−", Icon.MINUS);
 
 	public static void button(GuiGraphicsExtractor g, int[] r, String label, Kind kind, boolean enabled, boolean hover) {
 		button(g, BOLD, r, label, kind, enabled, hover);

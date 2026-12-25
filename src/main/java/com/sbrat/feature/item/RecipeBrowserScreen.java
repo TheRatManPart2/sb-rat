@@ -427,7 +427,7 @@ public final class RecipeBrowserScreen extends Screen {
 				boolean over = mx >= x && mx < x + 17 && my >= y && my < y + 17;
 				Shapes.slot(g, x, y, over ? Theme.ACCENT : Theme.WINDOW);
 				ItemStack s = icon(id);
-				g.item(s, x, y);
+				Ui.item(g, s, x, y);
 				if (over) hovered = s;
 				hits.add(new Hit(x, y, 17, 17, () -> select(id)));
 				x += 18;
@@ -491,7 +491,7 @@ public final class RecipeBrowserScreen extends Screen {
 			boolean over = mx >= sx && mx < sx + 17 && my >= sy && my < sy + 17;
 			if (over) Shapes.slot(g, sx, sy, Theme.ACCENT);
 			ItemStack s = icon(slot.id());
-			g.item(s, sx, sy);
+			Ui.item(g, s, sx, sy);
 			if (slot.count() > 1) count(g, slot.count(), sx, sy);
 			if (over) hovered = s;
 			String id = slot.id();
@@ -511,8 +511,7 @@ public final class RecipeBrowserScreen extends Screen {
 	}
 
 	private void count(GuiGraphicsExtractor g, int n, int x, int y) {
-		String c = n >= 1000 ? (n / 1000) + "k" : String.valueOf(n);
-		g.text(minecraft.font, c, x + 17 - minecraft.font.width(c), y + 9, 0xFFFFFFFF, true);
+		Ui.amount(g, n >= 1000 ? n / 1000 + "k" : String.valueOf(n), x, y);
 	}
 
 	/** "− 16 +" with quick presets next to it when there's room. */

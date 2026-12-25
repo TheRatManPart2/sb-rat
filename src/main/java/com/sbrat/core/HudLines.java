@@ -113,11 +113,11 @@ final class HudLines {
 	private static Row line(Chars c, Kind kind) {
 		String t = c.text;
 		int start = t.length() - t.stripLeading().length(), end = t.stripTrailing().length();
-		int gap = t.indexOf("  ", start), cut = t.indexOf(": ", start), from = cut + 2;
-		if (cut < start || gap > start && gap < cut || cut - start > LONGEST_LABEL || end - from > LONGEST_VALUE || t.indexOf(": ", from) >= 0) {
-			cut = gap;
-			from = cut + 2;
-		}
+		int gap = t.indexOf("  ", start), cut = t.indexOf(": ", start);
+		boolean colon = cut > start && (gap < 0 || cut < gap);
+		if (!colon) cut = gap;
+		int from = cut + 2;
+		if (colon && (cut - start > LONGEST_LABEL || end - from > LONGEST_VALUE || t.indexOf(": ", from) >= 0)) cut = -1;
 		if (cut <= start || from >= end) return new Row(kind, c.cut(0, t.length(), s -> s), null);
 		// "Kills: 6  avg 28s  best 21s": only what comes first is the value, the rest are details about it
 		int more = t.indexOf("  ", from);

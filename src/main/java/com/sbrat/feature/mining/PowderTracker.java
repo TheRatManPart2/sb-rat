@@ -30,7 +30,7 @@ public final class PowderTracker extends HudWidget {
 	private static final Map<String, Track> tracks = new LinkedHashMap<>();
 
 	public PowderTracker() {
-		super("powder", "Powder tracker", 4, 245);
+		super("powder", "Powder tracker", 4, 184);
 	}
 
 	public static void init() {

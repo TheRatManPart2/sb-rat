@@ -235,8 +235,7 @@ public final class StoragePreview {
 				int sx = px + 4 + (i % cols) * 18, sy = py + 4 + (i / cols) * 18;
 				com.sbrat.core.Ui.slot(g, sx, sy);
 				if (!s.isEmpty()) {
-					g.item(s, sx, sy);
-					g.itemDecorations(Minecraft.getInstance().font, s, sx, sy);
+					com.sbrat.core.Ui.item(g, s, sx, sy);
 				}
 			}
 			return;

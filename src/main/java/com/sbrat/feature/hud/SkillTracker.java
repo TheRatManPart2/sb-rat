@@ -31,7 +31,7 @@ public final class SkillTracker extends HudWidget {
 	private static final Deque<Gain> recent = new ArrayDeque<>();
 
 	public SkillTracker() {
-		super("skill_tracker", "Skill tracker", 4, 60);
+		super("skill_tracker", "Skill tracker", 4, 76);
 	}
 
 	public static void init() {

@@ -592,8 +592,7 @@ public class ProfileViewerScreen extends Screen {
 				if (i >= items.size()) continue;
 				ItemStack stack = items.get(i);
 				if (stack.isEmpty()) continue;
-				g.item(stack, sx, sy);
-				g.itemDecorations(f, stack, sx, sy, null);
+				Ui.item(g, stack, sx, sy);
 				if (over) g.setTooltipForNextFrame(f, stack, mx, my);
 			}
 		}

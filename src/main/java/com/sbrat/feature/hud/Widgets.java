@@ -100,7 +100,7 @@ public final class Widgets {
 	}
 
 	static final class Mayor extends HudWidget {
-		Mayor() { super("mayor", "Mayor", 4, 170); }
+		Mayor() { super("mayor", "Mayor", 4, 184); }
 
 		private static Component mayorLine(String name) {
 			return title(name, ChatFormatting.GOLD).append(Component.literal("  Mayor").withStyle(s -> s.withColor(ChatFormatting.GRAY).withBold(false)));
