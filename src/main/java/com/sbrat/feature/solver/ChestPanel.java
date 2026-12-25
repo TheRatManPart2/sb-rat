@@ -80,7 +80,7 @@ public final class ChestPanel {
 		y += 5;
 		Ui.pair(g, shown.name() + " is worth", Numbers.coins(shown.value()), in, inner, y, Theme.TEXT);
 		y += LINE;
-		Ui.pair(g, "Costs", shown.cost() > 0 ? Numbers.coins(shown.cost()) : "free", in, inner, y, Theme.TEXT);
+		Ui.pair(g, shown == r.second ? "Costs, key included" : "Costs", r.shownCost(shown) > 0 ? Numbers.coins(r.shownCost(shown)) : "free", in, inner, y, Theme.TEXT);
 		y += LINE;
 		for (Item i : priced.subList(0, items)) {
 			row(g, i.name(), Numbers.coins(i.value()), in, inner, y);

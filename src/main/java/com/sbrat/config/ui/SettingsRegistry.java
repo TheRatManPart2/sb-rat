@@ -140,7 +140,7 @@ public final class SettingsRegistry {
 						t("Coins per Bit / Copper / Mote", "In shops that cost Bits, Copper, Motes, Gems, North Stars… what each one is worth on that item.", c -> c.misc.currencyValue, (c, v) -> c.misc.currencyValue = v),
 						t("Bazaar order & auction highlights", "Your orders: filled green, outbid or undercut red. Your auctions: sold green, expired red.", c -> c.misc.marketHighlights, (c, v) -> c.misc.marketHighlights = v)),
 				sec("Reward chests", "",
-						t("Chest profit", "In Croesus and in dungeon and Kuudra chests: every chest ranked by what's left after its cost, the best one marked, and what's in it. A second dungeon chest is marked if it's worth a Dungeon Chest Key.",
+						t("Chest profit", "Ranks dungeon and Kuudra chests by what you make on them and marks the best one, in Croesus too. A second dungeon chest is marked if it's worth a Dungeon Chest Key.",
 								c -> c.solvers.chestProfit, (c, v) -> c.solvers.chestProfit = v),
 						new Setting.Choice("Price chest loot at", "Sell now: what bazaar buyers pay right away. Sell offer: more coins, but you wait for a buyer. Auction items always use the lowest BIN.",
 								com.sbrat.feature.solver.ChestPrices.WAYS, c -> c.solvers.chestSell, (c, v) -> c.solvers.chestSell = v),

@@ -50,7 +50,12 @@ public final class ChestRanking {
 
 	/** What's left of a chest's worth if you open it: the second one also pays for the key. */
 	public double shownProfit(Chest c) {
-		return c == second ? c.profit() - keyPrice : c.profit();
+		return c.value() - shownCost(c);
+	}
+
+	/** What opening a chest costs, with the key for the second one. */
+	public double shownCost(Chest c) {
+		return c == second ? c.cost() + keyPrice : c.cost();
 	}
 
 	/** The chest with this name, or null. */

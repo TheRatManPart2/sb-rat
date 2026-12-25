@@ -110,6 +110,11 @@ public final class DungeonChests {
 		return !SkyToolsConfig.get().solvers.chestEssence && ESSENCE.matcher(name.trim()).matches();
 	}
 
+	/** "Enchanted Book (Soul Eater I)" -> "Soul Eater I". */
+	private static String plainName(String line) {
+		return line.startsWith("Enchanted Book (") && line.endsWith(")") ? line.substring(16, line.length() - 1) : line;
+	}
+
 	/** What a Croesus chest holds, from its lore's "Contents" section. Public for the self-test. */
 	public static List<Item> contents(List<String> lore) {
 		List<Item> items = new ArrayList<>();
@@ -119,7 +124,7 @@ public final class DungeonChests {
 			if (line.equals("Contents")) { in = true; continue; }
 			if (!in) continue;
 			if (line.isEmpty() || line.equals("Cost")) break;
-			if (!skipped(line)) items.add(new Item(line, lineValue(line)));
+			if (!skipped(line)) items.add(new Item(plainName(line), lineValue(line)));
 		}
 		return items;
 	}
@@ -175,9 +180,6 @@ public final class DungeonChests {
 		public void draw(Board board, Overlay out) {
 			ChestRanking r = ranking;
 			if (r == null || r.chests.isEmpty()) return;
-			for (Chest c : r.chests) {
-				if (!c.opened()) out.smallLabel(c.slot(), ChestPanel.signed(r.shownProfit(c)), ChestPanel.color(r.shownProfit(c)));
-			}
 			if (r.best != null) out.mark(r.best.slot(), 0x8055FF55);
 			if (r.second != null) out.mark(r.second.slot(), 0x60FFFF55);
 			out.chests = new ChestPanel.Data("Chest profit", r, "");
@@ -262,13 +264,8 @@ public final class DungeonChests {
 		return -1;
 	}
 
-	static void showProfit(Overlay out, int button, double profit) {
-		out.mark(button, profit >= 0 ? 0x6055FF55 : 0x60FF5555);
-		out.label(button, ChestPanel.signed(profit), ChestPanel.color(profit));
-	}
-
 	/**
-	 * A chest's own menu at the end of a run: profit on the "Open Reward Chest" button, and a box with what's in it
+	 * A chest's own menu at the end of a run: the "Open Reward Chest" button turns green or red, with a box with what's in it
 	 * and every chest you've looked at this run, the best one marked.
 	 */
 	public static class RewardChest extends ContainerSolver {
@@ -314,7 +311,7 @@ public final class DungeonChests {
 			int button = button(board);
 			Chest here = RUN.get(groups[0]);
 			if (button < 0 || here == null) return;
-			showProfit(out, button, here.profit());
+			out.mark(button, here.profit() >= 0 ? 0x6055FF55 : 0x60FF5555);
 			out.chests = new ChestPanel.Data(RUN.size() > 1 ? "Chests this run" : "Chest profit",
 					new ChestRanking(List.copyOf(RUN.values()), keyPrice(), most), groups[0]);
 		}

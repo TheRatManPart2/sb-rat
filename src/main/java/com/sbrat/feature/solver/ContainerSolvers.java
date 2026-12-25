@@ -167,17 +167,7 @@ public final class ContainerSolvers {
 			Slot slot = menu.slots.get(e.getKey());
 			int x = acc.sbrat$left() + slot.x, y = acc.sbrat$top() + slot.y;
 			String t = e.getValue().text();
-			int width = font.width(t);
-			if (e.getValue().small() && width > 17) {
-				float scale = 17f / width;
-				g.pose().pushMatrix();
-				g.pose().translate(x - 0.5f, y + 16 - 8 * scale);
-				g.pose().scale(scale, scale);
-				g.text(font, t, 0, 0, e.getValue().color(), true);
-				g.pose().popMatrix();
-			} else {
-				g.text(font, t, x + 8 - width / 2, y + 4, e.getValue().color(), true);
-			}
+			g.text(font, t, x + 8 - font.width(t) / 2, y + 4, e.getValue().color(), true);
 		}
 		if (out.chests != null) ChestPanel.draw(screen, out.chests, g, mouseX, mouseY);
 	}

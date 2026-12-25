@@ -175,8 +175,7 @@ public abstract class ContainerSolver {
 	/** One highlight over a slot: a fill color (ARGB) and whether to draw a solid border. */
 	public record Mark(int color, boolean border) {}
 
-	/** Text over a slot. Small text shrinks to fit the slot, for labels on slots right next to each other. */
-	public record Label(String text, int color, boolean small) {}
+	public record Label(String text, int color) {}
 
 	/** What a solver wants drawn this frame. */
 	public static final class Overlay {
@@ -190,9 +189,7 @@ public abstract class ContainerSolver {
 
 		public void tint(int slot, int argb) { marks.put(slot, new Mark(argb, false)); }
 
-		public void label(int slot, String text, int argb) { labels.put(slot, new Label(text, argb, false)); }
-
-		public void smallLabel(int slot, String text, int argb) { labels.put(slot, new Label(text, argb, true)); }
+		public void label(int slot, String text, int argb) { labels.put(slot, new Label(text, argb)); }
 
 		/** Show a remembered item in place of what's in the slot now. */
 		public void reveal(int slot, ItemStack stack) { reveals.put(slot, stack); }
