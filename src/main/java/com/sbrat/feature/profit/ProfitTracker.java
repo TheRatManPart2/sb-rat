@@ -4,7 +4,6 @@ import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.ChatBus;
 import com.sbrat.core.HudManager;
 import com.sbrat.core.HudWidget;
-import com.sbrat.core.Icon;
 import com.sbrat.core.Notify;
 import com.sbrat.data.ItemRepo;
 import com.sbrat.data.Prices;
@@ -46,16 +45,13 @@ import java.util.regex.Pattern;
 public final class ProfitTracker extends HudWidget {
 	/** What you can make money with. {@code counted} is what one "try" is called. */
 	public enum Activity {
-		SLAYER("Slayer", "Bosses", Icon.SWORDS), FISHING("Fishing", "Catches", Icon.FISH),
-		DIANA("Diana", "Burrows", Icon.SHOVEL), PESTS("Pests", "Pests", Icon.BUG);
+		SLAYER("Slayer", "Bosses"), FISHING("Fishing", "Catches"), DIANA("Diana", "Burrows"), PESTS("Pests", "Pests");
 
 		public final String label, counted;
-		final Icon icon;
 
-		Activity(String label, String counted, Icon icon) {
+		Activity(String label, String counted) {
 			this.label = label;
 			this.counted = counted;
-			this.icon = icon;
 		}
 	}
 
@@ -92,7 +88,7 @@ public final class ProfitTracker extends HudWidget {
 	private static long paidAt, questAt;
 
 	public ProfitTracker() {
-		super("profit", "Profit tracker", 171, 90);
+		super("profit", "Profit tracker", 208, 90);
 	}
 
 	public static void init() {
@@ -362,11 +358,6 @@ public final class ProfitTracker extends HudWidget {
 	}
 
 	// ---------------------------------------------------------------- HUD
-
-	@Override
-	public Icon icon() {
-		return current == null ? Icon.COINS : current.icon;
-	}
 
 	@Override
 	public boolean enabled() {

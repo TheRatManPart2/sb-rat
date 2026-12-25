@@ -8,8 +8,8 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /**
- * The little "✕" on the far right inside a search box. It's always there (dim while the box is empty), and a
- * left click on it clears the box. {@link Box} is a ready-made search box with it built in.
+ * The little "✕" on the far right inside a search box, there once you've typed something. A left click on it clears
+ * the box. {@link Box} is a ready-made search box with it built in.
  */
 public final class SearchClear {
 	/** Width the ✕ takes inside a box, so the text can stop short of it. */
@@ -27,16 +27,13 @@ public final class SearchClear {
 		return mx >= r[0] && mx < r[0] + r[2] && my >= r[1] && my < r[1] + r[3];
 	}
 
-	/**
-	 * Draws the ✕: dim while the box is empty ({@code active} false), lighter once there's text, brightest
-	 * while hovered. {@code bg} is painted behind it first, 0 for none.
-	 */
+	/** Draws the ✕, unless the box is empty ({@code active} false). {@code bg} is painted behind it first, 0 for none. */
 	public static void draw(GuiGraphicsExtractor g, Font font, int[] r, int mx, int my, int bg, boolean active) {
-		boolean hover = active && hit(r, mx, my);
+		if (!active) return;
+		boolean hover = hit(r, mx, my);
 		if (bg != 0) g.fill(r[0] - 1, r[1], r[0] + r[2] + 1, r[1] + r[3], bg);
 		if (hover) Theme.panel(g, r[0], r[1], r[2], r[3], Theme.ROW_HOVER);
-		int color = hover ? Theme.TEXT : active ? Theme.MUTED : Theme.FAINT;
-		Icon.CLOSE.draw(g, r[0] + 1, r[1] + 1, r[2] - 2, color, 0);
+		Icon.CLOSE.middle(g, r[0], r[1], r[2], r[3], hover ? Theme.TEXT : Theme.MUTED);
 	}
 
 	/** True when this click is a left click on the ✕ of a box that has text in it. */

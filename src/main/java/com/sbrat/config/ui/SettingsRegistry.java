@@ -84,21 +84,17 @@ public final class SettingsRegistry {
 						open("Extra mods", "Turn SB-Rat addons (extra mods made for SB-Rat) on or off. Changes apply when you restart Minecraft.", "Addons",
 								com.sbrat.feature.misc.AddonsScreen::new))));
 
-		out.add(cat("General", Icon.SLIDERS, "Welcome to SB-Rat! Pick a look you like and flip on the features people use most.",
+		out.add(cat("General", Icon.SLIDERS, "The theme, the font and the switches people use most.",
 				sec("Get started", "",
-						new Info("Hey! Just start typing to search for anything. Click a row to change it, and right-click it to put it back the way it was. "
-								+ "SB-Rat's screens and handy lists live under Tools."),
+						new Info("Start typing to search for any setting. Click a row to change it, right-click it to put it back. "
+								+ "SB-Rat's other screens and lists are under Tools."),
 						new Setting.Choice("Theme", "The colors for SB-Rat's screens and HUD boxes. Click to try the next one, Shift+click to go back.",
 								com.sbrat.core.Theme.names(), c -> c.look.theme, (c, v) -> {
 									c.look.theme = v;
 									com.sbrat.core.Theme.apply(v);
 								}).withNotes(n -> com.sbrat.core.Theme.blurb()),
 						new Setting.Choice("Font", "The font for all of Minecraft's text. Symbols a font doesn't have still use Minecraft's.",
-								com.sbrat.core.Fonts.NAMES, c -> c.look.font, (c, v) -> c.look.font = v).withNotes(com.sbrat.core.Fonts::blurb),
-						t("SB-Rat's own font", "SB-Rat's screens and HUD boxes use a soft rounded font. Off: they use the game's font too.",
-								c -> c.look.ownFont, (c, v) -> c.look.ownFont = v),
-						t("Tile tooltips", "Item tooltips get a flat dark box that matches SB-Rat's screens.",
-								c -> c.look.tooltips, (c, v) -> c.look.tooltips = v)),
+								com.sbrat.core.Fonts.NAMES, c -> c.look.font, (c, v) -> c.look.font = v).withNotes(com.sbrat.core.Fonts::blurb)),
 				sec("Quick switches", "",
 						t("Custom scoreboard", "SB-Rat's movable scoreboard with K / M / B / T money.", c -> c.hud.scoreboard, (c, v) -> c.hud.scoreboard = v),
 						t("Chat channel buttons", "All / Party / Guild / Co-op / Officer buttons when chat is open.", c -> c.chat.channelButtons, (c, v) -> c.chat.channelButtons = v),
@@ -266,11 +262,11 @@ public final class SettingsRegistry {
 								c -> c.chat.chatRules, (c, v) -> c.chat.chatRules = v, "^example$ => title: Hello"))));
 
 		Toggle board = t("Custom scoreboard", "SB-Rat's own sidebar: movable, scalable, compact money.", c -> c.hud.scoreboard, (c, v) -> c.hud.scoreboard = v);
-		out.add(cat("HUD", Icon.HUD, "The info boxes on your screen. Drag them around and resize them in the HUD layout editor.",
+		out.add(cat("HUD", Icon.SCREEN, "The info boxes on your screen. Drag them around and resize them in the HUD layout editor.",
 				sec("Layout", "",
 						new Action("HUD layout", "Drag boxes to move them, scroll over a box to resize it.", "Edit",
 								s -> Minecraft.getInstance().setScreenAndShow(new HudEditorScreen(s))),
-						t("Box backgrounds", "Dark rounded background behind HUD boxes.", c -> c.hud.backgrounds, (c, v) -> c.hud.backgrounds = v),
+						t("Box backgrounds", "A dark background behind HUD boxes.", c -> c.hud.backgrounds, (c, v) -> c.hud.backgrounds = v),
 						t("Compact tab list", "On SkyBlock, the tab list without blank rows, player heads, ping bars or the advert lines, in one tidy panel.",
 								c -> c.hud.compactTab, (c, v) -> c.hud.compactTab = v)),
 				master("Scoreboard", "", board,
@@ -370,7 +366,7 @@ public final class SettingsRegistry {
 								s -> com.sbrat.feature.misc.FairySouls.reset()))));
 
 		Toggle starred = t("Highlight starred mobs", "Outline the starred (✯) mobs in the dungeon room you're in.", c -> c.dungeons.starredMobs, (c, v) -> c.dungeons.starredMobs = v);
-		out.add(cat("Dungeons", Icon.GATE, "Map, secret waypoints, door and starred mob highlights, blood alerts and the Livid finder. Puzzle helpers have their own page under Solvers.",
+		out.add(cat("Dungeons", Icon.SKULL, "Map, secret waypoints, door and starred mob highlights, blood alerts and the Livid finder. Puzzle helpers have their own page under Solvers.",
 				sec("Map & doors", "",
 						t("Dungeon mini-map", "Hypixel's dungeon map on your HUD, always visible. Move or resize it in the HUD layout editor.",
 								c -> c.dungeons.dungeonMap, (c, v) -> c.dungeons.dungeonMap = v),
@@ -574,7 +570,7 @@ public final class SettingsRegistry {
 		Toggle wp = t("Waypoints", "Show saved, chat and mining waypoints.", c -> c.misc.waypoints, (c, v) -> c.misc.waypoints = v);
 		Toggle chatWp = t("Chat waypoints", "Coordinates posted in chat become waypoints you can manage under Tools › Waypoints.", c -> c.chat.coordsToWaypoint, (c, v) -> c.chat.coordsToWaypoint = v);
 		Toggle zoom = t("Zoom", "Hold V (rebind in Controls › SB-Rat) to zoom in.", c -> c.misc.zoom, (c, v) -> c.misc.zoom = v);
-		out.add(cat("Misc", Icon.SHAPES, "Everything else: zoom, auto tip, waypoints, safety, commands and updates.",
+		out.add(cat("Misc", Icon.GEAR, "Everything else: zoom, auto tip, waypoints, safety, commands and updates.",
 				master("Zoom", "", zoom,
 						s("Zoom level", "How far each zoom starts. Scroll while zoomed to go further or back.", 2, 10, 1, v -> v + "×",
 								c -> c.misc.zoomLevel, (c, v) -> c.misc.zoomLevel = v),
@@ -761,12 +757,6 @@ public final class SettingsRegistry {
 	}
 
 	static Category cat(String name, Icon icon, String blurb, Section... sections) {
-		for (Section sec : sections) {
-			for (Setting s : sec.settings()) {
-				s.category = name;
-				s.section = sec.title();
-			}
-		}
 		return new Category(name, icon, blurb, List.of(sections));
 	}
 }

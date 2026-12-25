@@ -2457,15 +2457,17 @@ public final class SelfTest implements Runnable {
 			}
 			return dt != null && names && id && split && tooltip;
 		});
-		check("tooltip box stays on screen, wheel goes back to chat", () -> {
-			net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner bottom = (sw, sh, x, y, w, h) -> new org.joml.Vector2i(sw - w, sh - h - 3);
-			boolean was = SkyToolsConfig.get().look.tooltips;
-			SkyToolsConfig.get().look.tooltips = true;
-			var at = com.sbrat.core.Ui.tooltipPlace(bottom).positionTooltip(640, 360, 0, 0, 100, 80);
-			SkyToolsConfig.get().look.tooltips = false;
-			boolean off = com.sbrat.core.Ui.tooltipPlace(bottom) == bottom;
-			SkyToolsConfig.get().look.tooltips = was;
-			return off && at.x() + 100 + 6 <= 640 && at.y() + 80 + 5 <= 360 && com.sbrat.core.Ui.inside(-40, 7, -10) == -40;
+		check("wheel scrolls a tall tooltip, not chat, only while it shows", () -> {
+			List<net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent> all = new ArrayList<>();
+			for (int i = 0; i < 80; i++) {
+				all.add(net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent.create(
+						Component.literal("Line " + i).getVisualOrderText()));
+			}
+			var font = Minecraft.getInstance().font;
+			com.sbrat.feature.tooltip.TooltipScroll.window(all, font, 240);
+			boolean tall = com.sbrat.feature.tooltip.TooltipScroll.takesWheel() == com.sbrat.feature.tooltip.TooltipScroll.enabled();
+			com.sbrat.feature.tooltip.TooltipScroll.window(all.subList(0, 5), font, 240);
+			return tall && !com.sbrat.feature.tooltip.TooltipScroll.takesWheel();
 		});
 		check("dropped pets, colors from chat", () -> {
 			var msg = Component.literal("PET DROP! ").append(Component.literal("Baby Yeti").withStyle(net.minecraft.ChatFormatting.DARK_PURPLE));
@@ -2986,8 +2988,16 @@ public final class SelfTest implements Runnable {
 			com.sbrat.core.Theme.apply("Ocean");
 			boolean ocean = com.sbrat.core.Theme.ACCENT != original;
 			com.sbrat.core.Theme.apply(SkyToolsConfig.get().look.theme);
-			return changed && back && ocean && com.sbrat.core.Theme.ACCENT == original && com.sbrat.core.Theme.names().size() == 13
+			return changed && back && ocean && com.sbrat.core.Theme.ACCENT == original && com.sbrat.core.Theme.names().size() == 12
 					&& com.sbrat.core.Theme.names().getFirst().equals("Original");
+		});
+		check("bold text is measured the way it's drawn", () -> {
+			// between plain and the game's own bold, so the gaps between letters came from font/gaps.json and not a missing letter
+			var font = Minecraft.getInstance().font;
+			Component plain = Component.literal("Mm Ww"), bold = Component.literal("Mm Ww").withStyle(net.minecraft.ChatFormatting.BOLD);
+			int width = com.sbrat.core.RichText.width(bold);
+			return com.sbrat.core.RichText.width(plain) == font.width(plain) && width > font.width(plain) && width <= font.width(bold)
+					&& com.sbrat.core.RichText.width(Component.literal("§lMm Ww")) == width;
 		});
 		check("HUD boxes stay at their own spot", () -> {
 			// fixed layout: each box is drawn exactly where position() says, nothing slides around other boxes

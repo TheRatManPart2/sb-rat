@@ -18,7 +18,6 @@
 		"DamageSplashMixin",
 		"DropProtectionGameModeMixin",
 		"DropProtectionMixin",
-		"FontAccessor",
 		"FontMixin",
 		"GuiGraphicsExtractorMixin",
 		"HuntingGlowColorMixin",
@@ -33,7 +32,6 @@
 		"SignSearchMixin",
 		"SoundPacketMixin",
 		"TabOverlayAccessor",
-		"TooltipBoxMixin",
 		"ZoomMixin",
 		"ZoomMouseMixin"
 	],

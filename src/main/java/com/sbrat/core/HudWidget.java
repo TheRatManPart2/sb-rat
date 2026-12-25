@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 /**
- * A movable box of text on the HUD. Most widgets only implement {@link #lines()}, which {@link HudLines} lays out;
+ * A movable box of text on the HUD. Most widgets only implement {@link #lines()}, drawn one under the other;
  * widgets with custom drawing (bars) override {@link #width}, {@link #height} and {@link #draw}.
  */
 public abstract class HudWidget {
@@ -71,7 +71,7 @@ public abstract class HudWidget {
 		}
 	}
 
-	/** Whether the first line is a title, if it's bold (it gets the box's icon in front of it). */
+	/** Whether the first line is a title (it gets a thin line under it). */
 	protected boolean hasTitle() {
 		return true;
 	}
@@ -99,8 +99,6 @@ public abstract class HudWidget {
 		return new int[]{defaultX, defaultY};
 	}
 
-	private final HudLines layout = new HudLines(this);
-
 	/** How far along a line is, 0 to 1, for a bar under it; -1 for no bar. */
 	protected double progress(int line) {
 		return -1;
@@ -110,52 +108,44 @@ public abstract class HudWidget {
 		return Theme.ACCENT;
 	}
 
-	/** The icon in front of the title. */
-	public Icon icon() {
-		return switch (id) {
-			case "pet", "hunting" -> Icon.PAW;
-			case "mayor" -> Icon.CROWN;
-			case "clock", "dungeon_timers" -> Icon.CLOCK;
-			case "yaw_pitch" -> Icon.COMPASS;
-			case "scoreboard", "tab_widgets" -> Icon.LIST;
-			case "commissions" -> Icon.PICKAXE;
-			case "cooldowns" -> Icon.HOURGLASS;
-			case "skill_tracker" -> Icon.BARS;
-			case "fishing" -> Icon.HOOK;
-			case "fishing_tracker" -> Icon.FISH;
-			case "trophy_fish", "dungeon_score", "jacob_contests" -> Icon.TROPHY;
-			case "calendar" -> Icon.CALENDAR;
-			case "reminders" -> Icon.BELL;
-			case "treasure_chests" -> Icon.CHEST;
-			case "slayer" -> Icon.SWORDS;
-			case "farming" -> Icon.WHEAT;
-			case "garden_visitors" -> Icon.PERSON;
-			case "foraging" -> Icon.TREE;
-			case "powder" -> Icon.GEM;
-			case "diana" -> Icon.SHOVEL;
-			case "profit" -> Icon.COINS;
-			case "crimson_minibosses" -> Icon.SKULL;
-			case "faction_quests", "faction_rep" -> Icon.FLAG;
-			case "kuudra" -> Icon.FIRE;
-			case "quest_helper" -> Icon.BOOK;
-			case "dance_room" -> Icon.NOTE;
-			case "fruit_digging" -> Icon.PUZZLE;
-			case "f7_roles" -> Icon.HELMET;
-			case "fire_freeze" -> Icon.SNOW;
-			default -> Icon.HUD;
-		};
-	}
+	private static final int PAD = 5, LINE = 10;
+	/** Extra room under the title, under a line with a bar, and how high an empty line is. */
+	private static final int TITLE_GAP = 4, BAR_GAP = 5, BLANK = 5;
 
 	public int width(Font font, List<Component> lines) {
-		return layout.width(font, lines);
+		int w = 0;
+		for (Component line : lines) w = Math.max(w, RichText.width(line));
+		return w + PAD * 2 - 1; // a text's width counts the empty pixel behind its last letter
 	}
 
 	public int height(Font font, List<Component> lines) {
-		return layout.height(lines);
+		int h = PAD * 2 - 2;
+		for (int i = 0; i < lines.size(); i++) h += height(font, lines, i);
+		return h;
+	}
+
+	private int height(Font font, List<Component> lines, int line) {
+		if (line == 0 && lines.size() > 1 && hasTitle()) return LINE + TITLE_GAP;
+		if (blank(font, lines.get(line))) return BLANK;
+		return progress(line) < 0 ? LINE : LINE + BAR_GAP;
+	}
+
+	/** Only spaces and color codes. */
+	private static boolean blank(Font font, Component line) {
+		return font.width(line) < 16 && com.sbrat.util.Text.strip(line).isBlank();
 	}
 
 	public void draw(GuiGraphicsExtractor g, Font font, int x, int y, List<Component> lines) {
-		layout.draw(g, font, x, y, lines);
+		int w = width(font, lines);
+		boolean box = HudManager.backgrounds();
+		if (box) Theme.hudBox(g, x, y, w, height(font, lines));
+		int ty = y + PAD;
+		for (int i = 0; i < lines.size(); i++) {
+			RichText.draw(g, lines.get(i), x + PAD, ty, 0xFFFFFFFF, true);
+			if (i == 0 && box && lines.size() > 1 && hasTitle()) g.fill(x + PAD, ty + LINE, x + w - PAD, ty + LINE + 1, 0x28FFFFFF);
+			else if (progress(i) >= 0) Ui.bar(g, x + PAD, ty + LINE, w - PAD * 2, 2, progress(i), progressColor(i));
+			ty += height(font, lines, i);
+		}
 	}
 
 	protected static Minecraft mc() {

@@ -90,8 +90,7 @@ public final class ChestValue {
 		int x = leftSide ? Math.max(2, left - width - 12) : right + 8;
 		int y = acc.sbrat$top();
 		int ph = lines.size() * 10 + 6;
-		com.sbrat.core.Theme.panel(g, x - 4, y - 3, width + 8, ph, com.sbrat.core.Theme.HUD_BG);
-		com.sbrat.core.Theme.outline(g, x - 4, y - 3, width + 8, ph, 0x1CFFFFFF);
+		com.sbrat.core.Theme.hudBox(g, x - 4, y - 3, width + 8, ph);
 		// Hovering an item's line lights up the slots it's in.
 		int row = mouseX >= x - 4 && mouseX < x + width + 4 && mouseY >= y - 1 ? (mouseY - (y - 1)) / 10 : -1;
 		if (row >= firstItem && row < lines.size()) {
@@ -100,7 +99,7 @@ public final class ChestValue {
 			highlight(screen, g, acc, shown.get(row - firstItem).slots());
 		}
 		for (String l : lines) {
-			g.text(font, l, x, y, 0xFFFFFFFF, false);
+			com.sbrat.core.RichText.draw(g, net.minecraft.network.chat.Component.literal(l), x, y, 0xFFFFFFFF, false);
 			y += 10;
 		}
 	}

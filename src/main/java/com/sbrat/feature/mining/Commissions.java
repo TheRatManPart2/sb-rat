@@ -512,7 +512,7 @@ public final class Commissions {
 		private static List<Component> build(List<Commission> list, int done) {
 			List<Component> out = new ArrayList<>();
 			out.add(Component.literal("Commissions").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
-					.append(Component.literal("  " + done + " this session").withStyle(ChatFormatting.DARK_GRAY)));
+					.append(Component.literal("  " + done + " this session").withStyle(s -> s.withColor(ChatFormatting.GRAY).withBold(false))));
 			for (Commission c : list) {
 				ChatFormatting color = c.done() ? ChatFormatting.GREEN : ChatFormatting.WHITE;
 				out.add(Component.literal(c.name() + "  ").withStyle(ChatFormatting.WHITE)

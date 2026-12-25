@@ -1,6 +1,6 @@
 # UI versions
 
-Ten design mockups for SB-Rat's screens. Nothing here is built in the mod yet. The numbers and players are sample data and the game world is drawn, not a Hypixel screenshot.
+Ten design mockups for SB-Rat's screens. In the end the mod kept its own layout, cleaned up, so none of these are in it. The numbers and players are sample data and the game world is drawn, not a Hypixel screenshot.
 
 **Top pick: [Tiles](09-tiles.jpg).** Runner-up: [Blackstone](06-blackstone.jpg).
 

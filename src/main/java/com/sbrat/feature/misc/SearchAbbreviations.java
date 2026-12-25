@@ -87,8 +87,7 @@ public final class SearchAbbreviations {
 				String text = "Searches for: " + to + (to.equals(stone) ? " (" + lines[0].trim() + " reforge stone)" : "");
 				int tw = mc.font.width(text);
 				int x = (s.width - tw) / 2, y = 30;
-				Theme.panel(g, x - 6, y - 4, tw + 12, 16, 0xF0151F18);
-				Theme.outline(g, x - 6, y - 4, tw + 12, 16, Theme.withAlpha(Theme.GOOD, 0x99));
+				Theme.sheet(g, x - 6, y - 4, tw + 12, 16);
 				g.text(mc.font, text, x, y, Theme.GOOD, false);
 			});
 		});

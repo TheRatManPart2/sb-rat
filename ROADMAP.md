@@ -26,7 +26,7 @@ in SB-Rat. Everything is written from scratch, and nothing is automated: SB-Rat 
 
 ## HUD & general
 - [x] Movable HUD, custom scoreboard, stat bars, skill tracker (+ level-up ETA), calendar, mayor
-- [x] 13 themes and highlight colors · ✕ to clear any search box · Tools page in `/sbr` instead of one command per feature
+- [x] 12 themes and highlight colors · ✕ to clear any search box · Tools page in `/sbr` instead of one command per feature
 - [x] Zoom (hold V, scroll to adjust, smooth, slower mouse)
 - [x] Font picker (Inter, Nunito, Rubik, Open Sans, Unifont) · compact tab list · inventory tab position and size
 - [x] Party panel, chat channel buttons + tags, chat waypoints, spam filters

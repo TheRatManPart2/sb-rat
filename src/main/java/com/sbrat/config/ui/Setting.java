@@ -1,6 +1,7 @@
 package com.sbrat.config.ui;
 
 import com.sbrat.config.SkyToolsConfig;
+import com.sbrat.core.Icon;
 import net.minecraft.client.gui.screens.Screen;
 
 import java.util.ArrayList;
@@ -20,8 +21,6 @@ public abstract class Setting {
 	public final String description;
 	/** Faded (but still usable) while this master toggle is off. */
 	Toggle master;
-	String category = "";
-	String section = "";
 
 	Setting(String name, String description) {
 		this.name = name;
@@ -222,6 +221,6 @@ public abstract class Setting {
 
 	public record Section(String title, String description, List<Setting> settings) {}
 
-	/** {@code icon} is the Minecraft item shown on the category's tile. */
-	public record Category(String name, com.sbrat.core.Icon icon, String blurb, List<Section> sections) {}
+	/** {@code icon} is shown in front of the category in the sidebar. */
+	public record Category(String name, Icon icon, String blurb, List<Section> sections) {}
 }
