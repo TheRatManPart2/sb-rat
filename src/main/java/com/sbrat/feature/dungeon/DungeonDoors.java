@@ -21,10 +21,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Highlights the locked doors in a dungeon: wither doors (coal blocks) in black, the blood door (red
- * terracotta) in red. Once your team has a wither key, only the next wither door (the one you can walk up
- * to) goes green; the blood door goes green with the blood key. An opened door's blocks disappear, so its
- * highlight disappears with it.
+ * Highlights the next locked door in a dungeon, the one you can walk up to: a wither door (coal blocks) in
+ * black, the blood door (red terracotta) in red, green once your team has its key. Doors behind another
+ * locked door aren't shown at all. An opened door's blocks disappear, so its highlight disappears with it.
  *
  * Dungeon rooms sit on a fixed 32-block grid starting at x/z -200; a door is the 3 × 3 × 4 gap between
  * two rooms (y 69–72), so only those spots need checking.
@@ -56,6 +55,7 @@ public final class DungeonDoors {
 	private static final Pattern WITHER_OPENED = Pattern.compile("^\\w{1,16} opened a WITHER door!$");
 	private static final String BLOOD_OPENED = "The BLOOD DOOR has been opened!";
 
+	/** The closed doors you can walk up to: the only ones that are shown. */
 	private static List<Door> doors = List.of();
 	/** Every grid segment your team can walk to (nothing locked in between). Only grows during a run. */
 	private static final Set<Seg> reached = new HashSet<>();
@@ -72,7 +72,7 @@ public final class DungeonDoors {
 		});
 	}
 
-	/** Key picked up -> the next door goes green; door opened -> key used up. Public for the self-test. */
+	/** Key picked up -> its door goes green; door opened -> key used up. Public for the self-test. */
 	public static void handleChat(String plain) {
 		if (WITHER_OPENED.matcher(plain).matches()) {
 			witherKey = false;
@@ -99,8 +99,8 @@ public final class DungeonDoors {
 			lastFloor = SkyblockState.dungeonFloor();
 		}
 		if (++tick % 10 == 0) {
-			doors = scan(mc.level);
 			updateReached(mc);
+			doors = next(scan(mc.level), reached);
 		}
 	}
 
@@ -147,9 +147,9 @@ public final class DungeonDoors {
 		return true;
 	}
 
-	/** Whether a closed door is one you can walk up to, rather than one behind another locked door. */
-	static boolean isNext(Door d, Set<Seg> reached) {
-		return reached.contains(d.a()) || reached.contains(d.b());
+	/** The closed doors you can walk up to, without the ones behind another locked door. */
+	static List<Door> next(List<Door> closed, Set<Seg> reached) {
+		return closed.stream().filter(d -> reached.contains(d.a()) || reached.contains(d.b())).toList();
 	}
 
 	private static void reset() {
@@ -197,7 +197,7 @@ public final class DungeonDoors {
 	public static void render(Minecraft mc) {
 		if (!SkyToolsConfig.get().dungeons.doorHighlight || !SkyblockState.inDungeon()) return;
 		for (Door d : doors) {
-			boolean ready = d.kind() == Kind.WITHER ? witherKey && isNext(d, reached) : bloodKey;
+			boolean ready = d.kind() == Kind.WITHER ? witherKey : bloodKey;
 			var look = com.sbrat.config.SkyToolsConfig.get().look;
 			int custom = d.kind() == Kind.WITHER ? look.witherDoor : look.bloodDoor;
 			int box = ready ? KEY_READY : custom;
