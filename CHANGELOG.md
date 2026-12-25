@@ -5,9 +5,12 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 ## Unreleased
 
 ### Added
-- **A new look: Tiles.** Every SB-Rat screen is rebuilt from flat tiles with item icons, with its own sharp font, player
-  skins in the party panel and profile viewer, and matching HUD boxes, tab list and tooltips. The old look is still
-  there as the "Violet" theme. "SB-Rat's own font" and "Tile tooltips" in Settings › General turn those parts off.
+- **A new look: Tiles.** Every SB-Rat screen is rebuilt from flat tiles with smooth corners, its own set of 120 icons and
+  its own sharp font, player skins in the party panel and profile viewer, and matching HUD boxes, tab list and tooltips.
+  The old colors are still there as the "Violet" theme. "SB-Rat's own font" and "Tile tooltips" in Settings › General
+  turn those parts off.
+- **The HUD editor shows one place at a time** (mining, Garden, fishing, dungeons...) instead of every box at once, and
+  boxes you never moved start next to each other instead of on top of each other.
 - **Storage shows what it's worth**: the total value and your most valuable items are at the top.
 - **Play it safe** (Settings › Misc › Safety). One switch turns off every mob, boss, pest and ore outline that shows
   through walls, plus the no-blindness option. Turn it off and what it changed comes back. The README now explains

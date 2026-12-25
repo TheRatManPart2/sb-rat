@@ -58,7 +58,8 @@ only a download check failed, run that job again.
 | `resources/assets/sbrat/data/` | Bundled data (see `THIRD_PARTY_NOTICES.md`) |
 | `backend/` | The Cloudflare Worker behind `/pv` |
 | `docs/` | The website (GitHub Pages, published from `main`) |
-| `tools/` | Helper scripts |
+| `art/icons/` | SB-Rat's icons as SVG. Run `tools/make_ui_art.py` after changing one, and list new ones in `core/Icon.java` |
+| `tools/` | Helper scripts (`make_ui_art.py` draws the icons and rounded shapes, `make_ui_font.py` the letters) |
 
 ## Releasing
 
