@@ -3,19 +3,19 @@
     {
       "type": "space",
       "advances": {
-        " ": 3.5,
+        " ": 3.25,
         "\u200c": 0
       }
     },
     {
       "type": "ttf",
-      "file": "sbrat:nunito_bold.ttf",
+      "file": "sbrat:nunito_ui_bold.ttf",
       "shift": [
         0,
-        1.0
+        0
       ],
-      "size": 14.0,
-      "oversample": 4.0
+      "size": 12.5,
+      "oversample": 4
     },
     {
       "type": "reference",

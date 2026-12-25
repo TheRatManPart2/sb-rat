@@ -162,7 +162,7 @@ public final class CrystalHollowsMap extends HudWidget {
 		int w = width(font, lines), h = height(font, lines);
 		Theme.hudBox(g, x, y, w, h);
 		Component title = lines.isEmpty() ? Component.literal("Crystal Hollows") : lines.get(0);
-		g.text(font, title, x + (w - font.width(title)) / 2, y + 2, 0xFFFFFFFF, true);
+		g.text(font, title, x + (w - font.width(title)) / 2, y + 4, Theme.TEXT, false);
 		int mx = x + 3, my = y + 3 + TITLE;
 		int half = SIZE / 2;
 

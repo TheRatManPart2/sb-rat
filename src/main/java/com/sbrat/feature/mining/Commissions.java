@@ -11,8 +11,6 @@ import com.sbrat.util.SkyblockState;
 import com.sbrat.util.TabList;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -493,6 +491,9 @@ public final class Commissions {
 
 	/** HUD: each commission with a small progress bar, plus how many you've finished this session. */
 	static final class Hud extends HudWidget {
+		private static final List<Commission> EXAMPLES = List.of(new Commission("Mithril Miner", "45%", 0.45, false),
+				new Commission("Goblin Slayer", "DONE", 1, true), new Commission("Royal Mines Titanium", "3/10", 0.3, false));
+
 		Hud() { super("commissions", "Commissions", 4, 96); }
 
 		@Override public boolean enabled() { return SkyToolsConfig.get().hud.commissions; }
@@ -513,9 +514,7 @@ public final class Commissions {
 
 		@Override
 		public List<Component> exampleLines() {
-			return build(List.of(new Commission("Mithril Miner", "45%", 0.45, false),
-					new Commission("Goblin Slayer", "DONE", 1, true),
-					new Commission("Royal Mines Titanium", "3/10", 0.3, false)), 7);
+			return build(EXAMPLES, 7);
 		}
 
 		private static List<Component> build(List<Commission> list, int done) {
@@ -523,40 +522,29 @@ public final class Commissions {
 			out.add(Component.literal("Commissions").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
 					.append(Component.literal("  " + done + " this session").withStyle(ChatFormatting.DARK_GRAY)));
 			for (Commission c : list) {
-				ChatFormatting color = c.done() ? ChatFormatting.GREEN : c.fraction() >= 0.5 ? ChatFormatting.YELLOW : ChatFormatting.RED;
-				out.add(Component.literal(c.name() + " ").withStyle(ChatFormatting.WHITE)
+				ChatFormatting color = c.done() ? ChatFormatting.GREEN : ChatFormatting.WHITE;
+				out.add(Component.literal(c.name() + "  ").withStyle(ChatFormatting.WHITE)
 						.append(Component.literal(display(c)).withStyle(color)));
 			}
 			return out;
 		}
 
-		@Override
-		public int height(Font font, List<Component> lines) {
-			return lines.size() * (font.lineHeight + 3) + 3;
+		/** Which commission a line is about, or null for the title. */
+		private static Commission at(int line) {
+			List<Commission> list = current.isEmpty() ? EXAMPLES : current;
+			return line < 1 || line > list.size() ? null : list.get(line - 1);
 		}
 
 		@Override
-		public void draw(GuiGraphicsExtractor g, Font font, int x, int y, List<Component> lines) {
-			int w = width(font, lines);
-			int h = height(font, lines);
-			if (HudManager.backgrounds()) {
-				Theme.hudBox(g, x, y, w, h);
-				Theme.hudHeader(g, x, y, w, font.lineHeight + 3);
-			}
-			List<Commission> list = current;
-			int ty = y + 3;
-			for (int i = 0; i < lines.size(); i++) {
-				g.text(font, lines.get(i), x + 4, ty, 0xFFFFFFFF, true);
-				if (i > 0) {
-					double f = i - 1 < list.size() ? list.get(i - 1).fraction() : 0.5;
-					int barW = w - 8;
-					int by = ty + font.lineHeight;
-					g.fill(x + 4, by, x + 4 + barW, by + 1, 0x40FFFFFF);
-					int col = f >= 1 ? Theme.GOOD : f >= 0.5 ? Theme.WARN : Theme.BAD;
-					g.fill(x + 4, by, x + 4 + (int) Math.round(barW * f), by + 1, col);
-				}
-				ty += font.lineHeight + 3;
-			}
+		protected double progress(int line) {
+			Commission c = at(line);
+			return c == null ? -1 : c.fraction();
+		}
+
+		@Override
+		protected int progressColor(int line) {
+			Commission c = at(line);
+			return c != null && c.fraction() >= 1 ? Theme.GOOD : Theme.ACCENT;
 		}
 	}
 }

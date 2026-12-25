@@ -9,32 +9,89 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.font.glyphs.EffectGlyph;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
-import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-/** The pieces SB-Rat's screens are built from: its fonts, tiles, buttons, switches, bars and search fields. */
+/** The pieces SB-Rat's screens are built from: its fonts, tiles, buttons, switches, bars and search fields (shapes: {@link Shapes}). */
 public final class Ui {
 	private Ui() {}
 
 	/** Sharp at GUI scales 1 to 6: letters are drawn at exactly the size they show up on the screen. */
 	private static final int SCALES = 6;
 
-	/** Asks for {@link #BOLD}'s letters in the middle of other text; see {@link #bold}. */
+	/** Asks for {@link #BOLD}'s letters in the middle of other text; see {@link Calm}. */
 	private static final FontDescription REAL_BOLD = new FontDescription.Resource(Identifier.fromNamespaceAndPath("sbrat", "ui/bold"));
 	private static final Letters BOLD_LETTERS = new Letters("bold");
 
 	/** Normal text, bold names, small descriptions and window titles. All 9 high per line except {@link #TITLE}. */
-	public static final Font FONT = new Font(new Letters("text"));
-	public static final Font BOLD = new Font(BOLD_LETTERS);
-	public static final Font SMALL = new Font(new Letters("small"));
-	public static final Font TITLE = new Font(new Letters("title"));
+	public static final Font FONT = new Calm(new Letters("text"));
+	public static final Font BOLD = new Calm(BOLD_LETTERS);
+	public static final Font SMALL = new Calm(new Letters("small"));
+	public static final Font TITLE = new Calm(new Letters("title"));
+
+	/**
+	 * A font that also tidies up Minecraft's own styles in text that comes from the game: bold gets real bold letters
+	 * (instead of every letter drawn twice, 1px apart) and the 16 chat colors get softer versions that suit SB-Rat's tiles.
+	 */
+	private static final class Calm extends Font {
+		/** §0 to §f. Black stays: it's only used on something light. */
+		private static final int[] LOUD = {0x000000, 0x0000AA, 0x00AA00, 0x00AAAA, 0xAA0000, 0xAA00AA, 0xFFAA00, 0xAAAAAA,
+				0x555555, 0x5555FF, 0x55FF55, 0x55FFFF, 0xFF5555, 0xFF55FF, 0xFFFF55, 0xFFFFFF};
+		private static final int[] SOFT = {0x000000, 0x5C7BE6, 0x55B97A, 0x3FB4BC, 0xE0605F, 0xB77BEA, 0xFFB95E, 0xB4C0D4,
+				0x8190A8, 0x829DFF, 0x7FE0A0, 0x7ADDEE, 0xFF8A8A, 0xF29BEA, 0xFFE08A, 0xF2F5FA};
+		private static final int MOST = 1024;
+		private final Map<Style, Style> tidied = new HashMap<>();
+
+		Calm(Provider provider) {
+			super(provider);
+		}
+
+		private Style tidy(Style style) {
+			if (style.isEmpty()) return style;
+			Style done = tidied.get(style);
+			if (done != null) return done;
+			if (tidied.size() >= MOST) tidied.clear();
+			Style out = style;
+			if (style.isBold() && FontDescription.DEFAULT.equals(style.getFont())) out = out.withBold(false).withFont(REAL_BOLD);
+			if (style.getColor() != null) {
+				for (int i = 0; i < LOUD.length; i++) if (LOUD[i] == style.getColor().getValue()) out = out.withColor(SOFT[i]);
+			}
+			tidied.put(style, out);
+			return out;
+		}
+
+		private FormattedCharSequence tidy(FormattedCharSequence text) {
+			if (!SkyToolsConfig.get().look.ownFont) return text;
+			return sink -> text.accept((index, style, codepoint) -> sink.accept(index, tidy(style), codepoint));
+		}
+
+		@Override
+		public PreparedText prepareText(FormattedCharSequence text, float x, float y, int color, boolean shadow, boolean blanks, int background) {
+			return super.prepareText(tidy(text), x, y, color, shadow, blanks, background);
+		}
+
+		@Override
+		public int width(FormattedCharSequence text) {
+			return super.width(tidy(text));
+		}
+
+		@Override
+		public int width(FormattedText text) {
+			return width(Language.getInstance().getVisualOrder(text));
+		}
+	}
 
 	/** Hands out SB-Rat's font wherever the game's default one is asked for; anything else stays as asked. */
 	private static final class Letters implements Font.Provider {
@@ -65,13 +122,29 @@ public final class Ui {
 	}
 
 	private static final Identifier TOOLTIP = Identifier.fromNamespaceAndPath("sbrat", "tiles");
-	private static final Identifier TOOLTIP_PLAIN = Identifier.fromNamespaceAndPath("sbrat", "plain");
 
-	/** The tooltip box to use where nothing else asked for one, or null for Minecraft's. */
+	/** The tooltip look to use where nothing else asked for one, or null for Minecraft's. */
 	public static Identifier tooltipStyle() {
+		return SkyToolsConfig.get().look.tooltips ? TOOLTIP : null;
+	}
+
+	/** The letters for tooltips. */
+	public static Font tooltipFont(Font asked) {
 		SkyToolsConfig.Look look = SkyToolsConfig.get().look;
-		if (!look.tooltips) return null;
-		return look.theme.equals("Original") ? TOOLTIP : TOOLTIP_PLAIN;
+		return look.tooltips && look.ownFont && asked == Minecraft.getInstance().font ? FONT : asked;
+	}
+
+	/** Draws SB-Rat's tooltip box around a text area; false when the tooltip has another look. */
+	public static boolean tooltip(GuiGraphicsExtractor g, int x, int y, int w, int h, Identifier style) {
+		if (!TOOLTIP.equals(style)) return false;
+		x -= 6;
+		y -= 6;
+		w += 12;
+		h += 11;
+		Shapes.shadow(g, x, y, w, h, 0x70);
+		Shapes.box(g, x, y, w, h, 9, 0xF6000000 | Theme.WINDOW & 0xFFFFFF);
+		Shapes.ring(g, x, y, w, h, 9, false, 0x30FFFFFF);
+		return true;
 	}
 
 	// ---------------------------------------------------------------- text
@@ -107,18 +180,29 @@ public final class Ui {
 		return out;
 	}
 
-	/** Swaps Minecraft's bold (every letter drawn twice, 1px apart) for the font's own bold letters. */
-	public static Component bold(Component text) {
-		if (!SkyToolsConfig.get().look.ownFont) return text;
-		boolean[] any = {false};
-		MutableComponent out = Component.empty();
-		text.visit((style, part) -> {
-			boolean swap = style.isBold() && FontDescription.DEFAULT.equals(style.getFont());
-			any[0] |= swap;
-			out.append(Component.literal(part).withStyle(swap ? style.withBold(false).withFont(REAL_BOLD) : style));
-			return Optional.empty();
-		}, Style.EMPTY);
-		return any[0] ? out : text;
+	/** Where a text may stop early: after a sentence, else before a comma, bracket or colon. */
+	private static final Pattern SENTENCE = Pattern.compile("(?<=[a-z)\"'][.!?]) "), PART = Pattern.compile("[,;:] | \\(");
+
+	/**
+	 * Wraps text to at most {@code max} lines like {@link #wrap}, but when it's too long, stops at the end of a sentence
+	 * (or part of one) that fits instead of cutting a word off.
+	 */
+	public static List<String> brief(Font font, String text, int maxW, int max) {
+		List<String> all = wrap(font, text, maxW, max + 1);
+		if (all.size() <= max) return all;
+		for (Pattern stop : new Pattern[]{SENTENCE, PART}) {
+			List<String> best = null;
+			Matcher m = stop.matcher(text);
+			while (m.find()) {
+				String start = text.substring(0, m.start()).stripTrailing();
+				if (stop == PART) start += ".";
+				List<String> lines = wrap(font, start, maxW, max + 1);
+				if (lines.size() > max) break;
+				if (start.length() >= 16) best = lines;
+			}
+			if (best != null) return best;
+		}
+		return wrap(font, text, maxW, max);
 	}
 
 	/** A window's title. {@code y} is the top of the capitals. */
@@ -131,7 +215,45 @@ public final class Ui {
 	}
 
 	public static void center(GuiGraphicsExtractor g, Font font, String text, int x, int w, int y, int color) {
-		g.text(font, text, x + (w - font.width(text) + 1) / 2, y, color, false);
+		at(g, font, text, x + (w - font.getSplitter().stringWidth(text)) / 2, y, color);
+	}
+
+	/** Right in the middle of a box, by the height of the capitals. */
+	public static void middle(GuiGraphicsExtractor g, Font font, String text, int x, int y, int w, int h, int color) {
+		at(g, font, text, x + (w - font.getSplitter().stringWidth(text)) / 2, y + h / 2f - capitals(font), color);
+	}
+
+	/** From the left, in the middle of a box's height. */
+	public static void left(GuiGraphicsExtractor g, Font font, String text, int x, int y, int h, int color) {
+		at(g, font, text, x, y + h / 2f - capitals(font), color);
+	}
+
+	/** How far below its y the middle of a font's capitals is. */
+	private static float capitals(Font font) {
+		return !SkyToolsConfig.get().look.ownFont ? 3.5f : font == SMALL ? 4.5f : font == TITLE ? 2.65f : 4.05f;
+	}
+
+	/** Text at a place between GUI pixels, moved to the nearest screen pixel so it stays sharp. */
+	private static void at(GuiGraphicsExtractor g, Font font, String text, float x, float y, int color) {
+		float s = Math.max(1, Shapes.zoom(g));
+		g.pose().pushMatrix();
+		g.pose().translate(Math.round(x * s) / s, Math.round(y * s) / s);
+		g.text(font, text, 0, 0, color, false);
+		g.pose().popMatrix();
+	}
+
+	/** The top left of a window: the rat, SB-Rat's name when there's room, and the window's title. {@code y} is the window's top. */
+	public static int header(GuiGraphicsExtractor g, String title, int x, int y, int room) {
+		Icon.RAT.draw(g, x, y + 8, 16);
+		x += 21;
+		int full = BOLD.width("SB-Rat") + 15;
+		if (full + TITLE.width(title) + 21 <= room) {
+			left(g, BOLD, "SB-Rat", x, y + 8, 16, Theme.TEXT);
+			Shapes.box(g, x + full - 8, y + 10, 1, 12, 0, Theme.LINE);
+			x += full;
+		}
+		left(g, TITLE, title, x, y + 8, 16, Theme.TEXT);
+		return x + TITLE.width(title);
 	}
 
 	/** Text on the left, its value in bold on the right. */
@@ -150,37 +272,37 @@ public final class Ui {
 		Theme.soft(g, x, y, w, h, Theme.TILE);
 	}
 
-	/** The 2px accent outline around the picked tile. */
+	/** The picked tile: a bit lighter, with an accent outline. */
 	public static void selected(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		Theme.soft(g, x, y, w, h, Theme.ACCENT);
-		Theme.panel(g, x + 2, y + 2, w - 4, h - 4, Theme.TILE_HOVER);
+		Theme.soft(g, x, y, w, h, Theme.TILE_HOVER);
+		Theme.picked(g, x, y, w, h, Theme.ACCENT);
 	}
 
 	public static void bar(GuiGraphicsExtractor g, int x, int y, int w, int h, double fraction, int color) {
-		g.fill(x, y, x + w, y + h, Theme.TRACK);
-		int f = (int) Math.round(w * Math.max(0, Math.min(1, fraction)));
-		if (f > 0) g.fill(x, y, x + f, y + h, color);
+		Shapes.bar(g, x, y, w, h, fraction, Theme.TRACK, color);
 	}
 
-	/** A 16×9 square switch; {@code on} runs from 0 to 1 while it slides. */
+	/** The width of a switch and how high it is. */
+	public static final int TOGGLE_W = 17, TOGGLE_H = 9;
+
+	/** A pill with a round knob; {@code on} runs from 0 to 1 while it slides. */
 	public static void toggle(GuiGraphicsExtractor g, int x, int y, float on, boolean faded) {
 		int accent = faded ? Theme.mix(Theme.ACCENT, Theme.TILE_OFF, 0.55f) : Theme.ACCENT;
-		Theme.panel(g, x, y, 16, 9, Theme.mix(Theme.TRACK, accent, on));
-		int kx = x + 2 + Math.round(on * 6);
-		g.fill(kx, y + 2, kx + 6, y + 7, Theme.mix(Theme.MUTED, Theme.ON_ACCENT, on));
+		Shapes.box(g, x, y, TOGGLE_W, TOGGLE_H, TOGGLE_H, Theme.mix(Theme.TRACK, accent, on));
+		Shapes.circle(g, x + 1 + on * (TOGGLE_W - TOGGLE_H), y + 1, 7, Theme.mix(Theme.ICON, Theme.ON_ACCENT, on));
 	}
 
 	/** An item slot, 17×17 with a 1px gap to the next one at 18. */
 	public static void slot(GuiGraphicsExtractor g, int x, int y) {
-		g.fill(x, y, x + 17, y + 17, Theme.WINDOW);
+		Shapes.slot(g, x, y, Theme.WINDOW);
 	}
 
 	public static void scrollbar(GuiGraphicsExtractor g, int x, int y, int h, double scroll, int max) {
 		if (max <= 0) return;
 		int barH = Math.max(18, h * h / (h + max));
-		g.fill(x, y, x + 3, y + h, Theme.FOOT);
+		Shapes.box(g, x, y, 3, h, 3, Theme.FOOT);
 		int by = y + (int) Math.round((h - barH) * Math.min(1, scroll / max));
-		g.fill(x, by, x + 3, by + barH, Theme.BUTTON_HOVER);
+		Shapes.box(g, x, by, 3, barH, 3, Theme.BUTTON_HOVER);
 	}
 
 	// ---------------------------------------------------------------- buttons and fields
@@ -220,7 +342,33 @@ public final class Ui {
 			}
 		}
 		if (body != 0) Theme.soft(g, r[0], r[1], r[2], r[3], body);
-		center(g, font, fit(font, label, r[2] - 4), r[0], r[2], r[1] + (r[3] - 8) / 2, text);
+		if (label.equals("✕")) {
+			int size = Math.min(10, Math.min(r[2], r[3]) - 2);
+			Icon.CLOSE.draw(g, r[0] + (r[2] - size) / 2, r[1] + (r[3] - size) / 2, size, text, 0);
+			return;
+		}
+		middle(g, font, fit(font, label, r[2] - 6), r[0], r[1], r[2], r[3], text);
+	}
+
+	/** A button with an icon in front of its label. */
+	public static void button(GuiGraphicsExtractor g, Icon icon, int[] r, String label, Kind kind, boolean enabled, boolean hover) {
+		button(g, BOLD, r, "", kind, enabled, hover);
+		int color = !enabled ? Theme.FAINT : kind == Kind.PRIMARY ? Theme.ON_ACCENT : Theme.TEXT;
+		int tw = BOLD.width(label), left = r[0] + (r[2] - tw - 13) / 2;
+		icon.draw(g, left, r[1] + (r[3] - 10) / 2, 10, color, kind == Kind.PRIMARY || !enabled ? color : Theme.ACCENT);
+		left(g, BOLD, label, left + 13, r[1], r[3], color);
+	}
+
+	/** A tile that opens a page: its icon over its name, in the accent color while it's open. */
+	public static void nav(GuiGraphicsExtractor g, Icon icon, Font font, String label, int[] r, boolean on) {
+		int text = on ? Theme.ON_ACCENT : Theme.TEXT;
+		if (r[3] < 28) {
+			middle(g, font, label, r[0], r[1], r[2], r[3], text);
+			return;
+		}
+		int top = r[1] + (r[3] - 27) / 2;
+		icon.draw(g, r[0] + (r[2] - 16) / 2, top, 16, on ? Theme.ON_ACCENT : Theme.ICON, on ? Theme.mix(Theme.ON_ACCENT, Theme.ACCENT, 0.5f) : Theme.ACCENT);
+		middle(g, font, label, r[0], top + 17, r[2], 11, text);
 	}
 
 	/** A real button widget (focus, narration, sound) with SB-Rat's look. */
@@ -245,7 +393,17 @@ public final class Ui {
 	/** The box behind a text field. */
 	public static void field(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean focused) {
 		Theme.soft(g, x, y, w, h, focused ? Theme.TILE_HOVER : Theme.TILE);
-		if (focused) Theme.softOutline(g, x, y, w, h, Theme.ACCENT);
+		if (focused) Theme.picked(g, x, y, w, h, Theme.ACCENT);
+	}
+
+	/** Room a search field's magnifying glass takes on the left. */
+	public static final int SEARCH = 17;
+
+	/** {@link #field} with a magnifying glass; its text starts at {@code x + SEARCH}. */
+	public static void search(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean focused) {
+		field(g, x, y, w, h, focused);
+		int c = focused ? Theme.ACCENT : Theme.FAINT;
+		Icon.SEARCH.draw(g, x + 5, y + (h - 9) / 2, 9, c, c);
 	}
 
 	/** Makes a text field match: no Minecraft border or shadow, and a hint in SB-Rat's color. */

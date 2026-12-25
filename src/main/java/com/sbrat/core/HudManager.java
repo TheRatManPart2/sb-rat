@@ -52,7 +52,7 @@ public final class HudManager {
 				List<Component> lines = w.lines();
 				if (lines.isEmpty()) continue;
 				shown.add(w);
-				shownLines.add(lines.stream().map(Ui::bold).toList());
+				shownLines.add(lines);
 			} catch (RuntimeException e) {
 				ErrorLog.once("HUD box " + w.id, e);
 			}

@@ -14,7 +14,6 @@ import net.minecraft.network.chat.Component;
 public final class SearchClear {
 	/** Width the ✕ takes inside a box, so the text can stop short of it. */
 	public static final int SPACE = 12;
-	private static final String X = "✕";
 
 	private SearchClear() {}
 
@@ -37,7 +36,7 @@ public final class SearchClear {
 		if (bg != 0) g.fill(r[0] - 1, r[1], r[0] + r[2] + 1, r[1] + r[3], bg);
 		if (hover) Theme.panel(g, r[0], r[1], r[2], r[3], Theme.ROW_HOVER);
 		int color = hover ? Theme.TEXT : active ? Theme.MUTED : Theme.FAINT;
-		g.text(font, X, r[0] + (r[2] - font.width(X) + 1) / 2, r[1] + (r[3] - 8) / 2 + 1, color, false);
+		Icon.CLOSE.draw(g, r[0] + 1, r[1] + 1, r[2] - 2, color, 0);
 	}
 
 	/** True when this click is a left click on the ✕ of a box that has text in it. */
@@ -51,7 +50,7 @@ public final class SearchClear {
 		private final int[] area;
 
 		public Box(Font font, int x, int y, int width, int height, String hint) {
-			super(font, x + 7, y + (height - 8) / 2, width - 11 - SPACE, height - (height - 8) / 2, Component.literal("Search"));
+			super(font, x + Ui.SEARCH, y + (height - 8) / 2, width - Ui.SEARCH - 4 - SPACE, height - (height - 8) / 2, Component.literal("Search"));
 			this.font = font;
 			this.area = new int[]{x, y, width, height};
 			Ui.style(this, hint);
@@ -71,7 +70,7 @@ public final class SearchClear {
 
 		@Override
 		public void extractWidgetRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
-			if (visible) Ui.field(g, area[0], area[1], area[2], area[3], isFocused());
+			if (visible) Ui.search(g, area[0], area[1], area[2], area[3], isFocused());
 			super.extractWidgetRenderState(g, mx, my, delta);
 			if (visible) draw(g, font, clearRect(), mx, my, 0, !getValue().isEmpty());
 		}

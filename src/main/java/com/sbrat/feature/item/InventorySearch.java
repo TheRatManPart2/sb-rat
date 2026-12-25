@@ -191,7 +191,7 @@ public final class InventorySearch {
 			int bx = getX() - LEFT, by = getY() - 4, bw = getWidth() + LEFT + RIGHT, bh = 16;
 			Theme.panel(g, bx, by, bw, bh, isFocused() ? Theme.TILE : Theme.WINDOW);
 			Theme.outline(g, bx, by, bw, bh, isFocused() ? Theme.withAlpha(Theme.ACCENT, 0xCC) : Theme.TRACK);
-			g.text(font, "⌕", bx + (LEFT - font.width("⌕")) / 2, getY(), isFocused() ? Theme.ACCENT : Theme.FAINT, false);
+			com.sbrat.core.Icon.SEARCH.draw(g, bx + 3, by + 4, 8, isFocused() ? Theme.ACCENT : Theme.FAINT, isFocused() ? Theme.ACCENT : Theme.FAINT);
 			com.sbrat.core.SearchClear.draw(g, font, clearRect(), mx, my, 0, !getValue().isEmpty());
 			Double answer = calculate(getValue());
 			if (answer != null) {

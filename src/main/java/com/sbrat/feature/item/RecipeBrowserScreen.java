@@ -2,7 +2,9 @@ package com.sbrat.feature.item;
 
 import com.sbrat.compat.Keys;
 import com.sbrat.core.Keybinds;
+import com.sbrat.core.Icon;
 import com.sbrat.core.SearchClear;
+import com.sbrat.core.Shapes;
 import com.sbrat.core.Theme;
 import com.sbrat.core.Ui;
 import com.sbrat.data.ExtraItems;
@@ -295,9 +297,9 @@ public final class RecipeBrowserScreen extends Screen {
 		ItemStack hovered = ItemStack.EMPTY;
 		List<net.minecraft.util.FormattedCharSequence> textTip = null;
 		Theme.window(g, x0, y0, w, h);
-		Ui.title(g, "Crafting", x0 + PAD, y0 + 11, Theme.TEXT);
+		int titleEnd = Ui.header(g, "Crafting", x0 + PAD, y0, selected == null || w > 480 ? w / 2 : 0);
 		Ui.button(g, closeRect(), "✕", Ui.Kind.PLAIN, true, in(closeRect(), mx, my));
-		int trailX = x0 + PAD + Ui.TITLE.width("Crafting") + 8;
+		int trailX = titleEnd + 10;
 		if (selected != null) trail(g, trailX, y0 + 13, closeRect()[0] - 4 - Math.min(130, w / 3) - 8 - trailX, mx, my);
 
 		// Left: every item matching the search.
@@ -423,7 +425,7 @@ public final class RecipeBrowserScreen extends Screen {
 			for (String id : List.copyOf(RECENT)) {
 				if (x + 18 > x0 + rw) break;
 				boolean over = mx >= x && mx < x + 17 && my >= y && my < y + 17;
-				g.fill(x, y, x + 17, y + 17, over ? Theme.ACCENT : Theme.WINDOW);
+				Shapes.slot(g, x, y, over ? Theme.ACCENT : Theme.WINDOW);
 				ItemStack s = icon(id);
 				g.item(s, x, y);
 				if (over) hovered = s;
@@ -487,7 +489,7 @@ public final class RecipeBrowserScreen extends Screen {
 			Recipes.Slot slot = r.grid().get(i);
 			if (slot == null) continue;
 			boolean over = mx >= sx && mx < sx + 17 && my >= sy && my < sy + 17;
-			if (over) g.fill(sx, sy, sx + 17, sy + 17, Theme.ACCENT);
+			if (over) Shapes.slot(g, sx, sy, Theme.ACCENT);
 			ItemStack s = icon(slot.id());
 			g.item(s, sx, sy);
 			if (slot.count() > 1) count(g, slot.count(), sx, sy);
@@ -495,10 +497,8 @@ public final class RecipeBrowserScreen extends Screen {
 			String id = slot.id();
 			hits.add(new Hit(sx, sy, 17, 17, () -> select(id)));
 		}
-		// a pixel arrow in the accent color
-		int ax = x + 3 * CELL + 6, ay = y + 20;
-		g.fill(ax, ay - 1, ax + 9, ay + 2, Theme.ACCENT);
-		for (int i = 0; i < 5; i++) g.fill(ax + 9 + i, ay - 4 + i, ax + 10 + i, ay + 5 - i, Theme.ACCENT);
+		int ax = x + 3 * CELL + 6;
+		Icon.SPEED.draw(g, ax, y + 19, 16, Theme.withAlpha(Theme.ACCENT, 0x80), Theme.ACCENT);
 		if (variants > 1) {
 			String label = "‹ " + (variant + 1) + "/" + variants + " ›";
 			int lw = Ui.SMALL.width(label), lx = ax + 7 - lw / 2, ly = y + 3 * CELL - 10;
@@ -521,8 +521,8 @@ public final class RecipeBrowserScreen extends Screen {
 		String n = String.valueOf(amount);
 		int nw = Math.max(28, Ui.BOLD.width(n) + 8);
 		small(g, "−", x, y, 14, false, mx, my, () -> changeAmount(minecraft.hasShiftDown() ? -10 : -1));
-		g.fill(x + 16, y, x + 16 + nw, y + 14, Theme.WINDOW);
-		Ui.center(g, Ui.BOLD, n, x + 16, nw, y + 3, Theme.GOLD);
+		Theme.soft(g, x + 16, y, nw, 14, Theme.WINDOW);
+		Ui.middle(g, Ui.BOLD, n, x + 16, y, nw, 14, Theme.GOLD);
 		small(g, "+", x + 18 + nw, y, 14, false, mx, my, () -> changeAmount(minecraft.hasShiftDown() ? 10 : 1));
 		amountBox = new int[]{x, y, 34 + nw, 14};
 		int px = x + 38 + nw;

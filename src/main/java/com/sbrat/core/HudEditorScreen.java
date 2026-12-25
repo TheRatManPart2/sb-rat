@@ -74,22 +74,20 @@ public class HudEditorScreen extends Screen {
 			HudManager.drawBox(g, font, w, pos[0], pos[1], lines);
 
 			boolean deleting = hovered && deleteHeld();
-			int border = deleting ? 0xFFFF5555 : hovered || w == dragging ? 0xFFFFFF55 : 0x80FFFFFF;
-			if (deleting) g.fill(pos[0], pos[1], pos[0] + ww, pos[1] + hh, 0x40FF5555);
-			g.fill(pos[0], pos[1], pos[0] + ww, pos[1] + 1, border);
-			g.fill(pos[0], pos[1] + hh - 1, pos[0] + ww, pos[1] + hh, border);
-			g.fill(pos[0], pos[1], pos[0] + 1, pos[1] + hh, border);
-			g.fill(pos[0] + ww - 1, pos[1], pos[0] + ww, pos[1] + hh, border);
+			int border = deleting ? Theme.BAD : hovered || w == dragging ? Theme.ACCENT : 0x60FFFFFF;
+			int round = Math.max(2, Math.round(10 * scale));
+			if (deleting) Shapes.box(g, pos[0], pos[1], ww, hh, round, 0x40FF8A8A);
+			Shapes.ring(g, pos[0], pos[1], ww, hh, round, hovered || w == dragging, border);
 			if (hovered || w == dragging) {
 				String tag = deleting ? w.title + " §c· click to turn off" : w.title + " §7" + Math.round(scale * 100) + "%";
-				g.text(font, tag, pos[0], pos[1] - 10, deleting ? 0xFFFF5555 : 0xFFFFFF55, true);
+				g.text(font, tag, pos[0], pos[1] - 10, deleting ? Theme.BAD : Theme.ACCENT, true);
 			}
 		}
 		String help = System.currentTimeMillis() < messageUntil ? message
 				: "Drag to move · scroll to resize · right-click to reset · Del+click to hide";
-		int tw = font.width(help) + 12;
-		Theme.soft(g, width / 2 - tw / 2, height / 2 - 4, tw, 14, Theme.HUD_BG);
-		g.centeredText(font, Component.literal(help), width / 2, height / 2 - 1, 0xFFC8C8D8);
+		int tw = font.width(help) + 20, th = 20;
+		Theme.soft(g, width / 2 - tw / 2, height / 2 - th / 2, tw, th, Theme.HUD_BG);
+		Ui.middle(g, font, help, width / 2 - tw / 2, height / 2 - th / 2, tw, th, Theme.TEXT);
 	}
 
 	/** How to undo each reset and each box turned off, newest last (Ctrl+Z runs the last one). */

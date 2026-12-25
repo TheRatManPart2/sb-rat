@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="#fff">
+	<style>.l{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round} .j{stroke:#fff;stroke-width:.8;stroke-linejoin:round} .e{fill-rule:evenodd}</style>
+	<g id="base">
+		<path d="M8.3 1.1c.5 2.3 4.9 4.3 4.9 8.5a5.2 5.2 0 0 1-10.4 0c0-1.9.9-3.3 1.9-4.3.3-.3.8-.1.8.3.1.7.3 1.2.7 1.5C6.3 5 6.5 2.7 7.5 1.2c.2-.4.7-.4.8-.1z"/>
+	</g>
+	<g id="accent">
+		<path d="M8 8.3c1.5 1.1 2.3 2.1 2.3 3.3a2.3 2.3 0 0 1-4.6 0c0-1.2.8-2.2 2.3-3.3z"/>
+	</g>
+</svg>

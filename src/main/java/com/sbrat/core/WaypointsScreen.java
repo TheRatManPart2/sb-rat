@@ -166,7 +166,7 @@ public final class WaypointsScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		scroll = Math.max(0, Math.min(maxScroll(), scroll));
 		Theme.window(g, x0, y0, w, h);
-		g.fill(x0, y0 + HEADER - 1, x0 + w, y0 + HEADER, Theme.LINE);
+		g.fill(x0 + 1, y0 + HEADER - 1, x0 + w - 1, y0 + HEADER, Theme.LINE);
 		g.fill(x0 + 1, listBottom(), x0 + w - 1, listBottom() + 1, Theme.LINE);
 
 		// header: title, tabs, close
@@ -176,13 +176,11 @@ public final class WaypointsScreen extends Screen {
 			int[] r = tabRect(i);
 			boolean sel = i == tab;
 			boolean hov = in(r, mx, my);
-			Theme.panel(g, r[0], r[1], r[2], r[3], sel ? Theme.ACCENT : hov ? Theme.BUTTON : Theme.TILE);
-			g.text(font, tabs[i], r[0] + (r[2] - font.width(tabs[i])) / 2, r[1] + 4, sel ? Theme.ON_ACCENT : Theme.TEXT, false);
+			Theme.soft(g, r[0], r[1], r[2], r[3], sel ? Theme.ACCENT : hov ? Theme.BUTTON : Theme.TILE);
+			Ui.middle(g, sel ? Ui.BOLD : font, tabs[i], r[0], r[1], r[2], r[3], sel ? Theme.ON_ACCENT : Theme.TEXT);
 		}
 		int[] cr = closeRect();
-		boolean hc = in(cr, mx, my);
-		if (hc) Theme.panel(g, cr[0], cr[1], cr[2], cr[3], 0x40FF6B6B);
-		g.text(font, "✕", cr[0] + (cr[2] - font.width("✕")) / 2, cr[1] + 4, hc ? Theme.BAD : Theme.MUTED, false);
+		Ui.button(g, cr, "✕", Ui.Kind.PLAIN, true, in(cr, mx, my));
 
 		String hint;
 		if (tab == 0) hint = drawChatTab(g, mx, my);
@@ -201,9 +199,7 @@ public final class WaypointsScreen extends Screen {
 			pill(g, pasteRect(), "Paste", in(pasteRect(), mx, my), false);
 		}
 		int[] d = doneRect();
-		boolean hd = in(d, mx, my);
-		Theme.panel(g, d[0], d[1], d[2], d[3], hd ? Theme.mix(Theme.ACCENT, 0xFFFFFFFF, 0.2f) : Theme.ACCENT);
-		g.text(font, "Done", d[0] + (d[2] - font.width("Done")) / 2, d[1] + 4, Theme.ON_ACCENT, false);
+		Ui.button(g, d, "Done", Ui.Kind.PRIMARY, true, in(d, mx, my));
 
 		super.extractRenderState(g, mx, my, delta); // edit boxes
 	}
@@ -274,10 +270,7 @@ public final class WaypointsScreen extends Screen {
 		}
 		pill(g, hereRect(), "Here", in(hereRect(), mx, my), false);
 		int[] add = addRect();
-		boolean ha = in(add, mx, my);
-		Theme.panel(g, add[0], add[1], add[2], add[3], ha ? Theme.mix(Theme.ACCENT, 0xFFFFFFFF, 0.2f) : Theme.ACCENT);
-		String addLabel = editing != null ? "Save" : "+ Add";
-		g.text(font, addLabel, add[0] + (add[2] - font.width(addLabel)) / 2, add[1] + 3, Theme.ON_ACCENT, false);
+		Ui.button(g, add, editing != null ? "Save" : "Add", Ui.Kind.PRIMARY, true, in(add, mx, my));
 
 		String island = SkyblockState.area().isEmpty() ? "this island" : SkyblockState.area();
 		String hint = editing != null ? "Editing " + editing.name : "Waypoints on " + island;
@@ -331,10 +324,7 @@ public final class WaypointsScreen extends Screen {
 	}
 
 	private void pill(GuiGraphicsExtractor g, int[] r, String label, boolean hover, boolean danger) {
-		int hoverBg = danger ? Theme.BAD : Theme.ACCENT;
-		Theme.panel(g, r[0], r[1], r[2], r[3], hover ? hoverBg : Theme.BUTTON);
-		g.text(font, label, r[0] + (r[2] - font.width(label)) / 2 + (r[2] % 2 == 0 ? 0 : 1), r[1] + (r[3] - 8) / 2,
-				hover ? Theme.ON_ACCENT : Theme.TEXT, false);
+		Ui.button(g, Ui.SMALL, r, label, danger ? Ui.Kind.DANGER : hover ? Ui.Kind.PRIMARY : Ui.Kind.NEUTRAL, true, hover);
 	}
 
 	private String distance(BlockPos pos) {

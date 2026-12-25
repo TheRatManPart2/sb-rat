@@ -2,6 +2,8 @@ package com.sbrat.feature.pv;
 
 import com.sbrat.compat.Keys;
 import com.sbrat.SkyTools;
+import com.sbrat.core.Icon;
+import com.sbrat.core.Shapes;
 import com.sbrat.core.Skins;
 import com.sbrat.core.Theme;
 import com.sbrat.core.Ui;
@@ -14,10 +16,8 @@ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 
@@ -25,7 +25,6 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -34,13 +33,17 @@ import java.util.Map;
 /** In-game profile viewer: /pv [player]. */
 public class ProfileViewerScreen extends Screen {
 	private enum Tab {
-		OVERVIEW("Overview"), SKILLS("Skills"), DUNGEONS("Dungeons"), SLAYERS("Slayers"), INVENTORY("Inventory"),
-		ENDER_CHEST("Ender Chest"), BACKPACKS("Backpacks"), WARDROBE("Wardrobe"), ACCESSORIES("Accessories"),
-		PETS("Pets"), VAULT("Vault");
+		OVERVIEW("Overview", Icon.PERSON), SKILLS("Skills", Icon.BARS), DUNGEONS("Dungeons", Icon.GATE), SLAYERS("Slayers", Icon.SWORDS),
+		INVENTORY("Inventory", Icon.SLOT), ENDER_CHEST("Ender Chest", Icon.CHEST), BACKPACKS("Backpacks", Icon.SACK),
+		WARDROBE("Wardrobe", Icon.HELMET), ACCESSORIES("Accessories", Icon.RING), PETS("Pets", Icon.PAW), VAULT("Vault", Icon.LOCK);
 
 		final String label;
+		final Icon icon;
 
-		Tab(String label) { this.label = label; }
+		Tab(String label, Icon icon) {
+			this.label = label;
+			this.icon = icon;
+		}
 	}
 
 	private static final int HEADER = 32, PAD = 12, GAP = 4, SLOT = 18;
@@ -59,10 +62,11 @@ public class ProfileViewerScreen extends Screen {
 	private Tab tab = Tab.OVERVIEW;
 	private int page;
 	private int backpack = -1;
-	private final Map<String, ItemStack> vanilla = new HashMap<>();
 	private final Map<List<CompoundTag>, List<ItemStack>> stackCache = new IdentityHashMap<>();
 
 	private int x0, y0, w, h;
+	/** Where the buttons in the header start. */
+	private int headerEnd;
 
 	/** Self-test only: show already-parsed data without any network request. */
 	public static ProfileViewerScreen preloaded(ProfileApi.Result r) {
@@ -126,6 +130,7 @@ public class ProfileViewerScreen extends Screen {
 		stackCache.clear();
 
 		int right = x0 + w - PAD;
+		headerEnd = right - 20 - 56;
 		addRenderableWidget(Ui.button(Component.literal("✕"), right - 16, y0 + 8, 16, 16, Ui.Kind.PLAIN, b -> onClose()));
 		addRenderableWidget(Ui.button(Component.literal("SkyCrypt"), right - 20 - 56, y0 + 8, 56, 16, Ui.Kind.NEUTRAL, b -> {
 			// Both parts come from outside (what you typed, Hypixel's profile name), so encode them for the URL.
@@ -140,6 +145,7 @@ public class ProfileViewerScreen extends Screen {
 		if (result.profiles().size() > 1) {
 			String label = "Profile: " + p.cuteName;
 			int bw = Ui.BOLD.width(label) + 14;
+			headerEnd = right - 80 - bw;
 			addRenderableWidget(Ui.button(Component.literal(label), right - 80 - bw, y0 + 8, bw, 16, Ui.Kind.NEUTRAL, b -> {
 				profileIndex = (profileIndex + 1) % result.profiles().size();
 				page = 0;
@@ -209,7 +215,7 @@ public class ProfileViewerScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
 		super.extractRenderState(g, mouseX, mouseY, delta);
-		Ui.title(g, displayName(), x0 + PAD, y0 + 11, Theme.TEXT);
+		Ui.header(g, displayName(), x0 + PAD, y0, headerEnd - x0 - PAD - 8);
 		if (error != null) {
 			drawError(g);
 			return;
@@ -225,7 +231,7 @@ public class ProfileViewerScreen extends Screen {
 			boolean on = t == tab;
 			Theme.soft(g, r[0], r[1], r[2], r[3], on ? Theme.ACCENT : Ui.in(r, mouseX, mouseY) ? Theme.BUTTON : Theme.TILE);
 			Font f = (on ? Ui.BOLD : Ui.FONT).width(t.label) > r[2] - 4 ? Ui.SMALL : on ? Ui.BOLD : Ui.FONT;
-			Ui.center(g, f, t.label, r[0], r[2], r[1] + (r[3] - 8) / 2, on ? Theme.ON_ACCENT : Theme.TEXT);
+			Ui.nav(g, t.icon, f, t.label, r, on);
 		}
 		if (showCard()) card(g, p, x0 + PAD + NAV + 10, y0 + HEADER, CARD, contentH());
 		int cx = contentX(), cy = y0 + HEADER, cw = contentW(), ch = contentH();
@@ -291,14 +297,6 @@ public class ProfileViewerScreen extends Screen {
 		Ui.pair(g, "Bank", Double.isNaN(p.bank) ? "hidden" : Numbers.coins(p.bank), x + 10, lw, ty + 13, Double.isNaN(p.bank) ? Theme.FAINT : Theme.GOLD);
 	}
 
-	/** One of the vanilla items used as an icon. */
-	private ItemStack icon(String item) {
-		return vanilla.computeIfAbsent(item, i -> {
-			Identifier id = Identifier.withDefaultNamespace(i);
-			return minecraft.level == null || !BuiltInRegistries.ITEM.containsKey(id) ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.getValue(id));
-		});
-	}
-
 	private void overview(GuiGraphicsExtractor g, ProfileData p, int x, int y, int cw, int ch, int mx, int my) {
 		String mode = switch (p.gameMode) {
 			case "ironman" -> "Ironman";
@@ -347,8 +345,8 @@ public class ProfileViewerScreen extends Screen {
 	}
 
 	/** Icon, name, level, bar and XP on one line. */
-	private void levelRow(GuiGraphicsExtractor g, int x, int y, int rw, String item, String name, Leveling.Level l) {
-		g.item(icon(item), x, y);
+	private void levelRow(GuiGraphicsExtractor g, int x, int y, int rw, Icon icon, String name, Leveling.Level l) {
+		icon.draw(g, x, y, 16);
 		String xp = l.maxed() ? "MAX" : Numbers.coins(l.xpIntoLevel()) + " / " + Numbers.coins(l.xpForNext());
 		int nameW = Math.min(76, rw / 3), xpW = Math.min(78, rw / 3), bx = x + 22 + nameW + 20, bw = x + rw - xpW - bx;
 		g.text(Ui.BOLD, Ui.fit(Ui.BOLD, name, nameW), x + 22, y + 4, Theme.TEXT, false);
@@ -357,21 +355,21 @@ public class ProfileViewerScreen extends Screen {
 		Ui.right(g, font, xp, x + rw, y + 4, l.maxed() ? Theme.GOLD : Theme.MUTED);
 	}
 
-	private static String skillItem(String skill) {
+	private static Icon skillIcon(String skill) {
 		return switch (skill.toUpperCase(Locale.ROOT)) {
-			case "FARMING" -> "golden_hoe";
-			case "MINING" -> "diamond_pickaxe";
-			case "COMBAT" -> "iron_sword";
-			case "FORAGING" -> "jungle_sapling";
-			case "FISHING" -> "fishing_rod";
-			case "ENCHANTING" -> "enchanting_table";
-			case "ALCHEMY" -> "brewing_stand";
-			case "TAMING" -> "bone";
-			case "CARPENTRY" -> "crafting_table";
-			case "HUNTING" -> "lead";
-			case "RUNECRAFTING" -> "magma_cream";
-			case "SOCIAL" -> "cake";
-			default -> "experience_bottle";
+			case "FARMING" -> Icon.WHEAT;
+			case "MINING" -> Icon.PICKAXE;
+			case "COMBAT" -> Icon.SWORD;
+			case "FORAGING" -> Icon.TREE;
+			case "FISHING" -> Icon.FISH;
+			case "ENCHANTING" -> Icon.ENCHANT;
+			case "ALCHEMY" -> Icon.POTION;
+			case "TAMING" -> Icon.PAW;
+			case "CARPENTRY" -> Icon.CRAFT;
+			case "HUNTING" -> Icon.LASSO;
+			case "RUNECRAFTING" -> Icon.WAND;
+			case "SOCIAL" -> Icon.PARTY;
+			default -> Icon.LEVEL;
 		};
 	}
 
@@ -384,18 +382,18 @@ public class ProfileViewerScreen extends Screen {
 		int n = ProfileData.SKILL_ORDER.size(), step = Math.min(20, (ch - 8) / n);
 		int ry = y + (ch - step * n) / 2 + (step - 16) / 2;
 		for (String key : ProfileData.SKILL_ORDER) {
-			levelRow(g, x + 10, ry, cw - 20, skillItem(key), ProfileData.prettyName(key), Leveling.skill(key, p.skillXp.getOrDefault(key, 0.0)));
+			levelRow(g, x + 10, ry, cw - 20, skillIcon(key), ProfileData.prettyName(key), Leveling.skill(key, p.skillXp.getOrDefault(key, 0.0)));
 			ry += step;
 		}
 	}
 
-	private static String classItem(String c) {
+	private static Icon classIcon(String c) {
 		return switch (c) {
-			case "healer" -> "golden_apple";
-			case "mage" -> "blaze_rod";
-			case "berserk" -> "iron_sword";
-			case "archer" -> "bow";
-			default -> "iron_chestplate";
+			case "healer" -> Icon.HEART;
+			case "mage" -> Icon.WAND;
+			case "berserk" -> Icon.SWORDS;
+			case "archer" -> Icon.ARROW;
+			default -> Icon.SHIELD;
 		};
 	}
 
@@ -409,7 +407,7 @@ public class ProfileViewerScreen extends Screen {
 		int n = ProfileData.CLASSES.size(), step = Math.min(24, (classesH - 34) / n);
 		int ry = y + 31 + (classesH - 34 - step * n) / 2 + (step - 16) / 2;
 		for (String c : ProfileData.CLASSES) {
-			levelRow(g, x + 10, ry, cw - 20, classItem(c), ProfileData.prettyName(c), Leveling.catacombs(p.classXp.getOrDefault(c, 0.0)));
+			levelRow(g, x + 10, ry, cw - 20, classIcon(c), ProfileData.prettyName(c), Leveling.catacombs(p.classXp.getOrDefault(c, 0.0)));
 			ry += step;
 		}
 		int fy = y + classesH + GAP;
@@ -427,14 +425,14 @@ public class ProfileViewerScreen extends Screen {
 		}
 	}
 
-	private static String slayerItem(String boss) {
+	private static Icon slayerIcon(String boss) {
 		return switch (boss) {
-			case "zombie" -> "rotten_flesh";
-			case "spider" -> "string";
-			case "wolf" -> "bone";
-			case "enderman" -> "ender_pearl";
-			case "blaze" -> "blaze_powder";
-			default -> "redstone";
+			case "zombie" -> Icon.SKULL;
+			case "spider" -> Icon.BUG;
+			case "wolf" -> Icon.PAW;
+			case "enderman" -> Icon.WARP;
+			case "blaze" -> Icon.FIRE;
+			default -> Icon.DROP;
 		};
 	}
 
@@ -444,7 +442,7 @@ public class ProfileViewerScreen extends Screen {
 			Leveling.Level l = Leveling.slayer(boss, p.slayerXp.getOrDefault(boss, 0.0));
 			Ui.tile(g, x, y, cw, th);
 			int in = Math.max(1, (th - 24) / 2);
-			g.item(icon(slayerItem(boss)), x + 9, y + (th - 16) / 2);
+			slayerIcon(boss).draw(g, x + 9, y + (th - 16) / 2, 16);
 			int tx = x + 32, right = x + cw - 10;
 			String xp = l.maxed() ? "MAX" : Numbers.coins(l.xpIntoLevel()) + " / " + Numbers.coins(l.xpForNext());
 			Ui.right(g, font, xp, right, y + in, l.maxed() ? Theme.GOLD : Theme.MUTED);
@@ -523,7 +521,7 @@ public class ProfileViewerScreen extends Screen {
 		int equippedColumn = p.wardrobeEquipped > 0 && (p.wardrobeEquipped - 1) / 9 == page ? (p.wardrobeEquipped - 1) % 9 : -1;
 		if (equippedColumn >= 0) {
 			int ex = x + equippedColumn * SLOT;
-			g.fill(ex - 1, y + 13, ex + SLOT, y + 14 + 4 * SLOT, Theme.ACCENT);
+			Shapes.box(g, ex - 1, y + 13, SLOT + 1, 4 * SLOT + 1, 5, Theme.ACCENT);
 		}
 		slots(g, shown, x, y + 14, 9, 4, mx, my, -1);
 		g.text(font, equippedColumn >= 0 ? "Each column is a set. The marked one is on now." : "Each column is a set.", x, y + 14 + 4 * SLOT + 6, Theme.MUTED, false);
@@ -576,7 +574,7 @@ public class ProfileViewerScreen extends Screen {
 				int sx = x + c * SLOT;
 				int sy = y + r * SLOT;
 				boolean over = i < items.size() && !items.get(i).isEmpty() && mx >= sx && mx < sx + SLOT && my >= sy && my < sy + SLOT;
-				g.fill(sx, sy, sx + SLOT - 1, sy + SLOT - 1, i == highlight || over ? Theme.ACCENT : Theme.WINDOW);
+				Shapes.slot(g, sx, sy, i == highlight || over ? Theme.ACCENT : Theme.WINDOW);
 				if (i >= items.size()) continue;
 				ItemStack stack = items.get(i);
 				if (stack.isEmpty()) continue;

@@ -233,7 +233,7 @@ public final class StoragePreview {
 			for (int i = 0; i < shown.size(); i++) {
 				ItemStack s = shown.get(i);
 				int sx = px + 4 + (i % cols) * 18, sy = py + 4 + (i / cols) * 18;
-				g.fill(sx, sy, sx + 17, sy + 17, Theme.WINDOW);
+				com.sbrat.core.Ui.slot(g, sx, sy);
 				if (!s.isEmpty()) {
 					g.item(s, sx, sy);
 					g.itemDecorations(Minecraft.getInstance().font, s, sx, sy);

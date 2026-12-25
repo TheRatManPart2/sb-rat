@@ -2,6 +2,7 @@ package com.sbrat.feature.item;
 
 import com.sbrat.compat.Keys;
 import com.sbrat.core.SearchClear;
+import com.sbrat.core.Shapes;
 import com.sbrat.core.Theme;
 import com.sbrat.core.Ui;
 import com.sbrat.data.ItemValue;
@@ -150,7 +151,7 @@ public final class StorageOverlayScreen extends Screen {
 		scroll = Math.max(0, Math.min(maxScroll(), scroll));
 		String q = search.getValue();
 		Theme.window(g, x0, y0, w, h);
-		Ui.title(g, "Storage", x0 + PAD, y0 + 11, Theme.TEXT);
+		Ui.header(g, "Storage", x0 + PAD, y0, w / 2);
 		Ui.button(g, closeRect(), "✕", Ui.Kind.PLAIN, true, Ui.in(closeRect(), mx, my));
 		ItemStack hovered = ItemStack.EMPTY;
 		if (pages.isEmpty()) {
@@ -203,8 +204,8 @@ public final class StorageOverlayScreen extends Screen {
 					boolean over = inside && mx >= sx && mx < sx + CELL && my >= sy && my < sy + CELL && !s.isEmpty();
 					boolean match = !s.isEmpty() && matches(s, q);
 					Ui.slot(g, sx, sy);
-					if (match && !q.isBlank()) g.fill(sx, sy, sx + 17, sy + 17, Theme.mix(Theme.WINDOW, Theme.ACCENT, 0.55f));
-					if (over) g.fill(sx, sy, sx + 17, sy + 17, Theme.ACCENT);
+					if (match && !q.isBlank()) Shapes.slot(g, sx, sy, Theme.mix(Theme.WINDOW, Theme.ACCENT, 0.55f));
+					if (over) Shapes.slot(g, sx, sy, Theme.ACCENT);
 					if (s.isEmpty()) continue;
 					g.item(s, sx, sy);
 					g.itemDecorations(font, s, sx, sy);
