@@ -1,0 +1,50 @@
+name: Temp item audit
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir d && cd d
+          curl -s https://api.hypixel.net/v2/resources/skyblock/items -o items.json
+          curl -s https://api.hypixel.net/v2/skyblock/bazaar -o bz.json
+          curl -s https://sky.coflnet.com/api/prices/neu -o bin.json
+          mkdir neu && curl -sL https://codeload.github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/tar.gz/refs/heads/master | tar xz --strip-components=1 -C neu
+          cat > /tmp/a.py <<'P'
+          import json,glob,re,collections
+          H={i['id']:i for i in json.load(open('items.json'))['items']}
+          B=json.load(open('bz.json'))['products'];L=json.load(open('bin.json'))
+          N={f.split('/')[-1][:-5]:json.load(open(f)) for f in glob.glob('neu/items/*.json')}
+          hx=lambda s:re.sub(r'-(\d+)$',r':\1',s)
+          strip=lambda s:re.sub('§.','',s)
+          ing=set();res=set()
+          for i,o in N.items():
+            for r in ([o['recipe']] if o.get('recipe') else [])+o.get('recipes',[]):
+              t=r.get('type','crafting')
+              if t in('crafting','forge'):
+                res.add(hx(i))
+                for v in ([v for k,v in r.items() if re.match('[ABC][123]$',k) and v] if t=='crafting' else r['inputs']):
+                  ing.add(hx(v.rsplit(':',1)[0]) if ':' in v else hx(v))
+          p=lambda *a:print('AUD',*a)
+          p('hyp',len(H),'bz',len(B),'bin',len(L),'neu',len(N))
+          p('hyp colon',sorted(i for i in H if ':' in i))
+          p('hyp dash',sorted(i for i in H if '-' in i))
+          p('bz colon',sorted(i for i in B if ':' in i or '-' in i))
+          p('bin colon/dash',sorted(i for i in L if ':' in i or '-' in i)[:60])
+          p('bin semi nonpet',[i for i in L if ';' in i][:40], len([i for i in L if ';' in i]))
+          p('ING not in hyp',[(i,strip(N.get(i.replace(':','-'),{}).get('displayname','?'))) for i in sorted(ing-H.keys())])
+          p('ING no price',len([i for i in ing if i not in B and i not in L]))
+          p('ING no price no npc no recipe',sorted(i for i in ing if i not in B and i not in L and i not in res))
+          p('RESULT not in hyp',[i for i in sorted(res-H.keys())])
+          c=collections.defaultdict(list)
+          for i,o in H.items(): c[strip(o.get('name',i)).lower()].append(i)
+          p('dup names w/ recipe',{k:v for k,v in c.items() if len(v)>1 and any(x in res for x in v)})
+          p('SHARD',[i for i in H if 'SHARD_' in i][:10],[i for i in B if i.startswith('SHARD_')][:5])
+          p('ench',[i for i in B if 'LIFE_STEAL' in i or 'HABANERO' in i],[i for i in H if 'LIFE_STEAL' in i or i.startswith('ENCHANT')][:20])
+          p('empty bz',sorted(i for i in ing if i in B and B[i]['quick_status']['buyPrice']<=0))
+          json.dump
+          P
+          python3 -I /tmp/a.py
