@@ -5,6 +5,10 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 ## Unreleased
 
 ### Added
+- **A new look: Tiles.** Every SB-Rat screen is rebuilt from flat tiles with item icons, with its own sharp font, player
+  skins in the party panel and profile viewer, and matching HUD boxes, tab list and tooltips. The old look is still
+  there as the "Violet" theme. "SB-Rat's own font" and "Tile tooltips" in Settings › General turn those parts off.
+- **Storage shows what it's worth**: the total value and your most valuable items are at the top.
 - **Play it safe** (Settings › Misc › Safety). One switch turns off every mob, boss, pest and ore outline that shows
   through walls, plus the no-blindness option. Turn it off and what it changed comes back. The README now explains
   Hypixel's rules on mods.
