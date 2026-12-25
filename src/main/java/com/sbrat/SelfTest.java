@@ -60,7 +60,8 @@ public final class SelfTest implements Runnable {
 	public void run() {
 		ClientLifecycleEvents.CLIENT_STARTED.register(mc -> {
 			SkyTools.LOGGER.info("SB-Rat self-test starting");
-			ClientTickEvents.END_CLIENT_TICK.register(SelfTest::tick);
+			if (Boolean.getBoolean("sbrat.gallery")) ClientTickEvents.END_CLIENT_TICK.register(GalleryShots::tick);
+			else ClientTickEvents.END_CLIENT_TICK.register(SelfTest::tick);
 		});
 	}
 
