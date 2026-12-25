@@ -8,10 +8,6 @@ jobs:
   shots:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        scale: [ 3, 4 ]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -24,8 +20,7 @@ jobs:
       - name: Run the client
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
-          SCALE: ${{ matrix.scale }}
-          JAVA_TOOL_OPTIONS: -Dsbrat.gallery=true
+          SCALE: 3
         run: |
           mkdir -p run
           printf "tutorialStep:none\njoinedFirstServer:true\nchatVisibility:2\nrenderDistance:6\nguiScale:$SCALE\nonboardAccessibility:false\nskipMultiplayerWarning:true\nsoundCategory_master:0.0\npauseOnLostFocus:false\n" > run/options.txt
@@ -37,10 +32,10 @@ jobs:
           printf 'online-mode=false\nserver-ip=127.0.0.1\ngamemode=creative\ndifficulty=peaceful\nlevel-seed=2151901553968352745\nview-distance=6\nspawn-protection=0\n' > server.properties
           (java -Xmx2G -jar server.jar nogui > server.log 2>&1 &)
           cd "$GITHUB_WORKSPACE"
-          timeout 1100 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClient -Pselftest --no-daemon --args="--width 1920 --height 1080 --username CheeseBaron --quickPlayMultiplayer 127.0.0.1:25565" 2>&1 | tee run/out.txt | grep -E "GALLERY|sbrat|ERROR|Exception|at com|Caused|FAILED" | tail -300
-      - name: Print the shots
-        if: always()
+          timeout 1100 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClient -Pselftest --no-daemon --args="--width 1920 --height 1080 --username SBRatTest --quickPlayMultiplayer 127.0.0.1:25565" 2>&1 | tee run/out.txt | grep -E "selftest|ERROR|Exception|at com|Caused|FAILED" | tail -900
+      - name: Print the jar
         run: |
-          cd run/screenshots
-          for f in g-*.png; do convert "$f" -quality 88 "${f%.png}.jpg"; done
-          tar cf - g-*.jpg | base64 -w 2000 | sed 's/^/@@B64 /'
+          ./gradlew build --no-daemon 2>&1 | tail -15
+          cd build/libs; ls -l; sha256sum sbrat-*.jar
+          J=$(ls sbrat-*.jar | grep -v -e sources -e -mc | head -1); echo "NAME $J"
+          base64 -w 2000 "$J" | sed 's/^/@@B64 /'

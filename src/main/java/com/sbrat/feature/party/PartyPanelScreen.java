@@ -69,6 +69,7 @@ public final class PartyPanelScreen extends Screen {
 	@Override
 	protected void init() {
 		w = Math.min(width - 16, 476);
+		w -= (w - PAD * 2 - GAP * 4) % 5; // five equal columns
 		leaderLayout = iAmLeader();
 		h = Math.min(height - 16, HEADER + cardH() + GAP * 3 + BTN_H * 2 + PAD);
 		x0 = (width - w) / 2;
