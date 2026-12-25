@@ -25,7 +25,7 @@ public final class Foraging extends HudWidget {
 	private static String lastSweep = "";
 
 	public Foraging() {
-		super("foraging", "Foraging", 4, 245);
+		super("foraging", "Foraging", 4, 156);
 	}
 
 	public static void init() {

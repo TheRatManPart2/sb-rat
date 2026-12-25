@@ -43,7 +43,7 @@ public final class TreasureChests extends HudWidget {
 	private static final ArrayDeque<Long> uncovered = new ArrayDeque<>();
 
 	public TreasureChests() {
-		super("treasure_chests", "Treasure chests", 4, 160);
+		super("treasure_chests", "Treasure chests", 4, 274);
 	}
 
 	public static void init() {

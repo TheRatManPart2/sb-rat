@@ -34,7 +34,7 @@ public final class FactionRep extends HudWidget {
 	private static long sessionStartedAt;
 
 	public FactionRep() {
-		super("faction_rep", "Faction reputation", 4, 245);
+		super("faction_rep", "Faction reputation", 4, 250);
 	}
 
 	public static void init() {

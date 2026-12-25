@@ -97,7 +97,7 @@ public final class TrophyFish extends HudWidget {
 	}
 
 	public TrophyFish() {
-		super("trophy_fish", "Trophy fish", 4, 140);
+		super("trophy_fish", "Trophy fish", 4, 242);
 	}
 
 	public static void init() {

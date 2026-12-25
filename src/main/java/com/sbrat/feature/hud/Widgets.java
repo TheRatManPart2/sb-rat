@@ -61,7 +61,7 @@ public final class Widgets {
 		private static final Pattern DESPAWN = Pattern.compile("^You despawned your .+!$");
 		private static String fromChat = "";
 
-		Pet() { super("pet", "Pet", 4, 150); }
+		Pet() { super("pet", "Pet", 4, 120); }
 
 		static void listen() {
 			ChatBus.onChat((message, plain) -> {

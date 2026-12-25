@@ -18,6 +18,16 @@
       "oversample": 1
     },
     {
+      "type": "ttf",
+      "file": "sbrat:symbols.ttf",
+      "shift": [
+        0,
+        0
+      ],
+      "size": 12.0,
+      "oversample": 1
+    },
+    {
       "type": "reference",
       "id": "minecraft:default"
     }

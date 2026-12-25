@@ -494,18 +494,10 @@ public final class Commissions {
 		private static final List<Commission> EXAMPLES = List.of(new Commission("Mithril Miner", "45%", 0.45, false),
 				new Commission("Goblin Slayer", "DONE", 1, true), new Commission("Royal Mines Titanium", "3/10", 0.3, false));
 
-		Hud() { super("commissions", "Commissions", 4, 96); }
+		Hud() { super("commissions", "Commissions", 4, 156); }
 
 		@Override public boolean enabled() { return SkyToolsConfig.get().hud.commissions; }
 		@Override public boolean visible() { return inMiningArea() && !current.isEmpty(); }
-
-		/** Top-right corner, above the scoreboard — or under the Crystal Hollows map when that's showing. */
-		@Override
-		public int[] defaultPosition(int screenW, int screenH, int width, int height) {
-			boolean mapAbove = CrystalHollowsMap.inHollows() && SkyToolsConfig.get().mining.crystalHollowsMap
-					&& !SkyToolsConfig.get().hudPositions.containsKey("crystal_hollows_map");
-			return new int[]{screenW - width - 2, mapAbove ? 2 + 117 + 4 : 2};
-		}
 
 		@Override
 		public List<Component> lines() {

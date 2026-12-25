@@ -46,7 +46,7 @@ public final class Garden extends HudWidget {
 	private static String heldCrop = "";
 
 	public Garden() {
-		super("farming", "Farming", 4, 175);
+		super("farming", "Farming", 4, 156);
 	}
 
 	public static boolean inGarden() {

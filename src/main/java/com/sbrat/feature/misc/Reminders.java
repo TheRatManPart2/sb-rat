@@ -171,7 +171,13 @@ public final class Reminders {
 	/** HUD box with your reminders counting down. Hidden when you have none. */
 	public static final class Hud extends HudWidget {
 		Hud() {
-			super("reminders", "Reminders", 4, 300);
+			super("reminders", "Reminders", 4, 315);
+		}
+
+		/** Bottom-left corner. */
+		@Override
+		public int[] defaultPosition(int screenW, int screenH, int width, int height) {
+			return new int[]{defaultX, screenH - height - 2};
 		}
 
 		@Override

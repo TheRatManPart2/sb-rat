@@ -26,7 +26,7 @@ public final class Minibosses extends HudWidget {
 	private static String server = "";
 
 	public Minibosses() {
-		super("crimson_minibosses", "Crimson minibosses", 4, 175);
+		super("crimson_minibosses", "Crimson minibosses", 4, 156);
 	}
 
 	public static void init() {

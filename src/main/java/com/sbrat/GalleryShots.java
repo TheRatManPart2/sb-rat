@@ -103,7 +103,6 @@ final class GalleryShots {
 	}
 
 	private static void build(Minecraft mc) {
-		SkyToolsConfig.get().hud.events = false;
 		add("hud", 330, () -> mc.setScreenAndShow(new Flat(widgets("quest_helper", "commissions", "powder", "cooldowns",
 				"crystal_hollows_map", "scoreboard", "calendar"), ItemStack.EMPTY, 4)));
 		for (int i = 0; i < 12; i++) {
@@ -216,8 +215,7 @@ final class GalleryShots {
 		});
 		add("hud-dungeon", 20, () -> hud(mc, "Catacombs", "dungeon_score", "f7_roles", "cooldowns", "scoreboard"));
 		add("hud-editor", 20, () -> mc.setScreenAndShow(new com.sbrat.core.HudEditorScreen(null)));
-		add("hud-editor-mining", 20, () -> press(mc, "▶"));
-		add("hud-editor-garden", 20, () -> press(mc, "▶"));
+		for (int i = 1; i <= 9; i++) add("hud-editor-" + i, 20, () -> press(mc, "▶"));
 		add("hud-editor-spread", 20, () -> press(mc, "Spread out"));
 		add("customise", 20, () -> mc.setScreenAndShow(new com.sbrat.feature.item.ItemCustomiseScreen(null)));
 		add("hud-mining", 20, () -> hud(mc, "Hub", "commissions", "powder", "treasure_chests", "crystal_hollows_map"));

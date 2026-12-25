@@ -44,7 +44,7 @@ public final class DungeonScore extends HudWidget {
 						int seconds, boolean mimic, boolean paul) {}
 
 	public DungeonScore() {
-		super("dungeon_score", "Dungeon score", 4, 120);
+		super("dungeon_score", "Dungeon score", 4, 156);
 	}
 
 	public static void init() {

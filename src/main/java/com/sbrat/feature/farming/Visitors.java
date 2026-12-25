@@ -84,7 +84,7 @@ public final class Visitors extends HudWidget {
 	private static List<String> waiting = List.of();
 
 	public Visitors() {
-		super("garden_visitors", "Garden visitors", 4, 260);
+		super("garden_visitors", "Garden visitors", 4, 241);
 	}
 
 	public static void init() {

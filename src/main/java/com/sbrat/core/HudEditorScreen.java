@@ -26,7 +26,7 @@ public class HudEditorScreen extends Screen {
 	/** Boxes only show where they're useful, so the editor shows one kind of place at a time. */
 	private enum View {
 		EVERYWHERE("Everywhere"), MINING("Mining"), GARDEN("Garden"), FISHING("Fishing"), COMBAT("Slayer & Diana"),
-		FORAGING("Foraging & hunting"), CRIMSON("Crimson Isle"), DUNGEONS("Dungeons"), OTHER("Rift & events");
+		FORAGING("Foraging & hunting"), CRIMSON("Crimson Isle"), KUUDRA("Kuudra"), DUNGEONS("Dungeons"), OTHER("Rift & events");
 
 		private final String label;
 
@@ -41,7 +41,8 @@ public class HudEditorScreen extends Screen {
 				case "fishing", "fishing_tracker", "trophy_fish" -> FISHING;
 				case "slayer", "diana" -> COMBAT;
 				case "foraging", "hunting" -> FORAGING;
-				case "crimson_minibosses", "faction_quests", "faction_rep", "kuudra" -> CRIMSON;
+				case "crimson_minibosses", "faction_quests", "faction_rep" -> CRIMSON;
+				case "kuudra" -> KUUDRA;
 				case "dungeon_map", "dungeon_score", "f7_roles" -> DUNGEONS;
 				case "dance_room", "fruit_digging" -> OTHER;
 				default -> EVERYWHERE;
@@ -51,10 +52,10 @@ public class HudEditorScreen extends Screen {
 
 	private View view;
 
-	/** The place you're at right now, going by which of its boxes is showing. */
+	/** The place you're at right now, going by which of its boxes has something to show. */
 	private static View here() {
 		for (HudWidget w : HudManager.widgets()) {
-			if (View.of(w) != View.EVERYWHERE && w.enabled() && w.visible()) return View.of(w);
+			if (View.of(w) != View.EVERYWHERE && w.enabled() && w.visible() && !w.lines().isEmpty()) return View.of(w);
 		}
 		return View.EVERYWHERE;
 	}
