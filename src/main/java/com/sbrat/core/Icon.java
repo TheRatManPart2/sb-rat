@@ -56,7 +56,7 @@ public enum Icon {
 	public void draw(GuiGraphicsExtractor g, int x, int y, int size, int base, int accent) {
 		float want = size * Shapes.zoom(g);
 		int sheet = 0;
-		while (sheet < SIZES.length - 1 && SIZES[sheet] < want - 0.4f) sheet++;
+		while (sheet < SIZES.length - 1 && want - SIZES[sheet] > 0.4f) sheet++;
 		int px = SIZES[sheet], cell = px + GAP;
 		int u = ordinal() % COLUMNS * cell, v = ordinal() / COLUMNS * cell;
 		g.pose().pushMatrix();
