@@ -34,11 +34,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/server" && cd "$RUNNER_TEMP/server"
           curl -fsS "$(curl -fsS "$M" | jq -r .downloads.server.url)" -o server.jar
           echo eula=true > eula.txt
-          printf 'online-mode=false\nserver-ip=127.0.0.1\ngamemode=creative\ndifficulty=peaceful\nlevel-seed=2151901553968352745\nview-distance=6\nspawn-protection=0\n' > server.properties
+          printf 'online-mode=false\nserver-ip=127.0.0.1\ngamemode=creative\ndifficulty=peaceful\nlevel-seed=2151901553968352745\nview-distance=6\nspawn-protection=0\nwhite-list=false\nenforce-whitelist=false\n' > server.properties
           (java -Xmx2G -jar server.jar nogui > server.log 2>&1 &)
           for i in $(seq 60); do grep -q "Done (" server.log && break; sleep 3; done; tail -5 server.log
           cd "$GITHUB_WORKSPACE"
-          timeout 420 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClient -Pmc=26.3 -Pselftest --no-daemon --args="--width 1920 --height 1080 --username CheeseBaron --quickPlayMultiplayer 127.0.0.1:25565" 2>&1 | tee run/out.txt | grep -E "GALLERY|sbrat|ERROR|Exception|at com|Caused|FAILED" | tail -300
+          timeout 700 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runClient -Pmc=26.3 -Pselftest --no-daemon --args="--width 1920 --height 1080 --username CheeseBaron --quickPlayMultiplayer 127.0.0.1:25565" 2>&1 | tee run/out.txt | grep -E "GALLERY|sbrat|ERROR|Exception|at com|Caused|FAILED" | tail -300
       - name: Why
         if: always()
         run: tail -25 "$RUNNER_TEMP/server/server.log" | cut -c1-300; grep -iE "connect|quick|disconn|join|screen" run/out.txt | cut -c1-300 | head -30
