@@ -45,13 +45,19 @@ public final class Fishing extends HudWidget {
 			c("Sea Witch", 1, "It looks like you've disrupted the Sea Witch's brewing session. Watch out, she's furious!"),
 			c("Sea Archer", 1, "You reeled in a Sea Archer."), c("Rider of the Deep", 1, "The Rider of the Deep has emerged."),
 			c("Catfish", 2, "Huh? A Catfish!"), c("Sea Leech", 2, "Gross! A Sea Leech!"),
+			c("Outpost Protector", 3, "You have awoken the Outpost Protector, prepare for a battle!"),
+			c("Hub Guardian", 4, "You've discovered a Hub Guardian of the sea."),
+			c("Night Squid", 0, "Pitch darkness reveals a Night Squid."), c("Sea Guardian", 0, "You stumbled upon a Sea Guardian."),
+			c("Manta Ray", 3, "A majestic creature rises from the water. It's a Manta Ray."),
+			// the two names these had before Hypixel renamed them
 			c("Guardian Defender", 3, "You've discovered a Guardian Defender of the sea."),
 			c("Deep Sea Protector", 3, "You have awoken the Deep Sea Protector, prepare for a battle!"),
-			c("Water Hydra", 4, "The Water Hydra has come to test your strength."),
+			c("Water Hydra", 5, "The Water Hydra has come to test your strength."),
 			c("Trash Gobbler", 0, "The Trash Gobbler is hungry for you!"), c("Dumpster Diver", 1, "A Dumpster Diver has emerged from the swamp!"),
 			c("Banshee", 2, "The desolate wail of a Banshee breaks the silence."), c("Bayou Sludge", 3, "A swampy mass of slime emerges, the Bayou Sludge!"),
 			c("Alligator", 4, "A long snout breaks the surface of the water. It's an Alligator!"),
 			c("Titanoboa", 5, "A massive Titanoboa surfaces. It's body stretches as far as the eye can see."),
+			c("Titanoboa", 5, "A massive Titanoboa surfaces. Its body stretches as far as the eye can see."),
 			c("Atoll Croaker", 0, "An inquisitive Atoll Croaker takes the bait!"), c("Lotus Guardian", 1, "A Lotus Guardian emerges, ready to protect the Atoll."),
 			c("gorF", 2, "What even is that?! A... gorF?"), c("Drowned Captain", 3, "A Drowned Captain takes hold of your bobber!"),
 			c("Puddle Jumper", 4, "A Puddle Jumper is preparing for liftoff—cast your rod into it and hold on tight!"),
@@ -65,11 +71,11 @@ public final class Fishing extends HudWidget {
 			c("Silkbreeze", 4, "Something zips through the air - it's a Silkbreeze!"), c("Giant Isopod", 5, "A Giant Isopod was dredged up from the depths!"),
 			c("Fried Chicken", 0, "Smells of burning. Must be a Fried Chicken."),
 			c("Volcanic Snail", 1, "You feel a burning sensation as you reel in a Volcanic Snail!"),
-			c("Magma Slug", 1, "From beneath the lava appears a Magma Slug."), c("Moogma", 1, "You hear a faint Moo from the lava... A Moogma appears."),
+			c("Magma Slug", 2, "From beneath the lava appears a Magma Slug."), c("Moogma", 2, "You hear a faint Moo from the lava... A Moogma appears."),
 			c("Fireproof Witch", 2, "Trouble's brewing, it's a Fireproof Witch!"), c("Lava Leech", 2, "A small but fearsome Lava Leech emerges."),
 			c("Pyroclastic Worm", 2, "You feel the heat radiating as a Pyroclastic Worm surfaces."),
 			c("Lava Flame", 2, "A Lava Flame flies out from beneath the lava."), c("Fire Eel", 2, "A Fire Eel slithers out from the depths."),
-			c("Magma Pillar", 3, "A Magma Pillar rises from the lava."), c("Taurus", 3, "Taurus and his steed emerge."),
+			c("Magma Pillar", 3, "A Magma Pillar rises from the lava."), c("Taurus", 2, "Taurus and his steed emerge."),
 			c("Fiery Scuttler", 4, "A Fiery Scuttler inconspicuously waddles up to you, friends in tow."),
 			c("Thunder", 5, "You hear a massive rumble as Thunder emerges."),
 			c("Lord Jawbus", 5, "You have angered a legendary creature... Lord Jawbus has arrived."),
@@ -77,7 +83,7 @@ public final class Fishing extends HudWidget {
 			w("Frosty", 0, "It's a snowman! He looks harmless."),
 			w("Frozen Steve", 0, "Frozen Steve fell into the pond long ago, never to resurface...until now!"),
 			w("Grinch", 1, "The Grinch stole Jerry's Gifts...get them back!"), w("Yeti", 4, "What is this creature!?"),
-			w("Nutcracker", 4, "You found a forgotten Nutcracker laying beneath the ice."), w("Reindrake", 4, "A Reindrake forms from the depths."),
+			w("Nutcracker", 3, "You found a forgotten Nutcracker laying beneath the ice."), w("Reindrake", 5, "A Reindrake forms from the depths."),
 			c("Jumpin' Jack", 0, "Watch out! It's Jumpin' Jack."), c("Scarecrow", 0, "Phew! It's only a Scarecrow."),
 			c("Nightmare", 2, "You hear trotting from beneath the waves, you caught a Nightmare."),
 			c("Werewolf", 3, "It must be a full moon, a Werewolf appears."),
@@ -99,8 +105,8 @@ public final class Fishing extends HudWidget {
 			c("Oasis Sheep", 1, "An Oasis Sheep appears from the water."), c("Oasis Rabbit", 1, "An Oasis Rabbit appears from the water."),
 			c("Carrot King", 2, "Is this even a fish? It's the Carrot King!"), c("Agarimoo", 2, "Your Chumcap Bucket trembles, it's an Agarimoo."),
 			c("Water Worm", 2, "A Water Worm surfaces!"), c("Poisoned Water Worm", 2, "A Poisoned Water Worm surfaces!"),
-			c("Flaming Worm", 2, "A Flaming Worm surfaces from the depths!"), c("Lava Blaze", 3, "A Lava Blaze has surfaced from the depths!"),
-			c("Lava Pigman", 3, "A Lava Pigman arose from the depths!"), c("Abyssal Miner", 4, "An Abyssal Miner breaks out of the water!"),
+			c("Flaming Worm", 2, "A Flaming Worm surfaces from the depths!"), c("Lava Blaze", 2, "A Lava Blaze has surfaced from the depths!"),
+			c("Lava Pigman", 2, "A Lava Pigman arose from the depths!"), c("Abyssal Miner", 4, "An Abyssal Miner breaks out of the water!"),
 			c("Plhlegblast", 5, "WOAH! A Plhlegblast appeared."));
 
 	/** A rarity's color as RGB (0 common .. 5 mythic). */
@@ -118,9 +124,13 @@ public final class Fishing extends HudWidget {
 		for (Creature cr : CREATURES) BY_MESSAGE.put(cr.message(), cr);
 	}
 
-	public static final Pattern TROPHY = Pattern.compile("^TROPHY FISH! You caught an? (.+?) (BRONZE|SILVER|GOLD|DIAMOND)\\.$");
+	/** Hypixel puts a symbol in front of these lines: "♔ TROPHY FISH! You caught Blobfish BRONZE!" */
+	private static final String SYMBOL = "^(?:[^\\w\\s\\[] ?)?";
+	public static final Pattern TROPHY = Pattern.compile(SYMBOL + "TROPHY FISH! You caught (?:an? )?(.+?) (BRONZE|SILVER|GOLD|DIAMOND)[.!]$");
+	/** "⛃ GOOD CATCH! You caught 36,064 Coins!", or an item. */
+	public static final Pattern TREASURE = Pattern.compile(SYMBOL + "(GOOD|GREAT|OUTSTANDING) CATCH! You caught (?:an? )?(.+?)[.!]$");
 	private static final Pattern DOUBLE_HOOK = Pattern.compile("Double Hook!");
-	private static final Pattern TOLD_ALREADY = Pattern.compile("^(?:GOOD|GREAT|OUTSTANDING) CATCH!|^TROPHY FISH!");
+	private static final Pattern TOLD_ALREADY = Pattern.compile(SYMBOL + "(?:(?:GOOD|GREAT|OUTSTANDING) CATCH!|TROPHY FISH!)");
 
 	// session tracking
 	private static int seaCreatures, doubleHooks;
@@ -145,6 +155,7 @@ public final class Fishing extends HudWidget {
 	public static void init() {
 		HudManager.add(new Fishing());
 		ChatBus.onChat((message, plain) -> onChat(plain.trim()));
+		CatchTooltips.init(); // after the listener above, so the counts include the catch itself
 		ClientEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (!(entity instanceof ItemEntity item) || hookPos == null) return;
 			Minecraft mc = Minecraft.getInstance();
@@ -153,6 +164,11 @@ public final class Fishing extends HudWidget {
 			boolean justReeled = hookOutSince > 0 || (reelAt > 0 && System.currentTimeMillis() - reelAt < 1500);
 			if (justReeled && item.position().distanceTo(hookPos) < 4) flying.add(item);
 		});
+	}
+
+	/** How many of this sea creature you've caught since the tracker (re)started. */
+	static int caughtCount(String creature) {
+		return caught.getOrDefault(creature, 0);
 	}
 
 	/** The sea creature for a catch message, or null. Public for the self-test. */
@@ -287,7 +303,7 @@ public final class Fishing extends HudWidget {
 			int color = sample == null ? -1 : SkyblockItems.rarityColor(SkyblockItems.rarity(sample));
 			int rgb = color >= 0 ? color & 0xFFFFFF : 0xFFFFFF;
 			line.append(Component.literal(e.getValue() + "× ").withStyle(ChatFormatting.WHITE))
-					.append(Component.literal(e.getKey()).withStyle(s -> s.withColor(rgb)));
+					.append(Component.literal(e.getKey()).withStyle(s -> s.withColor(rgb).withHoverEvent(CatchTooltips.item(sample))));
 		}
 		return line;
 	}

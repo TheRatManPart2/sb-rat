@@ -139,7 +139,7 @@ public final class DropTooltips {
 	 * dungeon drops) it still shows the item: named as in chat, and swapped for the real one once it's in your
 	 * inventory, matched by its guessed id or its name.
 	 */
-	private static HoverEvent hoverFor(String id, String name) {
+	public static HoverEvent hoverFor(String id, String name) {
 		try {
 			ItemStack stand = standIn(id.isEmpty() ? guessId(name) : id, name);
 			return stand.isEmpty() ? null : new HoverEvent.ShowItem(ItemStackTemplate.fromNonEmptyStack(stand));

@@ -434,6 +434,8 @@ public final class SkyToolsConfig {
 		public boolean hotspots = true;
 		/** "You caught 2x Raw Salmon" after reeling in an item. */
 		public boolean catchMessages = true;
+		/** Hover a catch in chat (sea creature, trophy fish, treasure, item) for its tooltip. */
+		public boolean catchTooltips = true;
 		/** HUD with sea creatures caught, rare-creature timers and trophy fish this session. */
 		public boolean trackerHud = true;
 		/** Water and lava: "?" over your bobber when a fish is coming, "!" when it's time to reel in. */

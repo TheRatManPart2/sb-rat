@@ -469,6 +469,8 @@ public final class SettingsRegistry {
 				sec("Fishing extras", "",
 						t("\"You caught …\" message", "After you reel in an item: \"You caught 2× Raw Salmon\" (skipped when Hypixel already says what it was).",
 								c -> c.fishing.catchMessages, (c, v) -> c.fishing.catchMessages = v),
+						t("Catch tooltips", "Hover a catch in chat. Sea creatures: rarity, where they live, fishing XP. Trophy fish: how to catch them and how many you have. Treasure and items: the item with its prices.",
+								c -> c.fishing.catchTooltips, (c, v) -> c.fishing.catchTooltips = v),
 						t("Hotspot circles", "Each fishing hotspot nearby gets a glowing circle on the water and its buff.", c -> c.fishing.hotspots, (c, v) -> c.fishing.hotspots = v),
 						t("Double hook alert", "Title on a double hook.", c -> c.fishing.doubleHookAlert, (c, v) -> c.fishing.doubleHookAlert = v),
 						t("Sea creature cap warning", "Title when the sea creatures alive near you reach the number below, so you know to kill some.",

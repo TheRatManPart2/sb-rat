@@ -8,8 +8,14 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **? and ! over your bobber, in water and lava.** A yellow ? with a soft note when a fish is swimming to your bobber,
   and a red ! with a high ding when it's time to reel in. Only your own bobber counts, not the ones next to it.
   Settings › Skills › Fishing extras: Fish marks, Fish mark sounds.
+- **Hover your catches in chat.** Sea creatures show their rarity, where they live, fishing XP and how many you caught
+  this session. Trophy fish show how to catch them and how many you have of each tier. Treasure and "You caught…" items
+  show the item with its prices. Setting: Skills › Fishing extras › Catch tooltips.
 
 ### Fixed
+- **Trophy fish are counted again.** Hypixel's message changed, so the Trophy fish box and alert missed your catches.
+- Sea creatures Hypixel added or renamed are recognized (Hub Guardian, Outpost Protector, Night Squid, Sea Guardian,
+  Manta Ray), and eight had the wrong rarity.
 - The bite alert works for every bite of a cast, not only the first one if you let a fish go.
 
 ## 0.30.2

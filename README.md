@@ -99,7 +99,7 @@ Solvers and helpers only show you things. You still do all the clicking.
 
 **Slayer, fishing, farming, foraging, hunting**
 - **Slayer:** quest HUD, kill times, XP per hour, boss and miniboss alerts, boss outline and mechanics.
-- **Fishing:** a ? over your bobber when a fish is coming and a ! when to reel in (water and lava), rare sea creature alerts, double hook, catch messages, a tracker and bait warnings.
+- **Fishing:** a ? over your bobber when a fish is coming and a ! when to reel in (water and lava), rare sea creature alerts, double hook, catch messages, tooltips when you hover a catch in chat, a tracker and bait warnings.
 - **Garden:** blocks per second, crops per minute, milestone ETA, pest alerts, a visitors HUD with each request's cost, copper and profit (rare rewards flagged), and Jacob's contest crop timers.
 - **Trapper:** one key to accept the quest, a waypoint to the animal, and no blindness fog.
 - **Foraging and hunting:** trees per hour, creature glow, shard prices and a lasso alert.
