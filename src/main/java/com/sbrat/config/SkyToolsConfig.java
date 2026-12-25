@@ -53,6 +53,7 @@ public final class SkyToolsConfig {
 	public Crimson crimson = new Crimson();
 	public FairySouls fairySouls = new FairySouls();
 	public Minions minions = new Minions();
+	public Ready ready = new Ready();
 	public Look look = new Look();
 	public ProfileViewer profileViewer = new ProfileViewer();
 	public Map<String, HudPos> hudPositions = new HashMap<>();
@@ -326,6 +327,52 @@ public final class SkyToolsConfig {
 		public int speedBonus = 0;
 		/** Minions on your island you've opened, by where they stand ("x,y,z") -> "COBBLESTONE:11". */
 		public Map<String, String> placed = new HashMap<>();
+	}
+
+	/** "It's ready" alerts: Forge items and the Garden composter. */
+	public static final class Ready {
+		/** Tell you when a Forge item is done. */
+		public boolean forge = true;
+		/** Tell you when the composter is running low, and when it has stopped. */
+		public boolean composter = true;
+		/** "Running low" means less than this many minutes left. */
+		public int composterMinutes = 60;
+		/** Also a title and a sound (chat only in dungeons). */
+		public boolean title = true;
+		/** Profile name -> what's in its Forge slots. */
+		public Map<String, List<ForgeItem>> forgeItems = new HashMap<>();
+		/** Profile name -> its composter. */
+		public Map<String, Composter> composters = new HashMap<>();
+	}
+
+	/** One item in the Forge. */
+	public static final class ForgeItem {
+		public int slot;
+		public String item;
+		/** When it's done (epoch ms). */
+		public long doneMs;
+		/** You've been told it's done. */
+		public boolean told;
+
+		public ForgeItem(int slot, String item, long doneMs) {
+			this.slot = slot;
+			this.item = item;
+			this.doneMs = doneMs;
+		}
+	}
+
+	/** What we know about a profile's composter. */
+	public static final class Composter {
+		/** Upgrade levels, or -1 until you've opened Composter Upgrades. */
+		public int speed = -1, costReduction = -1;
+		/** When it runs out (epoch ms), or 0 if we can't tell. */
+		public long emptyMs;
+		public boolean running;
+		/** It has been running at least once. */
+		public boolean used;
+		/** "fuel" or "organic matter": what runs out first. */
+		public String shortOf = "";
+		public boolean toldLow, toldEmpty, hinted;
 	}
 
 	public static final class FairySouls {
@@ -870,6 +917,12 @@ public final class SkyToolsConfig {
 		if (fairySouls == null) fairySouls = d.fairySouls;
 		if (minions == null) minions = d.minions;
 		if (minions.placed == null) minions.placed = new HashMap<>();
+		if (ready == null) ready = d.ready;
+		if (ready.forgeItems == null) ready.forgeItems = new HashMap<>();
+		ready.forgeItems.values().removeIf(java.util.Objects::isNull);
+		ready.forgeItems.values().forEach(items -> items.removeIf(f -> f == null || f.item == null));
+		if (ready.composters == null) ready.composters = new HashMap<>();
+		ready.composters.values().removeIf(java.util.Objects::isNull);
 		if (look == null) look = d.look;
 		if (winter.whiteGiftsFound == null) winter.whiteGiftsFound = new java.util.ArrayList<>();
 		if (winter.whiteGiftSpots == null) winter.whiteGiftSpots = new java.util.ArrayList<>();

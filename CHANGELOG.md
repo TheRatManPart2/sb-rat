@@ -2,6 +2,14 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Forge and composter alerts.** SB-Rat tells you when a Forge item is done, and when your composter is about to run
+  out or has stopped, whichever island you're on. Each message has a button to warp there. It reads the Forge and
+  Composter widgets in the tab list, so turn those on in `/tablist`, and open Composter Upgrades once. `/sbr ready`
+  shows both. Settings › Misc › Forge & composter.
+
 ## 0.30.2
 
 ### Added

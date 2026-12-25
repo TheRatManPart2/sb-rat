@@ -189,6 +189,7 @@ public final class Commands {
 				.then(crafting("crafting"))
 				.then(crafting("recipe"))
 				.then(crafting("recipes"))
+				.then(literal("ready").executes(c -> ok(com.sbrat.feature.misc.ReadyAlerts::show)))
 				.then(literal("storage").executes(c -> ok(() -> openLater(com.sbrat.feature.item.StorageOverlayScreen::new))))
 				.then(literal("waypoints").executes(c -> ok(() -> openLater(com.sbrat.core.WaypointsScreen::new))))
 				.then(literal("customise").executes(c -> ok(() -> openLater(com.sbrat.feature.item.ItemCustomiseScreen::new))))
@@ -309,6 +310,7 @@ public final class Commands {
 				"/sbr calendar · mayor · museum · accessories · hunting · flips - the lists from Tools",
 				"/sbr crafting [item] · storage · waypoints · customise - open a Tools screen",
 				"/sbr minions [tier] · minions mine - best minions by coins/hour, and what yours make",
+				"/sbr ready - what's in the Forge and how long your composter lasts",
 				"/sbr calc <sum> - quick math with k / m / b (1.5m*64 - 20k)",
 				"/sbr reset <slayer|fishing|trophy|diana|powder|shards|foraging|all> - start a tracker over",
 				"/sbr quest [guide|next|back|stop] - step-by-step quest guides with waypoints",
