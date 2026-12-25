@@ -30,8 +30,16 @@ Coflnet and Autotip, but every line of code is our own.
 
 <table>
 <tr>
-<td><a href="docs/ui/hud.jpg"><img src="docs/ui/hud.jpg" alt="HUD boxes: a quest, commissions, powder, cooldowns, map, scoreboard and calendar"></a></td>
+<td><a href="docs/ui/hud.jpg"><img src="docs/ui/hud.jpg" alt="HUD boxes: a quest, commissions, powder, cooldowns, scoreboard and calendar"></a></td>
 <td><a href="docs/ui/settings.jpg"><img src="docs/ui/settings.jpg" alt="Settings with a search box, pages on the left and the price options open"></a></td>
+</tr>
+<tr>
+<td><a href="docs/ui/fishing.jpg"><img src="docs/ui/fishing.jpg" alt="Fishing with a red ! over the bobber, and boxes for profit, catches and the bobber timer"></a></td>
+<td><a href="docs/ui/dungeon-timers.jpg"><img src="docs/ui/dungeon-timers.jpg" alt="Dungeon run timers against your best run, with score and a Fire Freeze countdown"></a></td>
+</tr>
+<tr>
+<td><a href="docs/ui/chest-profit.jpg"><img src="docs/ui/chest-profit.jpg" alt="Croesus chests ranked by profit, the best one marked green"></a></td>
+<td><a href="docs/ui/chat-tooltips.jpg"><img src="docs/ui/chat-tooltips.jpg" alt="Hovering a drop in chat shows the item and its prices"></a></td>
 </tr>
 <tr>
 <td><a href="docs/ui/crafting.jpg"><img src="docs/ui/crafting.jpg" alt="Crafting menu showing a recipe, its cost and whether buying is cheaper"></a></td>
