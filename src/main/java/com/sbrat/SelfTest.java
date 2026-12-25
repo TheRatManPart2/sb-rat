@@ -1816,6 +1816,13 @@ public final class SelfTest implements Runnable {
 					&& got.equals(java.util.Map.of("Raw Fish", 2, "Sponge", 1))
 					&& line.equals("You caught 2× Raw Fish, 1× Sponge");
 		});
+		check("fish trail: ? then !", () -> {
+			var trail = new com.sbrat.feature.fishing.FishTrail();
+			for (int i = 0; i < 30; i++) trail.add(0, 3 - i * 0.1, 0.04, 0, i * 50L);
+			boolean coming = trail.state(1450) == com.sbrat.feature.fishing.FishTrail.State.COMING;
+			trail.add(0, 0.1, 0.04, 0, 1500);
+			return coming && trail.state(1500) == com.sbrat.feature.fishing.FishTrail.State.BITING;
+		});
 		check("sea creature tags and trophy fish", () -> {
 			var grubber = com.sbrat.feature.fishing.SeaCreatures.creatureInTag("[Lv30] Large Mithril Grubber 12k/12k❤");
 			var jawbus = com.sbrat.feature.fishing.SeaCreatures.creatureInTag("[Lv600] Lord Jawbus 75M/100M❤");

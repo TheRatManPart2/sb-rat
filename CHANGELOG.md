@@ -2,6 +2,16 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **? and ! over your bobber, in water and lava.** A yellow ? with a soft note when a fish is swimming to your bobber,
+  and a red ! with a high ding when it's time to reel in. Only your own bobber counts, not the ones next to it.
+  Settings › Skills › Fishing extras: Fish marks, Fish mark sounds.
+
+### Fixed
+- The bite alert works for every bite of a cast, not only the first one if you let a fish go.
+
 ## 0.30.2
 
 ### Added

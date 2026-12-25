@@ -43,6 +43,7 @@ public final class WorldOverlays {
 			run("metal detector", () -> com.sbrat.feature.mining.MetalDetector.render(mc));
 			run("titanium glow", () -> com.sbrat.feature.mining.TitaniumGlow.render(mc));
 			run("hotspots", () -> com.sbrat.feature.fishing.Hotspots.render(mc));
+			run("fish marks", () -> com.sbrat.feature.hud.FishingHelper.render(mc));
 			run("kuudra", () -> com.sbrat.feature.crimson.Kuudra.render(mc));
 			run("burrows", () -> com.sbrat.feature.events.Burrows.render(mc));
 			run("egglocator", () -> com.sbrat.feature.events.HoppityEggs.render(mc));

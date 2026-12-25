@@ -436,6 +436,10 @@ public final class SkyToolsConfig {
 		public boolean catchMessages = true;
 		/** HUD with sea creatures caught, rare-creature timers and trophy fish this session. */
 		public boolean trackerHud = true;
+		/** Water and lava: "?" over your bobber when a fish is coming, "!" when it's time to reel in. */
+		public boolean fishMarks = true;
+		/** A soft note with the "?" and a high ding with the "!". */
+		public boolean fishMarkSounds = true;
 		/** Title when your fishing bait changes or runs out. */
 		public boolean baitChangeWarning = true;
 		/** Title when you cast without bait. */
