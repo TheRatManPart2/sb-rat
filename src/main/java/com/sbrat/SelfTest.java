@@ -1818,10 +1818,10 @@ public final class SelfTest implements Runnable {
 		});
 		check("fish trail: ? then !", () -> {
 			var trail = new com.sbrat.feature.fishing.FishTrail();
-			for (int i = 0; i < 30; i++) trail.add(0, 3 - i * 0.1, 0.04, 0, i * 50L);
-			boolean coming = trail.state(1450) == com.sbrat.feature.fishing.FishTrail.State.COMING;
-			trail.add(0, 0.1, 0.04, 0, 1500);
-			return coming && trail.state(1500) == com.sbrat.feature.fishing.FishTrail.State.BITING;
+			for (int i = 0; i < 20; i++) trail.add(0, 3 - i * 0.1, 0.04, 0, i * 50L);
+			boolean coming = trail.state(950) == com.sbrat.feature.fishing.FishTrail.State.COMING;
+			for (int i = 20; i < 30; i++) trail.add(0, 3 - i * 0.1, 0.04, 0, i * 50L);
+			return coming && trail.state(1450) == com.sbrat.feature.fishing.FishTrail.State.BITING;
 		});
 		check("sea creature tags and trophy fish", () -> {
 			var grubber = com.sbrat.feature.fishing.SeaCreatures.creatureInTag("[Lv30] Large Mithril Grubber 12k/12k❤");
