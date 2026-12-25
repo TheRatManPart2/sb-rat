@@ -133,6 +133,7 @@ public abstract class HudWidget {
 			case "foraging" -> Icon.TREE;
 			case "powder" -> Icon.GEM;
 			case "diana" -> Icon.SHOVEL;
+			case "profit" -> Icon.COINS;
 			case "crimson_minibosses" -> Icon.SKULL;
 			case "faction_quests", "faction_rep" -> Icon.FLAG;
 			case "kuudra" -> Icon.FIRE;
