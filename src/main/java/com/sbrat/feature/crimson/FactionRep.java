@@ -109,8 +109,8 @@ public final class FactionRep extends HudWidget {
 		ChatFormatting color = mage ? ChatFormatting.DARK_AQUA : ChatFormatting.RED;
 		int t = titleIndex(r.rep());
 		out.add(title(r.faction() + " reputation", color));
-		out.add(Component.literal(String.format(Locale.ROOT, "%,d", r.rep())).withStyle(ChatFormatting.WHITE)
-				.append(Component.literal(" · " + TITLES[t]).withStyle(ChatFormatting.GOLD)));
+		out.add(Component.literal(TITLES[t] + ": ").withStyle(ChatFormatting.GOLD)
+				.append(Component.literal(String.format(Locale.ROOT, "%,d", r.rep())).withStyle(ChatFormatting.WHITE)));
 		if (t + 1 < TITLES.length) {
 			int next = NEEDED[t + 1];
 			int pct = (int) Math.floor(100.0 * (r.rep() - NEEDED[t]) / (next - NEEDED[t]));

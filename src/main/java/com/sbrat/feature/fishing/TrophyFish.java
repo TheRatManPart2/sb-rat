@@ -190,7 +190,7 @@ public final class TrophyFish extends HudWidget {
 				continue;
 			}
 			total += sum;
-			MutableComponent l = Component.literal(f.getKey() + " ").withStyle(s -> s.withColor(Fishing.rarityRgb(f.getValue())));
+			MutableComponent l = Component.literal(f.getKey() + "  ").withStyle(s -> s.withColor(Fishing.rarityRgb(f.getValue())));
 			for (int i = 0; i < 4; i++) {
 				int n = i < c.length ? c[i] : 0;
 				int idx = i;

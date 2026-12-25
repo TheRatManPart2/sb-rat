@@ -4,6 +4,7 @@ import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.ChatBus;
 import com.sbrat.core.HudManager;
 import com.sbrat.core.HudWidget;
+import com.sbrat.core.Icon;
 import com.sbrat.util.Numbers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -73,12 +74,12 @@ public final class SkillTracker extends HudWidget {
 		long span = recent.isEmpty() ? 1 : Math.max(30_000L, now - recent.peekFirst().at());
 		double perHour = sum * 3_600_000.0 / span;
 		List<Component> out = new java.util.ArrayList<>(List.of(
-				Component.literal(skill).withStyle(ChatFormatting.AQUA)
-						.append(Component.literal(" +" + Numbers.coins(lastAmount)).withStyle(ChatFormatting.GREEN)),
-				Component.literal(progress).withStyle(ChatFormatting.GRAY),
-				Component.literal(Numbers.coins(perHour) + " XP/h").withStyle(ChatFormatting.YELLOW)));
+				title(skill, ChatFormatting.AQUA)
+						.append(Component.literal("  +" + Numbers.coins(lastAmount)).withStyle(s -> s.withColor(ChatFormatting.GREEN).withBold(false))),
+				row("Progress", progress, ChatFormatting.WHITE),
+				row("XP per hour", Numbers.coins(perHour), ChatFormatting.YELLOW)));
 		String eta = levelUpIn(progress, perHour);
-		if (!eta.isEmpty()) out.add(Component.literal("Level up in " + eta).withStyle(ChatFormatting.LIGHT_PURPLE));
+		if (!eta.isEmpty()) out.add(row("Level up in", eta, ChatFormatting.LIGHT_PURPLE));
 		return out;
 	}
 
@@ -94,8 +95,30 @@ public final class SkillTracker extends HudWidget {
 
 	@Override
 	public List<Component> exampleLines() {
-		return List.of(Component.literal("Farming +12.5").withStyle(ChatFormatting.AQUA),
-				Component.literal("45.2%").withStyle(ChatFormatting.GRAY),
-				Component.literal("1.2M XP/h").withStyle(ChatFormatting.YELLOW));
+		return List.of(title("Farming", ChatFormatting.AQUA)
+						.append(Component.literal("  +12.5").withStyle(s -> s.withColor(ChatFormatting.GREEN).withBold(false))),
+				row("Progress", "45.2%", ChatFormatting.WHITE), row("XP per hour", "1.2M", ChatFormatting.YELLOW));
+	}
+
+	private static Component row(String label, String value, ChatFormatting color) {
+		return Component.literal(label + ": ").withStyle(ChatFormatting.GRAY).append(Component.literal(value).withStyle(color));
+	}
+
+	@Override
+	protected double progress(int line) {
+		return line == 1 ? done(skill.isEmpty() ? "45.2%" : progress) : -1;
+	}
+
+	/** "45.2%" or "1,234/5,000" as 0 to 1, or -1. */
+	private static double done(String progress) {
+		int slash = progress.indexOf('/'), percent = progress.indexOf('%');
+		double part = Numbers.parse(progress.substring(0, slash > 0 ? slash : Math.max(percent, 0)).trim());
+		double all = slash > 0 ? Numbers.parse(progress.substring(slash + 1).trim()) : 100;
+		return Double.isNaN(part) || Double.isNaN(all) || all <= 0 ? -1 : Math.min(1, part / all);
+	}
+
+	@Override
+	public Icon icon() {
+		return Icon.skill(skill.isEmpty() ? "Farming" : skill);
 	}
 }

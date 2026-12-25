@@ -58,6 +58,11 @@ public final class Ui {
 			super(provider);
 		}
 
+		static int calm(int color) {
+			for (int i = 0; i < LOUD.length; i++) if (LOUD[i] == (color & 0xFFFFFF)) return color & 0xFF000000 | SOFT[i];
+			return color;
+		}
+
 		private Style tidy(Style style) {
 			if (style.isEmpty()) return style;
 			Style done = tidied.get(style);
@@ -66,7 +71,7 @@ public final class Ui {
 			Style out = style;
 			if (style.isBold() && FontDescription.DEFAULT.equals(style.getFont())) out = out.withBold(false).withFont(REAL_BOLD);
 			if (style.getColor() != null) {
-				for (int i = 0; i < LOUD.length; i++) if (LOUD[i] == style.getColor().getValue()) out = out.withColor(SOFT[i]);
+				out = out.withColor(calm(style.getColor().getValue()) & 0xFFFFFF);
 			}
 			tidied.put(style, out);
 			return out;
@@ -91,6 +96,11 @@ public final class Ui {
 		public int width(FormattedText text) {
 			return width(Language.getInstance().getVisualOrder(text));
 		}
+	}
+
+	/** One of Minecraft's chat colors, like an item's rarity, softened the way SB-Rat's fonts do it. */
+	public static int calm(int color) {
+		return SkyToolsConfig.get().look.ownFont ? Calm.calm(color) : color;
 	}
 
 	/** Hands out SB-Rat's font wherever the game's default one is asked for; anything else stays as asked. */
@@ -195,6 +205,7 @@ public final class Ui {
 			Matcher m = stop.matcher(text);
 			while (m.find()) {
 				String start = text.substring(0, m.start()).stripTrailing();
+				if (start.lastIndexOf('(') > start.lastIndexOf(')')) continue; // not in the middle of a bracket
 				if (stop == PART) start += ".";
 				List<String> lines = wrap(font, start, maxW, max + 1);
 				if (lines.size() > max) break;
@@ -310,6 +321,9 @@ public final class Ui {
 	/** PRIMARY: the one main action. NEUTRAL: everything else. DANGER: things you can't take back. PLAIN: no body until hovered. */
 	public enum Kind { PRIMARY, NEUTRAL, DANGER, DANGER_SOLID, PLAIN }
 
+	/** Labels that are drawn as an icon instead. */
+	private static final java.util.Map<String, Icon> SYMBOLS = java.util.Map.of("✕", Icon.CLOSE, "★", Icon.STAR, "◀", Icon.LEFT, "▶", Icon.RIGHT, "+", Icon.PLUS);
+
 	public static void button(GuiGraphicsExtractor g, int[] r, String label, Kind kind, boolean enabled, boolean hover) {
 		button(g, BOLD, r, label, kind, enabled, hover);
 	}
@@ -342,9 +356,10 @@ public final class Ui {
 			}
 		}
 		if (body != 0) Theme.soft(g, r[0], r[1], r[2], r[3], body);
-		if (label.equals("✕")) {
+		Icon symbol = SYMBOLS.get(label);
+		if (symbol != null) {
 			int size = Math.min(10, Math.min(r[2], r[3]) - 2);
-			Icon.CLOSE.draw(g, r[0] + (r[2] - size) / 2, r[1] + (r[3] - size) / 2, size, text, 0);
+			symbol.draw(g, r[0] + (r[2] - size) / 2, r[1] + (r[3] - size) / 2, size, text, text);
 			return;
 		}
 		middle(g, font, fit(font, label, r[2] - 6), r[0], r[1], r[2], r[3], text);
@@ -388,6 +403,17 @@ public final class Ui {
 		protected void extractContents(GuiGraphicsExtractor g, int mx, int my, float delta) {
 			button(g, new int[]{getX(), getY(), getWidth(), getHeight()}, getMessage().getString(), kind, active, isHoveredOrFocused());
 		}
+	}
+
+	/** What a list shows while it's empty: a big quiet icon with a title and a line of help under it, in the middle. */
+	public static void empty(GuiGraphicsExtractor g, Icon icon, String title, String help, int x, int y, int w, int h) {
+		tile(g, x, y, w, h);
+		List<String> lines = wrap(FONT, help, Math.min(w - 24, 260), 3);
+		int ty = y + Math.max(4, (h - 48 - lines.size() * 11) / 2);
+		if (h >= 80) icon.draw(g, x + (w - 32) / 2, ty - 4, 32, Theme.BUTTON_HOVER, Theme.mix(Theme.TILE, Theme.ACCENT, 0.6f));
+		ty += h >= 80 ? 35 : 18;
+		center(g, BOLD, title, x, w, ty, Theme.TEXT);
+		for (String line : lines) center(g, FONT, line, x, w, ty += 12, Theme.MUTED);
 	}
 
 	/** The box behind a text field. */

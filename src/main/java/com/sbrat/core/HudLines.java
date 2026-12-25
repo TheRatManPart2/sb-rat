@@ -17,9 +17,10 @@ import java.util.function.UnaryOperator;
  */
 final class HudLines {
 	private static final int PAD = 6, TOP = 5, ROW = 10, TITLE = 14, BLANK = 4, BAR = 6, GAP = 10, ICON = 10, ICON_GAP = 4;
-	/** Longer than this and it's a sentence, not a label or a value. */
-	private static final int LONGEST = 26;
+	/** Longer than this around a ": " and it's a sentence, not a label and a value. */
+	private static final int LONGEST_LABEL = 26, LONGEST_VALUE = 40;
 
+	/** A title's {@code right} is small when it's only a note. */
 	private enum Kind { TITLE, ONLY, LINE, BLANK }
 
 	private record Row(Kind kind, Component left, Component right) {}
@@ -37,7 +38,7 @@ final class HudLines {
 		for (Row r : rows(lines)) {
 			if (r.kind == Kind.BLANK) continue;
 			int w = font.width(r.left);
-			if (r.right != null) w += r.kind == Kind.TITLE ? GAP + Ui.SMALL.width(r.right) : (r.kind == Kind.ONLY ? GAP / 2 : GAP) + font.width(r.right);
+			if (r.right != null) w += (r.kind == Kind.ONLY ? GAP / 2 : GAP) + rightFont(font, r).width(r.right);
 			if (r.kind != Kind.LINE) w += ICON + ICON_GAP;
 			most = Math.max(most, w);
 		}
@@ -53,7 +54,7 @@ final class HudLines {
 
 	private int height(Row r, int line) {
 		return switch (r.kind) {
-			case TITLE -> TITLE;
+			case TITLE -> rows.size() == 1 ? ROW : TITLE;
 			case BLANK -> BLANK;
 			default -> box.progress(line) < 0 ? ROW : ROW + BAR;
 		};
@@ -75,7 +76,7 @@ final class HudLines {
 			if (r.kind != Kind.BLANK) {
 				g.text(font, r.left, tx, ty, Theme.TEXT, shadow);
 				if (r.right != null) {
-					Font f = r.kind == Kind.TITLE ? Ui.SMALL : font;
+					Font f = rightFont(font, r);
 					g.text(f, r.right, right - f.width(r.right), ty, Theme.TEXT, shadow);
 				}
 				double done = box.progress(i);
@@ -85,6 +86,11 @@ final class HudLines {
 		}
 	}
 
+	/** Next to a title, a quiet note is small; a colored value there matters as much as the title. */
+	private static Font rightFont(Font font, Row r) {
+		return r.kind == Kind.TITLE && !r.right.getSiblings().isEmpty() && grey(r.right.getSiblings().getFirst().getStyle(), Theme.MUTED & 0xFFFFFF) ? Ui.SMALL : font;
+	}
+
 	private List<Row> rows(List<Component> lines) {
 		if (lines.equals(source)) return rows;
 		List<Row> out = new ArrayList<>(lines.size());
@@ -92,9 +98,10 @@ final class HudLines {
 		for (int i = 0; i < lines.size(); i++) {
 			Chars c = Chars.of(lines.get(i));
 			if (c.text.isBlank()) out.add(new Row(Kind.BLANK, null, null));
-			else if (i == 0 && titled && lines.size() > 1 && c.boldUntil() > 0) {
-				int end = c.boldUntil();
-				Component rest = c.cut(end, c.text.length(), HudLines::label);
+			else if (i == 0 && titled && c.boldUntil() > 0) {
+				int end = c.boldUntil(), gap = c.text.indexOf("  ");
+				if (gap > 0 && gap < end) end = gap;
+				Component rest = c.cut(end, c.text.length(), s -> note(s).withBold(!plain(s) && !grey(s, 0x555555)));
 				out.add(new Row(Kind.TITLE, c.cut(0, end, s -> s.withBold(true).withColor(Theme.TEXT & 0xFFFFFF)), rest));
 			} else out.add(line(c, titled && lines.size() == 1 ? Kind.ONLY : Kind.LINE));
 		}
@@ -106,19 +113,25 @@ final class HudLines {
 	private static Row line(Chars c, Kind kind) {
 		String t = c.text;
 		int start = t.length() - t.stripLeading().length(), end = t.stripTrailing().length();
-		int cut = t.lastIndexOf("  ", end - 1), from = cut + 2;
-		if (cut <= start || t.substring(start, cut).contains("  ")) {
-			cut = t.indexOf(": ");
+		int gap = t.indexOf("  ", start), cut = t.indexOf(": ", start), from = cut + 2;
+		if (cut < start || gap > start && gap < cut || cut - start > LONGEST_LABEL || end - from > LONGEST_VALUE || t.indexOf(": ", from) >= 0) {
+			cut = gap;
 			from = cut + 2;
-			if (cut >= 0 && t.indexOf(": ", from) >= 0) cut = -1; // several on one line
 		}
-		if (cut <= start || cut - start > LONGEST || end - from > LONGEST || from >= end) return new Row(kind, c.cut(0, t.length(), s -> s), null);
-		int stop = t.charAt(cut - 1) == ':' ? cut - 1 : cut;
-		return new Row(kind, c.cut(0, stop, HudLines::label), c.cut(from, end, HudLines::value));
+		if (cut <= start || from >= end) return new Row(kind, c.cut(0, t.length(), s -> s), null);
+		// "Kills: 6  avg 28s  best 21s": only what comes first is the value, the rest are details about it
+		int more = t.indexOf("  ", from);
+		Component left = c.cut(start, cut, HudLines::label), right = c.cut(from, more < 0 ? end : more, HudLines::value);
+		if (more > 0 && more < end && right != null) right = Component.empty().append(right).append("  ").append(c.cut(more, end, HudLines::note));
+		return new Row(kind, left, right);
 	}
 
 	/** White and the greys become the quiet label color; anything colorful means something, so it stays. */
 	private static Style label(Style s) {
+		return plain(s) ? s.withColor(Theme.MUTED & 0xFFFFFF) : s;
+	}
+
+	private static Style note(Style s) {
 		return plain(s) || grey(s, 0x555555) ? s.withColor(Theme.MUTED & 0xFFFFFF) : s;
 	}
 

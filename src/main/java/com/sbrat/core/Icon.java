@@ -28,6 +28,25 @@ public enum Icon {
 		for (int i = 0; i < SIZES.length; i++) SHEETS[i] = Identifier.fromNamespaceAndPath("sbrat", "textures/gui/ui/icons_" + SIZES[i] + ".png");
 	}
 
+	/** For a skill by its name. */
+	public static Icon skill(String skill) {
+		return switch (skill.toUpperCase(java.util.Locale.ROOT)) {
+			case "FARMING" -> WHEAT;
+			case "MINING" -> PICKAXE;
+			case "COMBAT" -> SWORD;
+			case "FORAGING" -> TREE;
+			case "FISHING" -> FISH;
+			case "ENCHANTING" -> ENCHANT;
+			case "ALCHEMY" -> POTION;
+			case "TAMING" -> PAW;
+			case "CARPENTRY" -> CRAFT;
+			case "HUNTING" -> LASSO;
+			case "RUNECRAFTING" -> WAND;
+			case "SOCIAL" -> PARTY;
+			default -> LEVEL;
+		};
+	}
+
 	/** The usual look: text color with the accent. */
 	public void draw(GuiGraphicsExtractor g, int x, int y, int size) {
 		draw(g, x, y, size, Theme.ICON, Theme.ACCENT);

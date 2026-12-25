@@ -104,7 +104,7 @@ final class GalleryShots {
 
 	private static void build(Minecraft mc) {
 		SkyToolsConfig.get().hud.events = false;
-		add("hud", 200, () -> mc.setScreenAndShow(new Flat(widgets("quest_helper", "commissions", "powder", "cooldowns",
+		add("hud", 330, () -> mc.setScreenAndShow(new Flat(widgets("quest_helper", "commissions", "powder", "cooldowns",
 				"crystal_hollows_map", "scoreboard", "calendar"), ItemStack.EMPTY, 4)));
 		for (int i = 0; i < 12; i++) {
 			int c = i;
@@ -155,6 +155,11 @@ final class GalleryShots {
 					"[287] TunnelRat: x: 412, y: 64, z: -530 titanium", "Guild > GoudaMage: x: -190, y: 100, z: 45 fairy grotto"))
 				com.sbrat.core.ChatWaypoints.onChat(l);
 			mc.setScreenAndShow(new com.sbrat.core.WaypointsScreen(null));
+		});
+		add("waypoints-saved", 20, () -> {
+			com.sbrat.core.Waypoints.add("Fairy grotto", new net.minecraft.core.BlockPos(-190, 100, 45), 0xFF77E0);
+			com.sbrat.core.Waypoints.add("Titanium", new net.minecraft.core.BlockPos(412, 64, -530), 0x55FFFF);
+			if (mc.gui.screen() instanceof com.sbrat.core.WaypointsScreen s) s.showTab(1);
 		});
 		add("quicknav", 20, () -> mc.setScreenAndShow(new com.sbrat.feature.item.QuickNavEditScreen(null, 1)));
 		add("addons", 20, () -> mc.setScreenAndShow(new com.sbrat.feature.misc.AddonsScreen(null)));
@@ -211,6 +216,12 @@ final class GalleryShots {
 		});
 		add("hud-dungeon", 20, () -> hud(mc, "Catacombs", "dungeon_score", "f7_roles", "cooldowns", "scoreboard"));
 		add("hud-editor", 20, () -> mc.setScreenAndShow(new com.sbrat.core.HudEditorScreen(null)));
+		add("hud-editor-spread", 20, () -> {
+			if (mc.gui.screen() instanceof com.sbrat.core.HudEditorScreen s) for (var c : s.children())
+				if (c instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().equals("Spread out"))
+					s.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(b.getX() + 5, b.getY() + 5, new net.minecraft.client.input.MouseButtonInfo(0, 0)), false);
+		});
+		add("customise", 20, () -> mc.setScreenAndShow(new com.sbrat.feature.item.ItemCustomiseScreen(null)));
 		add("hud-mining", 20, () -> hud(mc, "Hub", "commissions", "powder", "treasure_chests", "crystal_hollows_map"));
 		add("hud-farming", 20, () -> hud(mc, "Hub", "farming", "garden_visitors", "jacob_contests"));
 		add("hud-slayer", 20, () -> hud(mc, "Hub", "slayer", "fishing_tracker", "trophy_fish", "diana"));

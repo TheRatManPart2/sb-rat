@@ -53,7 +53,7 @@ public final class SettingsRegistry {
 								com.sbrat.feature.party.PartyPanelScreen::new),
 						open("Inventory tabs", "Edit the tab buttons under your inventory. You can also right-click a tab.", "Edit",
 								p -> new com.sbrat.feature.item.QuickNavEditScreen(p, 0)),
-						open("Customise items", "Give your items a name (& for colors), another item's look, an armor dye, a trim or a glint. Only you see it.", "Open",
+						open("Customise items", "Name your items (& for colors), make them look like another item, dye or trim armor, or change the glint. Only you see it.", "Open",
 								com.sbrat.feature.item.ItemCustomiseScreen::new)),
 				sec("Lists", "",
 						chat("Museum donations", "The cheapest items you haven't donated. Look through your museum's pages once first.", "Show",

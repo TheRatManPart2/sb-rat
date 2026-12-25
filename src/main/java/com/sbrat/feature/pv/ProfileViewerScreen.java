@@ -320,8 +320,12 @@ public class ProfileViewerScreen extends Screen {
 		// what they're wearing on the right, everything else on the left
 		int ay = y + topH + GAP, ah = ch - topH - GAP;
 		int wearW = SLOT * 2 - 1 + 20, infoW = cw - wearW - GAP;
-		Ui.tile(g, x, ay, infoW, ah);
-		int lx = x + 10, lw = infoW - 20, ly = ay + 9, step = Math.min(15, (ah - 16) / 8);
+		int glance = 3 * 17 + 13, factsH = ah - glance - GAP;
+		boolean room = factsH >= 100;
+		if (room) levels(g, p, x, ay + factsH + GAP, infoW, glance, mx, my);
+		else factsH = ah;
+		Ui.tile(g, x, ay, infoW, factsH);
+		int lx = x + 10, lw = infoW - 20, ly = ay + 9, step = Math.min(15, (factsH - 24) / (p.memberCount > 1 ? 7 : 6));
 		Ui.pair(g, "Profile", p.cuteName + (mode.isEmpty() ? "" : " · " + mode), lx, lw, ly, Theme.TEXT);
 		if (p.memberCount > 1) Ui.pair(g, "Members", String.valueOf(p.memberCount), lx, lw, ly += step, Theme.TEXT);
 		ly += step;
@@ -344,6 +348,34 @@ public class ProfileViewerScreen extends Screen {
 		slots(g, stacks(p.equipment), wx + 10 + SLOT, ay + 21, 1, 4, mx, my, -1);
 	}
 
+	/** Every skill and slayer level at a glance; hover one for its name. */
+	private void levels(GuiGraphicsExtractor g, ProfileData p, int x, int y, int tw, int th, int mx, int my) {
+		Ui.tile(g, x, y, tw, th);
+		int label = 48, cell = (tw - 20 - label) / 6, ry = y + (th - 3 * 17) / 2;
+		Ui.left(g, Ui.BOLD, "Skills", x + 10, ry, 17, Theme.TEXT);
+		Ui.left(g, Ui.BOLD, "Slayers", x + 10, ry + 34, 17, Theme.TEXT);
+		int i = 0;
+		for (String key : ProfileData.SKILL_ORDER) {
+			if (i == 12) break;
+			level(g, Icon.skill(key), ProfileData.prettyName(key), Leveling.skill(key, p.skillXp.getOrDefault(key, 0.0)),
+					x + 10 + label + i % 6 * cell, ry + i / 6 * 17, cell, mx, my);
+			i++;
+		}
+		i = 0;
+		for (String boss : ProfileData.SLAYERS) {
+			level(g, slayerIcon(boss), SLAYER_NAMES.getOrDefault(boss, boss), Leveling.slayer(boss, p.slayerXp.getOrDefault(boss, 0.0)),
+					x + 10 + label + i++ * cell, ry + 34, cell, mx, my);
+		}
+	}
+
+	private void level(GuiGraphicsExtractor g, Icon icon, String name, Leveling.Level l, int x, int y, int cell, int mx, int my) {
+		icon.draw(g, x, y + 3, 11);
+		Ui.left(g, Ui.BOLD, String.valueOf(l.level()), x + 14, y, 17, l.maxed() ? Theme.GOLD : Theme.TEXT);
+		if (mx >= x && mx < x + cell && my >= y && my < y + 17) {
+			g.setTooltipForNextFrame(font, Component.literal(name + " " + l.level() + (l.maxed() ? " (max)" : "")), mx, my);
+		}
+	}
+
 	/** Icon, name, level, bar and XP on one line. */
 	private void levelRow(GuiGraphicsExtractor g, int x, int y, int rw, Icon icon, String name, Leveling.Level l) {
 		icon.draw(g, x, y, 16);
@@ -355,24 +387,6 @@ public class ProfileViewerScreen extends Screen {
 		Ui.right(g, font, xp, x + rw, y + 4, l.maxed() ? Theme.GOLD : Theme.MUTED);
 	}
 
-	private static Icon skillIcon(String skill) {
-		return switch (skill.toUpperCase(Locale.ROOT)) {
-			case "FARMING" -> Icon.WHEAT;
-			case "MINING" -> Icon.PICKAXE;
-			case "COMBAT" -> Icon.SWORD;
-			case "FORAGING" -> Icon.TREE;
-			case "FISHING" -> Icon.FISH;
-			case "ENCHANTING" -> Icon.ENCHANT;
-			case "ALCHEMY" -> Icon.POTION;
-			case "TAMING" -> Icon.PAW;
-			case "CARPENTRY" -> Icon.CRAFT;
-			case "HUNTING" -> Icon.LASSO;
-			case "RUNECRAFTING" -> Icon.WAND;
-			case "SOCIAL" -> Icon.PARTY;
-			default -> Icon.LEVEL;
-		};
-	}
-
 	private void skills(GuiGraphicsExtractor g, ProfileData p, int x, int y, int cw, int ch) {
 		Ui.tile(g, x, y, cw, 23);
 		Ui.pair(g, "Skill average", String.format(Locale.ROOT, "%.2f", p.skillAverage()), x + 10, cw - 20, y + 8, Theme.GOLD);
@@ -382,7 +396,7 @@ public class ProfileViewerScreen extends Screen {
 		int n = ProfileData.SKILL_ORDER.size(), step = Math.min(20, (ch - 8) / n);
 		int ry = y + (ch - step * n) / 2 + (step - 16) / 2;
 		for (String key : ProfileData.SKILL_ORDER) {
-			levelRow(g, x + 10, ry, cw - 20, skillIcon(key), ProfileData.prettyName(key), Leveling.skill(key, p.skillXp.getOrDefault(key, 0.0)));
+			levelRow(g, x + 10, ry, cw - 20, Icon.skill(key), ProfileData.prettyName(key), Leveling.skill(key, p.skillXp.getOrDefault(key, 0.0)));
 			ry += step;
 		}
 	}
@@ -534,7 +548,7 @@ public class ProfileViewerScreen extends Screen {
 			ProfileData.Pet pet = p.pets.get(i);
 			int px = x + (i - from) / (PETS / 2) * (colW + 12), py = y + 18 + (i - from) % (PETS / 2) * step;
 			Leveling.Level l = Leveling.pet(pet.type(), pet.tier(), pet.exp());
-			int color = SkyblockItems.rarityColor(pet.tier());
+			int color = Ui.calm(SkyblockItems.rarityColor(pet.tier()));
 			if (pet.active()) Theme.panel(g, px - 4, py - 2, colW + 8, step, Theme.BUTTON);
 			g.text(pet.active() ? Ui.BOLD : font, Ui.fit(font, ProfileData.prettyName(pet.type()) + (pet.active() ? " (out)" : ""), colW - 26), px, py,
 					color < 0 ? Theme.TEXT : 0xFF000000 | color, false);

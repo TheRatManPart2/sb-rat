@@ -357,7 +357,7 @@ public final class RecipeBrowserScreen extends Screen {
 			if (in(new int[]{tx, y, 40, 40}, mx, my)) hovered = out;
 			int nx = tx + 48, nw = rx + rw - nx;
 			ItemRepo.Info info = ItemRepo.get(selected);
-			int rarity = com.sbrat.util.SkyblockItems.rarityColor(info == null ? "COMMON" : info.tier());
+			int rarity = Ui.calm(com.sbrat.util.SkyblockItems.rarityColor(info == null ? "COMMON" : info.tier()));
 			int ny = y;
 			for (String line : Ui.wrap(Ui.BOLD, ItemRepo.displayName(selected), nw, 2)) {
 				g.text(Ui.BOLD, line, nx, ny, rarity < 0 ? Theme.TEXT : 0xFF000000 | rarity, false);
