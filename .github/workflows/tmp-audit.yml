@@ -29,22 +29,29 @@ jobs:
                 for v in ([v for k,v in r.items() if re.match('[ABC][123]$',k) and v] if t=='crafting' else r['inputs']):
                   ing.add(hx(v.rsplit(':',1)[0]) if ':' in v else hx(v))
           p=lambda *a:print('AUD',*a)
-          p('hyp',len(H),'bz',len(B),'bin',len(L),'neu',len(N))
-          p('hyp colon',sorted(i for i in H if ':' in i))
-          p('hyp dash',sorted(i for i in H if '-' in i))
-          p('bz colon',sorted(i for i in B if ':' in i or '-' in i))
-          p('bin colon/dash',sorted(i for i in L if ':' in i or '-' in i)[:60])
-          p('bin semi nonpet',[i for i in L if ';' in i][:40], len([i for i in L if ';' in i]))
-          p('ING not in hyp',[(i,strip(N.get(i.replace(':','-'),{}).get('displayname','?'))) for i in sorted(ing-H.keys())])
-          p('ING no price',len([i for i in ing if i not in B and i not in L]))
-          p('ING no price no npc no recipe',sorted(i for i in ing if i not in B and i not in L and i not in res))
-          p('RESULT not in hyp',[i for i in sorted(res-H.keys())])
+          p('rune bin',[i for i in L if 'RUNE' in i][:25])
+          p('potion bin',[i for i in L if 'POTION' in i][:8])
+          p('attr bin',[i for i in L if 'SHARD' in i or 'ATTRIBUTE' in i][:12])
+          p('ench bin', len([i for i in L if i.startswith('ENCHANTMENT')]))
           c=collections.defaultdict(list)
-          for i,o in H.items(): c[strip(o.get('name',i)).lower()].append(i)
-          p('dup names w/ recipe',{k:v for k,v in c.items() if len(v)>1 and any(x in res for x in v)})
-          p('SHARD',[i for i in H if 'SHARD_' in i][:10],[i for i in B if i.startswith('SHARD_')][:5])
-          p('ench',[i for i in B if 'LIFE_STEAL' in i or 'HABANERO' in i],[i for i in H if 'LIFE_STEAL' in i or i.startswith('ENCHANT')][:20])
-          p('empty bz',sorted(i for i in ing if i in B and B[i]['quick_status']['buyPrice']<=0))
-          json.dump
+          for i,o in H.items(): c[re.sub('%%[A-Za-z_]+%%','',strip(o.get('name',i))).lower()].append(i)
+          key=lambda i:(i.startswith('STARRED_'),i.startswith('BUILDER_'),len(i),i)
+          for k,v in sorted(c.items()):
+            if len(v)>1:
+              v.sort(key=key)
+              m=[i for i in v if i in B or i in L]
+              if m and v[0] not in B and v[0] not in L or (v[0] not in B and any(i in B for i in v)): p('DUP',k,v[:6],'priced',m[:6],'bz',[i for i in v if i in B])
+          need={hx(i) for i in N if any(r.get('type') in('katgrade','trade') for r in N[i].get('recipes',[]))}
+          p('kat/trade not hyp nonpet',[i for i in need if i not in H and ';' not in i])
+          kid=set()
+          for i,o in N.items():
+            for r in o.get('recipes',[]):
+              if r.get('type')=='katgrade':
+                for v in r['items']: kid.add(v.split(':')[0])
+          p('kat items not hyp',[i for i in kid if hx(i) not in H])
+          sh={a['internalName']:a['bazaarName'] for a in json.load(open('neu/constants/attribute_shards.json'))['attributes']}
+          for i,b in sh.items():
+            n=strip(N[i]['displayname']) if i in N else '?'
+            if 'SHARD_'+n.replace(' Shard','').upper().replace(' ','_').replace("'",'').replace('-','_')!=b: p('shardname',i,n,b, b in B)
           P
           python3 -I /tmp/a.py
