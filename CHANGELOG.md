@@ -100,8 +100,8 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - Sea creatures Hypixel added or renamed are recognized (Hub Guardian, Outpost Protector, Night Squid, Sea Guardian,
   Manta Ray), and eight had the wrong rarity.
 - The bite alert works for every bite of a cast, not only the first one if you let a fish go.
-- **Slayers:** the boss alert no longer goes off again when the sidebar is a few seconds behind after a kill. "BEACON! Break it!" stays on screen instead of flickering. Tier 5 Sven Packmaster and the newer minibosses
-  (Primordial Jockey, Primordial Viscount, Follower Soul, Primal Soul) are recognized.
+- **Slayers:** the boss alert no longer goes off again when the sidebar is a few seconds behind after a kill. "BEACON!
+  Break it!" stays on screen instead of flickering. Tier 5 Sven Packmaster and the newer minibosses (Primordial Jockey, Primordial Viscount, Follower Soul, Primal Soul) are recognized.
 - **Upgraded farming tools count.** Better versions of the Cactus Knife, Coco Chopper, Fungi Cutter and Dicers, and the
   Sunflower and Wild Rose hoes, now show their crop's milestone and Jacob's contest reminder.
 - Garden visitors say "Request price unknown" when an item has no price, instead of looking free.
