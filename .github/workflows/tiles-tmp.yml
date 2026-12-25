@@ -16,4 +16,8 @@ jobs:
       - run: |
           ./gradlew compileJava --no-daemon -q || true
           J=$(find ~/.gradle/caches/fabric-loom -name "minecraft-merged-deobf-26.2.jar" | head -1); echo "$J"
-          for c in $(unzip -l "$J" | grep -oE '[^ ]+(PlayerSkin|DefaultPlayerSkin|SkinManager|ProfileResolver|PlayerFaceExtractor|PlayerFaceRenderer|InventoryScreen|ClientAsset|ClientAsset\$Texture|RenderPipelines|FontDescription|EditBox|EditBox\$TextFormatter|PlayerInfo|GuiGraphicsExtractor|client/Minecraft|ResolvableProfile)\.class' | sed 's/.class$//'); do echo "@@ $c"; javap -p -cp "$J" "$c" | grep -vE "lambda|^Compiled|private static final"; done
+          for c in net/minecraft/client/gui/Font 'net/minecraft/client/gui/Font$Provider' net/minecraft/client/gui/screens/Screen net/minecraft/server/Services net/minecraft/client/gui/screens/inventory/tooltip/TooltipRenderUtil net/minecraft/client/gui/components/AbstractButton net/minecraft/client/gui/components/Button 'net/minecraft/client/gui/components/Button$Plain' 'net/minecraft/client/gui/components/Button$Builder' 'net/minecraft/client/gui/font/FontManager$CachedFontProvider' net/minecraft/client/gui/components/AbstractWidget; do echo "@@ $c"; javap -p -cp "$J" "$c" | grep -vE "lambda|^Compiled"; done
+          javap -p -c -cp "$J" net/minecraft/client/gui/screens/inventory/tooltip/TooltipRenderUtil | head -90
+          javap -p -c -cp "$J" net/minecraft/client/gui/components/EditBox | grep -A230 "void extractWidgetRenderState"
+          unzip -p "$J" assets/minecraft/textures/gui/sprites/tooltip/background.png.mcmeta; unzip -p "$J" assets/minecraft/textures/gui/sprites/tooltip/background.png | base64 -w0
+          echo; unzip -p "$J" assets/minecraft/textures/gui/sprites/tooltip/frame.png.mcmeta
