@@ -64,6 +64,8 @@ public abstract class HudWidget {
 			case "dance_room" -> c.rift.danceRoom = on;
 			case "fruit_digging" -> c.misc.fruitDigging = on;
 			case "f7_roles" -> c.dungeons.roleHelper = on;
+			case "dungeon_timers" -> c.dungeons.runTimers = on;
+			case "fire_freeze" -> c.dungeons.fireFreezeTimer = on;
 			default -> { }
 		}
 	}
@@ -112,7 +114,7 @@ public abstract class HudWidget {
 		return switch (id) {
 			case "pet", "hunting" -> Icon.PAW;
 			case "mayor" -> Icon.CROWN;
-			case "clock" -> Icon.CLOCK;
+			case "clock", "dungeon_timers" -> Icon.CLOCK;
 			case "yaw_pitch" -> Icon.COMPASS;
 			case "scoreboard", "tab_widgets" -> Icon.LIST;
 			case "commissions" -> Icon.PICKAXE;
@@ -137,6 +139,7 @@ public abstract class HudWidget {
 			case "dance_room" -> Icon.NOTE;
 			case "fruit_digging" -> Icon.PUZZLE;
 			case "f7_roles" -> Icon.HELMET;
+			case "fire_freeze" -> Icon.SNOW;
 			default -> Icon.HUD;
 		};
 	}

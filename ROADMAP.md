@@ -46,6 +46,7 @@ in SB-Rat. Everything is written from scratch, and nothing is automated: SB-Rat 
 - [x] Score estimate with 270 / 300 alerts (optional party chat) · death counter
 - [x] Duplicate dungeon class warning (party panel + Party Finder joins)
 - [x] Dungeon spam filter · no rare drop titles mid-run · reward chest profit
+- [x] Run timers (each part against your best per floor) · Fire Freeze countdown for F3 / M3
 - [x] F7 / M7 role helper (standard ADG roles per class and phase, phase timer)
 - [x] Salvage All sign in the Blacksmith's salvage menu (common mob drops only; off by default)
 

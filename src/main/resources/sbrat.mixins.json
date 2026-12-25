@@ -27,6 +27,7 @@
 		"HudSidebarMixin",
 		"ItemLookMixin",
 		"ParticleMixin",
+		"PingPacketMixin",
 		"ScreenOverlayMixin",
 		"SignEditScreenAccessor",
 		"SignSearchMixin",
