@@ -42,6 +42,13 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   which way each statue has to look. All three are under Settings › Skills › Foraging.
 
 ### Changed
+- **Better chest profit, for dungeons and Kuudra.** One box in the new look ranks the chests and lists what's in the one
+  you point at, with its cost. It replaces the two boxes you got at the end of a run. Kuudra's Free and Paid Chest are
+  compared too, also in Croesus.
+- **Chest profit counts tax**, so it's what you'd really get. New settings under Prices › Reward chests: price loot at
+  "Sell now" or "Sell offer", take off tax, count essence, and how many items to list. A second chest's profit now has
+  the Dungeon Chest Key taken off.
+- Croesus outlines the runs you haven't opened yet and dims the finished ones.
 - **`!pt` only works for players you pick.** Add names in Settings › Chat › Party commands › Who can use !pt. When
   someone else asks, you get a [Transfer] button in chat. To let every party member use it again, turn on "Anyone can
   use !pt".

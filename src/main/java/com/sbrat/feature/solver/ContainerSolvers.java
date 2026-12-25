@@ -1,8 +1,5 @@
 package com.sbrat.feature.solver;
 
-import com.sbrat.core.Theme;
-import com.sbrat.feature.item.ChestValue;
-import com.sbrat.feature.item.QuickNav;
 import com.sbrat.mixin.ContainerScreenAccessor;
 import com.sbrat.util.SkyblockState;
 import com.sbrat.util.Text;
@@ -31,7 +28,7 @@ public final class ContainerSolvers {
 			new Experiments.Chronomatron(), new Experiments.Ultrasequencer(), new Experiments.Superpairs(),
 			new Terminals.Order(), new Terminals.StartsWith(), new Terminals.SelectColor(), new Terminals.Panes(),
 			new Terminals.SameColor(), new Terminals.Melody(),
-			new DungeonChests.Croesus(), new DungeonChests.RewardChest(), new DungeonChests.KuudraChest(),
+			new DungeonChests.Croesus(), new DungeonChests.CroesusRuns(), new DungeonChests.RewardChest(), new DungeonChests.KuudraChest(),
 			new MarketMenus.BazaarOrders(), new MarketMenus.Auctions(),
 			new MoreMenus.ChocolateFactory(), new MoreMenus.CropMilestones(), new MoreMenus.Anvil(), new MoreMenus.MuseumPages(),
 			new com.sbrat.feature.misc.ReadyAlerts.ForgeMenu(), new com.sbrat.feature.misc.ReadyAlerts.ComposterUpgrades(),
@@ -182,32 +179,7 @@ public final class ContainerSolvers {
 				g.text(font, t, x + 8 - width / 2, y + 4, e.getValue().color(), true);
 			}
 		}
-		if (!out.panel.isEmpty()) drawPanel(screen, out, g, font, mouseX, mouseY);
-	}
-
-	/** The solver's list, right of the menu (left if there's no room), below the chest value box if that's there. */
-	private static void drawPanel(AbstractContainerScreen<?> screen, ContainerSolver.Overlay out, GuiGraphicsExtractor g, Font font, int mouseX, int mouseY) {
-		ContainerScreenAccessor acc = (ContainerScreenAccessor) screen;
-		int width = font.width(out.panelTitle);
-		for (ChestRanking.Line l : out.panel) width = Math.max(width, font.width(l.text()));
-		int left = acc.sbrat$left(), right = left + acc.sbrat$imageWidth();
-		boolean leftSide = QuickNav.onRight() || right + 8 + width + 6 > screen.width;
-		int x = leftSide ? Math.max(4, left - width - 12) : right + 8;
-		int y = Math.max(acc.sbrat$top(), ChestValue.bottom(screen) + 6);
-		int height = (out.panel.size() + 1) * 10 + 6;
-		Theme.panel(g, x - 4, y - 3, width + 8, height, Theme.HUD_BG);
-		Theme.outline(g, x - 4, y - 3, width + 8, height, 0x1CFFFFFF);
-		g.text(font, out.panelTitle, x, y, 0xFFFFFFFF, false);
-		for (ChestRanking.Line l : out.panel) {
-			y += 10;
-			if (l.slot() >= 0 && l.slot() < screen.getMenu().slots.size()
-					&& mouseX >= x - 4 && mouseX < x + width + 4 && mouseY >= y - 1 && mouseY < y + 9) {
-				g.fill(x - 3, y - 1, x + width + 3, y + 9, 0x30FFFFFF);
-				Slot slot = screen.getMenu().slots.get(l.slot());
-				Theme.outline(g, left + slot.x - 1, acc.sbrat$top() + slot.y - 1, 18, 18, 0xFFFFFFFF);
-			}
-			g.text(font, l.text(), x, y, 0xFFFFFFFF, false);
-		}
+		if (out.chests != null) ChestPanel.draw(screen, out.chests, g, mouseX, mouseY);
 	}
 
 	private static void run(Runnable r) {

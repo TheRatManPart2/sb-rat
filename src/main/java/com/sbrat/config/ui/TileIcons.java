@@ -30,7 +30,7 @@ final class TileIcons {
 			word("bazaar", Icon.COINS), word("compare", Icon.SCALE), word("lowest bin", Icon.GAVEL), word("auction", Icon.GAVEL), word("npc sell", Icon.PERSON),
 			word("price refresh", Icon.REFRESH), word("item value", Icon.GEM),
 			word("missing enchants", Icon.ENCHANT), word("craft", Icon.CRAFT), word("stack total", Icon.SACK), word("coins per", Icon.COINS),
-			word("speed bonus", Icon.SPEED), word("minion", Icon.ROBOT), word("chest profit", Icon.CHEST), word("sack value", Icon.CHEST),
+			word("speed bonus", Icon.SPEED), word("minion", Icon.ROBOT), word("chest profit", Icon.CHEST), word("chest loot", Icon.LIST), word("essence", Icon.GEM), word("croesus", Icon.CHEST), word("sack value", Icon.CHEST),
 			word("top items", Icon.LIST), word("press shift", Icon.INFO), word("flips", Icon.CHART),
 			// items
 			word("pet", Icon.PAW), word("enchanted book", Icon.ENCHANT), word("stars", Icon.STAR), word("menu levels", Icon.LEVEL), word("slot", Icon.SLOT),

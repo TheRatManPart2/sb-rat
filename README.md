@@ -103,7 +103,7 @@ Solvers and helpers only show you things. You still do all the clicking.
 - Secret waypoints for every room, the dungeon map on your HUD, starred mob outlines and door highlights.
 - A solver for every puzzle and every F7 terminal.
 - Live score estimate with S / S+ alerts, Livid finder, blood room alerts, and an F7 / M7 role helper.
-- Chest profit in Croesus and at the end of a run, ranked with the best value chest marked.
+- Chest profit in Croesus, dungeons and Kuudra: every chest ranked after tax and cost, the best one marked, with what's in it.
 - **Salvage All** (off by default) fills the salvage menu with dungeon junk. It never presses salvage for you, but
   one press makes several clicks, so use it at your own risk.
 

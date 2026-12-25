@@ -452,6 +452,14 @@ public final class SkyToolsConfig {
 		public boolean teleportMaze = true;
 		public boolean waterBoard = true;
 		public boolean chestProfit = true;
+		/** How chest loot is priced: one of ChestPrices.WAYS. */
+		public String chestSell = com.sbrat.feature.solver.ChestPrices.NOW;
+		public boolean chestTax = true;
+		public boolean chestEssence = true;
+		/** How many of a chest's items to list. */
+		public int chestItems = 6;
+		/** Croesus's list of runs: outline the unopened ones, dim the finished ones. */
+		public boolean croesusRuns = true;
 		public boolean puzzler = true;
 		public boolean fetchur = true;
 		/** Tia the Fairy's 9f™ Network Relay: tiles numbered from lowest pitch to highest, bombs boxed. */
@@ -951,6 +959,8 @@ public final class SkyToolsConfig {
 		if (items.museumMissing == null) items.museumMissing = new ArrayList<>();
 		if (items.looks == null) items.looks = new java.util.HashMap<>();
 		if (items.lockedItems == null) items.lockedItems = new ArrayList<>();
+		if (solvers.chestSell == null || !com.sbrat.feature.solver.ChestPrices.WAYS.contains(solvers.chestSell)) solvers.chestSell = com.sbrat.feature.solver.ChestPrices.NOW;
+		solvers.chestItems = Math.max(0, Math.min(12, solvers.chestItems));
 		if (items.quickNavPlacement == null || !com.sbrat.feature.item.QuickNav.PLACES.contains(items.quickNavPlacement)) items.quickNavPlacement = "Below";
 		if (items.quickNavSize == null || !com.sbrat.feature.item.QuickNav.SIZES.contains(items.quickNavSize)) items.quickNavSize = "Normal";
 		if (fairySouls == null) fairySouls = d.fairySouls;

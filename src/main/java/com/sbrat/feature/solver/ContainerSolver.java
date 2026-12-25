@@ -183,8 +183,8 @@ public abstract class ContainerSolver {
 		public final Map<Integer, Mark> marks = new LinkedHashMap<>();
 		public final Map<Integer, Label> labels = new LinkedHashMap<>();
 		public final Map<Integer, ItemStack> reveals = new LinkedHashMap<>();
-		public String panelTitle = "";
-		public List<ChestRanking.Line> panel = List.of();
+		/** The box with a run's reward chests, next to the menu. */
+		public ChestPanel.Data chests;
 
 		public void mark(int slot, int argb) { marks.put(slot, new Mark(argb, true)); }
 
@@ -194,16 +194,10 @@ public abstract class ContainerSolver {
 
 		public void smallLabel(int slot, String text, int argb) { labels.put(slot, new Label(text, argb, true)); }
 
-		/** A titled list next to the menu; hovering a line lights up its slot. */
-		public void panel(String title, List<ChestRanking.Line> lines) {
-			panelTitle = title;
-			panel = lines;
-		}
-
 		/** Show a remembered item in place of what's in the slot now. */
 		public void reveal(int slot, ItemStack stack) { reveals.put(slot, stack); }
 
-		public boolean isEmpty() { return marks.isEmpty() && labels.isEmpty() && reveals.isEmpty() && panel.isEmpty(); }
+		public boolean isEmpty() { return marks.isEmpty() && labels.isEmpty() && reveals.isEmpty() && chests == null; }
 	}
 
 	public static final int GREEN = 0xFF55FF55;
