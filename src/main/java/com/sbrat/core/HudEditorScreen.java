@@ -50,7 +50,7 @@ public class HudEditorScreen extends Screen {
 	private List<Component> linesFor(HudWidget w) {
 		try {
 			List<Component> live = w.visible() ? w.lines() : List.of();
-			return (live.isEmpty() ? w.exampleLines() : live).stream().map(Ui::bold).toList();
+			return live.isEmpty() ? w.exampleLines() : live;
 		} catch (RuntimeException e) {
 			ErrorLog.once("HUD box " + w.id, e);
 			return List.of(Component.literal(w.title));
