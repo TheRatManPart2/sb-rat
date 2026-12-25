@@ -5,6 +5,7 @@ import com.sbrat.core.Keybinds;
 import com.sbrat.core.SearchClear;
 import com.sbrat.core.Theme;
 import com.sbrat.core.Ui;
+import com.sbrat.data.ExtraItems;
 import com.sbrat.data.ItemRepo;
 import com.sbrat.data.Recipes;
 import com.sbrat.feature.pv.LegacyItems;
@@ -27,9 +28,9 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The crafting menu (O, or Tools › Recipes): search every SkyBlock item and see its 3×3 crafting grid, what each
- * ingredient costs for however many you want to make, and the cheapest way to make it from scratch. Click any
- * ingredient (in the grid or the list) to open its recipe; right-click, Backspace or the trail at the top goes back.
+ * The crafting menu (O, or Tools › Recipes): search every SkyBlock item and see its 3×3 crafting grid (or what
+ * the Forge, Kat or a villager needs), what each ingredient costs for however many you want to make, and the
+ * cheapest way to make it from scratch. Click any ingredient (in the grid or the list) to open its recipe; right-click, Backspace or the trail at the top goes back.
  * Recipes come from the NotEnoughUpdates repo, prices from the bazaar and auction house.
  */
 public final class RecipeBrowserScreen extends Screen {
@@ -51,6 +52,7 @@ public final class RecipeBrowserScreen extends Screen {
 	private final String initialItem;
 	private SearchClear.Box search;
 	private String lastQuery;
+	private int searched = -1;
 	private List<String> results = List.of();
 	private final Map<String, ItemStack> icons = new HashMap<>();
 	private final ArrayDeque<String> history = new ArrayDeque<>();
@@ -132,12 +134,23 @@ public final class RecipeBrowserScreen extends Screen {
 		return (amount + Math.max(1, makes) - 1) / Math.max(1, makes);
 	}
 
+	/** Hypixel's items, plus the ones it leaves out (pets, books, Kuudra keys…). */
+	private static List<ItemRepo.Info> everything() {
+		List<ItemRepo.Info> out = new ArrayList<>(ItemRepo.all());
+		if (out.isEmpty()) return out; // still loading
+		java.util.Set<String> known = new java.util.HashSet<>();
+		for (ItemRepo.Info i : out) known.add(i.id());
+		for (ItemRepo.Info i : ExtraItems.all()) if (!known.contains(i.id())) out.add(i);
+		return out;
+	}
+
 	private ItemStack icon(String id) {
+		if (ItemRepo.count() == 0) return LegacyItems.icon(id); // don't remember the placeholder
 		return icons.computeIfAbsent(id, LegacyItems::icon);
 	}
 
 	private void select(String id) {
-		if (id == null || id.equals(selected)) return;
+		if (id == null || id.equals(selected) || Recipes.COINS.equals(id)) return;
 		if (selected != null) history.push(selected);
 		show(id);
 	}
@@ -273,9 +286,10 @@ public final class RecipeBrowserScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		hits.clear();
 		String q = search.getValue();
-		if (!q.equals(lastQuery) || (results.isEmpty() && ItemRepo.count() > 0)) {
+		if (!q.equals(lastQuery) || searched != ItemRepo.count()) {
 			lastQuery = q;
-			results = search(ItemRepo.all(), q);
+			searched = ItemRepo.count(); // search again once the item list has loaded
+			results = search(everything(), q);
 			scroll = 0;
 		}
 		ItemStack hovered = ItemStack.EMPTY;
@@ -328,6 +342,7 @@ public final class RecipeBrowserScreen extends Screen {
 				if (gridHover != null) hovered = gridHover;
 				tx = rx + 3 * CELL + 28;
 			}
+			Recipes.Recipe shown = craftable ? rs.get(variant) : null;
 			// the result, twice its size
 			Theme.soft(g, tx, y, 40, 40, Theme.WINDOW);
 			ItemStack out = icon(selected);
@@ -336,7 +351,7 @@ public final class RecipeBrowserScreen extends Screen {
 			g.pose().scale(2, 2);
 			g.item(out, 0, 0);
 			g.pose().popMatrix();
-			if (craftable && rs.get(variant).makes() > 1) count(g, rs.get(variant).makes(), tx + 21, y + 22);
+			if (shown != null && shown.makes() > 1) count(g, shown.makes(), tx + 21, y + 22);
 			if (in(new int[]{tx, y, 40, 40}, mx, my)) hovered = out;
 			int nx = tx + 48, nw = rx + rw - nx;
 			ItemRepo.Info info = ItemRepo.get(selected);
@@ -346,21 +361,26 @@ public final class RecipeBrowserScreen extends Screen {
 				g.text(Ui.BOLD, line, nx, ny, rarity < 0 ? Theme.TEXT : 0xFF000000 | rarity, false);
 				ny += 10;
 			}
-			g.text(font, Double.isNaN(buy) ? "Not for sale" : Numbers.coins(buy) + " to buy", nx, ny, Theme.MUTED, false);
+			String about = Double.isNaN(buy) ? "Not for sale" : Numbers.coins(buy) + " to buy";
+			if (shown != null && shown.kind() != Recipes.Kind.CRAFT) {
+				about = shown.kind().label + (shown.seconds() > 0 ? ": " + Numbers.duration(shown.seconds() * 1000) : "") + " · " + about;
+			}
+			g.text(font, Ui.fit(font, about, nw), nx, ny, Theme.MUTED, false);
 			if (craftable) {
 				amountControl(g, nx, y + 32, nw, mx, my);
 				y += 3 * CELL + 8;
-				var listHover = details(g, rs.get(variant), buy, rx, y, rw, end - 25, mx, my);
+				var listHover = details(g, shown, buy, rx, y, rw, end - 25, mx, my);
 				if (listHover != null) {
 					if (listHover.isEmpty()) textTip = List.of(Component.literal("Has its own recipe: click to open it").getVisualOrderText());
 					else hovered = listHover;
 				}
 			} else {
 				y += 52;
-				g.text(font, rs == null ? "Loading recipe…" : "No crafting recipe.", rx, y, Theme.MUTED, false);
+				g.text(font, rs != null ? "No recipe for this item."
+						: Recipes.failed(selected) ? "Couldn't load the recipe. Trying again in a minute." : "Loading recipe…", rx, y, Theme.MUTED, false);
 				if (rs != null && info != null && info.npcSellPrice() > 0) g.text(font, "An NPC pays " + Numbers.coins(info.npcSellPrice()) + " for it.", rx, y + 12, Theme.MUTED, false);
 			}
-			bottomButtons(g, rx, end - 17, rw, craftable, mx, my);
+			bottomButtons(g, rx, end - 17, rw, shown != null && shown.kind() == Recipes.Kind.CRAFT, mx, my);
 		}
 		super.extractRenderState(g, mx, my, delta);
 		if (!hovered.isEmpty()) g.setTooltipForNextFrame(font, hovered, mx, my);
@@ -371,7 +391,7 @@ public final class RecipeBrowserScreen extends Screen {
 	private void bottomButtons(GuiGraphicsExtractor g, int x, int y, int bw, boolean craftable, int mx, int my) {
 		String id = selected, name = ItemRepo.displayName(id);
 		boolean onSkyblock = com.sbrat.util.SkyblockState.inSkyblock();
-		boolean bazaar = com.sbrat.data.Prices.bazaar(id) != null;
+		boolean bazaar = com.sbrat.data.Prices.bazaar(ExtraItems.marketId(id)) != null;
 		int cw = (bw - GAP * 2) / 3;
 		wide(g, new int[]{x, y, cw, 17}, "Craft it", Ui.Kind.PRIMARY, onSkyblock && craftable, mx, my, () -> command("viewrecipe " + id));
 		wide(g, new int[]{x + cw + GAP, y, cw, 17}, bazaar ? "Buy on bazaar" : "Find on auction", Ui.Kind.NEUTRAL, onSkyblock, mx, my,

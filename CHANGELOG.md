@@ -29,6 +29,18 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - Searching the bazaar for a reforge finds its stone again for ten reforges that didn't work, because the stones have
   other names in game (Auspicious, Dirty, Fortified, Fruitful, Headstrong, Heated, Hyper, Refined, Spiritual, Toil).
 - If the item list fails to download, SB-Rat tries again on its own instead of waiting for a restart.
+- **Forge recipes show in the crafting menu.** Drills, refined ores, perfect gems and everything else made in the Forge
+  said "No crafting recipe". Now you see what goes in, what it costs (coins included) and how long it takes.
+- **Recipes with dyes, logs, fish, wool and other items that share an ID work.** Lapis Lazuli, Spruce Log and the like
+  had no recipe, and showed up as "INK_SACK-4" on a piece of paper with no price inside other recipes, which also
+  threw off the craft cost.
+- **Kat upgrades and villager trades show too**, with the pet, items, coins and time Kat needs.
+- **Pets, enchanted books, attribute shards, Kuudra keys, blueprint scraps and Inferno fuel** are in the crafting menu
+  with their name, icon and price. O over a pet, book or shard opens its recipe.
+- **Auction prices for wool, dyes, enchanted golden apples and similar** were never found, in tooltips and everywhere else.
+- When several items share a name (Terminator, Hay Bale, Midas' Sword…), SB-Rat no longer picks one at random: it uses
+  the one that's for sale, and the plain one over the dungeon-starred one.
+- When a recipe can't be downloaded, the crafting menu says so instead of "Loading recipe…".
 
 ## 0.30.2
 

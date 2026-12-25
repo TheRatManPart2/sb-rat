@@ -61,7 +61,7 @@ public final class Prices {
 		return npc > 0 ? npc : Double.NaN;
 	}
 
-	/** Every lowest BIN, by NEU-style ID (pets as "ENDER_DRAGON;4"). */
+	/** Every lowest BIN: pets as "ENDER_DRAGON;4", everything else by Hypixel's ID (Coflnet's "WOOL-10" is "WOOL:10"). */
 	public static Map<String, Double> allBins() {
 		return lowestBin;
 	}
@@ -157,7 +157,7 @@ public final class Prices {
 		JsonObject root = JsonParser.parseString(body).getAsJsonObject();
 		Map<String, Double> out = new HashMap<>();
 		for (Map.Entry<String, JsonElement> e : root.entrySet()) {
-			if (e.getValue().isJsonPrimitive()) out.put(e.getKey(), e.getValue().getAsDouble());
+			if (e.getValue().isJsonPrimitive()) out.put(Recipes.hypixelId(e.getKey()), e.getValue().getAsDouble());
 		}
 		return Map.copyOf(out);
 	}
