@@ -2,9 +2,9 @@ package com.sbrat.core;
 
 import com.sbrat.compat.Keys;
 import com.sbrat.config.SkyToolsConfig;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -19,7 +19,7 @@ public class HudEditorScreen extends Screen {
 	private int dragOffsetY;
 
 	public HudEditorScreen(Screen parent) {
-		super(Component.literal("SB-Rat HUD editor"));
+		super(Minecraft.getInstance(), Ui.FONT, Component.literal("SB-Rat HUD editor"));
 		this.parent = parent;
 	}
 
@@ -27,7 +27,7 @@ public class HudEditorScreen extends Screen {
 	protected void init() {
 		// Toolbar in the middle of the screen, where HUD boxes rarely sit (they hug the edges).
 		int y = height / 2 + 14;
-		addRenderableWidget(Button.builder(Component.literal("Reset all"), b -> {
+		addRenderableWidget(Ui.button(Component.literal("Reset all"), width / 2 - 82, y, 80, 18, Ui.Kind.NEUTRAL, b -> {
 			SkyToolsConfig c = SkyToolsConfig.get();
 			if (c.hudPositions.isEmpty() && c.hudScales.isEmpty()) return;
 			var positions = new java.util.HashMap<>(c.hudPositions);
@@ -43,15 +43,14 @@ public class HudEditorScreen extends Screen {
 				say("Your layout is back");
 			});
 			say("Reset every box · Ctrl+Z to undo");
-		}).bounds(width / 2 - 82, y, 80, 18).build());
-		addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
-				.bounds(width / 2 + 2, y, 80, 18).build());
+		}));
+		addRenderableWidget(Ui.button(Component.literal("Done"), width / 2 + 2, y, 80, 18, Ui.Kind.PRIMARY, b -> onClose()));
 	}
 
 	private List<Component> linesFor(HudWidget w) {
 		try {
 			List<Component> live = w.visible() ? w.lines() : List.of();
-			return live.isEmpty() ? w.exampleLines() : live;
+			return (live.isEmpty() ? w.exampleLines() : live).stream().map(Ui::bold).toList();
 		} catch (RuntimeException e) {
 			ErrorLog.once("HUD box " + w.id, e);
 			return List.of(Component.literal(w.title));
@@ -61,7 +60,7 @@ public class HudEditorScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
 		super.extractRenderState(g, mouseX, mouseY, delta);
-		Font font = this.font;
+		Font font = Ui.FONT;
 		java.util.Map<HudWidget, int[]> placed = placed();
 		for (HudWidget w : HudManager.widgets()) {
 			if (!w.enabled()) continue;
@@ -89,7 +88,7 @@ public class HudEditorScreen extends Screen {
 		String help = System.currentTimeMillis() < messageUntil ? message
 				: "Drag to move · scroll to resize · right-click to reset · Del+click to hide";
 		int tw = font.width(help) + 12;
-		Theme.panel(g, width / 2 - tw / 2, height / 2 - 4, tw, 14, 0xB0101018);
+		Theme.soft(g, width / 2 - tw / 2, height / 2 - 4, tw, 14, Theme.HUD_BG);
 		g.centeredText(font, Component.literal(help), width / 2, height / 2 - 1, 0xFFC8C8D8);
 	}
 

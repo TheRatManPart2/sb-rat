@@ -2,7 +2,8 @@ package com.sbrat.feature.item;
 
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.Theme;
-import net.minecraft.ChatFormatting;
+import com.sbrat.core.Ui;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -29,7 +30,7 @@ public final class ItemCustomiseScreen extends Screen {
 	private boolean picked;
 
 	public ItemCustomiseScreen(Screen parent) {
-		super(Component.literal("Customise items"));
+		super(Minecraft.getInstance(), Ui.FONT, Component.literal("Customise items"));
 		this.parent = parent;
 	}
 
@@ -73,24 +74,24 @@ public final class ItemCustomiseScreen extends Screen {
 			int by = y + 68;
 			addRenderableWidget(cycle(x, by, (w - 4) / 2, "Trim", true));
 			addRenderableWidget(cycle(x + (w + 4) / 2, by, (w - 4) / 2, "Material", false));
-			addRenderableWidget(Button.builder(Component.literal("Glint: " + glintLabel()), b -> {
+			addRenderableWidget(Ui.button(Component.literal("Glint: " + glintLabel()), x, by + 22, (w - 4) / 2, 20, Ui.Kind.NEUTRAL, b -> {
 				SkyToolsConfig.ItemLook lk = look();
 				lk.glint = lk.glint.isEmpty() ? "on" : lk.glint.equals("on") ? "off" : "";
 				b.setMessage(Component.literal("Glint: " + glintLabel()));
-			}).bounds(x, by + 22, (w - 4) / 2, 20).build());
-			addRenderableWidget(Button.builder(Component.literal("Reset item"), b -> {
+			}));
+			addRenderableWidget(Ui.button(Component.literal("Reset item"), x + (w + 4) / 2, by + 22, (w - 4) / 2, 20, Ui.Kind.NEUTRAL, b -> {
 				SkyToolsConfig.get().items.looks.remove(uuid());
 				rebuild();
-			}).bounds(x + (w + 4) / 2, by + 22, (w - 4) / 2, 20).build());
+			}));
 		}
-		addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose()).bounds(x + w - 60, top() + 176, 60, 20).build());
+		addRenderableWidget(Ui.button(Component.literal("Done"), x + w - 60, top() + 176, 60, 20, Ui.Kind.PRIMARY, b -> onClose()));
 	}
 
 	private void box(int x, int y, int w, String value, String hint, java.util.function.Consumer<String> set) {
-		EditBox box = new EditBox(font, x, y, w, 18, Component.literal(hint));
+		EditBox box = new Ui.Field(font, x, y, w, 18, Component.literal(hint));
 		box.setMaxLength(64);
 		box.setValue(value);
-		box.setHint(Component.literal(hint).withStyle(ChatFormatting.DARK_GRAY));
+		box.setHint(Ui.hint(hint));
 		box.setResponder(set);
 		addRenderableWidget(box);
 	}
@@ -103,14 +104,14 @@ public final class ItemCustomiseScreen extends Screen {
 	/** A button that steps through the trim patterns (or materials), then "none". */
 	private Button cycle(int x, int y, int w, String label, boolean pattern) {
 		List<String> options = ItemCustomiser.trimOptions(pattern);
-		return Button.builder(Component.literal(label + ": " + shortName(current(pattern))), b -> {
+		return Ui.button(Component.literal(label + ": " + shortName(current(pattern))), x, y, w, 20, Ui.Kind.NEUTRAL, b -> {
 			String now = current(pattern);
 			int i = options.indexOf(now);
 			String next = i + 1 < options.size() ? options.get(i + 1) : "";
 			if (pattern) look().trimPattern = next;
 			else look().trimMaterial = next;
 			b.setMessage(Component.literal(label + ": " + shortName(next)));
-		}).bounds(x, y, w, 20).build();
+		});
 	}
 
 	private String current(boolean pattern) {
@@ -144,15 +145,13 @@ public final class ItemCustomiseScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		int x = left(), y = top();
-		Theme.panel(g, x, y, W, 204, Theme.BG);
-		Theme.outline(g, x, y, W, 204, 0x30FFFFFF);
-		g.text(font, "Customise items", x + 10, y + 8, Theme.TEXT, false);
+		Theme.window(g, x, y, W, 204);
+		Ui.title(g, "Customise items", x + 10, y + 7, Theme.TEXT);
 		g.text(font, "Only you see this", x + W - 10 - font.width("Only you see this"), y + 8, Theme.FAINT, false);
 		for (int i = 0; i < items.size(); i++) {
 			int sx = slotX(i), sy = rowY();
 			boolean sel = i == selected;
-			Theme.panel(g, sx, sy, SLOT - 1, SLOT - 1, sel ? Theme.withAlpha(Theme.ACCENT, 0xC0) : Theme.ROW);
-			if (sel) Theme.outline(g, sx, sy, SLOT - 1, SLOT - 1, Theme.withAlpha(Theme.TEAL, 0xCC));
+			Theme.panel(g, sx, sy, SLOT - 1, SLOT - 1, sel ? Theme.ACCENT : Theme.TILE);
 			if (!items.get(i).isEmpty()) g.item(items.get(i), sx, sy);
 		}
 		int fy = rowY() + SLOT + 14;

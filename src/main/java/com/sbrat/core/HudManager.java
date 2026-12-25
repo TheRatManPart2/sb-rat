@@ -43,7 +43,7 @@ public final class HudManager {
 		if (mc.player == null || mc.gui.screen() instanceof HudEditorScreen) return;
 		// the tab list covers most of the screen while Tab is held: keep the HUD out of its way
 		if (mc.options.keyPlayerList.isDown() && com.sbrat.util.SkyblockState.onHypixel()) return;
-		Font font = mc.font;
+		Font font = Ui.FONT;
 		List<HudWidget> shown = new ArrayList<>();
 		List<List<Component>> shownLines = new ArrayList<>();
 		for (HudWidget w : widgets) {
@@ -52,7 +52,7 @@ public final class HudManager {
 				List<Component> lines = w.lines();
 				if (lines.isEmpty()) continue;
 				shown.add(w);
-				shownLines.add(lines);
+				shownLines.add(lines.stream().map(Ui::bold).toList());
 			} catch (RuntimeException e) {
 				ErrorLog.once("HUD box " + w.id, e);
 			}

@@ -10,9 +10,11 @@ import com.sbrat.config.ui.Setting.Slider;
 import com.sbrat.config.ui.Setting.StringList;
 import com.sbrat.config.ui.Setting.Toggle;
 import com.sbrat.core.HudEditorScreen;
+import com.sbrat.core.SearchClear;
 import com.sbrat.core.Theme;
+import com.sbrat.core.Ui;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -22,7 +24,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -31,86 +33,44 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * SB-Rat's settings: a compact dark window with categories on the left, a search box, one slim row per
- * option (toggle pills, sliders, list editors), and a footer that explains whatever you're hovering.
- * Right-click a row to reset it. Opened with /sbr (or /sbrat), Mod Menu, or the keybind.
+ * SB-Rat's settings: one tile per setting with an item icon, its name, what it does and its control, a grid of
+ * category tiles on the left, a search field, and a bar along the bottom with the full text of whatever you're
+ * hovering. Tiles go dark while they're off. Right-click a tile to reset it. Opened with /sbr (or /sbrat), Mod Menu,
+ * or the keybind.
  *
- * <p>Getting around: the open category lists its sections under it in the sidebar (click one to jump there, the
- * one you're reading is lit up), search result headings open that section in its page, Tab / Shift+Tab switch
- * category, Ctrl+↑ / Ctrl+↓ jump between sections, Home / End go to the top or bottom, Enter in the search box
- * opens the first match, and each category remembers how far down you were.
+ * <p>Getting around: a page starts with buttons for its sections (click one to jump there), search result headings
+ * open that section in its page, Tab / Shift+Tab switch category, Ctrl+↑ / Ctrl+↓ jump between sections, Home / End go
+ * to the top or bottom, Enter in the search box opens the first match, and each category remembers how far down you were.
  */
 public final class SettingsScreen extends Screen {
-	/** The HUD category's icon: drawn as a little old CRT television rather than a font glyph. */
-	static final String CRT_ICON = "\uD83D\uDCFA";
+	private static final int HEADER = 32, PAD = 12, GAP = 4;
+	/** The category grid: two columns of tiles, up to 43 high. */
+	private static final int NAV_W = 47, NAV_H = 43, NAV = NAV_W * 2 + GAP;
+	/** The bar with the full description, along the bottom. */
+	private static final int ABOUT = 30;
+	private static final int TILE_H = 44, SECTION = 16, CHIP_H = 13;
+	/** A tile is never narrower than this, so there are three columns on a wide window, else two, else one. */
+	private static final int MIN_TILE = 146;
+	private static final int BTN_H = 13, LINE = 9;
+	/** Friendly tips the bottom bar cycles through while you're not hovering anything. */
+	private static final String[] TIPS = {
+			"Just start typing to search for any setting.",
+			"Right-click a tile to put it back the way it was.",
+			"A small square in a tile's corner means you've changed it.",
+			"Shift+click a choice (like Theme) to go back one.",
+			"Press R in game to open this screen any time.",
+			"Ctrl+F jumps to the search box.",
+			"Tab and Shift+Tab switch category.",
+			"Ctrl+↑ and Ctrl+↓ jump between sections. Home and End go to the top or bottom.",
+			"Click a heading in the search results to open that section in its page."};
+
+	private enum Kind { TEXT, CHIP, SECTION, SETTING }
 
 	/**
-	 * An 11×10 pixel-art CRT TV: two antennas, a rounded cabinet with a bulging screen (with a glint of
-	 * light in its corner), two knobs on the side and little feet.
+	 * One thing on the page: x is from the content's left edge, y from the page's top. For section headings and
+	 * chips, {@code cat} / {@code sec} say which category and section it is.
 	 */
-	private static void crt(GuiGraphicsExtractor g, int x, int y, int color) {
-		int dim = Theme.withAlpha(color, 0x55);
-		// antennas
-		g.fill(x + 3, y, x + 4, y + 1, color);
-		g.fill(x + 4, y + 1, x + 5, y + 2, color);
-		g.fill(x + 7, y, x + 8, y + 1, color);
-		g.fill(x + 6, y + 1, x + 7, y + 2, color);
-		// cabinet outline (rounded)
-		Theme.outline(g, x, y + 2, 11, 7, color);
-		// screen, slightly rounded, with a glint
-		Theme.panel(g, x + 2, y + 4, 5, 3, dim);
-		g.fill(x + 3, y + 4, x + 4, y + 5, color);
-		// knobs
-		g.fill(x + 8, y + 4, x + 9, y + 5, color);
-		g.fill(x + 8, y + 6, x + 9, y + 7, color);
-		// feet
-		g.fill(x + 2, y + 9, x + 3, y + 10, color);
-		g.fill(x + 8, y + 9, x + 9, y + 10, color);
-	}
-
-	private static final int HEADER = 26;
-	private static final int FOOTER = 28;
-	private static final int SIDEBAR = 112;
-	private static final int ROW = 18;
-	/** A row with one line of description underneath (each extra line adds 10). */
-	private static final int ROW_DESC = 28;
-	/** Descriptions wrap to at most this many lines in the row; the footer always shows all of it. */
-	private static final int DESC_LINES = 2;
-	/** Friendly tips the footer cycles through while you're not hovering anything. */
-	private static final String[] TIPS = {
-			"Tip: just start typing to search for any setting.",
-			"Tip: right-click a row to put it back the way it was.",
-			"Tip: a small dot next to a name means you've changed it.",
-			"Tip: Shift+click a choice (like Theme) to go back one.",
-			"Tip: press R in game to open this screen any time.",
-			"Tip: Ctrl+F jumps to the search box.",
-			"Tip: Tab and Shift+Tab switch category.",
-			"Tip: click a section under the category on the left to jump to it.",
-			"Tip: Ctrl+↑ and Ctrl+↓ jump between sections; Home and End go to the top or bottom.",
-			"Tip: click a heading in the search results to open that section in its page."};
-	/** Height of a section entry under the open category in the sidebar. */
-	private static final int SUB_H = 12;
-	private static final int DESC_COLOR = 0xFF8C8CA4;
-	private static final int SECTION = 18;
-	private static final int PAD = 10;
-	private static final int CAT_H_MAX = 19;
-
-	/** Category row height: shrinks a little on small screens so every category fits. */
-	private int catH() {
-		return Math.max(13, Math.min(CAT_H_MAX, (sideBottom() - sideTop()) / Math.max(1, categories.size())));
-	}
-
-	private enum Kind { TITLE, SECTION, SETTING, EMPTY }
-
-	/** One content row. For section headings, {@code cat} / {@code sec} say which category and section it is. */
-	private record Row(Kind kind, Setting setting, String title, String subtitle, int y, int height, int cat, int sec) {
-		Row(Kind kind, Setting setting, String title, String subtitle, int y, int height) {
-			this(kind, setting, title, subtitle, y, height, -1, -1);
-		}
-	}
-
-	/** One sidebar entry: a category ({@code sec == -1}) or one of the open category's sections. y is from the list's top. */
-	private record Side(int cat, int sec, int y, int height) {}
+	private record Row(Kind kind, Setting setting, String title, String subtitle, int x, int y, int w, int height, int cat, int sec) {}
 
 	private static int lastCategory;
 	/** How far down each category was scrolled, so coming back (or reopening the screen) lands where you left off. */
@@ -130,12 +90,13 @@ public final class SettingsScreen extends Screen {
 	private int contentHeight;
 	private List<Row> rows = List.of();
 	private Slider dragging;
+	/** The dragged slider's bar: {x, width}. */
+	private int[] dragBar = {0, 1};
 	private Setting hovered;
 	/** True while the mouse is over a search result heading (the footer says what clicking it does). */
 	private boolean hoveredHeading;
 	private boolean searching;
-	private double sideScroll;
-	/** The section last jumped to; it stays lit in the sidebar until you scroll away (the last ones can't reach the top). */
+	/** The section last jumped to; it stays lit until you scroll away (the last ones can't reach the top). */
 	private int jumpSec = -1;
 	private double jumpScroll = -1;
 
@@ -143,26 +104,24 @@ public final class SettingsScreen extends Screen {
 	private int x0, y0, w, h;
 
 	public SettingsScreen(Screen parent) {
-		super(Component.literal("SB-Rat Settings"));
+		super(net.minecraft.client.Minecraft.getInstance(), Ui.FONT, Component.literal("SB-Rat Settings"));
 		this.parent = parent;
 		scroll = targetScroll = SAVED_SCROLL.getOrDefault(category, 0.0);
 	}
 
 	@Override
 	protected void init() {
-		w = Math.min(width - 16, 560);
-		h = Math.min(height - 16, 360);
+		w = Math.min(width - 16, 616);
+		h = Math.min(height - 16, 336);
 		x0 = (width - w) / 2;
 		y0 = (height - h) / 2;
 		category = Math.max(0, Math.min(categories.size() - 1, category));
 
 		String query = search == null ? "" : search.getValue();
 		int[] sr = searchRect();
-		search = new EditBox(font, sr[0] + 14, sr[1] + 4, sr[2] - 18 - com.sbrat.core.SearchClear.SPACE, 10, Component.literal("Search"));
-		search.setBordered(false);
+		search = new EditBox(font, sr[0] + 7, sr[1] + 4, sr[2] - 11 - SearchClear.SPACE, 10, Component.literal("Search"));
 		search.setMaxLength(40);
-		search.setTextColor(Theme.TEXT);
-		search.setHint(Component.literal("Search settings…").withStyle(ChatFormatting.DARK_GRAY));
+		Ui.style(search, "Search settings");
 		search.setValue(query);
 		searching = !query.trim().isEmpty();
 		search.setResponder(s -> {
@@ -173,43 +132,52 @@ public final class SettingsScreen extends Screen {
 			scroll = targetScroll = now ? 0 : SAVED_SCROLL.getOrDefault(category, 0.0);
 		});
 		addRenderableWidget(search);
-		revealCategoryInSidebar();
 	}
 
 	// ---------------------------------------------------------------- layout helpers
 
+	private int[] closeRect() {
+		return new int[]{x0 + w - PAD - 16, y0 + 8, 16, 16};
+	}
+
 	private int[] searchRect() {
-		int sw = Math.min(150, w / 3);
-		return new int[]{x0 + w - 26 - sw, y0 + 5, sw, 16};
+		int sw = Math.min(130, w / 4);
+		return new int[]{closeRect()[0] - 6 - sw, y0 + 8, sw, 16};
+	}
+
+	private int[] hudRect() {
+		return new int[]{searchRect()[0] - 6 - 64, y0 + 8, 64, 16};
 	}
 
 	/** The ✕ inside the search box that clears it. */
 	private int[] clearRect() {
 		int[] sr = searchRect();
-		return com.sbrat.core.SearchClear.rect(sr[0], sr[1], sr[2], sr[3]);
+		return SearchClear.rect(sr[0], sr[1], sr[2], sr[3]);
 	}
 
-	private int[] closeRect() {
-		return new int[]{x0 + w - 21, y0 + 5, 16, 16};
-	}
-
-	private int contentX() { return x0 + SIDEBAR; }
+	private int contentX() { return x0 + PAD + NAV + 10; }
 	private int contentY() { return y0 + HEADER; }
-	private int contentW() { return w - SIDEBAR; }
-	private int contentH() { return h - HEADER - FOOTER; }
+	/** Room for tiles; the scrollbar is to the right of it. */
+	private int contentW() { return x0 + w - PAD - 7 - contentX(); }
+	private int contentH() { return h - HEADER - ABOUT - PAD - 6; }
 
-	private int rowX() { return contentX() + PAD; }
-	private int rowW() { return contentW() - PAD * 2 - 4; }
+	private int columns() { return Math.max(1, Math.min(3, (contentW() + GAP) / (MIN_TILE + GAP))); }
 
-	private int[] doneRect() { return new int[]{x0 + w - 8 - 48, y0 + h - FOOTER + 6, 48, 16}; }
-	private int[] hudRect() { int[] d = doneRect(); return new int[]{d[0] - 6 - 62, d[1], 62, 16}; }
+	private int navH() {
+		int nav = (categories.size() + 1) / 2;
+		return Math.max(12, Math.min(NAV_H, (h - HEADER - PAD - 12 + GAP) / nav - GAP));
+	}
+
+	private int[] navRect(int i) {
+		return new int[]{x0 + PAD + (i % 2) * (NAV_W + GAP), y0 + HEADER + (i / 2) * (navH() + GAP), NAV_W, navH()};
+	}
 
 	private static boolean in(int[] r, double mx, double my) {
 		return mx >= r[0] && mx < r[0] + r[2] && my >= r[1] && my < r[1] + r[3];
 	}
 
 	private boolean inContent(double mx, double my) {
-		return mx >= contentX() && mx < contentX() + contentW() && my >= contentY() && my < contentY() + contentH();
+		return mx >= contentX() && mx < contentX() + contentW() + 7 && my >= contentY() && my < contentY() + contentH();
 	}
 
 	private String query() {
@@ -217,53 +185,10 @@ public final class SettingsScreen extends Screen {
 	}
 
 	private int maxScroll() {
-		return Math.max(0, contentHeight - contentH() + 6);
+		return Math.max(0, contentHeight - contentH());
 	}
 
-	// ---------------------------------------------------------------- sidebar & jumping around
-
-	private int sideTop() { return y0 + HEADER + 6; }
-	private int sideBottom() { return y0 + h - 26; }
-
-	/** The categories, with the open one's sections listed under it (not while searching, or with only one section). */
-	private List<Side> sideItems() {
-		List<Side> out = new ArrayList<>();
-		int y = 0, ch = catH();
-		for (int i = 0; i < categories.size(); i++) {
-			out.add(new Side(i, -1, y, ch));
-			y += ch;
-			List<Section> secs = categories.get(i).sections();
-			if (i == category && !searching && secs.size() > 1) {
-				for (int j = 0; j < secs.size(); j++) {
-					out.add(new Side(i, j, y, SUB_H));
-					y += SUB_H;
-				}
-				y += 3;
-			}
-		}
-		return out;
-	}
-
-	private int maxSideScroll() {
-		List<Side> items = sideItems();
-		Side last = items.get(items.size() - 1);
-		return Math.max(0, last.y() + last.height() - (sideBottom() - sideTop()));
-	}
-
-	/** Scrolls the sidebar so the open category and as many of its sections as fit are in view. */
-	private void revealCategoryInSidebar() {
-		int area = sideBottom() - sideTop();
-		int top = -1, bottom = 0;
-		for (Side s : sideItems()) {
-			if (s.cat() != category) continue;
-			if (top < 0) top = s.y();
-			bottom = s.y() + s.height();
-		}
-		if (top < 0) return;
-		if (top < sideScroll) sideScroll = top;
-		else if (bottom > sideScroll + area) sideScroll = Math.min(top, bottom - area);
-		sideScroll = Math.max(0, Math.min(maxSideScroll(), sideScroll));
-	}
+	// ---------------------------------------------------------------- jumping around
 
 	/** The section you're reading: the last heading at or above the top of the view (or the one you just jumped to). */
 	private int currentSection() {
@@ -286,10 +211,9 @@ public final class SettingsScreen extends Screen {
 		scroll = targetScroll = SAVED_SCROLL.getOrDefault(i, 0.0);
 		rows = buildRows();
 		targetScroll = scroll = Math.max(0, Math.min(maxScroll(), targetScroll));
-		revealCategoryInSidebar();
 	}
 
-	/** Opens a category scrolled to one of its sections (the first one shows the page's title too). */
+	/** Opens a category scrolled to one of its sections (the first one shows the top of the page). */
 	private void jumpTo(int cat, int sec) {
 		if (cat != category || searching) selectCategory(cat);
 		rows = buildRows();
@@ -297,7 +221,7 @@ public final class SettingsScreen extends Screen {
 		if (sec > 0) {
 			for (Row r : rows) {
 				if (r.kind() == Kind.SECTION && r.sec() == sec) {
-					to = r.y() - 4;
+					to = r.y() - 1;
 					break;
 				}
 			}
@@ -307,32 +231,25 @@ public final class SettingsScreen extends Screen {
 		jumpScroll = targetScroll;
 	}
 
-	// ---------------------------------------------------------------- rows
+	// ---------------------------------------------------------------- the page
 
 	private List<Row> buildRows() {
 		List<Row> out = new ArrayList<>();
-		int y = 6;
+		int y = 0, cw = contentW();
 		String q = query();
 		if (q.isEmpty()) {
 			Category c = categories.get(category);
-			int th = titleHeight(c.blurb());
-			out.add(new Row(Kind.TITLE, null, c.name(), c.blurb(), y, th));
-			y += th + 2;
+			y = text(out, c.blurb(), y);
+			if (c.sections().size() > 1) y = chips(out, c, y);
 			for (int si = 0; si < c.sections().size(); si++) {
 				Section sec = c.sections().get(si);
-				out.add(new Row(Kind.SECTION, null, sec.title(), sec.description(), y, SECTION, category, si));
-				y += SECTION;
-				for (Setting s : sec.settings()) {
-					int rh = s instanceof Info ? infoHeight((Info) s) : rowHeight(s);
-					out.add(new Row(Kind.SETTING, s, null, null, y, rh));
-					y += rh;
-				}
-				y += 6;
+				out.add(new Row(Kind.SECTION, null, sec.title(), sec.description(), 0, y, cw, SECTION, category, si));
+				y = tiles(out, sec.settings(), y + SECTION) + 6;
 			}
 		} else {
 			int found = 0;
 			List<Row> results = new ArrayList<>();
-			int ry = y + 32;
+			int ry = LINE + 7;
 			for (int ci = 0; ci < categories.size(); ci++) {
 				Category c = categories.get(ci);
 				if (c.name().equals("General")) continue; // its quick switches repeat other rows
@@ -347,20 +264,13 @@ public final class SettingsScreen extends Screen {
 								|| s.description.toLowerCase(Locale.ROOT).contains(q)) hits.add(s);
 					}
 					if (hits.isEmpty()) continue;
-					results.add(new Row(Kind.SECTION, null, c.name() + " › " + sec.title(), "", ry, SECTION, ci, si));
-					ry += SECTION;
-					for (Setting s : hits) {
-						int rh = rowHeight(s);
-						results.add(new Row(Kind.SETTING, s, null, null, ry, rh));
-						ry += rh;
-						found++;
-					}
-					ry += 6;
+					found += hits.size();
+					results.add(new Row(Kind.SECTION, null, c.name() + " › " + sec.title(), "", 0, ry, cw, SECTION, ci, si));
+					ry = tiles(results, hits, ry + SECTION) + 6;
 				}
 			}
-			out.add(new Row(Kind.TITLE, null, "Search",
-					found == 0 ? "Nothing matches \"" + search.getValue().trim() + "\". Try a shorter or different word."
-							: found + (found == 1 ? " setting matches" : " settings match") + " \"" + search.getValue().trim() + "\".", y, 32));
+			text(out, found == 0 ? "Nothing matches \"" + search.getValue().trim() + "\". Try a shorter or different word."
+					: found + (found == 1 ? " setting matches" : " settings match") + " \"" + search.getValue().trim() + "\".", y);
 			out.addAll(results);
 			y = ry;
 		}
@@ -368,53 +278,115 @@ public final class SettingsScreen extends Screen {
 		return out;
 	}
 
-	private int rowHeight(Setting s) {
-		return s.shownDescription().isEmpty() ? ROW : ROW_DESC + (descLines(s).size() - 1) * 10;
+	/** A line or more of plain text across the page; returns the y below it. */
+	private int text(List<Row> out, String text, int y) {
+		int th = Ui.wrap(font, text, contentW(), 6).size() * 10;
+		out.add(new Row(Kind.TEXT, null, text, "", 0, y, contentW(), th, -1, -1));
+		return y + th + 6;
 	}
 
-	/** The description lines drawn inside a row: wrapped, at most {@link #DESC_LINES}, the last one cut with "…". */
-	private List<String> descLines(Setting s) {
-		String d = s.shownDescription();
-		if (d.isEmpty()) return List.of();
-		int maxW = Math.max(40, rowW() - controlWidth(s) - 16);
-		List<String> out = new ArrayList<>();
-		String rest = d;
-		while (!rest.isEmpty() && out.size() < DESC_LINES) {
-			if (out.size() == DESC_LINES - 1 || font.width(rest) <= maxW) {
-				out.add(fit(rest, maxW));
-				break;
+	/** The buttons that jump to a section, wrapped over as many lines as they need. */
+	private int chips(List<Row> out, Category c, int y) {
+		int x = 0;
+		for (int i = 0; i < c.sections().size(); i++) {
+			String t = c.sections().get(i).title();
+			int cw = Ui.SMALL.width(t) + 12;
+			if (x > 0 && x + cw > contentW()) {
+				x = 0;
+				y += CHIP_H + 3;
 			}
-			String part = font.plainSubstrByWidth(rest, maxW);
-			int cut = part.lastIndexOf(' ');
-			if (cut > 0) part = part.substring(0, cut);
-			out.add(part);
-			rest = rest.substring(part.length()).stripLeading();
+			out.add(new Row(Kind.CHIP, null, t, "", x, y, cw, CHIP_H, category, i));
+			x += cw + 3;
 		}
-		return out;
+		return y + CHIP_H + 8;
 	}
 
-	private int infoHeight(Info info) {
-		return font.split(Component.literal(info.name), rowW()).size() * 10 + 4;
+	/** Lays settings out in equal columns; every tile in a line is as high as the tallest one. Returns the y below them. */
+	private int tiles(List<Row> out, List<Setting> settings, int y) {
+		int cols = columns(), tw = (contentW() - GAP * (cols - 1)) / cols;
+		List<Setting> line = new ArrayList<>();
+		for (int i = 0; i < settings.size(); i++) {
+			Setting s = settings.get(i);
+			if (s instanceof Info) {
+				y = tileLine(out, line, y, tw);
+				y = text(out, s.name, y);
+				continue;
+			}
+			line.add(s);
+			if (line.size() == cols) y = tileLine(out, line, y, tw);
+		}
+		return tileLine(out, line, y, tw);
 	}
 
-	private int titleHeight(String subtitle) {
-		return 15 + Math.max(1, font.split(Component.literal(subtitle), rowW()).size()) * 10 + 4;
+	private int tileLine(List<Row> out, List<Setting> line, int y, int tw) {
+		if (line.isEmpty()) return y;
+		int height = TILE_H;
+		for (Setting s : line) height = Math.max(height, tileHeight(s, tw));
+		int x = 0;
+		for (Setting s : line) {
+			out.add(new Row(Kind.SETTING, s, null, null, x, y, tw, height, -1, -1));
+			x += tw + GAP;
+		}
+		line.clear();
+		return y + height + GAP;
 	}
 
-	/** Cuts text to a width, ending with "…" when it had to cut. */
-	private String fit(String text, int maxW) {
-		if (font.width(text) <= maxW) return text;
-		return font.plainSubstrByWidth(text, Math.max(0, maxW - font.width("…"))).stripTrailing() + "…";
+	// ---- what's on a tile
+
+	private static int textLeft() { return TileIcons.item("compass").isEmpty() ? 8 : 28; }
+
+	private static boolean hasButton(Setting s) {
+		return s instanceof Action || s instanceof StringList || s instanceof Setting.Choice;
+	}
+
+	/** Space the control in the tile's top right corner takes from the name. */
+	private int cornerWidth(Setting s) {
+		if (s instanceof Toggle || s instanceof Setting.Color) return 16 + 5;
+		if (s instanceof Slider sl) return Ui.BOLD.width(sl.display()) + 5;
+		return 0;
+	}
+
+	private List<String> nameLines(Setting s, int tw) {
+		return Ui.wrap(Ui.BOLD, s.name, tw - textLeft() - 7 - cornerWidth(s), 2);
+	}
+
+	/** The description lines on a tile; the bar at the bottom always shows all of it. */
+	private List<String> descLines(Setting s, int tw, int nameLines) {
+		int max = hasButton(s) ? 1 : nameLines > 1 && s instanceof Slider ? 1 : 2;
+		return Ui.wrap(Ui.SMALL, s.shownDescription(), tw - textLeft() - 7, max);
+	}
+
+	private int tileHeight(Setting s, int tw) {
+		int names = nameLines(s, tw).size();
+		int height = 6 + names * 10 + descLines(s, tw, names).size() * LINE + 6;
+		if (hasButton(s)) height += BTN_H + 3;
+		if (s instanceof Slider) height += 7;
+		return height;
+	}
+
+	private static String buttonLabel(Setting s) {
+		if (s instanceof StringList l) return "Edit · " + l.get().size();
+		if (s instanceof Setting.Choice c) return "‹  " + c.get() + "  ›";
+		return s instanceof Action a ? a.button : "";
+	}
+
+	/** The part of a tile that drags its slider: {x, width} of the bar. */
+	private int[] sliderBar(int tx, int tw) {
+		return new int[]{tx + textLeft(), tw - textLeft() - 8};
 	}
 
 	private Row rowAt(double mx, double my) {
 		if (!inContent(mx, my)) return null;
-		int top = contentY() - (int) Math.round(scroll);
+		double px = mx - contentX(), py = my - contentY() + Math.round(scroll);
 		for (Row r : rows) {
-			int ry = top + r.y();
-			if (my >= ry && my < ry + r.height()) return r;
+			if (px >= r.x() && px < r.x() + r.w() && py >= r.y() && py < r.y() + r.height()) return r;
 		}
 		return null;
+	}
+
+	/** Whether a heading in the search results is under the mouse (only the words themselves are a link). */
+	private boolean onHeadingLink(Row r, double mx) {
+		return searching && r.cat() >= 0 && mx < contentX() + Ui.BOLD.width(r.title()) + 12;
 	}
 
 	// ---------------------------------------------------------------- drawing
@@ -425,298 +397,179 @@ public final class SettingsScreen extends Screen {
 		if (Math.abs(targetScroll - scroll) < 0.5) scroll = targetScroll;
 		rows = buildRows();
 		targetScroll = Math.max(0, Math.min(maxScroll(), targetScroll));
-		sideScroll = Math.max(0, Math.min(maxSideScroll(), sideScroll));
 
-		// window: a soft shadow, a body tinted by the theme, a gradient header and sidebar
 		Theme.window(g, x0, y0, w, h);
-		Theme.hgrad(g, x0 + 1, y0 + 1, w - 2, HEADER - 2, Theme.HEADER_FROM, Theme.HEADER_TO);
-		Theme.vgrad(g, x0 + 1, y0 + HEADER, SIDEBAR - 1, h - HEADER - 1, Theme.BG_SIDE, Theme.withAlpha(Theme.BG_SIDE, 0x90));
-		g.fill(x0, y0 + HEADER - 1, x0 + w, y0 + HEADER, Theme.LINE);
-		Theme.accentLine(g, x0 + 1, y0 + HEADER - 1, w - 2);
-		g.fill(x0 + SIDEBAR, y0 + HEADER, x0 + SIDEBAR + 1, y0 + h - 1, Theme.LINE);
-		g.fill(x0 + SIDEBAR + 1, y0 + h - FOOTER, x0 + w - 1, y0 + h - FOOTER + 1, Theme.LINE);
-		Theme.outline(g, x0, y0, w, h, 0x30FFFFFF);
-
 		drawHeader(g, mx, my);
-		drawSidebar(g, mx, my);
+		drawNav(g, mx, my);
 		drawContent(g, mx, my);
-		drawFooter(g, mx, my);
+		drawAbout(g);
 
 		super.extractRenderState(g, mx, my, delta); // the search box
 	}
 
 	private void drawHeader(GuiGraphicsExtractor g, int mx, int my) {
-		int ty = y0 + (HEADER - 8) / 2;
-		Component logo = Component.literal("SB-Rat").withStyle(s -> s.withBold(true));
-		// a little two-tone gem in the theme's colors, then the name
-		Theme.panel(g, x0 + 10, ty, 7, 8, Theme.ACCENT);
-		Theme.vgrad(g, x0 + 11, ty + 1, 5, 6, Theme.mix(Theme.ACCENT, 0xFFFFFFFF, 0.25f), Theme.TEAL);
-		int lx = x0 + 22;
-		g.text(font, logo, lx, ty, Theme.TEXT, false);
-		int sepX = lx + font.width(logo) + 7;
-		g.fill(sepX, ty - 1, sepX + 1, ty + 9, Theme.LINE);
-		String where = "Search";
-		if (query().isEmpty()) {
-			Category c = categories.get(category);
-			where = c.name();
-			// once the page title has scrolled away, say which section you're in
-			if (scroll > 12 && c.sections().size() > 1) where += " › " + c.sections().get(currentSection()).title();
+		int[] hud = hudRect();
+		String title = query().isEmpty() ? categories.get(category).name() : "Search";
+		Ui.title(g, title, x0 + PAD, y0 + 11, Theme.TEXT);
+		if (query().isEmpty() && scroll > 12 && categories.get(category).sections().size() > 1) {
+			// once the page has scrolled, say which section you're in
+			String sec = categories.get(category).sections().get(currentSection()).title();
+			int sx = Math.max(contentX(), x0 + PAD + Ui.TITLE.width(title) + 8);
+			g.text(font, Ui.fit(font, sec, hud[0] - sx - 8), sx, y0 + 13, Theme.MUTED, false);
 		}
-		int[] srr = searchRect();
-		g.text(font, fit(where, Math.max(0, srr[0] - sepX - 14)), sepX + 7, ty, Theme.MUTED, false);
-
+		Ui.button(g, hud, "HUD layout", Ui.Kind.NEUTRAL, true, in(hud, mx, my));
 		int[] sr = searchRect();
-		boolean focused = search.isFocused();
-		Theme.panel(g, sr[0], sr[1], sr[2], sr[3], Theme.ROW);
-		Theme.outline(g, sr[0], sr[1], sr[2], sr[3], focused ? Theme.withAlpha(Theme.ACCENT, 0xAA) : 0x1AFFFFFF);
-		g.text(font, "⌕", sr[0] + 4, sr[1] + 4, focused ? Theme.ACCENT : Theme.FAINT, false);
-		com.sbrat.core.SearchClear.draw(g, font, clearRect(), mx, my, 0, !search.getValue().isEmpty());
-
+		Ui.field(g, sr[0], sr[1], sr[2], sr[3], search.isFocused());
+		SearchClear.draw(g, font, clearRect(), mx, my, 0, !search.getValue().isEmpty());
 		int[] cr = closeRect();
-		boolean hc = in(cr, mx, my);
-		if (hc) Theme.panel(g, cr[0], cr[1], cr[2], cr[3], Theme.ROW_HOVER);
-		g.text(font, "✕", cr[0] + (cr[2] - font.width("✕")) / 2, cr[1] + 4, hc ? Theme.TEXT : Theme.FAINT, false);
+		Ui.button(g, cr, "✕", Ui.Kind.PLAIN, true, in(cr, mx, my));
 	}
 
-	private void drawSidebar(GuiGraphicsExtractor g, int mx, int my) {
-		int top = sideTop() - (int) Math.round(sideScroll), bottom = sideBottom();
-		int cur = searching ? -1 : currentSection();
-		boolean inSide = mx >= x0 && mx < x0 + SIDEBAR && my >= sideTop() && my < bottom;
-		g.enableScissor(x0 + 1, sideTop() - 2, x0 + SIDEBAR, bottom);
-		for (Side it : sideItems()) {
-			int[] r = it.sec() < 0 ? new int[]{x0 + 5, top + it.y(), SIDEBAR - 10, catH() - 2}
-					: new int[]{x0 + 5, top + it.y(), SIDEBAR - 10, it.height()};
-			if (r[1] + r[3] < sideTop() - 2 || r[1] > bottom) continue;
-			boolean hov = inSide && in(r, mx, my);
-			if (it.sec() < 0) {
-				Category c = categories.get(it.cat());
-				boolean sel = it.cat() == category && !searching;
-				if (sel) {
-					Theme.panel(g, r[0], r[1], r[2], r[3], Theme.ROW);
-					Theme.hgrad(g, r[0] + 1, r[1], r[2] - 2, r[3], Theme.withAlpha(Theme.ACCENT, 0x38), Theme.withAlpha(Theme.ACCENT, 0x00));
-					Theme.vgrad(g, r[0], r[1] + 3, 2, r[3] - 6, Theme.ACCENT, Theme.TEAL);
-				} else if (hov) {
-					Theme.panel(g, r[0], r[1], r[2], r[3], Theme.ROW);
-				}
-				int color = sel ? Theme.TEXT : hov ? 0xFFC8C8D4 : Theme.MUTED;
-				int ty = r[1] + Math.max(1, (r[3] - 8) / 2 + 1);
-				if (CRT_ICON.equals(c.icon())) crt(g, r[0] + 8, ty - 1, sel ? Theme.ACCENT : Theme.FAINT);
-				else g.text(font, c.icon(), r[0] + 9, ty, sel ? Theme.ACCENT : Theme.FAINT, false);
-				g.text(font, c.name(), r[0] + 23, ty, color, false);
+	private void drawNav(GuiGraphicsExtractor g, int mx, int my) {
+		boolean icons = navH() >= 27 && !TileIcons.item("compass").isEmpty();
+		for (int i = 0; i < categories.size(); i++) {
+			Category c = categories.get(i);
+			int[] r = navRect(i);
+			boolean sel = i == category && !searching;
+			Theme.soft(g, r[0], r[1], r[2], r[3], sel ? Theme.ACCENT : in(r, mx, my) ? Theme.BUTTON : Theme.TILE);
+			int color = sel ? Theme.ON_ACCENT : Theme.TEXT;
+			Font f = sel ? Ui.BOLD : font;
+			if (icons) {
+				int top = r[1] + (r[3] - 27) / 2;
+				g.item(TileIcons.item(c.icon()), r[0] + (r[2] - 16) / 2, top);
+				Ui.center(g, f, c.name(), r[0], r[2], top + 17, color);
 			} else {
-				// the open category's sections, on a thin guide line; the one you're reading is lit
-				boolean now = it.sec() == cur;
-				if (hov) Theme.panel(g, r[0] + 14, r[1], r[2] - 14, r[3], Theme.ROW);
-				g.fill(r[0] + 11, r[1], r[0] + 12, r[1] + r[3], now ? Theme.ACCENT : Theme.LINE);
-				String t = fit(categories.get(it.cat()).sections().get(it.sec()).title(), r[2] - 22);
-				g.text(font, t, r[0] + 18, r[1] + (r[3] - 8) / 2, now ? Theme.TEXT : hov ? 0xFFC8C8D4 : Theme.FAINT, false);
+				Ui.center(g, f, c.name(), r[0], r[2], r[1] + (r[3] - 8) / 2, color);
 			}
 		}
-		g.disableScissor();
-		int max = maxSideScroll();
-		if (max > 0) {
-			int area = bottom - sideTop();
-			int total = area + max;
-			int barH = Math.max(14, area * area / total);
-			int barY = sideTop() + (int) ((area - barH) * (sideScroll / max));
-			Theme.panel(g, x0 + SIDEBAR - 4, barY, 2, barH, 0x30FFFFFF);
-		}
-		int by = y0 + h - 22;
-		g.text(font, "v" + version + (MINECRAFT == null ? "" : " · MC " + MINECRAFT), x0 + 12, by, Theme.FAINT, false);
-		g.text(font, "by TheRatManPart2", x0 + 12, by + 10, 0xFF4A4A5C, false);
-	}
-
-	/** The sidebar entry under the mouse, or null. */
-	private Side sideAt(double mx, double my) {
-		if (mx < x0 + 5 || mx >= x0 + SIDEBAR - 5 || my < sideTop() || my >= sideBottom()) return null;
-		int top = sideTop() - (int) Math.round(sideScroll);
-		for (Side it : sideItems()) {
-			int hgt = it.sec() < 0 ? catH() - 2 : it.height();
-			if (my >= top + it.y() && my < top + it.y() + hgt) return it;
-		}
-		return null;
+		g.text(Ui.SMALL, "v" + version + (MINECRAFT == null ? "" : " · MC " + MINECRAFT), x0 + PAD, y0 + h - 14, Theme.FAINT, false);
 	}
 
 	private void drawContent(GuiGraphicsExtractor g, int mx, int my) {
 		int cx = contentX(), cy = contentY(), cw = contentW(), ch = contentH();
-		int rx = rowX(), rw = rowW();
 		hovered = null;
 		hoveredHeading = false;
-		g.enableScissor(cx + 1, cy, cx + cw - 1, cy + ch);
+		Row under = rowAt(mx, my);
+		int current = searching ? -1 : currentSection();
 		int top = cy - (int) Math.round(scroll);
-		boolean mouseIn = inContent(mx, my);
+		g.enableScissor(cx, cy, cx + cw, cy + ch);
 		for (Row r : rows) {
-			int ry = top + r.y();
+			int rx = cx + r.x(), ry = top + r.y();
 			if (ry + r.height() < cy || ry > cy + ch) continue;
+			boolean hov = r == under;
 			switch (r.kind()) {
-				case TITLE -> {
-					g.text(font, Component.literal(r.title()).withStyle(s -> s.withBold(true)), rx, ry + 2, Theme.TEXT, false);
-					int sy = ry + 15;
-					for (FormattedCharSequence line : font.split(Component.literal(r.subtitle()), rw)) {
-						g.text(font, line, rx, sy, Theme.MUTED, false);
-						sy += 10;
+				case TEXT -> {
+					int ty = ry;
+					for (String line : Ui.wrap(font, r.title(), r.w(), 6)) {
+						g.text(font, line, rx, ty, Theme.MUTED, false);
+						ty += 10;
 					}
+				}
+				case CHIP -> {
+					boolean now = r.sec() == current && scroll > 0;
+					Theme.soft(g, rx, ry, r.w(), r.height(), hov || now ? Theme.BUTTON : Theme.TILE);
+					Ui.center(g, Ui.SMALL, r.title(), rx, r.w(), ry + 2, hov || now ? Theme.TEXT : Theme.MUTED);
 				}
 				case SECTION -> {
-					String t = r.title().toUpperCase(Locale.ROOT);
-					// in search results a heading opens that section in its page
-					boolean link = searching && r.cat() >= 0 && mouseIn && my >= ry && my < ry + r.height()
-							&& mx >= rx && mx < rx + font.width(t) + 14;
+					boolean link = hov && onHeadingLink(r, mx);
 					if (link) hoveredHeading = true;
-					g.text(font, t, rx, ry + 6, link ? Theme.ACCENT : Theme.MUTED, false);
-					int after = rx + font.width(t) + 6;
-					if (searching && r.cat() >= 0) {
-						g.text(font, "›", after, ry + 6, link ? Theme.ACCENT : Theme.FAINT, false);
-						after += font.width("›") + 6;
+					g.text(Ui.BOLD, r.title(), rx, ry + 3, link ? Theme.ACCENT : Theme.TEXT, false);
+					int after = rx + Ui.BOLD.width(r.title()) + 7;
+					if (searching) g.text(font, "›", after - 3, ry + 3, link ? Theme.ACCENT : Theme.FAINT, false);
+					else if (!r.subtitle().isEmpty()) {
+						g.text(Ui.SMALL, Ui.fit(Ui.SMALL, r.subtitle(), rx + r.w() - after), after, ry + 4, Theme.FAINT, false);
 					}
-					if (!r.subtitle().isEmpty()) {
-						String d = fit(r.subtitle(), Math.max(0, rx + rw - after - 10));
-						g.text(font, d, after, ry + 6, Theme.FAINT, false);
-						after += font.width(d) + 6;
-					}
-					if (after < rx + rw) g.fill(after, ry + 10, rx + rw, ry + 11, Theme.LINE);
 				}
 				case SETTING -> {
-					boolean hov = mouseIn && my >= ry && my < ry + r.height();
-					if (hov && !(r.setting() instanceof Info)) hovered = r.setting();
-					drawSetting(g, r.setting(), rx, ry, rw, r.height(), hov, mx);
+					if (hov) hovered = r.setting();
+					drawTile(g, r.setting(), rx, ry, r.w(), r.height(), hov, mx, my);
 				}
-				case EMPTY -> { }
 			}
 		}
 		g.disableScissor();
-
-		int max = maxScroll();
-		if (max > 0) {
-			int barH = Math.max(18, ch * ch / Math.max(1, contentHeight));
-			int barY = cy + 2 + (int) ((ch - 4 - barH) * (scroll / max));
-			Theme.panel(g, cx + cw - 4, barY, 2, barH, 0x40FFFFFF);
-		}
+		Ui.scrollbar(g, cx + cw + 4, cy, ch, scroll, maxScroll());
 	}
 
-	private void drawSetting(GuiGraphicsExtractor g, Setting s, int rx, int ry, int rw, int rh, boolean hov, int mx) {
-		if (s instanceof Info info) {
-			int y = ry + 2;
-			for (FormattedCharSequence line : font.split(Component.literal(info.name), rw)) {
-				g.text(font, line, rx, y, Theme.MUTED, false);
-				y += 10;
-			}
-			return;
-		}
-		if (hov) Theme.panel(g, rx - 5, ry, rw + 10, rh - 1, Theme.ROW_HOVER);
-		else g.fill(rx + 6, ry + rh - 1, rx + rw, ry + rh, 0x0CFFFFFF); // a faint line between rows
+	private void drawTile(GuiGraphicsExtractor g, Setting s, int x, int y, int tw, int th, boolean hov, int mx, int my) {
 		boolean faded = s.faded();
-		int textColor = faded ? Theme.FAINT : Theme.TEXT;
-		List<String> desc = descLines(s);
-		boolean twoLines = !desc.isEmpty() && rh >= ROW_DESC;
-		int ty = twoLines ? ry + 5 : ry + (rh - 8) / 2;
-		if (s.modified()) Theme.panel(g, rx - 1, ty + 2, 3, 3, Theme.ACCENT);
-		int controlW = controlWidth(s);
-		String name = s.name;
-		name = fit(name, rw - controlW - 14);
-		g.text(font, name, rx + 6, ty, textColor, false);
-		if (twoLines) {
-			int dy = ty + 11;
-			for (String line : desc) {
-				g.text(font, line, rx + 6, dy, faded ? Theme.FAINT : DESC_COLOR, false);
-				dy += 10;
-			}
+		boolean off = faded || s instanceof Toggle t && !t.get();
+		int body = off ? Theme.TILE_OFF : Theme.TILE;
+		if (hov) body = Theme.mix(body, 0xFFC8DAFF, 0.07f);
+		Theme.soft(g, x, y, tw, th, body);
+		if (s.modified()) g.fill(x + 3, y + 3, x + 6, y + 6, Theme.ACCENT);
+		ItemStack icon = TileIcons.of(s, iconOfCategory(s));
+		if (!icon.isEmpty()) {
+			g.item(icon, x + 7, y + 7);
+			if (off) g.fill(x + 7, y + 7, x + 23, y + 23, Theme.withAlpha(body, 0x90));
 		}
-		int py = ry + (rh - 16) / 2; // buttons stay 16 high whatever the row height
+		int tx = x + textLeft(), right = x + tw - 7;
+		int nameColor = off ? Theme.mix(Theme.TEXT, body, 0.32f) : Theme.TEXT;
+		int descColor = off ? Theme.mix(Theme.MUTED, body, 0.25f) : Theme.MUTED;
+		List<String> names = nameLines(s, tw);
+		int ty = y + 7;
+		for (String line : names) {
+			g.text(Ui.BOLD, line, tx, ty, nameColor, false);
+			ty += 10;
+		}
+		for (String line : descLines(s, tw, names.size())) {
+			g.text(Ui.SMALL, line, tx, ty, descColor, false);
+			ty += LINE;
+		}
 
-		int right = rx + rw;
 		if (s instanceof Toggle t) {
 			float target = t.get() ? 1f : 0f;
 			float a = anim.getOrDefault(t, target);
 			a += (target - a) * 0.35f;
 			if (Math.abs(target - a) < 0.02f) a = target;
 			anim.put(t, a);
-			int sw = 20, sh = 10, sx = right - sw, sy = ry + (rh - sh) / 2;
-			int track = Theme.mix(0xFF2C2C38, faded ? Theme.ACCENT_DIM : Theme.ACCENT, a);
-			int track2 = Theme.mix(0xFF2C2C38, faded ? Theme.ACCENT_DIM : Theme.mix(Theme.ACCENT, Theme.TEAL, 0.5f), a);
-			Theme.panel(g, sx, sy, sw, sh, track);
-			Theme.hgrad(g, sx + 1, sy + 1, sw - 2, sh - 2, track, track2);
-			int kx = sx + 1 + Math.round(a * (sw - 10));
-			Theme.panel(g, kx, sy + 1, 8, 8, a > 0.5f ? 0xFFFFFFFF : 0xFF9A9AAA);
-			String state = t.get() ? "On" : "Off";
-			g.text(font, state, sx - 5 - font.width(state), ry + (rh - 8) / 2,
-					t.get() ? (faded ? Theme.FAINT : Theme.withAlpha(Theme.ACCENT, 0xFF)) : Theme.FAINT, false);
+			Ui.toggle(g, right - 16, y + 7, a, faded);
 		} else if (s instanceof Slider sl) {
-			int tw = sliderTrackWidth(), tx = right - tw, tyy = ry + rh / 2 - 1;
-			g.fill(tx, tyy, tx + tw, tyy + 2, 0xFF30303F);
-			int fx = tx + Math.round(sl.fraction() * tw);
-			if (faded) g.fill(tx, tyy, fx, tyy + 2, Theme.ACCENT_DIM);
-			else Theme.hgrad(g, tx, tyy, Math.max(1, fx - tx), 2, Theme.ACCENT, Theme.mix(Theme.ACCENT, Theme.TEAL, sl.fraction()));
 			boolean active = dragging == sl;
-			Theme.panel(g, fx - 2, tyy - 4, 5, 10, active || hov ? 0xFFFFFFFF : 0xFFD8D8E4);
-			String v = sl.display();
-			g.text(font, v, tx - 6 - font.width(v), ry + (rh - 8) / 2, hov || active ? Theme.TEXT : Theme.MUTED, false);
-		} else if (s instanceof StringList l) {
-			String label = "Edit · " + l.get().size();
-			pill(g, right - controlW, py, controlW, 16, label, hov && mx >= right - controlW);
-		} else if (s instanceof Action act) {
-			pill(g, right - controlW, py, controlW, 16, act.button, hov && mx >= right - controlW);
-		} else if (s instanceof Setting.Choice ch) {
-			pill(g, right - controlW, py, controlW, 16, "‹ " + ch.get() + " ›", hov && mx >= right - controlW);
+			Ui.right(g, Ui.BOLD, sl.display(), right, y + 7, faded ? nameColor : Theme.ACCENT);
+			int[] bar = sliderBar(x, tw);
+			int by = y + th - 10, fx = bar[0] + Math.round(sl.fraction() * bar[1]);
+			Ui.bar(g, bar[0], by, bar[1], 4, sl.fraction(), faded ? Theme.mix(Theme.ACCENT, body, 0.55f) : Theme.ACCENT);
+			if (active || hov) g.fill(fx - 2, by - 2, fx + 2, by + 6, Theme.TEXT);
+		} else if (hasButton(s)) {
+			String label = buttonLabel(s);
+			int bw = Math.min(right - tx, Math.max(44, Ui.SMALL.width(label) + 14));
+			int[] r = {tx, y + th - BTN_H - 6, bw, BTN_H};
+			Ui.button(g, Ui.SMALL, r, label, Ui.Kind.NEUTRAL, true, hov);
 		} else if (s instanceof Setting.Color col) {
-			int sw = 22, sh = 11, sx = right - sw, sy = ry + (rh - sh) / 2;
-			g.fill(sx, sy, sx + sw, sy + sh, 0xFF000000 | col.get());
-			Theme.outline(g, sx, sy, sw, sh, hov ? 0xCCFFFFFF : 0x50FFFFFF);
-			String hex = String.format("#%06X", col.get());
-			g.text(font, hex, sx - 6 - font.width(hex), ry + (rh - 8) / 2, hov ? Theme.TEXT : Theme.MUTED, false);
+			Theme.panel(g, right - 16, y + 7, 16, 9, Theme.mix(Theme.TRACK, Theme.TEXT, hov ? 0.6f : 0.2f));
+			g.fill(right - 15, y + 8, right - 1, y + 15, 0xFF000000 | col.get());
 		}
-		if (faded) g.fill(rx - 5, ry, rx + rw + 5, ry + rh - 1, 0x40111118);
 	}
 
-	private int sliderTrackWidth() {
-		return Math.min(90, rowW() / 3);
+	private String iconOfCategory(Setting s) {
+		for (Category c : categories) if (c.name().equals(s.category)) return c.icon();
+		return "nether_star";
 	}
 
-	private int controlWidth(Setting s) {
-		if (s instanceof Toggle) return 20 + 5 + font.width("Off");
-		if (s instanceof Slider sl) return sliderTrackWidth() + 6 + font.width(sl.display());
-		if (s instanceof StringList l) return font.width("Edit · " + l.get().size()) + 14;
-		if (s instanceof Action a) return Math.max(40, font.width(a.button) + 16);
-		if (s instanceof Setting.Color) return 28 + font.width("#000000");
-		if (s instanceof Setting.Choice ch) {
-			int w = 40;
-			for (String o : ch.options) w = Math.max(w, font.width("‹ " + o + " ›") + 14);
-			return w;
-		}
-		return 0;
-	}
-
-	/** A plain outlined button; brighter when hovered. */
-	private void pill(GuiGraphicsExtractor g, int x, int y, int pw, int ph, String label, boolean hover) {
-		Theme.panel(g, x, y, pw, ph, hover ? Theme.ROW_HOVER : Theme.ROW);
-		Theme.outline(g, x, y, pw, ph, hover ? Theme.withAlpha(Theme.ACCENT, 0xAA) : 0x22FFFFFF);
-		g.text(font, label, x + (pw - font.width(label)) / 2, y + (ph - 8) / 2, hover ? Theme.TEXT : 0xFFC8C8D4, false);
-	}
-
-	private void drawFooter(GuiGraphicsExtractor g, int mx, int my) {
-		int fx = contentX() + PAD;
-		int fy = y0 + h - FOOTER + 5;
-		int[] hud = hudRect();
-		int maxW = hud[0] - 8 - fx;
-		String about = hovered == null ? "" : hovered.shownDescription();
-		if (hovered != null && hovered.modified()) about = (about.isEmpty() ? "" : about + " ") + "(You've changed this. Right-click to undo.)";
-		if (hoveredHeading) about = "Click to open this section in its page.";
-		if (!about.isEmpty()) {
-			List<FormattedCharSequence> lines = font.split(Component.literal(about), maxW);
-			int y = lines.size() == 1 ? fy + 5 : fy;
-			for (int i = 0; i < Math.min(2, lines.size()); i++) {
-				g.text(font, lines.get(i), fx, y, Theme.MUTED, false);
-				y += 10;
-			}
+	/** The bar at the bottom: the whole description of what you're hovering, or a tip. */
+	private void drawAbout(GuiGraphicsExtractor g) {
+		int x = contentX(), y = y0 + h - PAD - ABOUT, bw = x0 + w - PAD - x;
+		Theme.soft(g, x, y, bw, ABOUT, Theme.FOOT);
+		String name, about;
+		if (hoveredHeading) {
+			name = "Search";
+			about = "Click to open this section in its page.";
+		} else if (hovered != null) {
+			name = hovered.name;
+			about = hovered.shownDescription();
+			if (hovered instanceof Setting.Color col) about += (about.isEmpty() ? "" : " ") + String.format("Now #%06X.", col.get());
+			if (hovered.modified()) about += (about.isEmpty() ? "" : " ") + "(You've changed this. Right-click to undo.)";
 		} else {
-			String hint = fit(TIPS[(int) (System.currentTimeMillis() / 6000 % TIPS.length)], maxW);
-			g.text(font, hint, fx, fy + 5, Theme.FAINT, false);
+			name = "Tip";
+			about = TIPS[(int) (System.currentTimeMillis() / 6000 % TIPS.length)];
 		}
-		pill(g, hud[0], hud[1], hud[2], hud[3], "HUD layout", in(hud, mx, my));
-		int[] done = doneRect();
-		boolean hd = in(done, mx, my);
-		Theme.accentButton(g, done[0], done[1], done[2], done[3], hd);
-		g.text(font, "Done", done[0] + (done[2] - font.width("Done")) / 2, done[1] + 4, 0xFFFFFFFF, false);
+		int nameW = Ui.BOLD.width(name) + 6, room = bw - 16;
+		List<String> lines = Ui.wrap(font, about, Math.max(40, room - nameW), room, 2);
+		int ty = y + (lines.size() > 1 ? 6 : 11);
+		g.text(Ui.BOLD, name, x + 8, ty, hovered == null ? Theme.FAINT : Theme.GOLD, false);
+		for (int i = 0; i < lines.size(); i++) {
+			g.text(font, lines.get(i), x + 8 + (i == 0 ? nameW : 0), ty + i * 10, Theme.MUTED, false);
+		}
 	}
 
 	// ---------------------------------------------------------------- input
@@ -730,7 +583,7 @@ public final class SettingsScreen extends Screen {
 		double mx = event.x(), my = event.y();
 		int button = event.button();
 
-		if (com.sbrat.core.SearchClear.clicked(search, clearRect(), event)) {
+		if (SearchClear.clicked(search, clearRect(), event)) {
 			click();
 			search.setValue("");
 			setFocused(search);
@@ -752,29 +605,22 @@ public final class SettingsScreen extends Screen {
 			onClose();
 			return true;
 		}
-		if (button == Keys.MOUSE_BUTTON_LEFT && in(doneRect(), mx, my)) {
-			click();
-			onClose();
-			return true;
-		}
 		if (button == Keys.MOUSE_BUTTON_LEFT && in(hudRect(), mx, my)) {
 			click();
 			SkyToolsConfig.save();
 			minecraft.setScreenAndShow(new HudEditorScreen(this));
 			return true;
 		}
-		// sidebar: a category, or one of the open category's sections
-		Side side = button == Keys.MOUSE_BUTTON_LEFT ? sideAt(mx, my) : null;
-		if (side != null) {
-			if (side.sec() < 0) selectCategory(side.cat());
-			else jumpTo(side.cat(), side.sec());
-			click();
-			return true;
+		if (button == Keys.MOUSE_BUTTON_LEFT) {
+			for (int i = 0; i < categories.size(); i++) {
+				if (!in(navRect(i), mx, my)) continue;
+				selectCategory(i);
+				click();
+				return true;
+			}
 		}
-		// rows
 		Row r = rowAt(mx, my);
-		if (r != null && r.kind() == Kind.SECTION && searching && r.cat() >= 0 && button == Keys.MOUSE_BUTTON_LEFT
-				&& mx >= rowX() && mx < rowX() + font.width(r.title().toUpperCase(Locale.ROOT)) + 14) {
+		if (r != null && button == Keys.MOUSE_BUTTON_LEFT && (r.kind() == Kind.CHIP || r.kind() == Kind.SECTION && onHeadingLink(r, mx))) {
 			jumpTo(r.cat(), r.sec());
 			click();
 			return true;
@@ -793,11 +639,10 @@ public final class SettingsScreen extends Screen {
 					SkyToolsConfig.save();
 					click();
 				} else if (s instanceof Slider sl) {
-					int tw = sliderTrackWidth(), tx = rowX() + rowW() - tw;
-					if (mx >= tx - 6) {
-						dragging = sl;
-						sl.setFraction((mx - tx) / tw);
-					}
+					dragging = sl;
+					dragBar = sliderBar(contentX() + r.x(), r.w());
+					// a click on the tile itself only picks the slider up; the value moves once you're on the bar
+					if (my >= contentY() - Math.round(scroll) + r.y() + r.height() - 16) sl.setFraction((mx - dragBar[0]) / dragBar[1]);
 				} else if (s instanceof StringList l) {
 					click();
 					minecraft.setScreenAndShow(new ListEditScreen(this, l));
@@ -824,8 +669,7 @@ public final class SettingsScreen extends Screen {
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
 		if (dragging != null) {
-			int tw = sliderTrackWidth(), tx = rowX() + rowW() - tw;
-			dragging.setFraction((event.x() - tx) / tw);
+			dragging.setFraction((event.x() - dragBar[0]) / dragBar[1]);
 			return true;
 		}
 		return super.mouseDragged(event, dx, dy);
@@ -843,12 +687,8 @@ public final class SettingsScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mx, double my, double dx, double dy) {
-		if (mx >= x0 && mx < x0 + SIDEBAR && my >= sideTop() && my < sideBottom() && maxSideScroll() > 0) {
-			sideScroll = Math.max(0, Math.min(maxSideScroll(), sideScroll - dy * 20));
-			return true;
-		}
 		if (inContent(mx, my) || mx >= x0 && mx < x0 + w && my >= y0 && my < y0 + h) {
-			targetScroll = Math.max(0, Math.min(maxScroll(), targetScroll - dy * 28));
+			targetScroll = Math.max(0, Math.min(maxScroll(), targetScroll - dy * 36));
 			return true;
 		}
 		return super.mouseScrolled(mx, my, dx, dy);
@@ -900,11 +740,11 @@ public final class SettingsScreen extends Screen {
 		}
 		if (!search.isFocused()) {
 			if (event.key() == com.sbrat.compat.Keys.KEY_DOWN || event.key() == com.sbrat.compat.Keys.KEY_PAGEDOWN) {
-				targetScroll = Math.min(maxScroll(), targetScroll + (event.key() == com.sbrat.compat.Keys.KEY_DOWN ? 28 : contentH() - 20));
+				targetScroll = Math.min(maxScroll(), targetScroll + (event.key() == com.sbrat.compat.Keys.KEY_DOWN ? 36 : contentH() - 20));
 				return true;
 			}
 			if (event.key() == com.sbrat.compat.Keys.KEY_UP || event.key() == com.sbrat.compat.Keys.KEY_PAGEUP) {
-				targetScroll = Math.max(0, targetScroll - (event.key() == com.sbrat.compat.Keys.KEY_UP ? 28 : contentH() - 20));
+				targetScroll = Math.max(0, targetScroll - (event.key() == com.sbrat.compat.Keys.KEY_UP ? 36 : contentH() - 20));
 				return true;
 			}
 		}
@@ -941,7 +781,7 @@ public final class SettingsScreen extends Screen {
 		scroll = targetScroll = 0;
 	}
 
-	/** Opens a category at one of its sections, like clicking it in the sidebar. */
+	/** Opens a category at one of its sections, like clicking its button. */
 	public void showSection(int cat, int sec) {
 		jumpTo(cat, sec);
 		scroll = targetScroll;

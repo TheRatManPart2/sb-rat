@@ -1,7 +1,9 @@
 package com.sbrat.feature.misc;
 
 import com.sbrat.core.Theme;
+import com.sbrat.core.Ui;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -24,13 +26,13 @@ public final class AddonsScreen extends Screen {
 	private String error;
 
 	public AddonsScreen(Screen parent) {
-		super(Component.literal("Addons"));
+		super(Minecraft.getInstance(), Ui.FONT, Component.literal("Addons"));
 		this.parent = parent;
 	}
 
 	private int panelW() { return Math.min(width - 20, 400); }
 	private int panelX() { return (width - panelW()) / 2; }
-	private int listTop() { return 60; }
+	private int listTop() { return 66; }
 	private int visibleRows() { return Math.max(1, (height - listTop() - 56) / ROW_H); }
 
 	@Override
@@ -46,22 +48,20 @@ public final class AddonsScreen extends Screen {
 			Component label = m.on()
 					? Component.literal("On").withStyle(ChatFormatting.GREEN)
 					: Component.literal("Off").withStyle(ChatFormatting.RED);
-			Button b = Button.builder(label, btn -> {
+			Button b = Ui.button(label, x + w - 44, y, 44, 20, Ui.Kind.NEUTRAL, btn -> {
 				error = Addons.toggle(m);
 				mods = Addons.scan();
 				rebuild();
-			}).bounds(x + w - 44, y, 44, 20).build();
+			});
 			b.active = !m.locked();
 			addRenderableWidget(b);
 		}
 		int by = height - 30;
-		addRenderableWidget(Button.builder(Component.literal("Open mods folder"), b ->
-				com.sbrat.compat.Compat.openUri(Addons.modsDir().toUri())).bounds(x, by, 110, 20).build());
-		addRenderableWidget(Button.builder(Component.literal("Make an addon"), b ->
-				net.minecraft.client.gui.screens.ConfirmLinkScreen.confirmLinkNow(this, java.net.URI.create(GUIDE_URL)))
-				.bounds(x + 114, by, 96, 20).build());
-		addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
-				.bounds(x + w - 76, by, 76, 20).build());
+		addRenderableWidget(Ui.button(Component.literal("Open mods folder"), x, by, 110, 20, Ui.Kind.NEUTRAL, b ->
+				com.sbrat.compat.Compat.openUri(Addons.modsDir().toUri())));
+		addRenderableWidget(Ui.button(Component.literal("Make an addon"), x + 114, by, 96, 20, Ui.Kind.NEUTRAL, b ->
+				net.minecraft.client.gui.screens.ConfirmLinkScreen.confirmLinkNow(this, java.net.URI.create(GUIDE_URL))));
+		addRenderableWidget(Ui.button(Component.literal("Done"), x + w - 76, by, 76, 20, Ui.Kind.PRIMARY, b -> onClose()));
 	}
 
 	private void rebuild() {
@@ -72,12 +72,11 @@ public final class AddonsScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		int x = panelX();
 		int w = panelW();
-		Theme.panel(g, x - 8, 8, w + 16, height - 12, Theme.BG);
-		Theme.outline(g, x - 8, 8, w + 16, height - 12, 0x30FFFFFF);
-		g.text(font, "Addons", x, 16, Theme.TEXT, false);
-		int y = 28;
+		Theme.window(g, x - 12, 8, w + 24, height - 12);
+		Ui.title(g, "Addons", x, 18, Theme.TEXT);
+		int y = 34;
 		for (FormattedCharSequence line : font.split(Component.literal(BLURB), w)) {
-			if (y > 48) break;
+			if (y > 54) break;
 			g.text(font, line, x, y, Theme.MUTED, false);
 			y += 10;
 		}

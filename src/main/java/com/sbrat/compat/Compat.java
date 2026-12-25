@@ -3,11 +3,14 @@ package com.sbrat.compat;
 import com.sbrat.SkyTools;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
+import net.minecraft.resources.Identifier;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -105,10 +108,37 @@ public final class Compat {
 		if (KEY_DOWN_SDL == null && KEY_DOWN_GLFW == null) sb.append("InputConstants.isKeyDown; ");
 		if (LINK_SCREEN_URI == null && LINK_SCREEN_STRING == null) sb.append("ConfirmLinkScreen constructor; ");
 		if (OPEN_URI_BLAZE == null && !hasClass("net.minecraft.util.Util")) sb.append("openUri; ");
+		if (BLIT == null) sb.append("GuiGraphicsExtractor.blit; ");
 		return sb.isEmpty() ? null : sb.toString();
 	}
 
 	// ---- lookups ----
+
+	/**
+	 * Draws part of a texture, tinted: the {@code w}×{@code h} piece at (u, v) stretched to {@code drawW}×{@code drawH}.
+	 * (26.3 moved RenderPipeline, which this call takes, to another package.)
+	 */
+	public static void blit(GuiGraphicsExtractor g, Identifier texture, int x, int y, float u, float v, int drawW, int drawH,
+							int w, int h, int textureW, int textureH, int tint) {
+		try {
+			BLIT.invoke(g, texture, x, y, u, v, drawW, drawH, w, h, textureW, textureH, tint);
+		} catch (Throwable t) {
+			throw rethrow(t);
+		}
+	}
+
+	private static final MethodHandle BLIT = guiBlit();
+
+	private static MethodHandle guiBlit() {
+		try {
+			var pipeline = RenderPipelines.class.getField("GUI_TEXTURED");
+			MethodHandle blit = L.findVirtual(GuiGraphicsExtractor.class, "blit", MethodType.methodType(void.class, pipeline.getType(), Identifier.class,
+					int.class, int.class, float.class, float.class, int.class, int.class, int.class, int.class, int.class, int.class, int.class));
+			return MethodHandles.insertArguments(blit, 1, pipeline.get(null));
+		} catch (ReflectiveOperationException e) {
+			return null;
+		}
+	}
 
 	private static MethodHandle getter(Class<?> owner, String... names) {
 		for (String name : names) {

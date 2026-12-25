@@ -2858,7 +2858,7 @@ public final class SelfTest implements Runnable {
 			com.sbrat.core.Theme.apply("Ocean");
 			boolean ocean = com.sbrat.core.Theme.ACCENT != original;
 			com.sbrat.core.Theme.apply(SkyToolsConfig.get().look.theme);
-			return changed && back && ocean && com.sbrat.core.Theme.ACCENT == original && com.sbrat.core.Theme.names().size() == 12
+			return changed && back && ocean && com.sbrat.core.Theme.ACCENT == original && com.sbrat.core.Theme.names().size() == 13
 					&& com.sbrat.core.Theme.names().getFirst().equals("Original");
 		});
 		check("HUD boxes stay at their own spot", () -> {

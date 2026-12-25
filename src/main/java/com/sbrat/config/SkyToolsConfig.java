@@ -729,6 +729,10 @@ public final class SkyToolsConfig {
 		public String theme = "Original";
 		/** The game's font: Minecraft, Inter, Open Sans or Unifont. */
 		public String font = "Minecraft";
+		/** SB-Rat's screens and HUD boxes use their own font (Nunito) instead of the game's. */
+		public boolean ownFont = true;
+		/** Item tooltips get SB-Rat's flat dark box instead of Minecraft's purple one. */
+		public boolean tooltips = true;
 		public int starredMobs = 0xFFAA00;
 		public int goblins = 0x55FF55;
 		public int enderNodes = 0xAA00FF;
