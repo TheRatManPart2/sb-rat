@@ -53,12 +53,51 @@ class RecipesTest {
 		var all = Recipes.parseAll(json, "DIVAN_DRILL");
 		assertEquals(1, all.size());
 		var r = all.get(0);
-		assertEquals(30, r.forgeSeconds());
+		assertEquals(30, r.seconds());
+		assertEquals(Recipes.Kind.FORGE, r.kind());
 		assertEquals(1, r.makes());
 		assertEquals(new Recipes.Slot("TITANIUM_DRILL_4", 1), r.grid().get(0));
 		assertNull(r.grid().get(3));
 		assertEquals(List.of("TITANIUM_DRILL_4", "SKYBLOCK_COIN", "DIVAN_ALLOY"), List.copyOf(r.totals().keySet()));
 		assertEquals(1, Recipes.buyPrice(Recipes.COINS));
+	}
+
+	@Test
+	void katAndTrades() {
+		String kat = "{\"recipes\":[{\"type\":\"katgrade\",\"coins\":50000,\"time\":1800,\"input\":\"WOLF;3\",\"output\":\"WOLF;4\",\"items\":[\"ENCHANTED_SPRUCE_LOG:32\"]}]}";
+		var r = Recipes.parseAll(kat, "WOLF;4").get(0);
+		assertEquals(Recipes.Kind.KAT, r.kind());
+		assertEquals(1800, r.seconds());
+		assertEquals(Map.of("WOLF;3", 1, "ENCHANTED_SPRUCE_LOG", 32, Recipes.COINS, 50000), r.totals());
+		// Crafting comes first; trades whose price varies are left out.
+		String trades = "{\"recipes\":[{\"type\":\"trade\",\"cost\":\"LOG-1\",\"min\":65,\"max\":76,\"result\":\"EMERALD\"},"
+				+ "{\"type\":\"trade\",\"cost\":\"SPIDER_EYE:117\",\"result\":\"EMERALD\"},{\"type\":\"crafting\",\"A1\":\"EMERALD_BLOCK:1\",\"count\":9}]}";
+		var all = Recipes.parseAll(trades, "EMERALD");
+		assertEquals(List.of(Recipes.Kind.CRAFT, Recipes.Kind.TRADE), all.stream().map(Recipes.Recipe::kind).toList());
+		assertEquals(Map.of("SPIDER_EYE", 117), all.get(1).totals());
+	}
+
+	@Test
+	void itemsHypixelLeavesOut() {
+		assertEquals("Wolf Pet (Common)", ItemRepo.displayName("WOLF;0"));
+		assertEquals("Kuudra Key", ItemRepo.displayName("KUUDRA_TIER_KEY"));
+		assertEquals("ENCHANTMENT_LIFE_STEAL_2", ExtraItems.marketId("LIFE_STEAL;2"));
+		assertEquals("SHARD_SPARROW", ExtraItems.marketId("ATTRIBUTE_SHARD_FIG_COLLECTOR;1"));
+		assertEquals("WOLF;4", Recipes.recipeId("PET", "WOLF;4", "[Lvl 100] Wolf"));
+		assertEquals("LIFE_STEAL;2", Recipes.recipeId("ENCHANTED_BOOK", "ENCHANTMENT_LIFE_STEAL_2", "Enchanted Book"));
+		assertEquals("ENCHANTED_BOOK", Recipes.recipeId("ENCHANTED_BOOK", "ENCHANTMENT_SHARPNESS_5", "Enchanted Book"));
+		assertEquals("ATTRIBUTE_SHARD_FIG_COLLECTOR;1", Recipes.recipeId("ATTRIBUTE_SHARD", "ATTRIBUTE_SHARD", "Sparrow Shard"));
+		assertEquals("HYPERION", Recipes.recipeId("HYPERION", "HYPERION", "Heroic Hyperion"));
+		assertEquals("WOOL:10", Recipes.hypixelId("WOOL-10"));
+		assertEquals("CAKE;-1", Recipes.hypixelId("CAKE;-1"));
+	}
+
+	@Test
+	void itemsWithTheSameName() {
+		assertEquals("TERMINATOR", ItemRepo.pick(List.of("STARRED_TERMINATOR", "TERMINATOR"), id -> false, id -> true));
+		assertEquals("HAY_BLOCK", ItemRepo.pick(List.of("HAY_BALE", "HAY_BLOCK"), "HAY_BLOCK"::equals, id -> true));
+		assertEquals("SALMON_BOOTS_NEW", ItemRepo.pick(List.of("SALMON_BOOTS", "SALMON_BOOTS_NEW"), id -> false, "SALMON_BOOTS_NEW"::equals));
+		assertEquals("", ItemRepo.pick(List.of(), id -> true, id -> true));
 	}
 
 	@Test

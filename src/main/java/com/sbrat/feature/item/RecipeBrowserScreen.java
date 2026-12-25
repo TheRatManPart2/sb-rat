@@ -3,6 +3,7 @@ package com.sbrat.feature.item;
 import com.sbrat.compat.Keys;
 import com.sbrat.core.Keybinds;
 import com.sbrat.core.Theme;
+import com.sbrat.data.ExtraItems;
 import com.sbrat.data.ItemRepo;
 import com.sbrat.data.Recipes;
 import com.sbrat.feature.pv.LegacyItems;
@@ -25,7 +26,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The crafting menu (O, or Tools › Recipes): search every SkyBlock item and see its 3×3 crafting grid (or what the Forge needs), what each
+ * The crafting menu (O, or Tools › Recipes): search every SkyBlock item and see its 3×3 crafting grid (or what the Forge, Kat or a villager needs), what each
  * ingredient costs for however many you want to make, and the cheapest way to make it from scratch. Click any
  * ingredient (in the grid or the list) to open its recipe; right-click, Backspace or the trail at the top goes back.
  * Recipes come from the NotEnoughUpdates repo, prices from the bazaar and auction house.
@@ -120,7 +121,18 @@ public final class RecipeBrowserScreen extends Screen {
 		return (amount + Math.max(1, makes) - 1) / Math.max(1, makes);
 	}
 
+	/** Hypixel's items, plus the ones it leaves out (pets, books, Kuudra keys…). */
+	private static List<ItemRepo.Info> everything() {
+		List<ItemRepo.Info> out = new ArrayList<>(ItemRepo.all());
+		if (out.isEmpty()) return out; // still loading
+		java.util.Set<String> known = new java.util.HashSet<>();
+		for (ItemRepo.Info i : out) known.add(i.id());
+		for (ItemRepo.Info i : ExtraItems.all()) if (!known.contains(i.id())) out.add(i);
+		return out;
+	}
+
 	private ItemStack icon(String id) {
+		if (ItemRepo.count() == 0) return LegacyItems.icon(id); // don't remember the placeholder
 		return icons.computeIfAbsent(id, LegacyItems::icon);
 	}
 
@@ -261,7 +273,7 @@ public final class RecipeBrowserScreen extends Screen {
 		String q = search == null ? "" : search.getValue();
 		if (!q.equals(lastQuery) || (results.isEmpty() && ItemRepo.count() > 0)) {
 			lastQuery = q;
-			results = search(ItemRepo.all(), q);
+			results = search(everything(), q);
 			scroll = 0;
 		}
 		int lw = leftWidth(), cols = cols();
@@ -311,15 +323,16 @@ public final class RecipeBrowserScreen extends Screen {
 			g.text(font, font.plainSubstrByWidth(name, wx - rx - 40), rx + 30, y + 1, Theme.TEXT, false);
 			double buy = Recipes.buyPrice(selected);
 			List<Recipes.Recipe> rs = recipes();
-			long forge = rs == null || rs.isEmpty() ? 0 : rs.get(Math.floorMod(variant, rs.size())).forgeSeconds();
+			Recipes.Recipe shown = rs == null || rs.isEmpty() ? null : rs.get(Math.floorMod(variant, rs.size()));
 			g.text(font, "Buy: " + (Double.isNaN(buy) ? "not for sale" : Numbers.coins(buy) + " each")
-					+ (forge > 0 ? " · Forge: " + Numbers.duration(forge * 1000) : ""), rx + 30, y + 11, Theme.MUTED, false);
+					+ (shown == null || shown.kind() == Recipes.Kind.CRAFT ? "" : " · " + shown.kind().label
+					+ (shown.seconds() > 0 ? ": " + Numbers.duration(shown.seconds() * 1000) : "")), rx + 30, y + 11, Theme.MUTED, false);
 
 			y += 26;
 			if (rs == null) {
 				g.text(font, Recipes.failed(selected) ? "Couldn't load the recipe. Trying again in a minute." : "Loading recipe…", rx + 8, y, Theme.MUTED, false);
 			} else if (rs.isEmpty()) {
-				g.text(font, "No crafting or forge recipe.", rx + 8, y, Theme.MUTED, false);
+				g.text(font, "No recipe for this item.", rx + 8, y, Theme.MUTED, false);
 				ItemRepo.Info info = ItemRepo.get(selected);
 				if (info != null && info.npcSellPrice() > 0) g.text(font, "NPC pays " + Numbers.coins(info.npcSellPrice()), rx + 8, y + 12, Theme.MUTED, false);
 			} else {

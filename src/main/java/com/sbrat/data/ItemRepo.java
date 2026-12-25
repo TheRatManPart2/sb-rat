@@ -32,28 +32,42 @@ public final class ItemRepo {
 					   boolean salvageable, boolean dungeonItem) {}
 
 	private static volatile Map<String, Info> items = Map.of();
-	private static volatile Map<String, String> idsByName = Map.of();
+	private static volatile Map<String, List<String>> idsByName = Map.of();
 	private static final AtomicBoolean loading = new AtomicBoolean();
 
 	private ItemRepo() {}
 
 	public static Info get(String id) {
-		return items.get(id);
+		Info info = items.get(id);
+		return info != null ? info : ExtraItems.get(id);
 	}
 
-	/** SkyBlock ID for an exact item name (case-insensitive), or empty. */
+	/**
+	 * SkyBlock ID for an exact item name (case-insensitive), or empty. Of several items with that name, it's the one
+	 * on the bazaar, else one on the auction house (the plain one rather than the "STARRED_" dungeon version).
+	 */
 	public static String idByName(String name) {
-		return idsByName.getOrDefault(name.toLowerCase(Locale.ROOT), "");
+		return pick(idsByName.getOrDefault(name.toLowerCase(Locale.ROOT), List.of()),
+				id -> Prices.bazaar(id) != null, id -> !Double.isNaN(Prices.lowestBin(id)));
+	}
+
+	/** The ID to use of several items with one name (see {@link #idByName}); empty if there are none. Public for the tests. */
+	public static String pick(List<String> ids, java.util.function.Predicate<String> onBazaar, java.util.function.Predicate<String> onAuction) {
+		if (ids.size() < 2) return ids.isEmpty() ? "" : ids.get(0);
+		List<String> best = new ArrayList<>(ids);
+		best.sort(Comparator.comparing((String id) -> !onBazaar.test(id)).thenComparing(id -> !onAuction.test(id))
+				.thenComparing(id -> id.startsWith("STARRED_")).thenComparing(String::length).thenComparing(Comparator.naturalOrder()));
+		return best.get(0);
 	}
 
 	private static void setItems(Map<String, Info> map) {
-		Map<String, String> names = new HashMap<>();
-		for (Info info : map.values()) names.putIfAbsent(info.name().toLowerCase(Locale.ROOT), info.id());
+		Map<String, List<String>> names = new HashMap<>();
+		for (Info info : map.values()) names.computeIfAbsent(info.name().toLowerCase(Locale.ROOT), k -> new ArrayList<>(1)).add(info.id());
 		items = map;
 		idsByName = Map.copyOf(names);
 	}
 
-	/** Every known item. */
+	/** Every known item in Hypixel's list (not {@link ExtraItems}). */
 	public static java.util.Collection<Info> all() {
 		return items.values();
 	}
@@ -63,7 +77,7 @@ public final class ItemRepo {
 	}
 
 	public static String displayName(String id) {
-		Info info = items.get(id);
+		Info info = get(id);
 		return info != null ? info.name() : Recipes.COINS.equals(id) ? "Coins" : id;
 	}
 

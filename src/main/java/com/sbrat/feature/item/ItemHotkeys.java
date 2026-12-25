@@ -39,7 +39,7 @@ public final class ItemHotkeys {
 	 * menu on that item's recipe.
 	 */
 	private static void openCrafting(Screen screen, ItemStack hovered) {
-		String id = SkyblockItems.skyblockId(hovered);
+		String id = com.sbrat.data.Recipes.recipeId(hovered);
 		screen.onClose();
 		com.sbrat.Commands.openLater(p -> new RecipeBrowserScreen(p, "", id));
 	}
