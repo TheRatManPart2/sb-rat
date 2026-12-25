@@ -34,8 +34,8 @@ public class HudEditorScreen extends Screen {
 			this.label = label;
 		}
 
-		static View of(HudWidget w) {
-			return switch (w.id) {
+		static View of(String id) {
+			return switch (id) {
 				case "commissions", "powder", "treasure_chests", "crystal_hollows_map" -> MINING;
 				case "farming", "garden_visitors", "jacob_contests" -> GARDEN;
 				case "fishing", "fishing_tracker", "trophy_fish" -> FISHING;
@@ -55,15 +55,20 @@ public class HudEditorScreen extends Screen {
 	/** The place you're at right now, going by which of its boxes has something to show. */
 	private static View here() {
 		for (HudWidget w : HudManager.widgets()) {
-			if (View.of(w) != View.EVERYWHERE && w.enabled() && w.visible() && !w.lines().isEmpty()) return View.of(w);
+			if (View.of(w.id) != View.EVERYWHERE && w.enabled() && w.visible() && !w.lines().isEmpty()) return View.of(w.id);
 		}
 		return View.EVERYWHERE;
 	}
 
 	/** Turned on and in this view. The boxes that show everywhere are in every view, since they'd be there too. */
 	private boolean shown(HudWidget w) {
-		View of = View.of(w);
+		View of = View.of(w.id);
 		return w.enabled() && (of == View.EVERYWHERE || of == view);
+	}
+
+	/** Is the editor open on the place this box is for? */
+	public static boolean showing(String id) {
+		return Minecraft.getInstance().gui.screen() instanceof HudEditorScreen s && s.view == View.of(id);
 	}
 
 	private static final int PANEL_W = 276, PANEL_H = 84;

@@ -30,7 +30,7 @@ STYLES = {
 WEIGHTS = {"nunito_ui.ttf": 650, "nunito_ui_bold.ttf": 800}
 SPACE = 0.26
 SYMBOLS = [*range(0x2190, 0x2500), *range(0x25A0, 0x2800), *range(0x2900, 0x2C00)]  # no line drawing or braille
-SYMBOL_SIZE = 0.88  # DejaVu's symbols are bigger than Nunito's letters
+SYMBOL_SIZE = 1.06  # DejaVu draws them a bit small next to Nunito's letters
 
 
 def instance(source: str, weight: int, out: Path) -> None:
