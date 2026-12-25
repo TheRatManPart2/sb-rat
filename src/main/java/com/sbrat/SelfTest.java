@@ -1429,6 +1429,8 @@ public final class SelfTest implements Runnable {
 				&& com.sbrat.feature.solver.MoreMenus.CropMilestones.milestoneLeft(java.util.List.of("Max tier reached!")) == -1
 				&& com.sbrat.feature.farming.Garden.cropOfTool("THEORETICAL_HOE_WARTS_2").equals("Nether Wart")
 				&& com.sbrat.feature.farming.Garden.cropOfTool("COCO_CHOPPER").equals("Cocoa Beans")
+				&& com.sbrat.feature.farming.Garden.cropOfTool("CACTUS_KNIFE_3").equals("Cactus")
+				&& com.sbrat.feature.farming.Garden.cropOfTool("THEORETICAL_HOE_WILD_ROSE_1").equals("Wild Rose")
 				&& com.sbrat.feature.farming.Garden.cropOfTool("ASPECT_OF_THE_END").isEmpty()
 				&& com.sbrat.feature.farming.Garden.eta(72.4).equals("1h 12m") && com.sbrat.feature.farming.Garden.eta(0.2).equals("1m"));
 		check("shard tracker", () -> {
@@ -1895,14 +1897,19 @@ public final class SelfTest implements Runnable {
 			com.sbrat.feature.slayer.Slayers.readSidebar(java.util.List.of("Slayer Quest", "Revenant Horror IV", "Slay the boss!"));
 			boolean alive = com.sbrat.feature.slayer.Slayers.bossAlive();
 			com.sbrat.feature.slayer.Slayers.onChat("NICE! SLAYER BOSS SLAIN!");
+			// the sidebar lags behind: that's still the boss you just killed, not a new one
+			com.sbrat.feature.slayer.Slayers.readSidebar(java.util.List.of("Slayer Quest", "Revenant Horror IV", "Slay the boss!"));
+			boolean stale = com.sbrat.feature.slayer.Slayers.bossAlive();
 			com.sbrat.feature.slayer.Slayers.readSidebar(java.util.List.of());
-			return quest && alive && !com.sbrat.feature.slayer.Slayers.bossAlive()
+			return !stale && quest && alive && !com.sbrat.feature.slayer.Slayers.bossAlive()
 					&& com.sbrat.feature.slayer.Slayers.xpFor("Revenant Horror", 4) == 500
 					&& com.sbrat.feature.slayer.Slayers.xpFor("Riftstalker Bloodfiend", 3) == 60
 					&& com.sbrat.feature.slayer.Slayers.MINIBOSS.matcher("SLAYER MINI-BOSS Revenant Champion has spawned!").find()
 					&& "Revenant Champion".equals(com.sbrat.feature.slayer.Slayers.minibossName("[Lv460] Revenant Champion 1.2M❤"))
 					&& com.sbrat.feature.slayer.Slayers.minibossName("☠ Revenant Horror IV 1.5M❤") == null
 					&& com.sbrat.feature.slayer.Slayers.sameSlayer("Revenant Horror", "Atoned Champion")
+					&& com.sbrat.feature.slayer.Slayers.sameSlayer("Packmaster Soul", "Primal Soul")
+					&& com.sbrat.feature.slayer.Slayers.sameSlayer("Conjoined Brood", "Primordial Jockey")
 					&& com.sbrat.feature.slayer.Slayers.sameSlayer("Inferno Demonlord", "Kindleheart Demon")
 					&& !com.sbrat.feature.slayer.Slayers.sameSlayer("Voidgloom Seraph", "Pack Enforcer");
 		});

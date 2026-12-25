@@ -15,11 +15,9 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * On a bazaar product page ("Mining ➜ Coal"): how many of that item you carry and how much more a sell offer
- * would get you than selling them instantly (after the 1.25% bazaar tax).
+ * would get you than selling them instantly (after your bazaar tax).
  */
 public final class BazaarSellHint {
-	private static final double TAX = 0.0125;
-
 	private BazaarSellHint() {}
 
 	public static void init() {
@@ -53,7 +51,8 @@ public final class BazaarSellHint {
 	/** "You have 640. A sell offer gets +12.3K more than selling now", or null. Public for the self-test. */
 	public static String hint(int have, Prices.Bazaar bz) {
 		if (have <= 0 || bz == null || bz.instaBuy() <= 0 || bz.instaSell() <= 0) return null;
-		double offer = (bz.instaBuy() - 0.1) * (1 - TAX), instant = bz.instaSell() * (1 - TAX);
+		double keep = 1 - SkyToolsConfig.get().misc.bazaarTaxPercent / 100.0;
+		double offer = (bz.instaBuy() - 0.1) * keep, instant = bz.instaSell() * keep;
 		double diff = (offer - instant) * have;
 		if (diff <= 0) return "You have " + Numbers.full(have) + ". Just sell instantly (" + Numbers.coins(instant * have) + ")";
 		return "You have " + Numbers.full(have) + ". A sell offer gets +" + Numbers.coins(diff) + " more than selling now";

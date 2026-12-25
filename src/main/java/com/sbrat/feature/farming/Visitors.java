@@ -197,12 +197,14 @@ public final class Visitors extends HudWidget {
 		double cost = o.cost();
 		if (cost <= 0 && o.copper() == 0 && o.rewards().isEmpty()) return out;
 		out.add(Component.empty());
-		out.add(Component.literal("Request costs ").withStyle(ChatFormatting.GRAY)
+		if (cost <= 0 && o.missingPrice()) out.add(Component.literal("Request price unknown").withStyle(ChatFormatting.GRAY));
+		else out.add(Component.literal("Request costs ").withStyle(ChatFormatting.GRAY)
 				.append(Component.literal(Numbers.coins(cost) + (o.missingPrice() ? "+" : "")).withStyle(ChatFormatting.GOLD)));
 		if (o.copper() > 0) {
-			out.add(Component.literal("Copper: ").withStyle(ChatFormatting.GRAY)
-					.append(Component.literal(String.valueOf(o.copper())).withStyle(ChatFormatting.RED))
-					.append(Component.literal("  (" + Numbers.coins(cost / o.copper()) + " per copper)").withStyle(ChatFormatting.DARK_GRAY)));
+			var copper = Component.literal("Copper: ").withStyle(ChatFormatting.GRAY)
+					.append(Component.literal(String.valueOf(o.copper())).withStyle(ChatFormatting.RED));
+			if (cost > 0) copper.append(Component.literal("  (" + Numbers.coins(cost / o.copper()) + " per copper)").withStyle(ChatFormatting.DARK_GRAY));
+			out.add(copper);
 		}
 		for (Reward r : o.rewards()) {
 			if (Double.isNaN(r.value()) && !r.rare()) continue;

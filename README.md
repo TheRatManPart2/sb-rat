@@ -85,7 +85,7 @@ Solvers and helpers only show you things. You still do all the clicking.
 **HUD & look**
 - A custom scoreboard, health and mana bars, skill tracker, pet, calendar, mayor, clock and more. Move, resize or
   hide anything with `/sbr hud`.
-- 12 themes, your own highlight colors, a font picker and a compact tab list.
+- 13 themes, your own highlight colors, a font picker and a compact tab list.
 
 **Chat & party**
 - Channel buttons, spam filters that really hide stuff, your own chat rules, and stacked repeats (x2, x3…).

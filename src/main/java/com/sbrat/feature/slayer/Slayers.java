@@ -39,14 +39,15 @@ import java.util.regex.Pattern;
  * Bloodfiend twinclaws / stake).
  */
 public final class Slayers extends HudWidget {
-	public static final Pattern QUEST = Pattern.compile("\\b(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster"
+	public static final Pattern QUEST = Pattern.compile("\\b(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster|Packmaster Soul"
 			+ "|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend|Bloodfiend)(?:\\s+(V|IV|III|II|I))?\\b");
 	public static final Pattern PROGRESS = Pattern.compile("\\(?([\\d,.]+[kKmM]?)/([\\d,.]+[kKmM]?)\\)? (?:Combat XP|Kills)");
 	public static final Pattern NEXT_LEVEL = Pattern.compile("(Wolf|Zombie|Spider|Enderman|Blaze|Vampire) Slayer LVL (\\d) - (?:Next LVL in ([\\d,]+) XP!|LVL MAXED OUT!)");
 	public static final Pattern MINIBOSS = Pattern.compile("^SLAYER MINI-BOSS (.+?) has spawned!");
 	/** Slayer miniboss name tags, e.g. "[Lv460] Revenant Champion 1.2M❤". */
 	public static final Pattern MINIBOSS_TAG = Pattern.compile("\\b(Revenant Sycophant|Revenant Champion|Deformed Revenant|Atoned Champion|Atoned Revenant"
-			+ "|Tarantula Vermin|Tarantula Beast|Mutant Tarantula|Pack Enforcer|Sven Follower|Sven Alpha|Voidling Devotee|Voidling Radical"
+			+ "|Tarantula Vermin|Tarantula Beast|Mutant Tarantula|Primordial Jockey|Primordial Viscount"
+			+ "|Pack Enforcer|Sven Follower|Sven Alpha|Follower Soul|Primal Soul|Voidling Devotee|Voidling Radical"
 			+ "|Voidcrazed Maniac|Flare Demon|Kindleheart Demon|Burningsoul Demon)\\b");
 	private static final Set<Integer> seenMinibossTags = new HashSet<>();
 	/** Slayer minibosses near you, for the through-walls outline. */
@@ -73,6 +74,9 @@ public final class Slayers extends HudWidget {
 	 */
 	private static boolean spawnAlertArmed = true;
 	private static long questStartAt, spawnAt;
+	/** When the last boss died or the quest failed: the sidebar can still say "Slay the boss!" for a moment after. */
+	private static long endedAt;
+	private static final long STALE_SIDEBAR_MS = 5000;
 	private static Entity bossEntity;
 	private static String mechanic = "";
 	private static String bossHp = "";
@@ -137,6 +141,7 @@ public final class Slayers extends HudWidget {
 				return;
 			}
 			case "Your Slayer Quest has been cancelled!", "SLAYER QUEST FAILED!" -> {
+				endedAt = now;
 				spawnAt = 0;
 				bossAlive = false;
 				bossEntity = null;
@@ -158,6 +163,7 @@ public final class Slayers extends HudWidget {
 								.append(Component.literal(total).withStyle(ChatFormatting.DARK_GRAY)));
 					}
 				}
+				endedAt = now;
 				spawnAt = 0;
 				bossAlive = false;
 				bossEntity = null;
@@ -235,6 +241,7 @@ public final class Slayers extends HudWidget {
 		progress = foundProgress;
 		if (!slay && !foundProgress.isEmpty() && !foundProgress.equals("slain")) spawnAlertArmed = true;
 		if (slay && !bossAlive) {
+			if (System.currentTimeMillis() - endedAt < STALE_SIDEBAR_MS) return; // the one you just killed
 			bossAlive = true;
 			spawnAt = System.currentTimeMillis();
 			bossEntity = null;
@@ -248,8 +255,8 @@ public final class Slayers extends HudWidget {
 						.append(Component.literal(" spawned!").withStyle(ChatFormatting.GRAY)));
 				Notify.ping();
 			}
-		} else if (!slay && bossAlive && !foundBoss.isEmpty() && !foundProgress.equals("slain")) {
-			bossAlive = false; // left the quest area or the boss despawned
+		} else if (!slay && bossAlive && !foundBoss.isEmpty()) {
+			bossAlive = false; // slain, left the quest area or the boss despawned
 		}
 	}
 
@@ -320,8 +327,8 @@ public final class Slayers extends HudWidget {
 	/** "zombie", "spider", ... from a slayer boss or miniboss name, or "". */
 	private static String slayerFamily(String name) {
 		if (name.contains("Revenant") || name.contains("Atoned")) return "zombie";
-		if (name.contains("Tarantula") || name.contains("Brood")) return "spider";
-		if (name.contains("Sven") || name.contains("Pack Enforcer")) return "wolf";
+		if (name.contains("Tarantula") || name.contains("Brood") || name.contains("Primordial")) return "spider";
+		if (name.contains("Sven") || name.contains("Pack Enforcer") || name.contains("Soul")) return "wolf";
 		if (name.contains("Voidgloom") || name.contains("Voidling") || name.contains("Voidcrazed")) return "enderman";
 		if (name.contains("Inferno") || name.contains("Demon")) return "blaze";
 		if (name.contains("Bloodfiend")) return "vampire";
@@ -491,10 +498,10 @@ public final class Slayers extends HudWidget {
 			for (BlockPos p : BlockPos.betweenClosed(c.offset(-12, -4, -12), c.offset(12, 6, 12))) {
 				if (mc.level.getBlockState(p).is(Blocks.BEACON)) beacons.add(p.immutable());
 			}
-			if (!beacons.isEmpty()) {
-				mechanic = "BEACON! Break it!";
-				mechanicColor = 0xFF5555;
-			}
+		}
+		if (!beacons.isEmpty()) { // every tick, or the text blinks between the scans above
+			mechanic = "BEACON! Break it!";
+			mechanicColor = 0xFF5555;
 		}
 	}
 
@@ -518,7 +525,7 @@ public final class Slayers extends HudWidget {
 				if (e.isAlive() && !e.isRemoved()) Waypoints.outline(Waypoints.lerpedBox(e).inflate(0.1), SkyToolsConfig.get().look.slayerBoss, true);
 			}
 		}
-		if (!bossAlive || bossEntity == null || !SkyToolsConfig.get().slayer.highlightBoss) return;
+		if (!bossAlive || bossEntity == null || bossEntity.isRemoved() || bossEntity.level() != mc.level || !SkyToolsConfig.get().slayer.highlightBoss) return;
 		Waypoints.outline(Waypoints.lerpedBox(bossEntity).inflate(0.1), SkyToolsConfig.get().look.slayerBoss, true);
 		for (BlockPos b : beacons) {
 			Waypoints.solid(new AABB(b), 0xFF5555, true);

@@ -35,7 +35,7 @@ public final class SlayerKillsTooltip {
 	/** "Zombie XP to LVL 8:" on one line, then "431,000/1,000,000" on the next. */
 	public static final Pattern XP_TO_LVL = Pattern.compile("^(Zombie|Spider|Wolf|Enderman|Blaze|Vampire) XP to LVL (\\d+):?$");
 	public static final Pattern FRACTION = Pattern.compile("([\\d,.]+[kKmM]?)\\s*/\\s*([\\d,.]+[kKmM]?)");
-	public static final Pattern TIER_ITEM = Pattern.compile("^(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster"
+	public static final Pattern TIER_ITEM = Pattern.compile("^(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster|Packmaster Soul"
 			+ "|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend|Bloodfiend)(?:\\s+(V|IV|III|II|I))?$");
 	private static final int[] XP = {5, 25, 100, 500, 1500};
 	private static final int[] VAMPIRE_XP = {10, 25, 60, 120, 150};
@@ -158,7 +158,7 @@ public final class SlayerKillsTooltip {
 		return switch (boss) {
 			case "Revenant Horror", "Atoned Horror" -> "zombie";
 			case "Tarantula Broodfather", "Conjoined Brood" -> "spider";
-			case "Sven Packmaster" -> "wolf";
+			case "Sven Packmaster", "Packmaster Soul" -> "wolf";
 			case "Voidgloom Seraph" -> "enderman";
 			case "Inferno Demonlord" -> "blaze";
 			default -> "vampire";
@@ -168,7 +168,7 @@ public final class SlayerKillsTooltip {
 	/** Highest boss tier for a slayer. */
 	public static int maxTier(String type) {
 		return switch (type) {
-			case "wolf", "enderman", "blaze" -> 4;
+			case "enderman", "blaze" -> 4;
 			default -> 5;
 		};
 	}

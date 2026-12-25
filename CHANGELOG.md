@@ -82,6 +82,18 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - Sea creatures Hypixel added or renamed are recognized (Hub Guardian, Outpost Protector, Night Squid, Sea Guardian,
   Manta Ray), and eight had the wrong rarity.
 - The bite alert works for every bite of a cast, not only the first one if you let a fish go.
+- **Slayers:** the boss alert no longer goes off again when the sidebar is a few seconds behind after a kill. "BEACON! Break it!" stays on screen instead of flickering. Tier 5 Sven Packmaster and the newer minibosses
+  (Primordial Jockey, Primordial Viscount, Follower Soul, Primal Soul) are recognized.
+- **Upgraded farming tools count.** Better versions of the Cactus Knife, Coco Chopper, Fungi Cutter and Dicers, and the
+  Sunflower and Wild Rose hoes, now show their crop's milestone and Jacob's contest reminder.
+- Garden visitors say "Request price unknown" when an item has no price, instead of looking free.
+- **Shards with another name on the bazaar** (Loch Emperor, Bogged, Inkling and about 15 more) count toward your hunting
+  profit and show their price.
+- Commission mobs and mineshaft corpses glow with Mob highlights turned off too. They have their own switches.
+- The bazaar sell hint uses the tax you set, not always 1.25%.
+- The Crimson miniboss box forgets times from another server, and times older than 15 minutes.
+- Auction averages load for items that share an ID (wool, dyes, logs).
+- If Hypixel doesn't say which island you're on right after you join, SB-Rat asks once more.
 
 ## 0.30.2
 

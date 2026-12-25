@@ -91,12 +91,14 @@ public final class MobHighlights {
 
 	public static void tick(Minecraft mc) {
 		SkyToolsConfig.Misc c = SkyToolsConfig.get().misc;
-		boolean on = c.mobHighlights || SkyToolsConfig.get().crimson.disciplineDojo;
+		boolean commissionGlow = SkyToolsConfig.get().mining.commissionMobGlow;
+		boolean on = c.mobHighlights || commissionGlow || SkyToolsConfig.get().mining.corpseGlow || SkyToolsConfig.get().crimson.disciplineDojo;
 		if (mc.player == null || mc.level == null || !on || !SkyblockState.inSkyblock() || mc.player.tickCount % 5 != 0) {
 			if ((mc.player == null || !on || !SkyblockState.inSkyblock()) && !glow.isEmpty()) glow = new Int2IntOpenHashMap();
 			return;
 		}
 		Int2IntOpenHashMap next = new Int2IntOpenHashMap();
+		List<String> wanted = commissionGlow ? commissionMobs(com.sbrat.feature.mining.Commissions.current()) : List.of();
 		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(c.espRange()), ArmorStand::hasCustomName)) {
 			String text = Text.strip(tag.getCustomName());
 			int dojo = disciplineColor(text, com.sbrat.util.SkyblockItems.skyblockId(mc.player.getMainHandItem()));
@@ -104,11 +106,10 @@ public final class MobHighlights {
 				for (Entity e : mc.level.getEntities(tag, tag.getBoundingBox().inflate(1, 3, 1), e -> !(e instanceof ArmorStand) && e != mc.player && e.isAlive())) next.put(e.getId(), dojo);
 				continue;
 			}
-			if (!c.mobHighlights) continue;
-			String name = match(text, c.mobHighlightNames);
+			String name = c.mobHighlights ? match(text, c.mobHighlightNames) : null;
 			boolean commission = false;
-			if (name == null && SkyToolsConfig.get().mining.commissionMobGlow) {
-				name = match(text, commissionMobs(com.sbrat.feature.mining.Commissions.current()));
+			if (name == null) {
+				name = match(text, wanted);
 				commission = name != null;
 			}
 			if (name == null) continue;

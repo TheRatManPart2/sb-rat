@@ -19,7 +19,11 @@ import java.util.regex.Pattern;
 /** Crimson Isle minibosses: how long ago each one went down ("BLADESOUL DOWN!"), so you know when to head back. */
 public final class Minibosses extends HudWidget {
 	public static final Pattern DOWN = Pattern.compile("^(ASHFANG|BARBARIAN DUKE X|BLADESOUL|MAGE OUTLAW|MAGMA BOSS) DOWN!$");
+	/** They respawn within a few minutes, so an old time says nothing any more. */
+	private static final long KEEP_MS = 15 * 60_000;
 	private static final Map<String, Long> downAt = new LinkedHashMap<>();
+	/** The server those went down on: another one has its own minibosses. */
+	private static String server = "";
 
 	public Minibosses() {
 		super("crimson_minibosses", "Crimson minibosses", 4, 175);
@@ -29,7 +33,10 @@ public final class Minibosses extends HudWidget {
 		HudManager.add(new Minibosses());
 		ChatBus.onChat((message, plain) -> {
 			String name = minibossDown(plain);
-			if (name != null) downAt.put(name, System.currentTimeMillis());
+			if (name == null) return;
+			if (!SkyblockState.serverId().equals(server)) downAt.clear();
+			server = SkyblockState.serverId();
+			downAt.put(name, System.currentTimeMillis());
 		});
 	}
 
@@ -52,7 +59,8 @@ public final class Minibosses extends HudWidget {
 
 	@Override
 	public boolean visible() {
-		return SkyblockState.inSkyblock() && Locraw.mode().equalsIgnoreCase("crimson_isle") && !downAt.isEmpty();
+		return SkyblockState.inSkyblock() && Locraw.mode().equalsIgnoreCase("crimson_isle") && server.equals(SkyblockState.serverId())
+				&& downAt.values().stream().anyMatch(at -> System.currentTimeMillis() - at < KEEP_MS);
 	}
 
 	@Override
@@ -61,6 +69,7 @@ public final class Minibosses extends HudWidget {
 		out.add(title("Minibosses", ChatFormatting.RED));
 		long now = System.currentTimeMillis();
 		for (Map.Entry<String, Long> e : downAt.entrySet()) {
+			if (now - e.getValue() >= KEEP_MS) continue;
 			long s = (now - e.getValue()) / 1000;
 			out.add(Component.literal(e.getKey() + ": ").withStyle(ChatFormatting.GRAY)
 					.append(Component.literal("down " + (s < 60 ? s + "s" : s / 60 + "m " + s % 60 + "s") + " ago").withStyle(ChatFormatting.WHITE)));

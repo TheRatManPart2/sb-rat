@@ -26,10 +26,11 @@ in SB-Rat. Everything is written from scratch, and nothing is automated: SB-Rat 
 
 ## HUD & general
 - [x] Movable HUD, custom scoreboard, stat bars, skill tracker (+ level-up ETA), calendar, mayor
-- [x] 12 themes and highlight colors · ✕ to clear any search box · Tools page in `/sbr` instead of one command per feature
+- [x] 13 themes and highlight colors · ✕ to clear any search box · Tools page in `/sbr` instead of one command per feature
 - [x] Zoom (hold V, scroll to adjust, smooth, slower mouse)
 - [x] Font picker (Inter, Nunito, Rubik, Open Sans, Unifont) · compact tab list · inventory tab position and size
 - [x] Party panel, chat channel buttons + tags, chat waypoints, spam filters
+- [x] Edit, hide, color, copy and paste your saved waypoints
 - [x] Waypoint beacon beams (own color for chat and saved waypoints)
 - [x] Quiver low warning · Booster Cookie warning · Century Cake buff boxes
 - [x] Mob highlights by name (Zealots, Special Zealots, Arachne's Keepers, Corleone… plus your own)
@@ -54,6 +55,7 @@ in SB-Rat. Everything is written from scratch, and nothing is automated: SB-Rat 
 
 ## Mining
 - [x] Commissions, waypoints, Crystal Hollows map, powder tracker, Puzzler, Fetchur
+- [x] Forge and composter alerts, Forge recipes in the crafting menu
 - [x] Mineshaft corpse glow · metal detector helper · wishing compass solver · fossil excavator solver
 - [x] Commission mob glow · titanium glow for titanium commissions
 - [x] Crystal Hollows treasure chest glow, line and timer · bedrock warning
@@ -67,6 +69,7 @@ in SB-Rat. Everything is written from scratch, and nothing is automated: SB-Rat 
 
 ## Fishing
 - [x] Rare sea creature alerts, double hook, "You caught …", tracker, trophy fish tracker, bite alert, bobber timer
+- [x] ? and ! marks over your bobber (water and lava), hover tooltips on catches
 - [x] Rare sea creature glow · sea creatures alive nearby + cap warning · hotspot circles · bait change / no bait warnings · Thunder sparks
 
 ## Foraging & hunting

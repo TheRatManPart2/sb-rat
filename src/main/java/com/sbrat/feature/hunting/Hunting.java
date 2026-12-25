@@ -292,7 +292,7 @@ public final class Hunting extends HudWidget {
 			double value = 0;
 			for (Map.Entry<String, Integer> e : shards.entrySet()) {
 				total += e.getValue();
-				var bz = Prices.bazaar("SHARD_" + e.getKey().toUpperCase(Locale.ROOT).replace(' ', '_'));
+				var bz = Prices.bazaar(Shards.bazaarId(e.getKey()));
 				if (bz != null && bz.instaSell() > 0) value += bz.instaSell() * e.getValue();
 			}
 			out.add(Component.literal("Shards: ").withStyle(ChatFormatting.GRAY).append(Component.literal(String.valueOf(total)).withStyle(ChatFormatting.WHITE))
