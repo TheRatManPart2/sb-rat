@@ -35,7 +35,7 @@ public final class ContainerSolvers {
 			new MarketMenus.BazaarOrders(), new MarketMenus.Auctions(),
 			new MoreMenus.ChocolateFactory(), new MoreMenus.CropMilestones(), new MoreMenus.Anvil(), new MoreMenus.MuseumPages(),
 			new com.sbrat.feature.misc.ReadyAlerts.ForgeMenu(), new com.sbrat.feature.misc.ReadyAlerts.ComposterUpgrades(),
-			new FossilSolver(), new NetworkRelay(), new Harp(), new LeapMenu());
+			new FossilSolver(), new NetworkRelay(), new Harp(), new LeapMenu(), new BeaconTuner());
 
 	private static ContainerSolver active;
 	private static AbstractContainerScreen<?> activeScreen;

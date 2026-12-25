@@ -614,6 +614,12 @@ public final class SkyToolsConfig {
 	public static final class Foraging {
 		/** HUD: trees felled, trees per hour, last sweep. */
 		public boolean hud = true;
+		/** Moonglade Beacon: clicks for color, speed and pitch in the Tune Frequency menu. */
+		public boolean beaconTuner = true;
+		/** Forest Temple: how often to turn each terracotta block. */
+		public boolean forestTemple = true;
+		/** Desert Temple: the order of the color buttons, and where the statues have to look. */
+		public boolean desertTemple = true;
 	}
 
 	public static final class Misc {

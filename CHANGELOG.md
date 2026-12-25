@@ -30,6 +30,12 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   out or has stopped, whichever island you're on. Each message has a button to warp there. It reads the Forge and
   Composter widgets in the tab list, so turn those on in `/tablist`, and open Composter Upgrades once. `/sbr ready`
   shows both. Settings › Misc › Forge & composter.
+- **Moonglade Beacon helper.** The Tune Frequency menu shows how many left (L) or right (R) clicks the color, speed and
+  pitch buttons need to match the signal. Speed and pitch take a few seconds to measure and show a ? until then.
+- **Forest Temple helper.** Each floor block that doesn't match the wall shows how to turn it: R2 is two right clicks, L1
+  one left click.
+- **Desert Temple helper.** The color buttons outside are numbered in the order to press them, and arrows inside show
+  which way each statue has to look. All three are under Settings › Skills › Foraging.
 
 ### Changed
 - **`!pt` only works for players you pick.** Add names in Settings › Chat › Party commands › Who can use !pt. When

@@ -71,6 +71,7 @@ in SB-Rat. Everything is written from scratch, and nothing is automated: SB-Rat 
 
 ## Foraging & hunting
 - [x] Foraging HUD, hunted creature glow, hunting HUD, lasso alert, /sbr hunting guide · shard tracker
+- [x] Moonglade Beacon tuner · Forest Temple and Desert Temple puzzles
 - [x] Shard prices in the Hunting Box and Attribute Menu (worth, next level, max level)
 
 ## Events & islands
