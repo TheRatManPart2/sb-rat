@@ -131,12 +131,12 @@ public class HudEditorScreen extends Screen {
 			List<Component> lines = linesFor(w);
 			float scale = HudManager.scaleOf(w.id);
 			int ww = Math.round(w.width(font, lines) * scale), hh = Math.round(w.height(font, lines) * scale);
-			int[] at = placed.get(w), best = free(taken, at[0], at[1], ww, hh) ? at : null;
+			int[] at = placed.get(w), best = free(taken, at[0], at[1], ww, hh, 0) ? at : null;
 			if (best == null) {
 				long nearest = Long.MAX_VALUE;
 				for (int x = 4; x + ww <= width - 4; x += 4) for (int y = 4; y + hh <= height - 4; y += 4) {
 					long dx = x - at[0], dy = y - at[1], away = dx * dx + dy * dy;
-					if (away < nearest && free(taken, x, y, ww, hh)) {
+					if (away < nearest && free(taken, x, y, ww, hh, 4)) {
 						nearest = away;
 						best = new int[]{x, y};
 					}
@@ -148,8 +148,8 @@ public class HudEditorScreen extends Screen {
 		}
 	}
 
-	private static boolean free(List<int[]> taken, int x, int y, int w, int h) {
-		for (int[] t : taken) if (x < t[0] + t[2] + 4 && t[0] < x + w + 4 && y < t[1] + t[3] + 4 && t[1] < y + h + 4) return false;
+	private static boolean free(List<int[]> taken, int x, int y, int w, int h, int gap) {
+		for (int[] t : taken) if (x < t[0] + t[2] + gap && t[0] < x + w + gap && y < t[1] + t[3] + gap && t[1] < y + h + gap) return false;
 		return true;
 	}
 
