@@ -2,6 +2,16 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Moonglade Beacon helper.** The Tune Frequency menu shows how many left (L) or right (R) clicks the color, speed and
+  pitch buttons need to match the signal. Speed and pitch take a few seconds to measure and show a ? until then.
+- **Forest Temple helper.** Each floor block that doesn't match the wall shows how to turn it: R2 is two right clicks, L1
+  one left click.
+- **Desert Temple helper.** The color buttons outside are numbered in the order to press them, and arrows inside show
+  which way each statue has to look. All three are under Settings › Skills › Foraging.
+
 ## 0.30.2
 
 ### Added

@@ -61,6 +61,7 @@ Font Name. Every font keeps its own license (the full text ships in the jar). Th
 | NPC positions (`assets/sbrat/data/npc_locations.json`: the name, island and x/y/z of each `*_NPC.json` entry) | NotEnoughUpdates repo (Copyright (c) 2020 Moulberry) | MIT | https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/tree/5752763bbc6b/items |
 | Mirrorverse safe blocks (`assets/sbrat/data/mirrorverse_safe_blocks.json`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/blob/e37d416/src/main/resources/assets/skyblocker/rift/mirrorverse_waypoints.json |
 | Sharpshooter target positions (in `Devices.java`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/blob/e37d416/src/main/java/de/hysky/skyblocker/skyblock/dungeon/device/TargetPractice.java |
+| Forest and Desert Temple block positions and wall-to-floor directions (in `TemplePuzzles.java`), Tune Frequency slots, color order, pitches and speed timings (in `BeaconTuner.java`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/tree/a82a6ab/src/main/java/de/hysky/skyblocker/skyblock/foraging |
 | Dance Room move list (in `Mirrorverse.java`) | SkyHanni repo (hannibal002) | MIT | https://github.com/hannibal002/SkyHanni-REPO/blob/main/constants/DanceRoomInstructions.json |
 
 ## Skyblocker data (Water Board timings, Enigma Soul and Kuudra positions) — GNU LGPL 3.0

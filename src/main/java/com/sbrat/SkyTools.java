@@ -134,6 +134,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.mining.TreasureChests.init();
 		com.sbrat.feature.rift.Rift.init();
 		com.sbrat.feature.rift.Mirrorverse.init();
+		com.sbrat.feature.foraging.TemplePuzzles.init();
 		com.sbrat.feature.item.ShopValue.init();
 		com.sbrat.feature.item.QuickNav.init();
 		com.sbrat.feature.item.SignCalculator.init();
@@ -283,6 +284,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("cookie", () -> com.sbrat.feature.misc.CookieWarning.tick(mc));
 		tickSafely("rift", () -> com.sbrat.feature.rift.Rift.tick(mc));
 		tickSafely("mirrorverse", () -> com.sbrat.feature.rift.Mirrorverse.tick(mc));
+		tickSafely("temple puzzles", () -> com.sbrat.feature.foraging.TemplePuzzles.tick(mc));
 		tickSafely("commissions", () -> com.sbrat.feature.mining.Commissions.tick(mc));
 		tickSafely("cooldown hud", () -> com.sbrat.feature.item.CooldownHud.tick(mc));
 		tickSafely("crystal hollows map", () -> com.sbrat.feature.mining.CrystalHollowsMap.tick(mc));

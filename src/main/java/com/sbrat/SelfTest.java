@@ -1493,6 +1493,35 @@ public final class SelfTest implements Runnable {
 			return waiting && ordered && next
 					&& com.sbrat.feature.solver.ContainerSolvers.forTitle("9f™ Network Relay") instanceof com.sbrat.feature.solver.NetworkRelay;
 		});
+		check("moonglade beacon tuner", () -> {
+			var s = new com.sbrat.feature.solver.BeaconTuner();
+			s.reset();
+			var stacks = com.sbrat.feature.solver.ContainerSolver.Board.blank(54);
+			var board = com.sbrat.feature.solver.ContainerSolver.Board.of(stacks);
+			for (int i = 9; i < 18; i++) stacks.set(i, st("black_stained_glass_pane", "", 1, false));
+			stacks.set(10, st("yellow_stained_glass_pane", "", 1, false));
+			stacks.set(46, st("magenta_dye", "Color", 1, false));
+			stacks.set(48, com.sbrat.feature.solver.ContainerSolver.Cell.test("clock", "Speed", 1, false, java.util.List.of("Current Speed: 1")));
+			stacks.set(50, com.sbrat.feature.solver.ContainerSolver.Cell.test("note_block", "Pitch", 1, false, java.util.List.of("Current Pitch: Low")));
+			s.tick(board);
+			var early = new com.sbrat.feature.solver.ContainerSolver.Overlay();
+			s.draw(board, early);
+			boolean waiting = "L2".equals(early.labels.get(46).text()) && "?".equals(early.labels.get(48).text()) && "?".equals(early.labels.get(50).text());
+			for (int t = 1; t <= 60; t++) { // one step to the right every 20 ticks: speed 4
+				if (t % 20 == 0) {
+					stacks.set(9 + t / 20, st("black_stained_glass_pane", "", 1, false));
+					stacks.set(10 + t / 20, st("yellow_stained_glass_pane", "", 1, false));
+				}
+				s.tick(board);
+			}
+			s.heard(0.0952381f); // yours
+			s.heard(1.4920635f); // the beacon's
+			stacks.set(46, st("yellow_dye", "Color", 1, false));
+			var full = new com.sbrat.feature.solver.ContainerSolver.Overlay();
+			s.draw(board, full);
+			return waiting && full.marks.containsKey(46) && "R2".equals(full.labels.get(48).text()) && "R1".equals(full.labels.get(50).text())
+					&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Tune Frequency") instanceof com.sbrat.feature.solver.BeaconTuner;
+		});
 		check("mining alerts, previous servers, hotspots", () -> {
 			boolean alerts = "Mineshaft".equals(com.sbrat.feature.mining.MiningAlerts.alertFor("WOW! You found a Glacite Mineshaft portal!")[0])
 					&& "Worm".equals(com.sbrat.feature.mining.MiningAlerts.alertFor("You hear the sound of something approaching...")[0])

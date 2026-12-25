@@ -35,7 +35,7 @@ public final class ContainerSolvers {
 			new DungeonChests.Croesus(), new DungeonChests.RewardChest(), new DungeonChests.KuudraChest(),
 			new MarketMenus.BazaarOrders(), new MarketMenus.Auctions(),
 			new MoreMenus.ChocolateFactory(), new MoreMenus.CropMilestones(), new MoreMenus.Anvil(), new MoreMenus.MuseumPages(),
-			new FossilSolver(), new NetworkRelay(), new Harp(), new LeapMenu());
+			new FossilSolver(), new NetworkRelay(), new Harp(), new LeapMenu(), new BeaconTuner());
 
 	private static ContainerSolver active;
 	private static AbstractContainerScreen<?> activeScreen;

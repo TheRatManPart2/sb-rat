@@ -520,7 +520,13 @@ public final class SettingsRegistry {
 						t("No trapper blindness", "On the Farming Islands, hide the dark blindness fog so you can still see your animal. Only the look changes.",
 								c -> c.farming.trapperNoBlindness, (c, v) -> c.farming.trapperNoBlindness = v)),
 				sec("Foraging", "",
-						t("Foraging HUD", "Trees felled, trees per hour, the last tree and your last sweep.", c -> c.foraging.hud, (c, v) -> c.foraging.hud = v))));
+						t("Foraging HUD", "Trees felled, trees per hour, the last tree and your last sweep.", c -> c.foraging.hud, (c, v) -> c.foraging.hud = v),
+						t("Moonglade Beacon", "In the Tune Frequency menu, each button shows the clicks it needs to match the signal: L2 is two left clicks, R1 one right click, green is done. Speed and pitch show ? until they've been measured.",
+								c -> c.foraging.beaconTuner, (c, v) -> c.foraging.beaconTuner = v),
+						t("Forest Temple", "How to turn each floor block so it matches the wall: R2 is two right clicks, L1 one left click.",
+								c -> c.foraging.forestTemple, (c, v) -> c.foraging.forestTemple = v),
+						t("Desert Temple", "Numbers the color buttons outside in the order to press them, and shows which way each statue inside has to look.",
+								c -> c.foraging.desertTemple, (c, v) -> c.foraging.desertTemple = v))));
 
 		Toggle tip = t("Auto tip", "Runs /tip all on a timer while on Hypixel.", c -> c.misc.autoTip, (c, v) -> c.misc.autoTip = v);
 		Toggle wp = t("Waypoints", "Show saved, chat and mining waypoints.", c -> c.misc.waypoints, (c, v) -> c.misc.waypoints = v);

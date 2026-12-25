@@ -102,7 +102,7 @@ Solvers and helpers only show you things. You still do all the clicking.
 - **Fishing:** rare sea creature alerts, double hook, catch messages, a tracker and bait warnings.
 - **Garden:** blocks per second, crops per minute, milestone ETA, pest alerts, a visitors HUD with each request's cost, copper and profit (rare rewards flagged), and Jacob's contest crop timers.
 - **Trapper:** one key to accept the quest, a waypoint to the animal, and no blindness fog.
-- **Foraging and hunting:** trees per hour, creature glow, shard prices and a lasso alert.
+- **Foraging and hunting:** Moonglade Beacon, Forest and Desert Temple helpers, trees per hour, creature glow, shard prices and a lasso alert.
 
 **Islands & events**
 - **Crimson Isle & Kuudra:** supply, drop-off and build spots, a Kuudra phase HUD, miniboss timers, faction quests, a reputation tracker and every Dojo test.
