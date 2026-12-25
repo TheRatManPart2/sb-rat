@@ -52,6 +52,8 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   Profit tracker.
 
 ### Changed
+- **Only the next dungeon door is shown.** Wither doors and the blood door stay hidden while they're behind another locked
+  door. The next one shows in its usual color and turns green once your team has its key.
 - **Every screen got a cleanup.** Same layout as before, but flat and calmer: no more gradients, glow or mixed symbols,
   one accent color, icons drawn pixel by pixel to match Minecraft's font, and buttons, search boxes and lists that look
   the same on every screen. The colors stay violet.
