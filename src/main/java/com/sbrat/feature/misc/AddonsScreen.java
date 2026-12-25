@@ -10,9 +10,9 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
-/** Tools › Addons: every mod in your mods folder with an On / Off switch. See {@link Addons}. */
+/** Tools › Addons: every SB-Rat addon in your mods folder with a button to turn it on or off. See {@link Addons}. */
 public final class AddonsScreen extends Screen {
-	private static final int ROW_H = 32, PAD = 12;
+	private static final int ROW_H = 32, PAD = 10;
 	private static final String BLURB = "Extra mods made for SB-Rat. Turned-off addons stay in your mods folder "
 			+ "(renamed to .disabled) and come back when you turn them on. Changes apply when you restart Minecraft.";
 	/** How to make an addon. */
@@ -24,7 +24,7 @@ public final class AddonsScreen extends Screen {
 	private String error;
 
 	public AddonsScreen(Screen parent) {
-		super(Minecraft.getInstance(), Ui.FONT, Component.literal("Addons"));
+		super(Minecraft.getInstance(), Ui.font(), Component.literal("Addons"));
 		this.parent = parent;
 	}
 
@@ -33,8 +33,8 @@ public final class AddonsScreen extends Screen {
 	private int windowH() { return Math.min(height - 16, 280); }
 	private int windowY() { return (height - windowH()) / 2; }
 	private int buttonsY() { return windowY() + windowH() - PAD - 18; }
-	private List<String> about() { return Ui.wrap(font, BLURB, panelW(), 3); }
-	private int listTop() { return windowY() + 32 + about().size() * 11 + 6; }
+	private List<String> about() { return Ui.wrap(BLURB, panelW(), 3); }
+	private int listTop() { return windowY() + 34 + about().size() * 11 + 6; }
 	private int visibleRows() { return Math.max(1, (buttonsY() - 18 - listTop()) / ROW_H); }
 
 	@Override
@@ -47,7 +47,7 @@ public final class AddonsScreen extends Screen {
 		for (int i = offset; i < end; i++) {
 			Addons.Mod m = mods.get(i);
 			int y = listTop() + (i - offset) * ROW_H + 5;
-			Button b = Ui.button(Component.literal(m.on() ? "On" : "Off"), x + w - 50, y, 44, 18, m.on() ? Ui.Kind.PRIMARY : Ui.Kind.NEUTRAL, btn -> {
+			Button b = Ui.button(m.on() ? "Turn off" : "Turn on", x + w - 60, y, 60, 18, Ui.Kind.NEUTRAL, btn -> {
 				error = Addons.toggle(m);
 				mods = Addons.scan();
 				rebuild();
@@ -56,11 +56,11 @@ public final class AddonsScreen extends Screen {
 			addRenderableWidget(b);
 		}
 		int by = buttonsY();
-		addRenderableWidget(Ui.button(Component.literal("Open mods folder"), x, by, 110, 18, Ui.Kind.NEUTRAL, b ->
+		addRenderableWidget(Ui.button("Open mods folder", x, by, 110, 18, Ui.Kind.NEUTRAL, b ->
 				com.sbrat.compat.Compat.openUri(Addons.modsDir().toUri())));
-		addRenderableWidget(Ui.button(Component.literal("Make an addon"), x + 114, by, 96, 18, Ui.Kind.NEUTRAL, b ->
+		addRenderableWidget(Ui.button("Make an addon", x + 114, by, 96, 18, Ui.Kind.NEUTRAL, b ->
 				net.minecraft.client.gui.screens.ConfirmLinkScreen.confirmLinkNow(this, java.net.URI.create(GUIDE_URL))));
-		addRenderableWidget(Ui.button(Component.literal("Done"), x + w - 76, by, 76, 18, Ui.Kind.PRIMARY, b -> onClose()));
+		addRenderableWidget(Ui.button("Done", x + w - 76, by, 76, 18, Ui.Kind.PRIMARY, b -> onClose()));
 	}
 
 	private void rebuild() {
@@ -72,27 +72,28 @@ public final class AddonsScreen extends Screen {
 		int x = panelX();
 		int w = panelW();
 		Theme.window(g, x - PAD, windowY(), w + PAD * 2, windowH());
-		Ui.header(g, "Addons", x, windowY(), w);
-		int y = windowY() + 32;
+		Ui.header(g, "Addons", x, windowY());
+		int y = windowY() + 34;
 		for (String line : about()) {
-			g.text(font, line, x, y, Theme.MUTED, false);
+			Ui.text(g, line, x, y, Theme.MUTED);
 			y += 11;
 		}
 
 		if (mods.isEmpty()) {
-			Ui.empty(g, com.sbrat.core.Icon.PUZZLE, "No SB-Rat addons installed yet", "Drop one in your mods folder and it shows up here.",
-					x, listTop(), w, buttonsY() - 8 - listTop());
+			Ui.empty(g, "No SB-Rat addons installed yet", "Drop one in your mods folder and it shows up here.", x, listTop() + 4, w);
 		}
 		int end = Math.min(mods.size(), offset + visibleRows());
 		int textW = w - 68;
 		for (int i = offset; i < end; i++) {
 			Addons.Mod m = mods.get(i);
 			int ry = listTop() + (i - offset) * ROW_H;
-			Theme.soft(g, x, ry, w, ROW_H - 4, mx >= x && mx < x + w && my >= ry && my < ry + ROW_H - 4 ? Theme.TILE_HOVER : m.on() ? Theme.TILE : Theme.TILE_OFF);
-			String title = m.name() + (m.version().isEmpty() ? "" : "  " + m.version());
-			g.text(Ui.BOLD, Ui.fit(Ui.BOLD, title, textW), x + 8, ry + 5, m.on() ? Theme.TEXT : Theme.MUTED, false);
+			if (i > offset) g.fill(x, ry - 2, x + w, ry - 1, Theme.LINE);
+			String title = Ui.fit(m.name(), textW);
+			Ui.text(g, title, x, ry + 5, m.on() ? Theme.TEXT : Theme.MUTED);
+			int versionX = font.width(title) + 6;
+			if (versionX + font.width(m.version()) <= textW) Ui.text(g, m.version(), x + versionX, ry + 5, Theme.FAINT);
 			String sub;
-			int color = Theme.FAINT;
+			int color = Theme.MUTED;
 			if (m.self()) {
 				sub = "This is SB-Rat.";
 			} else if (m.locked()) {
@@ -106,25 +107,20 @@ public final class AddonsScreen extends Screen {
 			} else {
 				sub = m.description().isBlank() ? m.file().getFileName().toString() : m.description().replace('\n', ' ');
 			}
-			g.text(Ui.SMALL, Ui.fit(Ui.SMALL, sub, textW), x + 8, ry + 16, color, false);
+			Ui.text(g, Ui.fit(sub, textW), x, ry + 16, color);
 		}
 
 		int sy = buttonsY() - 14;
 		if (error != null) {
-			g.text(font, ellipsize(error, w), x, sy, Theme.BAD, false);
+			Ui.text(g, Ui.fit(error, w), x, sy, Theme.BAD);
 		} else if (mods.stream().anyMatch(Addons.Mod::restartPending)) {
-			g.text(font, "Restart Minecraft to apply your changes.", x, sy, Theme.WARN, false);
+			Ui.text(g, "Restart Minecraft to apply your changes.", x, sy, Theme.WARN);
 		}
 		if (mods.size() > visibleRows()) {
 			String more = (offset + 1) + "–" + end + " of " + mods.size();
-			Ui.left(g, font, more, x + 218, buttonsY(), 18, Theme.FAINT);
+			Ui.left(g, more, x + 218, buttonsY(), 18, Theme.FAINT);
 		}
 		super.extractRenderState(g, mx, my, delta);
-	}
-
-	private String ellipsize(String text, int maxW) {
-		if (font.width(text) <= maxW) return text;
-		return font.plainSubstrByWidth(text, Math.max(0, maxW - font.width("…"))).stripTrailing() + "…";
 	}
 
 	@Override

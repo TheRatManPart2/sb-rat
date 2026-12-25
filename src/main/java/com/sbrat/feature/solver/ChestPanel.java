@@ -1,7 +1,6 @@
 package com.sbrat.feature.solver;
 
 import com.sbrat.config.SkyToolsConfig;
-import com.sbrat.core.Icon;
 import com.sbrat.core.Theme;
 import com.sbrat.core.Ui;
 import com.sbrat.feature.item.QuickNav;
@@ -20,7 +19,7 @@ import java.util.List;
  * you're pointing at (in the menu or in the list), else the open one, else the best.
  */
 public final class ChestPanel {
-	private static final int WIDTH = 164, NARROWEST = 96, PAD = 7, ROW = 14, LINE = 11;
+	private static final int WIDTH = 164, NARROWEST = 96, PAD = 6, HEAD = 20, ROW = 13, LINE = 11;
 
 	/** What to show. `open`: the chest whose own menu this is, or "" in Croesus. */
 	public record Data(String title, ChestRanking ranking, String open) {}
@@ -37,8 +36,8 @@ public final class ChestPanel {
 		int w = Math.max(NARROWEST, Math.min(WIDTH, onLeft ? roomLeft : roomRight));
 		int x = onLeft ? Math.max(2, left - w - 6) : left + acc.sbrat$imageWidth() + 6;
 
-		int list = 22 + r.chests.size() * ROW;
-		Chest shown = pointedAt(screen, r, acc, x, top + 22, w, mouseX, mouseY);
+		int list = HEAD + r.chests.size() * ROW;
+		Chest shown = pointedAt(screen, r, acc, x, top + HEAD, w, mouseX, mouseY);
 		boolean pointing = shown != null;
 		if (shown == null) shown = r.named(data.open());
 		if (shown == null) shown = r.best != null ? r.best : r.chests.get(0);
@@ -55,28 +54,26 @@ public final class ChestPanel {
 
 		Theme.hudBox(g, x, top, w, h);
 		int in = x + PAD, inner = w - 2 * PAD;
-		Icon.CHEST.draw(g, in, top + 6, 11);
-		Ui.left(g, Ui.BOLD, Ui.fit(Ui.BOLD, data.title(), inner - 15), in + 15, top + 6, 11, Theme.TEXT);
+		Ui.bold(g, Ui.fit(data.title(), inner - 12), in, top + 6, Theme.TEXT);
 
-		int y = top + 22;
+		int y = top + HEAD;
 		for (Chest c : r.chests) {
 			boolean isBest = c == r.best;
-			if (c == shown) Theme.soft(g, x + 3, y, w - 6, ROW, Theme.TILE_HOVER);
-			if (isBest) Theme.softOutline(g, x + 3, y, w - 6, ROW, Theme.GOOD);
+			if (c == shown) g.fill(x + 2, y, x + w - 2, y + ROW, 0x24FFFFFF);
 			String amount = c.opened() ? "opened" : signed(r.shownProfit(c));
-			Ui.right(g, c.opened() ? Ui.SMALL : Ui.BOLD, amount, x + w - PAD, y + 3, c.opened() ? Theme.FAINT : color(r.shownProfit(c)));
-			int room = inner - Ui.BOLD.width(amount) - 4;
+			Ui.right(g, amount, x + w - PAD, y + 3, c.opened() ? Theme.FAINT : color(r.shownProfit(c)));
+			int room = inner - Ui.font().width(amount) - 4;
 			int nameColor = c.opened() ? Theme.FAINT : isBest ? Theme.GOOD : c == r.second ? Theme.WARN : Theme.TEXT;
-			String name = Ui.fit(Ui.BOLD, c.name(), room);
-			Ui.left(g, Ui.BOLD, name, in, y, ROW, nameColor);
+			String name = Ui.fit(c.name(), room);
+			Ui.text(g, name, in, y + 3, nameColor);
 			String note = isBest ? "best" : c == r.second ? "with a key" : !c.opened() && c.unpriced() > 0 ? c.unpriced() + " unpriced" : "";
-			int noteX = Ui.BOLD.width(name) + 5;
-			if (!note.isEmpty() && noteX + Ui.SMALL.width(note) <= room) Ui.left(g, Ui.SMALL, note, in + noteX, y, ROW, isBest || c == r.second ? nameColor : Theme.FAINT);
+			int noteX = Ui.font().width(name) + 5;
+			if (!note.isEmpty() && noteX + Ui.font().width(note) <= room) Ui.text(g, note, in + noteX, y + 3, Theme.MUTED);
 			y += ROW;
 		}
 
 		y += 2;
-		g.fill(in, y, in + inner, y + 1, Theme.LINE);
+		g.fill(in, y, in + inner, y + 1, 0x28FFFFFF);
 		y += 5;
 		Ui.pair(g, shown.name() + " is worth", Numbers.coins(shown.value()), in, inner, y, Theme.TEXT);
 		y += LINE;
@@ -93,7 +90,7 @@ public final class ChestPanel {
 		}
 		if (!unpriced.isEmpty()) {
 			String names = String.join(", ", unpriced.stream().map(Item::name).toList());
-			g.text(Ui.SMALL, Ui.fit(Ui.SMALL, "No price: " + names, inner), in, y, Theme.WARN, false);
+			Ui.text(g, Ui.fit("No price: " + names, inner), in, y, Theme.WARN);
 		}
 
 		if (pointing && shown.slot() >= 0 && shown.slot() < screen.getMenu().slots.size()) {
@@ -103,8 +100,7 @@ public final class ChestPanel {
 	}
 
 	private static void row(GuiGraphicsExtractor g, String name, String value, int x, int w, int y) {
-		Ui.right(g, Ui.SMALL, value, x + w, y, Theme.GOLD);
-		g.text(Ui.SMALL, Ui.fit(Ui.SMALL, name, w - Ui.SMALL.width(value) - 4), x, y, Theme.MUTED, false);
+		Ui.pair(g, name, value, x, w, y, Theme.GOLD);
 	}
 
 	/** The chest under the mouse, in the menu or in the list. Null if there's none. */

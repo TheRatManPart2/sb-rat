@@ -168,7 +168,7 @@ public final class QuickNav {
 			boolean here = title.contains(t.label().toLowerCase(Locale.ROOT));
 			boolean hov = t == hovered;
 			Theme.panel(g, x, y, size, size, hov ? Theme.ROW_HOVER : Theme.withAlpha(Theme.ROW, 0xE8));
-			Theme.outline(g, x, y, size, size, here ? Theme.withAlpha(Theme.ACCENT, 0xDD) : hov ? 0x55FFFFFF : 0x22FFFFFF);
+			Theme.outline(g, x, y, size, size, here ? Theme.ACCENT : hov ? Theme.MUTED : Theme.EDGE);
 			int pad = (size - 16) / 2;
 			ItemStack icon = icon(t.item());
 			if (size >= 16 && !icon.isEmpty()) {

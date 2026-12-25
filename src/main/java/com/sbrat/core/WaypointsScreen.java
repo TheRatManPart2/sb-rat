@@ -27,10 +27,10 @@ import java.util.List;
  * (Undo brings it back). Copy and Paste move the whole list through the clipboard.
  */
 public final class WaypointsScreen extends Screen {
-	private static final int HEADER = 32;
+	private static final int HEADER = 34;
 	private static final int FOOTER = 34;
 	private static final int ROW = 21;
-	private static final int PAD = 12;
+	private static final int PAD = 10;
 
 	private static int lastTab;
 
@@ -51,7 +51,7 @@ public final class WaypointsScreen extends Screen {
 	private static final int[] COLORS = {0x55FF55, 0x55FFFF, 0x6C8CFF, 0xB04DFF, 0xFF77E0, 0xFF5555, 0xFFAA00, 0xFFFF55, 0xFFFFFF};
 
 	public WaypointsScreen(Screen parent) {
-		super(Minecraft.getInstance(), Ui.FONT, Component.literal("SB-Rat Waypoints"));
+		super(Minecraft.getInstance(), Ui.font(), Component.literal("SB-Rat Waypoints"));
 		this.parent = parent;
 	}
 
@@ -119,10 +119,10 @@ public final class WaypointsScreen extends Screen {
 
 	private int[] tabRect(int i) {
 		int tw = 72;
-		return new int[]{closeRect()[0] - 8 - (2 - i) * (tw + 4) + 4, y0 + 8, tw, 16};
+		return new int[]{closeRect()[0] - 6 - (2 - i) * (tw + 2), y0 + 5, tw, 16};
 	}
 
-	private int[] closeRect() { return new int[]{x0 + w - PAD - 16, y0 + 8, 16, 16}; }
+	private int[] closeRect() { return new int[]{x0 + w - 21, y0 + 5, 16, 16}; }
 	private int[] doneRect() { return new int[]{x0 + w - PAD - 52, y0 + h - PAD - 16, 52, 16}; }
 	private int[] clearRect() { int[] d = doneRect(); return new int[]{d[0] - 4 - 58, d[1], 58, 16}; }
 
@@ -141,16 +141,12 @@ public final class WaypointsScreen extends Screen {
 
 	private int[] sourceRect(int i) {
 		int x = x0 + PAD + font.width("From") + 8;
-		for (int k = 0; k < i; k++) x += Ui.BOLD.width(ChatWaypoints.Source.values()[k].label) + 14 + 4;
-		return new int[]{x, y0 + HEADER, Ui.BOLD.width(ChatWaypoints.Source.values()[i].label) + 14, 15};
+		for (int k = 0; k < i; k++) x += font.width(ChatWaypoints.Source.values()[k].label) + 19 + 4;
+		return new int[]{x, y0 + HEADER, font.width(ChatWaypoints.Source.values()[i].label) + 19, 15};
 	}
 
 	private int[] hereRect() { return new int[]{x0 + w - PAD - 44 - 4 - 40, y0 + HEADER, 40, 18}; }
 	private int[] addRect() { return new int[]{x0 + w - PAD - 44, y0 + HEADER, 44, 18}; }
-
-	private static boolean in(int[] r, double mx, double my) {
-		return mx >= r[0] && mx < r[0] + r[2] && my >= r[1] && my < r[1] + r[3];
-	}
 
 	private List<ChatWaypoints.Entry> chatRows() { return ChatWaypoints.all(); }
 	private List<SkyToolsConfig.Waypoint> savedRows() { return Waypoints.forCurrentIsland(); }
@@ -168,17 +164,14 @@ public final class WaypointsScreen extends Screen {
 		Theme.window(g, x0, y0, w, h);
 
 		// header: title, tabs, close
-		Ui.header(g, "Waypoints", x0 + PAD, y0, tabRect(0)[0] - x0 - PAD - 8);
-		String[] tabs = {"Chat · " + chatRows().size(), "Saved · " + savedRows().size()};
+		Ui.header(g, "Waypoints", x0 + PAD, y0);
+		String[] tabs = {"Chat (" + chatRows().size() + ")", "Saved (" + savedRows().size() + ")"};
 		for (int i = 0; i < 2; i++) {
 			int[] r = tabRect(i);
-			boolean sel = i == tab;
-			boolean hov = in(r, mx, my);
-			Theme.soft(g, r[0], r[1], r[2], r[3], sel ? Theme.ACCENT : hov ? Theme.BUTTON : Theme.TILE);
-			Ui.middle(g, sel ? Ui.BOLD : font, tabs[i], r[0], r[1], r[2], r[3], sel ? Theme.ON_ACCENT : Theme.TEXT);
+			Ui.tab(g, r, tabs[i], i == tab, Ui.in(r, mx, my));
 		}
 		int[] cr = closeRect();
-		Ui.button(g, cr, "✕", Ui.Kind.PLAIN, true, in(cr, mx, my));
+		Ui.button(g, cr, Icon.CLOSE, Ui.Kind.PLAIN, true, Ui.in(cr, mx, my));
 
 		String hint;
 		if (tab == 0) hint = drawChatTab(g, mx, my);
@@ -188,32 +181,34 @@ public final class WaypointsScreen extends Screen {
 		String foot = !message.isEmpty() ? message : hint;
 		int footColor = !message.isEmpty() ? messageColor : Theme.FAINT;
 		int maxW = (tab == 0 ? clearRect()[0] : canUndo() ? undoRect()[0] : copyRect()[0]) - 8 - (x0 + PAD);
-		Ui.left(g, font, fit(foot, maxW), x0 + PAD, doneRect()[1], 16, footColor);
+		Ui.left(g, Ui.fit(foot, maxW), x0 + PAD, doneRect()[1], 16, footColor);
 		if (tab == 0) {
-			pill(g, clearRect(), "Clear all", in(clearRect(), mx, my), false);
+			Ui.button(g, clearRect(), "Clear all", Ui.Kind.NEUTRAL, true, Ui.in(clearRect(), mx, my));
 		} else {
-			if (canUndo()) pill(g, undoRect(), "Undo", in(undoRect(), mx, my), false);
-			pill(g, copyRect(), "Copy", in(copyRect(), mx, my), false);
-			pill(g, pasteRect(), "Paste", in(pasteRect(), mx, my), false);
+			if (canUndo()) Ui.button(g, undoRect(), "Undo", Ui.Kind.NEUTRAL, true, Ui.in(undoRect(), mx, my));
+			Ui.button(g, copyRect(), "Copy", Ui.Kind.NEUTRAL, true, Ui.in(copyRect(), mx, my));
+			Ui.button(g, pasteRect(), "Paste", Ui.Kind.NEUTRAL, true, Ui.in(pasteRect(), mx, my));
 		}
 		int[] d = doneRect();
-		Ui.button(g, d, "Done", Ui.Kind.PRIMARY, true, in(d, mx, my));
+		Ui.button(g, d, "Done", tab == 0 ? Ui.Kind.PRIMARY : Ui.Kind.NEUTRAL, true, Ui.in(d, mx, my));
 
 		super.extractRenderState(g, mx, my, delta); // edit boxes
 	}
 
 	private String drawChatTab(GuiGraphicsExtractor g, int mx, int my) {
 		int top = y0 + HEADER;
-		Ui.left(g, font, "From", x0 + PAD, top, 15, Theme.MUTED);
+		Ui.left(g, "From", x0 + PAD, top, 15, Theme.MUTED);
 		for (ChatWaypoints.Source s : ChatWaypoints.Source.values()) {
 			int[] r = sourceRect(s.ordinal());
 			boolean on = ChatWaypoints.allowed(s);
-			boolean hov = in(r, mx, my);
-			int color = 0xFF000000 | s.color;
-			Theme.soft(g, r[0], r[1], r[2], r[3], on ? Theme.mix(color, Theme.TILE, hov ? 0f : 0.15f) : hov ? Theme.BUTTON : Theme.TILE);
-			Ui.middle(g, on ? Ui.BOLD : font, s.label, r[0], r[1], r[2], r[3], on ? 0xFF14181F : Theme.MUTED);
+			boolean hov = Ui.in(r, mx, my);
+			// on: a filled square in the color its waypoints get
+			if (on || hov) Theme.panel(g, r[0], r[1], r[2], r[3], hov ? Theme.ROW_HOVER : Theme.ROW);
+			Theme.outline(g, r[0], r[1], r[2], r[3], on ? Theme.EDGE : Theme.LINE);
+			g.fill(r[0] + 5, r[1] + 5, r[0] + 10, r[1] + 10, on ? 0xFF000000 | s.color : Theme.TRACK);
+			Ui.left(g, s.label, r[0] + 14, r[1], r[3], on ? Theme.TEXT : Theme.FAINT);
 		}
-		Ui.left(g, font, "Only if it mentions", x0 + PAD, top + 21, 18, Theme.MUTED);
+		Ui.left(g, "Only if it mentions", x0 + PAD, top + 21, 18, Theme.MUTED);
 		Ui.field(g, keywords.getX() - 7, top + 21, keywords.getWidth() + 14, 18, keywords.isFocused());
 
 		List<ChatWaypoints.Entry> rows = chatRows();
@@ -223,7 +218,7 @@ public final class WaypointsScreen extends Screen {
 		int lt = listTop(), lb = listBottom();
 		g.enableScissor(x0 + 1, lt, x0 + w - 1, lb);
 		if (rows.isEmpty()) {
-			Ui.empty(g, Icon.PIN, "No chat waypoints yet", "Coordinates people post in chat show up here.", rowX(), lt, w - PAD * 2, lb - lt);
+			Ui.empty(g, "No chat waypoints yet", "Coordinates people post in chat show up here.", rowX(), lt + 6, w - PAD * 2);
 		}
 		int y = lt - (int) scroll;
 		long now = System.currentTimeMillis();
@@ -231,22 +226,22 @@ public final class WaypointsScreen extends Screen {
 			if (y + ROW > lt && y < lb) {
 				boolean hov = mx >= rowX() && mx < rowX() + rowW() && my >= y && my < y + ROW - 2 && my >= lt && my < lb;
 				boolean hidden = e.hidden;
-				Theme.soft(g, rowX(), y, rowW(), ROW - 2, hov ? Theme.TILE_HOVER : hidden ? Theme.TILE_OFF : Theme.TILE);
+				row(g, y, hov);
 				int[] del = rowDelete(y), keep = rowKeep(y);
-				Shapes.circle(g, rowX() + 7, y + 6, 7, hidden ? Theme.TRACK : 0xFF000000 | e.source.color);
-				String meta = distance(e.pos) + " · " + ago(now - e.createdAt) + (ChatWaypoints.onThisIsland(e) ? "" : ChatWaypoints.otherLobby(e) ? " · other lobby" : " · " + e.island);
-				int metaW = Ui.SMALL.width(meta);
+				mark(g, y, hidden ? Theme.TRACK : 0xFF000000 | e.source.color);
+				String meta = distance(e.pos) + ", " + ago(now - e.createdAt) + (ChatWaypoints.onThisIsland(e) ? "" : ChatWaypoints.otherLobby(e) ? ", other lobby" : ", " + e.island);
+				int metaW = font.width(meta);
 				int labelMax = keep[0] - 8 - metaW - (rowX() + 20);
 				String coords = "  " + e.pos.getX() + ", " + e.pos.getY() + ", " + e.pos.getZ();
-				String label = Ui.fit(Ui.BOLD, e.label(), Math.max(20, labelMax - Ui.SMALL.width(coords)));
-				Ui.left(g, Ui.BOLD, label, rowX() + 20, y, ROW - 2, hidden ? Theme.FAINT : Theme.TEXT);
-				Ui.left(g, Ui.SMALL, coords, rowX() + 20 + Ui.BOLD.width(label), y, ROW - 2, Theme.FAINT);
-				Ui.left(g, Ui.SMALL, meta, keep[0] - 8 - metaW, y, ROW - 2, hidden ? Theme.FAINT : Theme.MUTED);
-				pill(g, keep, "★", in(keep, mx, my), false);
-				pill(g, del, "✕", in(del, mx, my), true);
-				if (in(keep, mx, my)) hint = "Keep it: save it under Saved";
-				else if (in(del, mx, my)) hint = "Delete this chat waypoint";
-				else if (hov) hint = e.hidden ? "Hidden · click to show it again" : "Click to hide it (it stays in the list)";
+				String label = Ui.fit(e.label(), Math.max(20, labelMax - font.width(coords)));
+				Ui.left(g, label, rowX() + 20, y, ROW - 2, hidden ? Theme.FAINT : Theme.TEXT);
+				Ui.left(g, coords, rowX() + 20 + font.width(label), y, ROW - 2, Theme.FAINT);
+				Ui.left(g, meta, keep[0] - 8 - metaW, y, ROW - 2, hidden ? Theme.FAINT : Theme.MUTED);
+				Ui.button(g, keep, Icon.STAR, Ui.Kind.PLAIN, true, Ui.in(keep, mx, my));
+				Ui.button(g, del, Icon.CLOSE, Ui.Kind.PLAIN, true, Ui.in(del, mx, my));
+				if (Ui.in(keep, mx, my)) hint = "Keep it: save it under Saved";
+				else if (Ui.in(del, mx, my)) hint = "Delete this chat waypoint";
+				else if (hov) hint = e.hidden ? "Hidden. Click to show it again." : "Click to hide it (it stays in the list)";
 			}
 			y += ROW;
 		}
@@ -259,43 +254,43 @@ public final class WaypointsScreen extends Screen {
 		for (EditBox b : new EditBox[]{name, bx, by, bz}) {
 			Ui.field(g, b.getX() - 7, b.getY() - 5, b.getWidth() + 14, 18, b.isFocused());
 		}
-		pill(g, hereRect(), "Here", in(hereRect(), mx, my), false);
+		Ui.button(g, hereRect(), "Here", Ui.Kind.NEUTRAL, true, Ui.in(hereRect(), mx, my));
 		int[] add = addRect();
-		Ui.button(g, add, editing != null ? "Save" : "Add", Ui.Kind.PRIMARY, true, in(add, mx, my));
+		Ui.button(g, add, editing != null ? "Save" : "Add", Ui.Kind.PRIMARY, true, Ui.in(add, mx, my));
 
 		String island = SkyblockState.area().isEmpty() ? "this island" : SkyblockState.area();
 		String hint = editing != null ? "Editing " + editing.name : "Waypoints on " + island;
-		if (in(copyRect(), mx, my)) hint = "Copy this island's list";
-		else if (in(pasteRect(), mx, my)) hint = "Add the ones you copied";
+		if (Ui.in(copyRect(), mx, my)) hint = "Copy this island's list";
+		else if (Ui.in(pasteRect(), mx, my)) hint = "Add the ones you copied";
 		List<SkyToolsConfig.Waypoint> rows = savedRows();
 		int lt = listTop(), lb = listBottom();
 		g.enableScissor(x0 + 1, lt, x0 + w - 1, lb);
-		if (rows.isEmpty()) Ui.empty(g, Icon.PIN, "No saved waypoints on " + island + " yet", "Type a name and press Add to save the spot you're standing on.", rowX(), lt, w - PAD * 2, lb - lt);
+		if (rows.isEmpty()) Ui.empty(g, "No saved waypoints on " + island + " yet", "Type a name and press Add to save the spot you're standing on.", rowX(), lt + 6, w - PAD * 2);
 		int y = lt - (int) scroll;
 		for (SkyToolsConfig.Waypoint wp : rows) {
 			if (y + ROW > lt && y < lb) {
 				boolean hov = mx >= rowX() && mx < rowX() + rowW() && my >= y && my < y + ROW - 2 && my >= lt && my < lb;
 				boolean hidden = wp.hidden;
-				Theme.soft(g, rowX(), y, rowW(), ROW - 2, hov ? Theme.TILE_HOVER : hidden ? Theme.TILE_OFF : Theme.TILE);
+				row(g, y, hov);
 				int[] del = rowDelete(y), share = rowShare(y), edit = rowEdit(y), dot = rowColor(y);
-				if (wp == editing) Theme.picked(g, rowX(), y, rowW(), ROW - 2, Theme.ACCENT);
+				if (wp == editing) Theme.outline(g, rowX(), y, rowW(), ROW - 1, Theme.ACCENT);
 				BlockPos pos = new BlockPos(wp.x, wp.y, wp.z);
-				Shapes.circle(g, rowX() + 7, y + 6, 7, hidden ? Theme.TRACK : 0xFF000000 | wp.color);
+				mark(g, y, hidden ? Theme.TRACK : 0xFF000000 | wp.color);
 				String dist = distance(pos);
 				String coords = "  " + wp.x + ", " + wp.y + ", " + wp.z;
-				String label = Ui.fit(Ui.BOLD, wp.name, Math.max(20, edit[0] - 8 - Ui.SMALL.width(dist) - (rowX() + 20) - Ui.SMALL.width(coords)));
-				Ui.left(g, Ui.BOLD, label, rowX() + 20, y, ROW - 2, hidden ? Theme.FAINT : Theme.TEXT);
-				Ui.left(g, Ui.SMALL, coords, rowX() + 20 + Ui.BOLD.width(label), y, ROW - 2, Theme.FAINT);
-				Ui.left(g, Ui.SMALL, dist, edit[0] - 8 - Ui.SMALL.width(dist), y, ROW - 2, hidden ? Theme.FAINT : Theme.MUTED);
-				pill(g, edit, "Edit", hov && in(edit, mx, my), false);
-				pill(g, share, "Share", hov && in(share, mx, my), false);
-				pill(g, del, "✕", hov && in(del, mx, my), true);
+				String label = Ui.fit(wp.name, Math.max(20, edit[0] - 8 - font.width(dist) - (rowX() + 20) - font.width(coords)));
+				Ui.left(g, label, rowX() + 20, y, ROW - 2, hidden ? Theme.FAINT : Theme.TEXT);
+				Ui.left(g, coords, rowX() + 20 + font.width(label), y, ROW - 2, Theme.FAINT);
+				Ui.left(g, dist, edit[0] - 8 - font.width(dist), y, ROW - 2, hidden ? Theme.FAINT : Theme.MUTED);
+				Ui.button(g, edit, "Edit", Ui.Kind.NEUTRAL, true, hov && Ui.in(edit, mx, my));
+				Ui.button(g, share, "Share", Ui.Kind.NEUTRAL, true, hov && Ui.in(share, mx, my));
+				Ui.button(g, del, Icon.CLOSE, Ui.Kind.PLAIN, true, hov && Ui.in(del, mx, my));
 				if (hov) {
-					if (in(del, mx, my)) hint = "Delete " + wp.name;
-					else if (in(share, mx, my)) hint = "Post it in party chat";
-					else if (in(edit, mx, my)) hint = wp == editing ? "Stop editing" : "Change its name or spot";
-					else if (in(dot, mx, my)) hint = "Click for the next color";
-					else hint = wp.hidden ? "Hidden · click to show it" : "Click to hide it";
+					if (Ui.in(del, mx, my)) hint = "Delete " + wp.name;
+					else if (Ui.in(share, mx, my)) hint = "Post it in party chat";
+					else if (Ui.in(edit, mx, my)) hint = wp == editing ? "Stop editing" : "Change its name or spot";
+					else if (Ui.in(dot, mx, my)) hint = "Click for the next color";
+					else hint = wp.hidden ? "Hidden. Click to show it." : "Click to hide it";
 				}
 			}
 			y += ROW;
@@ -305,16 +300,24 @@ public final class WaypointsScreen extends Screen {
 		return hint;
 	}
 
+	/** A row: lit up under the mouse, else only a line below it. */
+	private void row(GuiGraphicsExtractor g, int y, boolean hover) {
+		if (hover) Theme.panel(g, rowX(), y, rowW(), ROW - 1, Theme.ROW);
+		else g.fill(rowX() + 2, y + ROW - 2, rowX() + rowW() - 2, y + ROW - 1, Theme.withAlpha(Theme.LINE, 0x90));
+	}
+
+	/** The square in a waypoint's color. */
+	private void mark(GuiGraphicsExtractor g, int y, int color) {
+		g.fill(rowX() + 5, y + 6, rowX() + 13, y + 14, Theme.TRACK);
+		g.fill(rowX() + 6, y + 7, rowX() + 12, y + 13, color);
+	}
+
 	private void scrollbar(GuiGraphicsExtractor g) {
 		Ui.scrollbar(g, x0 + w - PAD - 3, listTop(), listBottom() - listTop(), scroll, maxScroll());
 	}
 
-	private void pill(GuiGraphicsExtractor g, int[] r, String label, boolean hover, boolean danger) {
-		Ui.button(g, Ui.SMALL, r, label, danger ? Ui.Kind.DANGER : hover ? Ui.Kind.PRIMARY : Ui.Kind.NEUTRAL, true, hover);
-	}
-
 	private String distance(BlockPos pos) {
-		if (minecraft == null || minecraft.player == null) return "—";
+		if (minecraft == null || minecraft.player == null) return "?";
 		return (int) minecraft.player.position().distanceTo(Vec3.atCenterOf(pos)) + "m";
 	}
 
@@ -323,11 +326,6 @@ public final class WaypointsScreen extends Screen {
 		if (s < 60) return s + "s ago";
 		if (s < 3600) return s / 60 + "m ago";
 		return s / 3600 + "h ago";
-	}
-
-	private String fit(String text, int maxW) {
-		if (font.width(text) <= maxW) return text;
-		return font.plainSubstrByWidth(text, Math.max(0, maxW - font.width("…"))).stripTrailing() + "…";
 	}
 
 	// ---------------------------------------------------------------- input
@@ -353,13 +351,13 @@ public final class WaypointsScreen extends Screen {
 		if (super.mouseClicked(event, doubleClick)) return true; // edit boxes
 		setFocused(null);
 		if (event.button() != Keys.MOUSE_BUTTON_LEFT) return false;
-		if (in(closeRect(), mx, my) || in(doneRect(), mx, my)) {
+		if (Ui.in(closeRect(), mx, my) || Ui.in(doneRect(), mx, my)) {
 			click();
 			onClose();
 			return true;
 		}
 		for (int i = 0; i < 2; i++) {
-			if (in(tabRect(i), mx, my)) {
+			if (Ui.in(tabRect(i), mx, my)) {
 				click();
 				switchTab(i);
 				return true;
@@ -370,7 +368,7 @@ public final class WaypointsScreen extends Screen {
 	}
 
 	private boolean clickChat(double mx, double my) {
-		if (in(clearRect(), mx, my)) {
+		if (Ui.in(clearRect(), mx, my)) {
 			click();
 			ChatWaypoints.clear();
 			message = "Cleared all chat waypoints.";
@@ -378,7 +376,7 @@ public final class WaypointsScreen extends Screen {
 			return true;
 		}
 		for (ChatWaypoints.Source s : ChatWaypoints.Source.values()) {
-			if (in(sourceRect(s.ordinal()), mx, my)) {
+			if (Ui.in(sourceRect(s.ordinal()), mx, my)) {
 				click();
 				ChatWaypoints.setAllowed(s, !ChatWaypoints.allowed(s));
 				SkyToolsConfig.save();
@@ -391,9 +389,9 @@ public final class WaypointsScreen extends Screen {
 		for (ChatWaypoints.Entry e : chatRows()) {
 			if (my >= y && my < y + ROW) {
 				click();
-				if (in(rowDelete(y), mx, my)) {
+				if (Ui.in(rowDelete(y), mx, my)) {
 					ChatWaypoints.remove(e.id);
-				} else if (in(rowKeep(y), mx, my)) {
+				} else if (Ui.in(rowKeep(y), mx, my)) {
 					ChatWaypoints.save(e.id);
 					message = "Saved \"" + e.label() + "\" on " + (e.island.isEmpty() ? Waypoints.islandKey() : e.island) + ".";
 					messageColor = Theme.GOOD;
@@ -408,17 +406,17 @@ public final class WaypointsScreen extends Screen {
 	}
 
 	private boolean clickSaved(double mx, double my) {
-		if (in(hereRect(), mx, my)) {
+		if (Ui.in(hereRect(), mx, my)) {
 			click();
 			fillHere();
 			return true;
 		}
-		if (in(addRect(), mx, my)) {
+		if (Ui.in(addRect(), mx, my)) {
 			click();
 			addSaved();
 			return true;
 		}
-		if (canUndo() && in(undoRect(), mx, my)) {
+		if (canUndo() && Ui.in(undoRect(), mx, my)) {
 			click();
 			deletedFrom.add(Math.min(deletedIndex, deletedFrom.size()), deleted);
 			say("Brought back " + deleted.name + ".", Theme.GOOD);
@@ -426,14 +424,14 @@ public final class WaypointsScreen extends Screen {
 			SkyToolsConfig.save();
 			return true;
 		}
-		if (in(copyRect(), mx, my)) {
+		if (Ui.in(copyRect(), mx, my)) {
 			click();
 			int n = savedRows().size();
 			if (n > 0) minecraft.keyboardHandler.setClipboard(Waypoints.copyText());
 			say(n == 0 ? "Nothing to copy yet." : "Copied " + count(n) + ".", n == 0 ? Theme.MUTED : Theme.GOOD);
 			return true;
 		}
-		if (in(pasteRect(), mx, my)) {
+		if (Ui.in(pasteRect(), mx, my)) {
 			click();
 			int[] r = Waypoints.paste(minecraft.keyboardHandler.getClipboard());
 			if (r[1] == 0) say("No coordinates in what you copied.", Theme.BAD);
@@ -458,18 +456,18 @@ public final class WaypointsScreen extends Screen {
 
 	private void clickRow(List<SkyToolsConfig.Waypoint> rows, int i, int y, double mx, double my) {
 		SkyToolsConfig.Waypoint wp = rows.get(i);
-		if (in(rowDelete(y), mx, my)) {
+		if (Ui.in(rowDelete(y), mx, my)) {
 			deleted = wp;
 			deletedIndex = i;
 			deletedFrom = rows;
 			if (wp == editing) stopEditing();
 			say("Deleted " + wp.name + ".", Theme.MUTED);
 			Waypoints.removeAt(i);
-		} else if (in(rowShare(y), mx, my)) {
+		} else if (Ui.in(rowShare(y), mx, my)) {
 			if (minecraft.getConnection() == null) return;
 			minecraft.getConnection().sendCommand("pc x: " + wp.x + ", y: " + wp.y + ", z: " + wp.z + " | " + wp.name);
 			say("Posted " + wp.name + " in party chat.", Theme.GOOD);
-		} else if (in(rowEdit(y), mx, my)) {
+		} else if (Ui.in(rowEdit(y), mx, my)) {
 			message = "";
 			if (wp == editing) {
 				stopEditing();
@@ -478,7 +476,7 @@ public final class WaypointsScreen extends Screen {
 				fillFrom(wp);
 			}
 		} else {
-			if (in(rowColor(y), mx, my)) wp.color = nextColor(wp.color);
+			if (Ui.in(rowColor(y), mx, my)) wp.color = nextColor(wp.color);
 			else wp.hidden = !wp.hidden;
 			message = "";
 			SkyToolsConfig.save();

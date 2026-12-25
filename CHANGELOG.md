@@ -5,10 +5,6 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 ## Unreleased
 
 ### Added
-- **A new look: Tiles.** Every SB-Rat screen is rebuilt from flat tiles with smooth corners, its own set of 120 icons and
-  its own sharp font, player skins in the party panel and profile viewer, and matching HUD boxes, tab list and tooltips.
-  The old colors are still there as the "Violet" theme. "SB-Rat's own font" and "Tile tooltips" in Settings › General
-  turn those parts off.
 - **The HUD editor shows one place at a time** (mining, Garden, fishing, dungeons...) instead of every box at once, and
   boxes you never moved start next to each other instead of on top of each other.
 - **Storage shows what it's worth**: the total value and your most valuable items are at the top.
@@ -56,7 +52,13 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   Profit tracker.
 
 ### Changed
-- **Better chest profit, for dungeons and Kuudra.** One box in the new look ranks the chests and lists what's in the one
+- **Every screen got a cleanup.** Same layout as before, but flat and calmer: no more gradients, glow or mixed symbols,
+  one accent color, icons drawn pixel by pixel to match Minecraft's font, and buttons, search boxes and lists that look
+  the same on every screen. The new default colors are charcoal and rat-ear pink; the old ones are the "Violet" theme.
+- **HUD boxes are easier to read.** The darkest grey, blue, purple and red are lighter, bold titles no longer smudge
+  letters like M and w, and progress bars don't touch the text.
+- Settings show the whole description: up to three lines in the row, and all of it when you point at a longer one.
+- **Better chest profit, for dungeons and Kuudra.** One box ranks the chests and lists what's in the one
   you point at, with its cost. It replaces the two boxes you got at the end of a run. Kuudra's Free and Paid Chest are
   compared too, also in Croesus.
 - **Chest profit counts tax**, so it's what you'd really get. New settings under Prices › Reward chests: price loot at

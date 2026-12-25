@@ -2,52 +2,48 @@ package com.sbrat.core;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
+import java.util.List;
+
 /**
- * SB-Rat's colors and a few drawing helpers shared by the HUD and the settings screen. The colors come from
- * the theme picked in Settings › General ("Original" is SB-Rat's own look). Everything is flat: a window with
- * smooth rounded corners ({@link Shapes}), lighter tiles on it, and the accent only on what's on, selected or the main button.
+ * SB-Rat's colors and the boxes everything is drawn on. The colors come from the theme picked in Settings › General
+ * ("Original" is SB-Rat's own look). The rules: flat colors, 1px edges, square corners with one pixel cut off like the
+ * game's own buttons, and one accent, which is only used for what's on, selected or the main button.
  */
 public final class Theme {
 	private Theme() {}
 
-	/**
-	 * name, a short description, accent, second accent (gradients run from one to the other), window, sidebar,
-	 * row, row hover, HUD background.
-	 */
-	private record Palette(String name, String blurb, int accent, int second, int bg, int side, int row, int hover, int hud) {}
+	/** Everything else is worked out from the accent and the window's color. */
+	private record Palette(String name, String blurb, int accent, int window) {}
 
-	private static final java.util.List<Palette> THEMES = java.util.List.of(
-			new Palette("Original", "slate blue tiles with a peach accent, SB-Rat's own look", 0xFFFF9D7A, 0xFFFFD07A, 0xFF1A2233, 0xFF0F1522, 0xFF202A3D, 0xFF27334A, 0xEB1A2233),
-			new Palette("Violet", "violet and teal on near-black, the look before tiles", 0xFF8C6CFF, 0xFF4FD1C5, 0xF0111118, 0xF00B0B10, 0xFF1A1A24, 0xFF242433, 0xB80C0C14),
-			new Palette("Ocean", "deep blue with a sea-green shimmer", 0xFF4C9AFF, 0xFF5EE6D0, 0xF00E141E, 0xF0090D15, 0xFF16202D, 0xFF1F2C3E, 0xB80A111B),
-			new Palette("Forest", "moss green with golden light", 0xFF5CCB7A, 0xFFE6C35C, 0xF00F1510, 0xF00A0E0A, 0xFF18221A, 0xFF213024, 0xB80B110C),
-			new Palette("Ember", "warm orange fading to gold", 0xFFFF8A4C, 0xFFFFD166, 0xF0161010, 0xF00F0A0A, 0xFF241A18, 0xFF302320, 0xB8130C0B),
-			new Palette("Rose", "pink into lavender", 0xFFFF6FAE, 0xFF9B8CFF, 0xF0161016, 0xF00F0A0F, 0xFF231A23, 0xFF30232F, 0xB8130B12),
-			new Palette("Mono", "clean greys, no color", 0xFFB8B8C8, 0xFFFFFFFF, 0xF0101010, 0xF00A0A0A, 0xFF1C1C1C, 0xFF282828, 0xB80C0C0C),
-			new Palette("Midnight", "inky navy with electric cyan", 0xFF5B6CFF, 0xFF38E1FF, 0xF00A0C1A, 0xF0060812, 0xFF131733, 0xFF1C2147, 0xB8080A18),
-			new Palette("Aurora", "northern lights, green into violet", 0xFF3EE6A0, 0xFFB57CFF, 0xF00B1416, 0xF0070E10, 0xFF132226, 0xFF1B2F34, 0xB8091214),
-			new Palette("Sunset", "coral into a purple dusk", 0xFFFF7A59, 0xFFC86BFF, 0xF0170E14, 0xF0100A0E, 0xFF261821, 0xFF33202C, 0xB8140B11),
-			new Palette("Sakura", "cherry blossom pink on soft green", 0xFFFF9CC8, 0xFF9EE6A8, 0xF0151114, 0xF00E0B0E, 0xFF221B21, 0xFF2F252D, 0xB8120E11),
-			new Palette("Frost", "icy blue and snow white", 0xFF8FD3FF, 0xFFE8F6FF, 0xF00D1319, 0xF0080C11, 0xFF172029, 0xFF212D39, 0xB80A1016),
-			new Palette("Royal", "rich gold on deep purple", 0xFFFFC857, 0xFFA77BFF, 0xF012101A, 0xF00C0A12, 0xFF1E1A2A, 0xFF2A2439, 0xB80F0C16));
+	private static final List<Palette> THEMES = List.of(
+			new Palette("Original", "charcoal and rat-ear pink", 0xFFE0A08D, 0xFF1D1B1B),
+			new Palette("Violet", "the violet from before", 0xFF9A82F5, 0xFF17161D),
+			new Palette("Ocean", "deep blue", 0xFF5AA2F5, 0xFF121A25),
+			new Palette("Forest", "moss green", 0xFF6CC481, 0xFF141C16),
+			new Palette("Ember", "orange", 0xFFF0915A, 0xFF1E1614),
+			new Palette("Rose", "pink", 0xFFF07FB0, 0xFF1D151B),
+			new Palette("Mono", "greys, no color", 0xFFC9C9C9, 0xFF181818),
+			new Palette("Midnight", "navy", 0xFF7C8CFA, 0xFF0F1222),
+			new Palette("Aurora", "mint green", 0xFF52D6A4, 0xFF101B1D),
+			new Palette("Sunset", "coral", 0xFFF58468, 0xFF1F141A),
+			new Palette("Sakura", "cherry blossom", 0xFFF5A8CB, 0xFF1C171B),
+			new Palette("Frost", "ice blue", 0xFF9BD3F2, 0xFF131A20),
+			new Palette("Royal", "gold on purple", 0xFFEFC062, 0xFF191521));
 
-	public static int ACCENT, ACCENT_DIM, TEAL, BG, BG_SIDE, ROW, ROW_HOVER, HUD_BG;
-	/** The window, a tile on it, a tile that's off, a button on a tile, an empty bar, and the darkest strip (footers). */
-	public static int WINDOW, TILE, TILE_HOVER, TILE_OFF, BUTTON, BUTTON_HOVER, TRACK, FOOT;
-	/** The base of an icon (its detail is in the accent). */
-	public static int ICON;
-	/** Text on top of the accent color. */
-	public static int ON_ACCENT;
-	public static final int GOOD = 0xFF7FE0B0;
-	public static final int BAD = 0xFFFF9A9A;
-	public static final int WARN = 0xFFFFD07A;
-	public static final int GOLD = 0xFFFFD07A;
-
-	/** Text colors, very slightly tinted toward the theme's accent so each theme feels like one piece. */
-	public static int TEXT = 0xFFECECF4;
-	public static int MUTED = 0xFF9A9AB2;
-	public static int FAINT = 0xFF5E5E74;
-	public static final int LINE = 0x22FFFFFF;
+	/** The color of what's on, selected or the main button, and of text on top of it. */
+	public static int ACCENT, ON_ACCENT;
+	/** A window, its darker header and sidebar, a box on it (fields, buttons), the same hovered, and an empty bar or slot. */
+	public static int WINDOW, SIDE, ROW, ROW_HOVER, TRACK;
+	/** The edge of a window or button, and the quieter lines between parts. */
+	public static int EDGE, LINE;
+	/** Behind HUD boxes; the world shines through. */
+	public static int HUD_BG;
+	public static int TEXT, MUTED, FAINT;
+	public static final int GOOD = 0xFF6FD08C;
+	public static final int BAD = 0xFFF0706A;
+	public static final int WARN = 0xFFF2C14E;
+	/** Coins. */
+	public static final int GOLD = 0xFFFFB938;
 
 	private static String blurb = "";
 
@@ -55,7 +51,7 @@ public final class Theme {
 		apply("Original");
 	}
 
-	public static java.util.List<String> names() {
+	public static List<String> names() {
 		return THEMES.stream().map(Palette::name).toList();
 	}
 
@@ -69,103 +65,58 @@ public final class Theme {
 		Palette p = THEMES.stream().filter(t -> t.name().equalsIgnoreCase(name)).findFirst().orElse(THEMES.getFirst());
 		blurb = p.blurb();
 		ACCENT = p.accent();
-		ACCENT_DIM = mix(p.accent(), 0xFF000000, 0.45f);
-		TEAL = p.second();
-		BG = p.bg();
-		BG_SIDE = p.side();
-		ROW = p.row();
-		ROW_HOVER = p.hover();
-		HUD_BG = 0xEB000000 | (p.hud() & 0x00FFFFFF);
-		WINDOW = 0xFF000000 | p.bg();
-		TILE = p.hover();
-		TILE_OFF = p.row();
-		TILE_HOVER = mix(TILE, 0xFFFFFFFF, 0.05f);
-		BUTTON = mix(TILE, 0xFFC8DAFF, 0.13f);
-		BUTTON_HOVER = mix(TILE, 0xFFC8DAFF, 0.24f);
-		TRACK = mix(TILE, 0xFFC8DAFF, 0.16f);
-		FOOT = 0xFF000000 | p.side();
-		ON_ACCENT = luminance(ACCENT) > 0.4f ? mix(ACCENT, 0xFF000000, 0.82f) : 0xFFFFFFFF;
-		TEXT = mix(0xFFF2F5FA, p.accent(), 0.02f);
-		MUTED = mix(0xFFB4C0D4, p.accent(), 0.05f);
-		ICON = mix(0xFFD6DFEE, p.accent(), 0.04f);
-		FAINT = mix(0xFF8593AB, p.accent(), 0.05f);
+		ON_ACCENT = mix(ACCENT, 0xFF000000, 0.86f);
+		WINDOW = p.window();
+		int light = mix(0xFFFFFFFF, p.accent(), 0.12f);
+		SIDE = mix(WINDOW, 0xFF000000, 0.24f);
+		TRACK = mix(WINDOW, 0xFF000000, 0.42f);
+		ROW = mix(WINDOW, light, 0.07f);
+		ROW_HOVER = mix(WINDOW, light, 0.13f);
+		LINE = mix(WINDOW, light, 0.10f);
+		EDGE = mix(WINDOW, light, 0.24f);
+		HUD_BG = withAlpha(mix(WINDOW, 0xFF000000, 0.45f), 0xA8);
+		TEXT = mix(0xFFF0F0F0, p.accent(), 0.03f);
+		MUTED = mix(0xFFB0AEAE, p.accent(), 0.06f);
+		FAINT = mix(0xFF8A8888, p.accent(), 0.08f);
 	}
 
-	private static float luminance(int c) {
-		return (0.299f * ((c >> 16) & 0xFF) + 0.587f * ((c >> 8) & 0xFF) + 0.114f * (c & 0xFF)) / 255f;
-	}
-
-	/** A window: flat and rounded, with a soft shadow under it and a hairline that lifts it off the world. */
+	/** A window with the darker header along its top. */
 	public static void window(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		Shapes.shadow(g, x, y, w, h, 0x90);
-		Shapes.box(g, x, y, w, h, 16, WINDOW);
-		Shapes.ring(g, x, y, w, h, 16, false, 0x16FFFFFF);
+		outline(g, x - 1, y - 1, w + 2, h + 2, 0x90000000); // so it stands out from a bright world
+		panel(g, x, y, w, h, WINDOW);
+		g.fill(x + 1, y + 1, x + w - 1, y + Ui.HEADER - 1, SIDE);
+		g.fill(x + 1, y + Ui.HEADER - 1, x + w - 1, y + Ui.HEADER, LINE);
+		outline(g, x, y, w, h, EDGE);
 	}
 
-	/** A plain 1px dividing line. */
-	public static void accentLine(GuiGraphicsExtractor g, int x, int y, int w) {
-		g.fill(x, y, x + w, y + 1, LINE);
+	/** A box without a header, for lists and pages that lie straight on the darkened world. */
+	public static void sheet(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+		panel(g, x, y, w, h, WINDOW);
+		outline(g, x, y, w, h, EDGE);
 	}
 
-	/** The main button look: the accent color. Write on it in {@link #ON_ACCENT}. */
-	public static void accentButton(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean hover) {
-		soft(g, x, y, w, h, hover ? mix(ACCENT, 0xFFFFFFFF, 0.2f) : ACCENT);
-	}
-
-	/** How round a box's corners are: big tiles more than small buttons. */
-	private static int round(int w, int h) {
-		int least = Math.min(w, h);
-		return least >= 28 ? 10 : least >= 18 ? 9 : least >= 13 ? 8 : 5;
-	}
-
-	/** A filled box with barely rounded corners. */
-	public static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
-		Shapes.box(g, x, y, w, h, 4, color);
-	}
-
-	/** A thin outline that follows {@link #panel}'s corners. */
-	public static void outline(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
-		Shapes.ring(g, x, y, w, h, 4, false, color);
-	}
-
-	/** A filled box with rounded corners. */
-	public static void soft(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
-		Shapes.box(g, x, y, w, h, round(w, h), color);
-	}
-
-	/** A thin outline that follows {@link #soft}'s corners. */
-	public static void softOutline(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
-		Shapes.ring(g, x, y, w, h, round(w, h), false, color);
-	}
-
-	/** A 1px outline that follows {@link #soft}'s corners, for what's picked. */
-	public static void picked(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
-		Shapes.ring(g, x, y, w, h, round(w, h), true, color);
-	}
-
-	/** A HUD box: one flat, almost solid tile, so text stays readable over the world. */
+	/** Behind a HUD box: see-through and flat, so text stays readable without covering the world. */
 	public static void hudBox(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		Shapes.box(g, x, y, w, h, 10, HUD_BG);
+		panel(g, x, y, w, h, HUD_BG);
 	}
 
-	/** Left-to-right gradient (drawn in thin strips). */
-	public static void hgrad(GuiGraphicsExtractor g, int x, int y, int w, int h, int from, int to) {
-		if (w <= 0 || h <= 0) return;
-		int step = Math.max(1, w / 24);
-		for (int i = 0; i < w; i += step) {
-			int end = Math.min(w, i + step);
-			g.fill(x + i, y, x + end, y + h, mix(from, to, w <= 1 ? 0 : (float) i / (w - 1)));
+	/** A filled box with one pixel cut off each corner. */
+	public static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
+		if (w <= 2 || h <= 2) {
+			g.fill(x, y, x + w, y + h, color);
+			return;
 		}
+		g.fill(x + 1, y, x + w - 1, y + 1, color);
+		g.fill(x, y + 1, x + w, y + h - 1, color);
+		g.fill(x + 1, y + h - 1, x + w - 1, y + h, color);
 	}
 
-	/** Top-to-bottom gradient. */
-	public static void vgrad(GuiGraphicsExtractor g, int x, int y, int w, int h, int from, int to) {
-		if (w <= 0 || h <= 0) return;
-		int step = Math.max(1, h / 24);
-		for (int i = 0; i < h; i += step) {
-			int end = Math.min(h, i + step);
-			g.fill(x, y + i, x + w, y + end, mix(from, to, h <= 1 ? 0 : (float) i / (h - 1)));
-		}
+	/** A 1px outline that follows {@link #panel}'s corners. */
+	public static void outline(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
+		g.fill(x + 1, y, x + w - 1, y + 1, color);
+		g.fill(x + 1, y + h - 1, x + w - 1, y + h, color);
+		g.fill(x, y + 1, x + 1, y + h - 1, color);
+		g.fill(x + w - 1, y + 1, x + w, y + h - 1, color);
 	}
 
 	public static int withAlpha(int color, int alpha) {

@@ -3,7 +3,6 @@ package com.sbrat.core;
 import com.sbrat.compat.Keys;
 import com.sbrat.config.SkyToolsConfig;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -19,7 +18,7 @@ public class HudEditorScreen extends Screen {
 	private int dragOffsetY;
 
 	public HudEditorScreen(Screen parent) {
-		super(Minecraft.getInstance(), Ui.FONT, Component.literal("SB-Rat HUD editor"));
+		super(Minecraft.getInstance(), Ui.font(), Component.literal("SB-Rat HUD editor"));
 		this.parent = parent;
 	}
 
@@ -71,7 +70,7 @@ public class HudEditorScreen extends Screen {
 		return Minecraft.getInstance().gui.screen() instanceof HudEditorScreen s && s.view == View.of(id);
 	}
 
-	private static final int PANEL_W = 276, PANEL_H = 84;
+	private static final int PANEL_W = 258, PANEL_H = 88;
 
 	/** The controls, in the middle of the screen where boxes rarely sit (they hug the edges). */
 	private int[] panel() {
@@ -85,23 +84,23 @@ public class HudEditorScreen extends Screen {
 	@Override
 	protected void init() {
 		if (view == null) view = here();
-		int x = panel()[0] + 12, y = panel()[1] + PANEL_H - 12 - 18, bw = (PANEL_W - 24 - 8) / 3;
-		addRenderableWidget(Ui.button(Component.literal("◀"), x, panel()[1] + 10, 18, 16, Ui.Kind.NEUTRAL, b -> turn(-1)));
-		addRenderableWidget(Ui.button(Component.literal("▶"), x + PANEL_W - 24 - 18, panel()[1] + 10, 18, 16, Ui.Kind.NEUTRAL, b -> turn(1)));
-		addRenderableWidget(Ui.button(Component.literal("Spread out"), x, y, bw, 18, Ui.Kind.NEUTRAL, b -> {
+		int x = panel()[0] + 8, y = panel()[1] + PANEL_H - 8 - 18, bw = (PANEL_W - 16 - 8) / 3;
+		addRenderableWidget(Ui.button(Icon.LEFT, "Previous place", x - 3, panel()[1] + 5, 18, 16, Ui.Kind.PLAIN, b -> turn(-1)));
+		addRenderableWidget(Ui.button(Icon.RIGHT, "Next place", x + PANEL_W - 16 - 15, panel()[1] + 5, 18, 16, Ui.Kind.PLAIN, b -> turn(1)));
+		addRenderableWidget(Ui.button("Spread out", x, y, bw, 18, Ui.Kind.NEUTRAL, b -> {
 			rememberLayout();
 			spreadOut();
-			say("Moved the boxes apart · Ctrl+Z to undo");
+			say("Moved the boxes apart.");
 		}));
-		addRenderableWidget(Ui.button(Component.literal("Reset all"), x + bw + 4, y, bw, 18, Ui.Kind.NEUTRAL, b -> {
+		addRenderableWidget(Ui.button("Reset all", x + bw + 4, y, bw, 18, Ui.Kind.NEUTRAL, b -> {
 			SkyToolsConfig c = SkyToolsConfig.get();
 			if (c.hudPositions.isEmpty() && c.hudScales.isEmpty()) return;
 			rememberLayout();
 			c.hudPositions.clear();
 			c.hudScales.clear();
-			say("Reset every box · Ctrl+Z to undo");
+			say("Reset every box.");
 		}));
-		addRenderableWidget(Ui.button(Component.literal("Done"), x + (bw + 4) * 2, y, bw, 18, Ui.Kind.PRIMARY, b -> onClose()));
+		addRenderableWidget(Ui.button("Done", x + (bw + 4) * 2, y, bw, 18, Ui.Kind.PRIMARY, b -> onClose()));
 	}
 
 	/** Lets Ctrl+Z bring back every spot and size as they are now. */
@@ -114,7 +113,7 @@ public class HudEditorScreen extends Screen {
 			now.hudPositions.putAll(positions);
 			now.hudScales.clear();
 			now.hudScales.putAll(scales);
-			say("Your layout is back");
+			say("Your layout is back.");
 		});
 	}
 
@@ -165,7 +164,6 @@ public class HudEditorScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-		Font font = Ui.FONT;
 		java.util.Map<HudWidget, int[]> placed = placed();
 		HudWidget under = dragging; // the one the mouse is on goes on top of the others
 		if (under == null && !Ui.in(panel(), mouseX, mouseY)) for (HudWidget w : HudManager.widgets()) if (shown(w) && hit(w, mouseX, mouseY)) under = w;
@@ -183,24 +181,22 @@ public class HudEditorScreen extends Screen {
 			HudManager.drawBox(g, font, w, pos[0], pos[1], lines);
 
 			boolean deleting = hovered && deleteHeld();
-			int border = deleting ? Theme.BAD : hovered ? Theme.ACCENT : 0x60FFFFFF;
-			int round = Math.max(2, Math.round(10 * scale));
-			if (deleting) Shapes.box(g, pos[0], pos[1], ww, hh, round, 0x40FF8A8A);
-			Shapes.ring(g, pos[0], pos[1], ww, hh, round, hovered, border);
+			if (deleting) g.fill(pos[0], pos[1], pos[0] + ww, pos[1] + hh, Theme.withAlpha(Theme.BAD, 0x40));
+			Theme.outline(g, pos[0] - 1, pos[1] - 1, ww + 2, hh + 2, deleting ? Theme.BAD : hovered ? Theme.ACCENT : 0x50FFFFFF);
 			if (hovered) {
-				String tag = deleting ? w.title + " §c· click to turn off" : w.title + " §7" + Math.round(scale * 100) + "%";
-				int th = 13, ty = pos[1] >= th + 3 ? pos[1] - th - 3 : pos[1] + hh + 3;
-				int tx = Math.max(2, Math.min(pos[0], width - font.width(tag) - 14));
-				Theme.soft(g, tx, ty, font.width(tag) + 12, th, Theme.HUD_BG);
-				Ui.left(g, font, tag, tx + 6, ty, th, deleting ? Theme.BAD : Theme.ACCENT);
+				String tag = deleting ? "Click to turn off " + w.title : w.title + " §7" + Math.round(scale * 100) + "%";
+				int th = 13, ty = pos[1] >= th + 2 ? pos[1] - th - 2 : pos[1] + hh + 2;
+				int tx = Math.max(2, Math.min(pos[0] - 1, width - font.width(tag) - 10));
+				g.fill(tx, ty, tx + font.width(tag) + 8, ty + th, Theme.SIDE);
+				Ui.left(g, tag, tx + 4, ty, th, deleting ? Theme.BAD : Theme.TEXT);
 			}
 		}
-		String help = System.currentTimeMillis() < messageUntil ? message
-				: "Drag to move · scroll to resize · right-click to reset · Del+click to hide";
+		boolean said = System.currentTimeMillis() < messageUntil;
 		int[] p = panel();
 		Theme.window(g, p[0], p[1], p[2], p[3]);
-		Ui.middle(g, Ui.TITLE, view.label, p[0], p[1] + 10, p[2], 16, Theme.TEXT);
-		Ui.middle(g, Ui.SMALL, help, p[0], p[1] + 32, p[2], 14, Theme.MUTED);
+		Ui.bold(g, view.label, p[0] + (p[2] - Ui.boldWidth(view.label)) / 2, p[1] + 9, Theme.TEXT);
+		Ui.text(g, said ? message : "Drag a box to move it, scroll on it to resize.", p[0] + 8, p[1] + 34, said ? Theme.TEXT : Theme.MUTED);
+		Ui.text(g, said ? undo.isEmpty() ? "" : "Ctrl + Z takes it back." : "Right-click resets it, Delete + click hides it.", p[0] + 8, p[1] + 46, Theme.MUTED);
 		super.extractRenderState(g, mouseX, mouseY, delta); // the buttons
 	}
 
@@ -242,9 +238,9 @@ public class HudEditorScreen extends Screen {
 					SkyToolsConfig.save();
 					undo.addLast(() -> {
 						w.setEnabled(true);
-						say("Turned " + w.title + " back on");
+						say("Turned " + w.title + " back on.");
 					});
-					say("Turned off " + w.title + " · Ctrl+Z to undo");
+					say("Turned off " + w.title + ".");
 					return true;
 				}
 			}
@@ -261,9 +257,9 @@ public class HudEditorScreen extends Screen {
 						undo.addLast(() -> {
 							if (position != null) SkyToolsConfig.get().hudPositions.put(w.id, position);
 							if (scale != null) SkyToolsConfig.get().hudScales.put(w.id, scale);
-							say("Put " + w.title + " back");
+							say("Put " + w.title + " back.");
 						});
-						say("Reset " + w.title + " · Ctrl+Z to undo");
+						say("Reset " + w.title + ".");
 					}
 					return true;
 				}

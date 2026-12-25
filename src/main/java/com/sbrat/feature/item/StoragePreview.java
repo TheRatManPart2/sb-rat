@@ -229,7 +229,7 @@ public final class StoragePreview {
 			int pw = cols * 18 + 8, ph = rows * 18 + 8;
 			int px = Math.min(mx + 12, screen.width - pw - 2), py = Math.max(2, Math.min(my - ph / 2, screen.height - ph - 2));
 			g.nextStratum();
-			Theme.soft(g, px, py, pw, ph, Theme.TILE);
+			Theme.sheet(g, px, py, pw, ph);
 			for (int i = 0; i < shown.size(); i++) {
 				ItemStack s = shown.get(i);
 				int sx = px + 4 + (i % cols) * 18, sy = py + 4 + (i / cols) * 18;

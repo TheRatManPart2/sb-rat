@@ -4,7 +4,6 @@ import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.ChatBus;
 import com.sbrat.core.HudManager;
 import com.sbrat.core.HudWidget;
-import com.sbrat.core.Icon;
 import com.sbrat.util.Numbers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -115,10 +114,5 @@ public final class SkillTracker extends HudWidget {
 		double part = Numbers.parse(progress.substring(0, slash > 0 ? slash : Math.max(percent, 0)).trim());
 		double all = slash > 0 ? Numbers.parse(progress.substring(slash + 1).trim()) : 100;
 		return Double.isNaN(part) || Double.isNaN(all) || all <= 0 ? -1 : Math.min(1, part / all);
-	}
-
-	@Override
-	public Icon icon() {
-		return Icon.skill(skill.isEmpty() ? "Farming" : skill);
 	}
 }

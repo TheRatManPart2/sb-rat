@@ -50,7 +50,7 @@ public final class ChatChannels {
 					+ "|You are not in a guild|You must be in a co-?op|You are not in a co-?op|You don't have permission|You do not have permission"
 					+ "|You must be an officer|You're not an officer)");
 	private static final Pattern ALREADY_IN = Pattern.compile("(?i)^You're already in this channel");
-	private static final int PILL_H = 14;
+	private static final int PILL_H = 13;
 	private static final int PAD = 6;
 	private static final int GAP = 3;
 
@@ -94,11 +94,11 @@ public final class ChatChannels {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (!(screen instanceof ChatScreen)) return;
 			com.sbrat.core.ScreenOverlays.add(screen, (s, g, mx, my, delta) -> {
-				if (visible()) draw(g, Ui.FONT, s.width, s.height, mx, my);
+				if (visible()) draw(g, mc.font, s.width, s.height, mx, my);
 			});
 			ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {
 				if (!visible() || event.button() != Keys.MOUSE_BUTTON_LEFT) return true;
-				Channel c = pillAt(Ui.FONT, s.width, s.height, (int) event.x(), (int) event.y());
+				Channel c = pillAt(mc.font, s.width, s.height, (int) event.x(), (int) event.y());
 				if (c == null) return true;
 				switchTo(mc, c);
 				return false;
@@ -211,8 +211,8 @@ public final class ChatChannels {
 			int w = pillWidth(font, c);
 			boolean on = c == active;
 			boolean hover = c == hovered;
-			Theme.soft(g, x, y, w, PILL_H, on ? Theme.withAlpha(c.color, 0xE0) : hover ? Theme.BUTTON : Theme.HUD_BG);
-			Ui.middle(g, on ? Ui.BOLD : font, c.label, x, y, w, PILL_H, on ? 0xFF14181F : hover ? Theme.TEXT : c.color);
+			Theme.panel(g, x, y, w, PILL_H, on ? c.color | 0xFF000000 : hover ? Theme.ROW_HOVER : Theme.HUD_BG);
+			Ui.middle(g, c.label, x, y, w, PILL_H, on ? 0xFF14120F : hover ? Theme.TEXT : c.color);
 			x += w + GAP;
 		}
 	}

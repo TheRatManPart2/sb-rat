@@ -1,8 +1,8 @@
 package com.sbrat.feature.hud;
 
 import com.sbrat.config.SkyToolsConfig;
+import com.sbrat.core.RichText;
 import com.sbrat.core.Theme;
-import com.sbrat.core.Ui;
 import com.sbrat.mixin.TabOverlayAccessor;
 import com.sbrat.util.SkyblockState;
 import com.sbrat.util.Text;
@@ -60,12 +60,12 @@ public final class CompactTab {
 		List<List<Component>> cols = columns(names, c -> Text.strip(c).isBlank());
 		if (cols.isEmpty()) return false;
 
-		Font font = Ui.FONT;
-		int pad = 7, gap = 14, line = font.lineHeight + 1;
+		Font font = Minecraft.getInstance().font;
+		int pad = 6, gap = 13, line = font.lineHeight + 1;
 		int[] widths = new int[cols.size()];
 		int total = pad * 2 - gap, rows = 0;
 		for (int i = 0; i < cols.size(); i++) {
-			for (Component c : cols.get(i)) widths[i] = Math.max(widths[i], font.width(c));
+			for (Component c : cols.get(i)) widths[i] = Math.max(widths[i], RichText.width(c));
 			total += widths[i] + gap;
 			rows = Math.max(rows, cols.get(i).size());
 		}
@@ -77,17 +77,15 @@ public final class CompactTab {
 		Theme.hudBox(g, 0, 0, total, height);
 		int x = pad;
 		for (int i = 0; i < cols.size(); i++) {
-			if (i > 0) g.fill(x - gap / 2, pad, x - gap / 2 + 1, height - pad, Theme.LINE);
+			if (i > 0) g.fill(x - gap / 2, pad, x - gap / 2 + 1, height - pad, 0x28FFFFFF);
 			int y = pad;
 			List<Component> col = cols.get(i);
 			for (int r = 0; r < col.size(); r++) {
-				// Hypixel's section headers ("Players (24)", "Info", "Skills: ...") are bold; give them a tinted band
+				// Hypixel's section headers ("Players (24)", "Info", "Skills: ...") are bold; give them a lighter band
 				if (isHeader(col.get(r))) {
-					Theme.soft(g, x - 3, y - 1, widths[i] + 6, line, Theme.withAlpha(Theme.ACCENT, 0x24));
-				} else if (r % 2 == 1) {
-					g.fill(x - 3, y - 1, x + widths[i] + 3, y + line - 1, 0x06FFFFFF); // faint zebra rows
+					g.fill(x - 3, y - 1, x + widths[i] + 3, y + line - 1, 0x1CFFFFFF);
 				}
-				g.text(font, col.get(r), x, y, 0xFFFFFFFF, false);
+				RichText.draw(g, col.get(r), x, y, 0xFFFFFFFF, false);
 				y += line;
 			}
 			x += widths[i] + gap;

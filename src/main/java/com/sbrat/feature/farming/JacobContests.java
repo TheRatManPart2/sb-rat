@@ -58,7 +58,7 @@ public final class JacobContests extends HudWidget {
 	private static int scanCooldown;
 
 	public JacobContests() {
-		super("jacob_contests", "Jacob's contests", 171, 4);
+		super("jacob_contests", "Jacob's contests", 208, 4);
 	}
 
 	public static void init() {

@@ -51,15 +51,14 @@ only a download check failed, run that job again.
 | `src/main/java/com/sbrat/SkyTools.java` | Startup: every feature's `init()` and `tick()` |
 | `config/SkyToolsConfig.java` | Every setting and its default |
 | `config/ui/SettingsRegistry.java` | Settings pages, sections and rows (Tools is the first page) |
-| `core/` | HUD, world drawing, screen extras, themes, fonts, keys |
+| `core/` | HUD, world drawing, themes, fonts, keys, and the parts every screen is built from (`Ui`, `Theme`, `Icon`, `RichText`) |
 | `feature/<area>/` | Features by area (dungeon, mining, farming, fishing…) |
 | `mixin/` and `resources/sbrat.mixins.json` | Hooks into Minecraft |
 | `SelfTest.java` | The self-test |
 | `resources/assets/sbrat/data/` | Bundled data (see `THIRD_PARTY_NOTICES.md`) |
 | `backend/` | The Cloudflare Worker behind `/pv` |
 | `docs/` | The website (GitHub Pages, published from `main`) |
-| `art/icons/` | SB-Rat's icons as SVG. Run `tools/make_ui_art.py` after changing one, and list new ones in `core/Icon.java` |
-| `tools/` | Helper scripts (`make_ui_art.py` draws the icons and rounded shapes, `make_ui_font.py` the letters) |
+| `tools/` | Helper scripts. `make_icons.py` holds SB-Rat's icons as pixel art: run it after changing one, and list new ones in `core/Icon.java` |
 
 ## Releasing
 

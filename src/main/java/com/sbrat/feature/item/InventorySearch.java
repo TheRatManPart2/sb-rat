@@ -189,16 +189,13 @@ public final class InventorySearch {
 		public void extractWidgetRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 			follow();
 			int bx = getX() - LEFT, by = getY() - 4, bw = getWidth() + LEFT + RIGHT, bh = 16;
-			Theme.panel(g, bx, by, bw, bh, isFocused() ? Theme.TILE : Theme.WINDOW);
-			Theme.outline(g, bx, by, bw, bh, isFocused() ? Theme.withAlpha(Theme.ACCENT, 0xCC) : Theme.TRACK);
-			com.sbrat.core.Icon.SEARCH.draw(g, bx + 3, by + 4, 8, isFocused() ? Theme.ACCENT : Theme.FAINT, isFocused() ? Theme.ACCENT : Theme.FAINT);
+			com.sbrat.core.Ui.search(g, bx, by, bw, bh, isFocused());
 			com.sbrat.core.SearchClear.draw(g, font, clearRect(), mx, my, 0, !getValue().isEmpty());
 			Double answer = calculate(getValue());
 			if (answer != null) {
 				String a = "= " + Numbers.coins(answer);
 				int aw = font.width(a);
-				Theme.panel(g, bx + bw + 3, by, aw + 10, bh, Theme.WINDOW);
-				Theme.outline(g, bx + bw + 3, by, aw + 10, bh, Theme.withAlpha(Theme.GOOD, 0x99));
+				Theme.sheet(g, bx + bw + 3, by, aw + 10, bh);
 				g.text(font, a, bx + bw + 8, getY(), Theme.GOOD, false);
 			}
 			super.extractWidgetRenderState(g, mx, my, delta);

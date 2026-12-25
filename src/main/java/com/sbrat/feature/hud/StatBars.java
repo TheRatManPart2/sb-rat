@@ -4,10 +4,7 @@ import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.ChatBus;
 import com.sbrat.core.HudManager;
 import com.sbrat.core.HudWidget;
-import com.sbrat.core.Icon;
-import com.sbrat.core.Shapes;
 import com.sbrat.core.Theme;
-import com.sbrat.core.Ui;
 import com.sbrat.util.Numbers;
 import com.sbrat.util.SkyblockState;
 import com.sbrat.util.Text;
@@ -89,8 +86,7 @@ public final class StatBars extends HudWidget {
 		return List.of(Component.empty());
 	}
 
-	/** Side by side: health, mana, and how much defense. */
-	private static final int BAR_W = 78, BAR_H = 11, DEFENSE_W = 54, PAD = 4;
+	private static final int BAR_W = 120, BAR_H = 11, PAD = 4, GAP = 2;
 
 	/** Above the hotbar, clear of the hearts and the action bar. */
 	@Override
@@ -100,12 +96,12 @@ public final class StatBars extends HudWidget {
 
 	@Override
 	public int width(Font font, List<Component> lines) {
-		return PAD + (BAR_W + PAD) * 2 + DEFENSE_W;
+		return BAR_W + PAD * 2;
 	}
 
 	@Override
 	public int height(Font font, List<Component> lines) {
-		return BAR_H + PAD * 2;
+		return PAD * 2 + BAR_H * 2 + GAP + 11;
 	}
 
 	@Override
@@ -116,18 +112,18 @@ public final class StatBars extends HudWidget {
 		double def = example ? 450 : defense;
 
 		if (HudManager.backgrounds()) Theme.hudBox(g, x, y, width(font, lines), height(font, lines));
-		bar(g, x + PAD, y + PAD, hp, maxHp, 0xFFE35D6A, 0xFF4A2433, Numbers.full(hp) + " / " + Numbers.full(maxHp));
-		bar(g, x + PAD * 2 + BAR_W, y + PAD, mp, maxMp, 0xFF4F86F0, 0xFF22305C,
-				Numbers.full(mp) + (overflow > 0 ? "+" + Numbers.full(overflow) : "") + " / " + Numbers.full(maxMp));
-		if (def >= 0) {
-			int dx = x + (PAD + BAR_W) * 2 + PAD;
-			Icon.SHIELD.draw(g, dx, y + PAD, BAR_H, Theme.GOOD, Theme.mix(Theme.GOOD, 0xFF000000, 0.6f));
-			Ui.left(g, Ui.BOLD, Numbers.full(def), dx + 14, y + PAD, BAR_H, Theme.TEXT);
-		}
+		x += PAD;
+		y += PAD;
+		bar(g, font, x, y, hp, maxHp, 0xFFC9403F, 0xFF3B1716, Numbers.full(hp) + "/" + Numbers.full(maxHp) + " ❤");
+		bar(g, font, x, y + BAR_H + GAP, mp, maxMp, 0xFF3F62C9, 0xFF16203B,
+				Numbers.full(mp) + "/" + Numbers.full(maxMp) + " ✎" + (overflow > 0 ? " +" + Numbers.full(overflow) + "ʬ" : ""));
+		if (def >= 0) g.text(font, "❈ " + Numbers.full(def) + " Defense", x, y + BAR_H * 2 + GAP + 3, 0xFF55FF55, true);
 	}
 
-	private static void bar(GuiGraphicsExtractor g, int x, int y, double value, double max, int color, int back, String label) {
-		Shapes.bar(g, x, y, BAR_W, BAR_H, max > 0 ? value / max : 0, back, color);
-		Ui.middle(g, Ui.SMALL, label, x, y, BAR_W, BAR_H, 0xFFFFFFFF);
+	private static void bar(GuiGraphicsExtractor g, Font font, int x, int y, double value, double max, int color, int back, String label) {
+		g.fill(x, y, x + BAR_W, y + BAR_H, back);
+		int filled = max > 0 ? (int) (BAR_W * Math.max(0, Math.min(1, value / max))) : 0;
+		g.fill(x, y, x + filled, y + BAR_H, color);
+		g.text(font, label, x + (BAR_W - font.width(label)) / 2, y + 2, 0xFFFFFFFF, true);
 	}
 }

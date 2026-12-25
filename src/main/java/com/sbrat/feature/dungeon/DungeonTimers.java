@@ -23,7 +23,7 @@ public final class DungeonTimers extends HudWidget {
 	private static ClientLevel lastLevel;
 
 	private DungeonTimers() {
-		super("dungeon_timers", "Dungeon timers", 171, 30);
+		super("dungeon_timers", "Dungeon timers", 208, 30);
 	}
 
 	public static void init() {
