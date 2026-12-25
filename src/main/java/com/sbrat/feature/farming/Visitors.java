@@ -84,7 +84,7 @@ public final class Visitors extends HudWidget {
 	private static List<String> waiting = List.of();
 
 	public Visitors() {
-		super("garden_visitors", "Garden visitors", 4, 260);
+		super("garden_visitors", "Garden visitors", 4, 241);
 	}
 
 	public static void init() {
@@ -197,12 +197,14 @@ public final class Visitors extends HudWidget {
 		double cost = o.cost();
 		if (cost <= 0 && o.copper() == 0 && o.rewards().isEmpty()) return out;
 		out.add(Component.empty());
-		out.add(Component.literal("Request costs ").withStyle(ChatFormatting.GRAY)
+		if (cost <= 0 && o.missingPrice()) out.add(Component.literal("Request price unknown").withStyle(ChatFormatting.GRAY));
+		else out.add(Component.literal("Request costs ").withStyle(ChatFormatting.GRAY)
 				.append(Component.literal(Numbers.coins(cost) + (o.missingPrice() ? "+" : "")).withStyle(ChatFormatting.GOLD)));
 		if (o.copper() > 0) {
-			out.add(Component.literal("Copper: ").withStyle(ChatFormatting.GRAY)
-					.append(Component.literal(String.valueOf(o.copper())).withStyle(ChatFormatting.RED))
-					.append(Component.literal("  (" + Numbers.coins(cost / o.copper()) + " per copper)").withStyle(ChatFormatting.DARK_GRAY)));
+			var copper = Component.literal("Copper: ").withStyle(ChatFormatting.GRAY)
+					.append(Component.literal(String.valueOf(o.copper())).withStyle(ChatFormatting.RED));
+			if (cost > 0) copper.append(Component.literal("  (" + Numbers.coins(cost / o.copper()) + " per copper)").withStyle(ChatFormatting.DARK_GRAY));
+			out.add(copper);
 		}
 		for (Reward r : o.rewards()) {
 			if (Double.isNaN(r.value()) && !r.rare()) continue;
@@ -295,14 +297,16 @@ public final class Visitors extends HudWidget {
 			}
 			line.append(Component.literal(want.toString()).withStyle(ChatFormatting.WHITE));
 			out.add(line);
-			MutableComponent detail = Component.literal("  " + Numbers.coins(o.cost()) + (o.missingPrice() ? "+" : "")).withStyle(ChatFormatting.GOLD);
+			MutableComponent detail = Component.literal("Cost: ").withStyle(ChatFormatting.GRAY)
+					.append(Component.literal(Numbers.coins(o.cost()) + (o.missingPrice() ? "+" : "")).withStyle(ChatFormatting.GOLD));
 			if (o.copper() > 0) detail.append(Component.literal("  " + o.copper() + " copper").withStyle(ChatFormatting.RED));
 			if (o.rewardValue() > 0) {
 				double p = o.profit();
 				detail.append(Component.literal("  " + (p >= 0 ? "+" : "") + Numbers.coins(p)).withStyle(p >= 0 ? ChatFormatting.GREEN : ChatFormatting.RED));
 			}
-			if (!o.rare().isEmpty()) detail.append(Component.literal("  " + o.rare()).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
 			out.add(detail);
+			if (!o.rare().isEmpty()) out.add(Component.literal("Rare reward: ").withStyle(ChatFormatting.GRAY)
+					.append(Component.literal(o.rare()).withStyle(ChatFormatting.LIGHT_PURPLE)));
 			total += o.cost();
 			copper += o.copper();
 		}

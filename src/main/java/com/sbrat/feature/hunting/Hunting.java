@@ -89,7 +89,7 @@ public final class Hunting extends HudWidget {
 	private static boolean reelAlerted;
 
 	public Hunting() {
-		super("hunting", "Hunting", 4, 175);
+		super("hunting", "Hunting", 4, 221);
 	}
 
 	public static final java.util.regex.Pattern CAPTURE = java.util.regex.Pattern.compile("^CAPTURE! You caught an? .+? and gained (?:an? |(\\d+)x )(.+?) Shard!$");
@@ -170,15 +170,8 @@ public final class Hunting extends HudWidget {
 		List<Entity> out = new ArrayList<>();
 		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(48), ArmorStand::hasCustomName)) {
 			if (!Text.strip(tag.getCustomName()).contains("SPARKLING")) continue;
-			Entity under = null;
-			double bestD = 9;
-			for (Entity e : mc.level.getEntities(tag, tag.getBoundingBox().inflate(1.5, 3, 1.5), e -> !(e instanceof ArmorStand) && e != mc.player)) {
-				double d = e.distanceToSqr(tag);
-				if (d < bestD) {
-					bestD = d;
-					under = e;
-				}
-			}
+			Entity under = com.sbrat.util.NameTags.closest(mc, tag, tag.getBoundingBox().inflate(1.5, 3, 1.5), 0, 3,
+					e -> !(e instanceof ArmorStand) && e != mc.player);
 			if (under != null) out.add(under);
 		}
 		return out;
@@ -299,7 +292,7 @@ public final class Hunting extends HudWidget {
 			double value = 0;
 			for (Map.Entry<String, Integer> e : shards.entrySet()) {
 				total += e.getValue();
-				var bz = Prices.bazaar("SHARD_" + e.getKey().toUpperCase(Locale.ROOT).replace(' ', '_'));
+				var bz = Prices.bazaar(Shards.bazaarId(e.getKey()));
 				if (bz != null && bz.instaSell() > 0) value += bz.instaSell() * e.getValue();
 			}
 			out.add(Component.literal("Shards: ").withStyle(ChatFormatting.GRAY).append(Component.literal(String.valueOf(total)).withStyle(ChatFormatting.WHITE))

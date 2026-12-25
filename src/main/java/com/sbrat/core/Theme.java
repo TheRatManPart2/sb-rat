@@ -4,7 +4,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * SB-Rat's colors and a few drawing helpers shared by the HUD and the settings screen. The colors come from
- * the theme picked in Settings › General ("Original" is SB-Rat's own look).
+ * the theme picked in Settings › General ("Original" is SB-Rat's own look). Everything is flat: a window with
+ * smooth rounded corners ({@link Shapes}), lighter tiles on it, and the accent only on what's on, selected or the main button.
  */
 public final class Theme {
 	private Theme() {}
@@ -16,7 +17,8 @@ public final class Theme {
 	private record Palette(String name, String blurb, int accent, int second, int bg, int side, int row, int hover, int hud) {}
 
 	private static final java.util.List<Palette> THEMES = java.util.List.of(
-			new Palette("Original", "violet into teal, SB-Rat's own look", 0xFF8C6CFF, 0xFF4FD1C5, 0xF0111118, 0xF00B0B10, 0xFF1A1A24, 0xFF242433, 0xB80C0C14),
+			new Palette("Original", "slate blue tiles with a peach accent, SB-Rat's own look", 0xFFFF9D7A, 0xFFFFD07A, 0xFF1A2233, 0xFF0F1522, 0xFF202A3D, 0xFF27334A, 0xEB1A2233),
+			new Palette("Violet", "violet and teal on near-black, the look before tiles", 0xFF8C6CFF, 0xFF4FD1C5, 0xF0111118, 0xF00B0B10, 0xFF1A1A24, 0xFF242433, 0xB80C0C14),
 			new Palette("Ocean", "deep blue with a sea-green shimmer", 0xFF4C9AFF, 0xFF5EE6D0, 0xF00E141E, 0xF0090D15, 0xFF16202D, 0xFF1F2C3E, 0xB80A111B),
 			new Palette("Forest", "moss green with golden light", 0xFF5CCB7A, 0xFFE6C35C, 0xF00F1510, 0xF00A0E0A, 0xFF18221A, 0xFF213024, 0xB80B110C),
 			new Palette("Ember", "warm orange fading to gold", 0xFFFF8A4C, 0xFFFFD166, 0xF0161010, 0xF00F0A0A, 0xFF241A18, 0xFF302320, 0xB8130C0B),
@@ -29,12 +31,17 @@ public final class Theme {
 			new Palette("Frost", "icy blue and snow white", 0xFF8FD3FF, 0xFFE8F6FF, 0xF00D1319, 0xF0080C11, 0xFF172029, 0xFF212D39, 0xB80A1016),
 			new Palette("Royal", "rich gold on deep purple", 0xFFFFC857, 0xFFA77BFF, 0xF012101A, 0xF00C0A12, 0xFF1E1A2A, 0xFF2A2439, 0xB80F0C16));
 
-	public static int ACCENT, ACCENT_DIM, TEAL, BG, BG_SIDE, ROW, ROW_HOVER, HUD_BG, HUD_HEADER;
-	/** The window's gradient (top and bottom), and the header's (left and right). */
-	public static int BG_TOP, BG_BOTTOM, HEADER_FROM, HEADER_TO;
-	public static final int GOOD = 0xFF55D88A;
-	public static final int BAD = 0xFFFF6B6B;
-	public static final int WARN = 0xFFFFC857;
+	public static int ACCENT, ACCENT_DIM, TEAL, BG, BG_SIDE, ROW, ROW_HOVER, HUD_BG;
+	/** The window, a tile on it, a tile that's off, a button on a tile, an empty bar, and the darkest strip (footers). */
+	public static int WINDOW, TILE, TILE_HOVER, TILE_OFF, BUTTON, BUTTON_HOVER, TRACK, FOOT;
+	/** The base of an icon (its detail is in the accent). */
+	public static int ICON;
+	/** Text on top of the accent color. */
+	public static int ON_ACCENT;
+	public static final int GOOD = 0xFF7FE0B0;
+	public static final int BAD = 0xFFFF9A9A;
+	public static final int WARN = 0xFFFFD07A;
+	public static final int GOLD = 0xFFFFD07A;
 
 	/** Text colors, very slightly tinted toward the theme's accent so each theme feels like one piece. */
 	public static int TEXT = 0xFFECECF4;
@@ -68,131 +75,77 @@ public final class Theme {
 		BG_SIDE = p.side();
 		ROW = p.row();
 		ROW_HOVER = p.hover();
-		HUD_BG = p.hud();
-		HUD_HEADER = 0x40000000 | (ACCENT & 0x00FFFFFF);
-		// a faint wash of the accent at the top of the window, the second color at the bottom
-		BG_TOP = (p.bg() & 0xFF000000) | (mix(p.bg(), p.accent(), 0.07f) & 0x00FFFFFF);
-		BG_BOTTOM = (p.bg() & 0xFF000000) | (mix(p.bg(), p.second(), 0.035f) & 0x00FFFFFF);
-		HEADER_FROM = (p.side() & 0xFF000000) | (mix(p.side(), p.accent(), 0.16f) & 0x00FFFFFF);
-		HEADER_TO = (p.side() & 0xFF000000) | (mix(p.side(), p.second(), 0.06f) & 0x00FFFFFF);
-		TEXT = mix(0xFFECECF4, p.accent() | 0xFF000000, 0.04f);
-		MUTED = mix(0xFF9A9AB2, p.accent() | 0xFF000000, 0.10f);
-		FAINT = mix(0xFF5E5E74, p.accent() | 0xFF000000, 0.12f);
+		HUD_BG = 0xEB000000 | (p.hud() & 0x00FFFFFF);
+		WINDOW = 0xFF000000 | p.bg();
+		TILE = p.hover();
+		TILE_OFF = p.row();
+		TILE_HOVER = mix(TILE, 0xFFFFFFFF, 0.05f);
+		BUTTON = mix(TILE, 0xFFC8DAFF, 0.13f);
+		BUTTON_HOVER = mix(TILE, 0xFFC8DAFF, 0.24f);
+		TRACK = mix(TILE, 0xFFC8DAFF, 0.16f);
+		FOOT = 0xFF000000 | p.side();
+		ON_ACCENT = luminance(ACCENT) > 0.4f ? mix(ACCENT, 0xFF000000, 0.82f) : 0xFFFFFFFF;
+		TEXT = mix(0xFFF2F5FA, p.accent(), 0.02f);
+		MUTED = mix(0xFFB4C0D4, p.accent(), 0.05f);
+		ICON = mix(0xFFD6DFEE, p.accent(), 0.04f);
+		FAINT = mix(0xFF8593AB, p.accent(), 0.05f);
 	}
 
-	/**
-	 * A themed window: a soft layered shadow, a body that fades from the accent's tint at the top to the second
-	 * color's at the bottom, a thin highlight along the top edge and a hairline border.
-	 */
+	private static float luminance(int c) {
+		return (0.299f * ((c >> 16) & 0xFF) + 0.587f * ((c >> 8) & 0xFF) + 0.114f * (c & 0xFF)) / 255f;
+	}
+
+	/** A window: flat and rounded, with a soft shadow under it and a hairline that lifts it off the world. */
 	public static void window(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		panel(g, x - 4, y - 2, w + 8, h + 8, 0x14000000);
-		panel(g, x - 3, y - 1, w + 6, h + 6, 0x1C000000);
-		panel(g, x - 1, y, w + 2, h + 3, 0x30000000);
-		panel(g, x - 2, y - 2, w + 4, h + 4, withAlpha(ACCENT, 0x10)); // the faintest glow in the accent color
-		panel(g, x, y, w, h, BG_BOTTOM);
-		vgrad(g, x + 1, y + 1, w - 2, h - 2, BG_TOP, BG_BOTTOM);
-		outline(g, x, y, w, h, 0x30FFFFFF);
-		hgrad(g, x + 2, y, w - 4, 1, withAlpha(ACCENT, 0x70), withAlpha(TEAL, 0x30));
+		Shapes.shadow(g, x, y, w, h, 0x90);
+		Shapes.box(g, x, y, w, h, 16, WINDOW);
+		Shapes.ring(g, x, y, w, h, 16, false, 0x16FFFFFF);
 	}
 
-	/** A 1px line that runs from the accent into the second color and fades out. */
+	/** A plain 1px dividing line. */
 	public static void accentLine(GuiGraphicsExtractor g, int x, int y, int w) {
-		int half = w / 2;
-		hgrad(g, x, y, half, 1, withAlpha(ACCENT, 0xCC), withAlpha(mix(ACCENT, TEAL, 0.5f), 0x99));
-		hgrad(g, x + half, y, w - half, 1, withAlpha(mix(ACCENT, TEAL, 0.5f), 0x99), withAlpha(TEAL, 0x00));
+		g.fill(x, y, x + w, y + 1, LINE);
 	}
 
-	/** The main button look: an accent-to-second gradient with a light top edge. */
+	/** The main button look: the accent color. Write on it in {@link #ON_ACCENT}. */
 	public static void accentButton(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean hover) {
-		int from = hover ? mix(ACCENT, 0xFFFFFFFF, 0.15f) : ACCENT;
-		int to = hover ? mix(mix(ACCENT, TEAL, 0.45f), 0xFFFFFFFF, 0.15f) : mix(ACCENT, TEAL, 0.45f);
-		panel(g, x, y, w, h, from);
-		hgrad(g, x + 1, y + 1, w - 2, h - 2, from, to);
-		g.fill(x + 1, y, x + w - 1, y + 1, withAlpha(0xFFFFFFFF, hover ? 0x70 : 0x45));
+		soft(g, x, y, w, h, hover ? mix(ACCENT, 0xFFFFFFFF, 0.2f) : ACCENT);
 	}
 
-	/** A filled box with 1px-rounded corners. */
+	/** How round a box's corners are: big tiles more than small buttons. */
+	private static int round(int w, int h) {
+		int least = Math.min(w, h);
+		return least >= 28 ? 10 : least >= 18 ? 9 : least >= 13 ? 8 : 5;
+	}
+
+	/** A filled box with barely rounded corners. */
 	public static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
-		if (w <= 2 || h <= 2) {
-			g.fill(x, y, x + w, y + h, color);
-			return;
-		}
-		g.fill(x + 1, y, x + w - 1, y + h, color);
-		g.fill(x, y + 1, x + 1, y + h - 1, color);
-		g.fill(x + w - 1, y + 1, x + w, y + h - 1, color);
+		Shapes.box(g, x, y, w, h, 4, color);
 	}
 
-	/** A 1px outline with rounded corners. */
+	/** A thin outline that follows {@link #panel}'s corners. */
 	public static void outline(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
-		g.fill(x + 1, y, x + w - 1, y + 1, color);
-		g.fill(x + 1, y + h - 1, x + w - 1, y + h, color);
-		g.fill(x, y + 1, x + 1, y + h - 1, color);
-		g.fill(x + w - 1, y + 1, x + w, y + h - 1, color);
+		Shapes.ring(g, x, y, w, h, 4, false, color);
 	}
 
-	/** A filled box with 2px-rounded corners (a softer, glassier corner than {@link #panel}). */
+	/** A filled box with rounded corners. */
 	public static void soft(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
-		if (w <= 4 || h <= 4) {
-			panel(g, x, y, w, h, color);
-			return;
-		}
-		g.fill(x + 2, y, x + w - 2, y + 1, color);
-		g.fill(x + 1, y + 1, x + w - 1, y + 2, color);
-		g.fill(x, y + 2, x + w, y + h - 2, color);
-		g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, color);
-		g.fill(x + 2, y + h - 1, x + w - 2, y + h, color);
+		Shapes.box(g, x, y, w, h, round(w, h), color);
 	}
 
-	/** A 1px outline that follows {@link #soft}'s rounded corners. */
+	/** A thin outline that follows {@link #soft}'s corners. */
 	public static void softOutline(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
-		if (w <= 4 || h <= 4) {
-			outline(g, x, y, w, h, color);
-			return;
-		}
-		g.fill(x + 2, y, x + w - 2, y + 1, color);
-		g.fill(x + 2, y + h - 1, x + w - 2, y + h, color);
-		g.fill(x, y + 2, x + 1, y + h - 2, color);
-		g.fill(x + w - 1, y + 2, x + w, y + h - 2, color);
-		g.fill(x + 1, y + 1, x + 2, y + 2, color);
-		g.fill(x + w - 2, y + 1, x + w - 1, y + 2, color);
-		g.fill(x + 1, y + h - 2, x + 2, y + h - 1, color);
-		g.fill(x + w - 2, y + h - 2, x + w - 1, y + h - 1, color);
+		Shapes.ring(g, x, y, w, h, round(w, h), false, color);
 	}
 
-	/**
-	 * Frosted glass: a soft shadow, a translucent body tinted faintly with the accent, a white sheen across the
-	 * top half, a light rim along the top edge and a thin hairline border. Used by HUD boxes, the scoreboard
-	 * and the tab list.
-	 */
-	public static void glass(GuiGraphicsExtractor g, int x, int y, int w, int h, int body) {
-		soft(g, x - 1, y, w + 2, h + 2, 0x16000000);
-		soft(g, x, y + 1, w, h + 1, 0x22000000);
-		soft(g, x, y, w, h, body);
-		if (h > 6) vgrad(g, x + 1, y + 1, w - 2, Math.max(2, Math.min(h / 2, 16)), 0x14FFFFFF, 0x00FFFFFF);
-		softOutline(g, x, y, w, h, 0x24FFFFFF);
-		g.fill(x + 2, y, x + w - 2, y + 1, 0x40FFFFFF);
+	/** A 1px outline that follows {@link #soft}'s corners, for what's picked. */
+	public static void picked(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
+		Shapes.ring(g, x, y, w, h, round(w, h), true, color);
 	}
 
-	/** HUD box: frosted glass over the theme's HUD tint. */
+	/** A HUD box: one flat, almost solid tile, so text stays readable over the world. */
 	public static void hudBox(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		glass(g, x, y, w, h, (HUD_BG & 0xFF000000) | (mix(HUD_BG, ACCENT, 0.06f) & 0x00FFFFFF));
-	}
-
-	/**
-	 * A HUD box's title underline: a soft glow in the accent that's brightest in the middle and fades out at
-	 * both ends.
-	 */
-	public static void hudHeader(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-		glowLine(g, x + 3, y + h, w - 6);
-	}
-
-	/** A 1px line that's brightest (accent into second color) in the middle and fades out at both ends. */
-	public static void glowLine(GuiGraphicsExtractor g, int x, int y, int w) {
-		if (w <= 1) return;
-		int half = w / 2;
-		int mid = mix(ACCENT, TEAL, 0.5f);
-		hgrad(g, x, y, half, 1, withAlpha(ACCENT, 0x00), withAlpha(mid, 0xB0));
-		hgrad(g, x + half, y, w - half, 1, withAlpha(mid, 0xB0), withAlpha(TEAL, 0x00));
+		Shapes.box(g, x, y, w, h, 10, HUD_BG);
 	}
 
 	/** Left-to-right gradient (drawn in thin strips). */

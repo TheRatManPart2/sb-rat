@@ -2,9 +2,9 @@ package com.sbrat.feature.item;
 
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.Theme;
-import net.minecraft.ChatFormatting;
+import com.sbrat.core.Ui;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -18,7 +18,7 @@ import java.util.List;
  * the arrows, add one with "+". Done saves; Cancel throws the changes away.
  */
 public final class QuickNavEditScreen extends Screen {
-	private static final int TAB = 20, GAP = 2, W = 280;
+	private static final int TAB = 20, GAP = 2, W = 292, H = 190, PAD = 12;
 
 	private final Screen parent;
 	/** {name, command, icon item} per tab. */
@@ -26,7 +26,7 @@ public final class QuickNavEditScreen extends Screen {
 	private int selected;
 
 	public QuickNavEditScreen(Screen parent, int selected) {
-		super(Component.literal("Inventory tabs"));
+		super(Minecraft.getInstance(), Ui.FONT, Component.literal("Inventory tabs"));
 		this.parent = parent;
 		for (String line : SkyToolsConfig.get().items.quickNavTabs) {
 			QuickNav.Tab t = QuickNav.parse(line);
@@ -36,30 +36,30 @@ public final class QuickNavEditScreen extends Screen {
 	}
 
 	private int left() { return (width - W) / 2; }
-	private int top() { return Math.max(8, height / 2 - 91); }
+	private int top() { return Math.max(8, (height - H) / 2); }
 	private int slots() { return tabs.size() + (tabs.size() < QuickNav.MAX ? 1 : 0); }
 	private int rowX() { return (width - (slots() * (TAB + GAP) - GAP)) / 2; }
-	private int rowY() { return top() + 26; }
+	private int rowY() { return top() + 34; }
 
 	@Override
 	protected void init() {
-		int x = left() + 10, w = W - 20, y = rowY() + TAB + 12;
+		int x = left() + PAD, w = W - PAD * 2, y = rowY() + TAB + 10;
 		if (!tabs.isEmpty()) {
 			String[] t = tabs.get(selected);
 			field(x + 56, y, w - 56, 0, t, "Bazaar");
 			field(x + 56, y + 22, w - 56, 1, t, "bz");
 			field(x + 56, y + 44, w - 80, 2, t, "emerald");
-			int by = y + 68;
-			addRenderableWidget(Button.builder(Component.literal("◀"), b -> move(-1)).bounds(x, by, 20, 20).build());
-			addRenderableWidget(Button.builder(Component.literal("▶"), b -> move(1)).bounds(x + 22, by, 20, 20).build());
-			addRenderableWidget(Button.builder(Component.literal("Delete"), b -> {
+			int by = y + 66;
+			addRenderableWidget(Ui.button(Component.literal("◀"), x, by, 20, 18, Ui.Kind.NEUTRAL, b -> move(-1)));
+			addRenderableWidget(Ui.button(Component.literal("▶"), x + 24, by, 20, 18, Ui.Kind.NEUTRAL, b -> move(1)));
+			addRenderableWidget(Ui.button(Component.literal("Delete"), x + w - 60, by, 60, 18, Ui.Kind.DANGER, b -> {
 				tabs.remove(selected);
 				selected = Math.max(0, Math.min(selected, tabs.size() - 1));
 				rebuild();
-			}).bounds(x + w - 60, by, 60, 20).build());
+			}));
 		}
-		int fy = top() + 154;
-		addRenderableWidget(Button.builder(Component.literal("Reset"), b -> {
+		int fy = top() + H - PAD - 18;
+		addRenderableWidget(Ui.button(Component.literal("Reset"), x, fy, 56, 18, Ui.Kind.NEUTRAL, b -> {
 			tabs.clear();
 			for (String line : QuickNav.DEFAULTS) {
 				QuickNav.Tab t = QuickNav.parse(line);
@@ -67,20 +67,20 @@ public final class QuickNavEditScreen extends Screen {
 			}
 			selected = 0;
 			rebuild();
-		}).bounds(x, fy, 56, 20).build());
-		addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> back()).bounds(x + w - 124, fy, 60, 20).build());
-		addRenderableWidget(Button.builder(Component.literal("Done"), b -> {
+		}));
+		addRenderableWidget(Ui.button(Component.literal("Cancel"), x + w - 124, fy, 60, 18, Ui.Kind.NEUTRAL, b -> back()));
+		addRenderableWidget(Ui.button(Component.literal("Done"), x + w - 60, fy, 60, 18, Ui.Kind.PRIMARY, b -> {
 			SkyToolsConfig.get().items.quickNavTabs = lines(tabs);
 			SkyToolsConfig.save();
 			back();
-		}).bounds(x + w - 60, fy, 60, 20).build());
+		}));
 	}
 
 	private void field(int x, int y, int w, int index, String[] tab, String hint) {
-		EditBox box = new EditBox(font, x, y, w, 18, Component.literal(hint));
+		EditBox box = new Ui.Field(font, x, y, w, 18, Component.literal(hint));
 		box.setMaxLength(index == 1 ? 64 : 32);
 		box.setValue(tab[index]);
-		box.setHint(Component.literal(hint).withStyle(ChatFormatting.DARK_GRAY));
+		box.setHint(Ui.hint(hint));
 		box.setResponder(v -> tab[index] = v);
 		addRenderableWidget(box);
 	}
@@ -131,27 +131,26 @@ public final class QuickNavEditScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
 		int x = left(), y = top();
-		Theme.panel(g, x, y, W, 182, Theme.BG);
-		Theme.outline(g, x, y, W, 182, 0x30FFFFFF);
-		g.text(font, "Inventory tabs", x + 10, y + 8, Theme.TEXT, false);
-		g.text(font, "Click a tab to edit it", x + W - 10 - font.width("Click a tab to edit it"), y + 8, Theme.FAINT, false);
+		Theme.window(g, x, y, W, H);
+		int end = Ui.header(g, "Inventory tabs", x + PAD, y, W - PAD * 2);
+		String help = "Click a tab to edit it";
+		if (end + 8 + Ui.SMALL.width(help) <= x + W - PAD) Ui.left(g, Ui.SMALL, help, x + W - PAD - Ui.SMALL.width(help), y + 8, 16, Theme.FAINT);
 		for (int i = 0; i < slots(); i++) {
 			int tx = rowX() + i * (TAB + GAP), ty = rowY();
 			boolean hov = mx >= tx && mx < tx + TAB && my >= ty && my < ty + TAB;
 			boolean sel = i == selected && i < tabs.size();
-			Theme.panel(g, tx, ty, TAB, TAB, sel ? Theme.withAlpha(Theme.ACCENT, 0xC0) : hov ? Theme.ROW_HOVER : Theme.ROW);
-			Theme.outline(g, tx, ty, TAB, TAB, sel || hov ? Theme.withAlpha(Theme.TEAL, 0xCC) : Theme.withAlpha(Theme.ACCENT, 0x55));
+			Theme.soft(g, tx, ty, TAB, TAB, sel ? Theme.ACCENT : hov ? Theme.BUTTON : Theme.TILE);
 			if (i < tabs.size()) icon(g, tabs.get(i), tx + 2, ty + 2);
-			else g.text(font, "+", tx + (TAB - font.width("+")) / 2, ty + 6, Theme.TEAL, false);
+			else com.sbrat.core.Icon.PLUS.draw(g, tx + 5, ty + 5, 10, hov ? Theme.TEXT : Theme.MUTED, Theme.ACCENT);
 		}
 		if (tabs.isEmpty()) {
-			g.text(font, "No tabs. Click + to add one.", x + 10, rowY() + TAB + 16, Theme.MUTED, false);
+			Ui.empty(g, com.sbrat.core.Icon.LAYOUT, "No tabs", "Click + to add one.", x + PAD, rowY() + TAB + 10, W - PAD * 2, 82);
 		} else {
-			int fy = rowY() + TAB + 12;
-			g.text(font, "Name", x + 10, fy + 5, Theme.MUTED, false);
-			g.text(font, "Command", x + 10, fy + 27, Theme.MUTED, false);
-			g.text(font, "Icon", x + 10, fy + 49, Theme.MUTED, false);
-			icon(g, tabs.get(selected), x + W - 30, fy + 45);
+			int fy = rowY() + TAB + 10;
+			Ui.left(g, font, "Name", x + PAD, fy, 18, Theme.MUTED);
+			Ui.left(g, font, "Command", x + PAD, fy + 22, 18, Theme.MUTED);
+			Ui.left(g, font, "Icon", x + PAD, fy + 44, 18, Theme.MUTED);
+			icon(g, tabs.get(selected), x + W - PAD - 17, fy + 45);
 		}
 		super.extractRenderState(g, mx, my, delta);
 	}

@@ -42,13 +42,15 @@ Distributed unmodified, as published by FabricMC.
 | Font | License | Source | In the jar |
 |---|---|---|---|
 | Inter Medium (by Rasmus Andersson / The Inter Project Authors) | SIL Open Font License 1.1 | https://github.com/rsms/inter (file from https://github.com/google/fonts/tree/main/ofl/inter) | `assets/sbrat/font/inter.ttf`, license in `licenses/Inter-OFL.txt` |
-| Nunito SemiBold (The Nunito Project Authors) | SIL Open Font License 1.1 | https://github.com/googlefonts/nunito (file from https://github.com/google/fonts/tree/main/ofl/nunito) | `assets/sbrat/font/nunito.ttf`, license in `licenses/Nunito-OFL.txt` |
+| Nunito (The Nunito Project Authors) | SIL Open Font License 1.1 | https://github.com/googlefonts/nunito (file from https://github.com/google/fonts/tree/main/ofl/nunito) | `assets/sbrat/font/nunito.ttf` (chat font) and `nunito_ui.ttf`, `nunito_ui_bold.ttf` (SB-Rat's screens), license in `licenses/Nunito-OFL.txt` |
+| DejaVu Sans Bold (DejaVu Fonts, based on Bitstream Vera) | Bitstream Vera license | https://dejavu-fonts.github.io | `assets/sbrat/font/symbols.ttf` (the stars, hearts and arrows on SB-Rat's screens), license in `licenses/DejaVu-LICENSE.txt` |
 | Rubik Medium (The Rubik Project Authors) | SIL Open Font License 1.1 | https://github.com/googlefonts/rubik (file from https://github.com/google/fonts/tree/main/ofl/rubik) | `assets/sbrat/font/rubik.ttf`, license in `licenses/Rubik-OFL.txt` |
 | Open Sans Regular (The Open Sans Project Authors) | SIL Open Font License 1.1 | https://github.com/googlefonts/opensans | `assets/sbrat/font/open_sans.ttf`, license in `licenses/OpenSans-OFL.txt` |
 
 Open Sans is included unmodified. Inter, Nunito and Rubik are the variable fonts from Google Fonts pinned to one
-weight with fontTools' instancer (Inter at weight 500, Nunito 600, Rubik 500) so they read better at Minecraft's
-small text size; Nunito and Rubik are also trimmed to Latin letters and punctuation. None of them use a Reserved
+weight with fontTools' instancer (Inter at weight 500, Nunito 600, 650 and 800, Rubik 500) so they read better at Minecraft's
+small text size; Nunito and Rubik are also trimmed to Latin letters and punctuation. The symbols are cut out of DejaVu
+Sans Bold and renamed to "SB-Rat Symbols", as its license asks. None of them use a Reserved
 Font Name. Every font keeps its own license (the full text ships in the jar). The font picker only points Minecraft's default font at them.
 
 # Third-party data
@@ -61,7 +63,10 @@ Font Name. Every font keeps its own license (the full text ships in the jar). Th
 | NPC positions (`assets/sbrat/data/npc_locations.json`: the name, island and x/y/z of each `*_NPC.json` entry) | NotEnoughUpdates repo (Copyright (c) 2020 Moulberry) | MIT | https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/tree/5752763bbc6b/items |
 | Mirrorverse safe blocks (`assets/sbrat/data/mirrorverse_safe_blocks.json`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/blob/e37d416/src/main/resources/assets/skyblocker/rift/mirrorverse_waypoints.json |
 | Sharpshooter target positions (in `Devices.java`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/blob/e37d416/src/main/java/de/hysky/skyblocker/skyblock/dungeon/device/TargetPractice.java |
+| Forest and Desert Temple block positions and wall-to-floor directions (in `TemplePuzzles.java`), Tune Frequency slots, color order, pitches and speed timings (in `BeaconTuner.java`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/tree/a82a6ab/src/main/java/de/hysky/skyblocker/skyblock/foraging |
 | Dance Room move list (in `Mirrorverse.java`) | SkyHanni repo (hannibal002) | MIT | https://github.com/hannibal002/SkyHanni-REPO/blob/main/constants/DanceRoomInstructions.json |
+| Drops per activity and Magma Fish per trophy fish (`assets/sbrat/data/profit_drops.json`, written by `tools/make_profit_drops.py`) | SkyHanni repo (hannibal002) | MIT | https://github.com/hannibal002/SkyHanni-REPO/tree/main/constants |
+| Sea creature places, rarities and XP (in `CatchTooltips.java`, `Fishing.java`), and how each trophy fish is caught (in `TrophyFish.java`, reworded) | SkyHanni repo (hannibal002) | MIT | https://github.com/hannibal002/SkyHanni-REPO/tree/main/constants |
 
 ## Skyblocker data (Water Board timings, Enigma Soul and Kuudra positions) — GNU LGPL 3.0
 

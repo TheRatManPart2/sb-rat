@@ -1,0 +1,35 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        " ": 2.0,
+        "\u200c": 0
+      }
+    },
+    {
+      "type": "ttf",
+      "file": "sbrat:nunito_ui.ttf",
+      "shift": [
+        0,
+        0
+      ],
+      "size": 7.25,
+      "oversample": 4
+    },
+    {
+      "type": "ttf",
+      "file": "sbrat:symbols.ttf",
+      "shift": [
+        0,
+        0
+      ],
+      "size": 7.75,
+      "oversample": 4
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

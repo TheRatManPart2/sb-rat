@@ -119,12 +119,12 @@ public final class DropTooltips {
 		return List.copyOf(out);
 	}
 
-	/** Hunting shards ("Revenant Shard") may be listed under their bare name or as SHARD_<NAME>; empty if neither. */
+	/** Hunting shards ("Revenant Shard") by their bazaar ID, or listed under their bare name; empty if neither. */
 	private static String shardId(String name) {
 		String bare = name.substring(0, name.length() - " Shard".length()).trim();
 		if (bare.isEmpty()) return "";
-		String guess = "SHARD_" + bare.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]+", "_");
-		if (ItemRepo.get(guess) != null) return guess;
+		String known = com.sbrat.feature.hunting.Shards.bazaarId(bare);
+		if (ItemRepo.get(known) != null || com.sbrat.data.Prices.bazaar(known) != null) return known;
 		String id = ItemRepo.idByName(bare);
 		return id.startsWith("SHARD_") ? id : "";
 	}
@@ -139,7 +139,7 @@ public final class DropTooltips {
 	 * dungeon drops) it still shows the item: named as in chat, and swapped for the real one once it's in your
 	 * inventory, matched by its guessed id or its name.
 	 */
-	private static HoverEvent hoverFor(String id, String name) {
+	public static HoverEvent hoverFor(String id, String name) {
 		try {
 			ItemStack stand = standIn(id.isEmpty() ? guessId(name) : id, name);
 			return stand.isEmpty() ? null : new HoverEvent.ShowItem(ItemStackTemplate.fromNonEmptyStack(stand));

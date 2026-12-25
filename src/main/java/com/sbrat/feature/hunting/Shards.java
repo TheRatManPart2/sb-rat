@@ -70,6 +70,17 @@ public final class Shards {
 		}).whenComplete((a, b) -> loading = false);
 	}
 
+	/**
+	 * The bazaar's ID for a shard by its name ("Grove"). A few are sold under another name (Loch Emperor is
+	 * SHARD_SEA_EMPEROR); those are known once the list is downloaded.
+	 */
+	public static String bazaarId(String name) {
+		load();
+		Shard s = data.byName().get(name.trim().toLowerCase(Locale.ROOT));
+		if (s != null && !s.bazaarId().isEmpty()) return s.bazaarId();
+		return "SHARD_" + name.trim().toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]+", "_");
+	}
+
 	/** Reads NEU's attribute_shards.json. Public for the self-test. */
 	public static Data parse(String json) {
 		JsonObject o = JsonParser.parseString(json).getAsJsonObject();
@@ -198,7 +209,7 @@ public final class Shards {
 		}
 		if (owned <= 0) return null;
 		Shard s = find(SkyblockItems.name(stack), lore, d);
-		String id = s != null ? s.bazaarId() : "SHARD_" + SkyblockItems.name(stack).replaceAll(" Shards?$", "").trim().toUpperCase(Locale.ROOT).replace(' ', '_');
+		String id = s != null ? s.bazaarId() : bazaarId(SkyblockItems.name(stack).replaceAll(" Shards?$", ""));
 		return Map.entry(id, owned);
 	}
 }

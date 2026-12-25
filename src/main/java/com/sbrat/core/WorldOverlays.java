@@ -1,6 +1,5 @@
 package com.sbrat.core;
 
-import com.sbrat.SkyTools;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
 import net.minecraft.client.Minecraft;
 
@@ -43,6 +42,7 @@ public final class WorldOverlays {
 			run("metal detector", () -> com.sbrat.feature.mining.MetalDetector.render(mc));
 			run("titanium glow", () -> com.sbrat.feature.mining.TitaniumGlow.render(mc));
 			run("hotspots", () -> com.sbrat.feature.fishing.Hotspots.render(mc));
+			run("fish marks", () -> com.sbrat.feature.hud.FishingHelper.render(mc));
 			run("kuudra", () -> com.sbrat.feature.crimson.Kuudra.render(mc));
 			run("burrows", () -> com.sbrat.feature.events.Burrows.render(mc));
 			run("egglocator", () -> com.sbrat.feature.events.HoppityEggs.render(mc));
@@ -58,6 +58,7 @@ public final class WorldOverlays {
 			run("treasure chests", () -> com.sbrat.feature.mining.TreasureChests.render(mc));
 			run("rift", () -> com.sbrat.feature.rift.Rift.render(mc));
 			run("mirrorverse", () -> com.sbrat.feature.rift.Mirrorverse.render(mc));
+			run("temple puzzles", () -> com.sbrat.feature.foraging.TemplePuzzles.render(mc));
 			run("quest helper", () -> com.sbrat.feature.misc.QuestHelper.render(mc));
 		});
 	}
@@ -66,7 +67,7 @@ public final class WorldOverlays {
 		try {
 			r.run();
 		} catch (RuntimeException e) {
-			SkyTools.LOGGER.error("Drawing {} failed", what, e);
+			ErrorLog.once("Drawing " + what, e);
 		}
 	}
 }

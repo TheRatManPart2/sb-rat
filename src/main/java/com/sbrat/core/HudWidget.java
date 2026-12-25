@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 /**
- * A movable box of text on the HUD. Most widgets only implement {@link #lines()};
+ * A movable box of text on the HUD. Most widgets only implement {@link #lines()}, which {@link HudLines} lays out;
  * widgets with custom drawing (bars) override {@link #width}, {@link #height} and {@link #draw}.
  */
 public abstract class HudWidget {
@@ -48,12 +48,14 @@ public abstract class HudWidget {
 			case "crystal_hollows_map" -> c.mining.crystalHollowsMap = on;
 			case "treasure_chests" -> c.mining.treasureChestHud = on;
 			case "slayer" -> c.slayer.hud = on;
+			case "trophy_fish" -> c.fishing.trophyHud = on;
 			case "fishing_tracker" -> c.fishing.trackerHud = on;
 			case "farming" -> c.farming.hud = on;
 			case "foraging" -> c.foraging.hud = on;
 			case "hunting" -> c.hunting.hud = on;
 			case "powder" -> c.mining.powderTracker = on;
 			case "diana" -> c.misc.dianaTracker = on;
+			case "profit" -> c.misc.profitTracker = on;
 			case "dungeon_score" -> c.dungeons.scoreHud = on;
 			case "crimson_minibosses" -> c.crimson.minibossTimers = on;
 			case "faction_quests" -> c.crimson.factionQuests = on;
@@ -63,11 +65,13 @@ public abstract class HudWidget {
 			case "dance_room" -> c.rift.danceRoom = on;
 			case "fruit_digging" -> c.misc.fruitDigging = on;
 			case "f7_roles" -> c.dungeons.roleHelper = on;
+			case "dungeon_timers" -> c.dungeons.runTimers = on;
+			case "fire_freeze" -> c.dungeons.fireFreezeTimer = on;
 			default -> { }
 		}
 	}
 
-	/** Whether the first line is a title (gets the tinted header band). */
+	/** Whether the first line is a title, if it's bold (it gets the box's icon in front of it). */
 	protected boolean hasTitle() {
 		return true;
 	}
@@ -95,28 +99,63 @@ public abstract class HudWidget {
 		return new int[]{defaultX, defaultY};
 	}
 
+	private final HudLines layout = new HudLines(this);
+
+	/** How far along a line is, 0 to 1, for a bar under it; -1 for no bar. */
+	protected double progress(int line) {
+		return -1;
+	}
+
+	protected int progressColor(int line) {
+		return Theme.ACCENT;
+	}
+
+	/** The icon in front of the title. */
+	public Icon icon() {
+		return switch (id) {
+			case "pet", "hunting" -> Icon.PAW;
+			case "mayor" -> Icon.CROWN;
+			case "clock", "dungeon_timers" -> Icon.CLOCK;
+			case "yaw_pitch" -> Icon.COMPASS;
+			case "scoreboard", "tab_widgets" -> Icon.LIST;
+			case "commissions" -> Icon.PICKAXE;
+			case "cooldowns" -> Icon.HOURGLASS;
+			case "skill_tracker" -> Icon.BARS;
+			case "fishing" -> Icon.HOOK;
+			case "fishing_tracker" -> Icon.FISH;
+			case "trophy_fish", "dungeon_score", "jacob_contests" -> Icon.TROPHY;
+			case "calendar" -> Icon.CALENDAR;
+			case "reminders" -> Icon.BELL;
+			case "treasure_chests" -> Icon.CHEST;
+			case "slayer" -> Icon.SWORDS;
+			case "farming" -> Icon.WHEAT;
+			case "garden_visitors" -> Icon.PERSON;
+			case "foraging" -> Icon.TREE;
+			case "powder" -> Icon.GEM;
+			case "diana" -> Icon.SHOVEL;
+			case "profit" -> Icon.COINS;
+			case "crimson_minibosses" -> Icon.SKULL;
+			case "faction_quests", "faction_rep" -> Icon.FLAG;
+			case "kuudra" -> Icon.FIRE;
+			case "quest_helper" -> Icon.BOOK;
+			case "dance_room" -> Icon.NOTE;
+			case "fruit_digging" -> Icon.PUZZLE;
+			case "f7_roles" -> Icon.HELMET;
+			case "fire_freeze" -> Icon.SNOW;
+			default -> Icon.HUD;
+		};
+	}
+
 	public int width(Font font, List<Component> lines) {
-		int w = 0;
-		for (Component line : lines) w = Math.max(w, font.width(line));
-		return w + 8;
+		return layout.width(font, lines);
 	}
 
 	public int height(Font font, List<Component> lines) {
-		return lines.size() * (font.lineHeight + 1) + 5;
+		return layout.height(lines);
 	}
 
 	public void draw(GuiGraphicsExtractor g, Font font, int x, int y, List<Component> lines) {
-		int w = width(font, lines);
-		int h = height(font, lines);
-		if (HudManager.backgrounds()) {
-			Theme.hudBox(g, x, y, w, h);
-			if (lines.size() > 1 && hasTitle()) Theme.hudHeader(g, x, y, w, font.lineHeight + 2);
-		}
-		int ty = y + 3;
-		for (Component line : lines) {
-			g.text(font, line, x + 4, ty, 0xFFFFFFFF, true);
-			ty += font.lineHeight + 1;
-		}
+		layout.draw(g, font, x, y, lines);
 	}
 
 	protected static Minecraft mc() {

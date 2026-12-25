@@ -44,7 +44,7 @@ public final class DungeonScore extends HudWidget {
 						int seconds, boolean mimic, boolean paul) {}
 
 	public DungeonScore() {
-		super("dungeon_score", "Dungeon score", 4, 120);
+		super("dungeon_score", "Dungeon score", 4, 156);
 	}
 
 	public static void init() {
@@ -171,12 +171,15 @@ public final class DungeonScore extends HudWidget {
 		String r = rank(s);
 		ChatFormatting c = s >= 300 ? ChatFormatting.GOLD : s >= 270 ? ChatFormatting.GREEN : s >= 230 ? ChatFormatting.YELLOW : ChatFormatting.RED;
 		List<Component> out = new ArrayList<>();
-		out.add(title("Score", ChatFormatting.GOLD));
-		out.add(Component.literal(s + "  ").withStyle(c, ChatFormatting.BOLD).append(Component.literal(r).withStyle(c)));
-		out.add(Component.literal("Secrets " + pct(in.secretsPct()) + "%  Crypts " + in.crypts() + "/5").withStyle(ChatFormatting.GRAY));
-		if (in.deaths() > 0 || in.incompletePuzzles() > 0) {
-			out.add(Component.literal("Deaths " + in.deaths() + "  Puzzles left " + in.incompletePuzzles()).withStyle(ChatFormatting.DARK_GRAY));
-		}
+		out.add(title("Score", ChatFormatting.GOLD).append(Component.literal("  " + s + " " + r).withStyle(c)));
+		out.add(row("Secrets", pct(in.secretsPct()) + "%", ChatFormatting.WHITE));
+		out.add(row("Crypts", in.crypts() + "/5", in.crypts() >= 5 ? ChatFormatting.GREEN : ChatFormatting.WHITE));
+		if (in.deaths() > 0) out.add(row("Deaths", String.valueOf(in.deaths()), ChatFormatting.RED));
+		if (in.incompletePuzzles() > 0) out.add(row("Puzzles left", String.valueOf(in.incompletePuzzles()), ChatFormatting.YELLOW));
 		return out;
+	}
+
+	private static Component row(String label, String value, ChatFormatting color) {
+		return Component.literal(label + ": ").withStyle(ChatFormatting.GRAY).append(Component.literal(value).withStyle(color));
 	}
 }

@@ -46,7 +46,7 @@ public final class Garden extends HudWidget {
 	private static String heldCrop = "";
 
 	public Garden() {
-		super("farming", "Farming", 4, 175);
+		super("farming", "Farming", 4, 156);
 	}
 
 	public static boolean inGarden() {
@@ -143,8 +143,10 @@ public final class Garden extends HudWidget {
 		List<String> crops = JacobContests.cropsAt(com.sbrat.feature.calendar.CalendarEvents.nextAtMinute(now, 15));
 		Notify.chat(Component.literal("Jacob's Farming Contest starts in 2 minutes" + (crops.isEmpty() ? "." : ": " + String.join(", ", crops)))
 				.withStyle(ChatFormatting.YELLOW));
-		if (!heldCrop.isEmpty() && crops.contains(heldCrop)) {
-			Notify.title(Component.literal(heldCrop + " contest!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
+		// one hoe farms both sunflowers and moonflowers
+		String match = heldCrop.equals("Sunflower") && !crops.contains("Sunflower") ? "Moonflower" : heldCrop;
+		if (!match.isEmpty() && crops.contains(match)) {
+			Notify.title(Component.literal(match + " contest!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
 					Component.literal("Jacob's contest starts in 2 minutes").withStyle(ChatFormatting.GRAY), 50);
 		}
 		Notify.ping();
@@ -163,14 +165,15 @@ public final class Garden extends HudWidget {
 		if (id.startsWith("POTATO")) return "Potato";
 		if (id.startsWith("WARTS")) return "Nether Wart";
 		if (id.startsWith("CANE")) return "Sugar Cane";
-		return switch (id) {
-			case "MELON_DICER", "MELON_DICER_2", "MELON_DICER_3" -> "Melon";
-			case "PUMPKIN_DICER", "PUMPKIN_DICER_2", "PUMPKIN_DICER_3" -> "Pumpkin";
-			case "CACTUS_KNIFE" -> "Cactus";
-			case "COCO_CHOPPER" -> "Cocoa Beans";
-			case "FUNGI_CUTTER" -> "Mushroom";
-			default -> "";
-		};
+		if (id.startsWith("SUNFLOWER_")) return "Sunflower";
+		if (id.startsWith("WILD_ROSE_")) return "Wild Rose";
+		// upgraded ones end in _2, _3
+		if (id.startsWith("MELON_DICER")) return "Melon";
+		if (id.startsWith("PUMPKIN_DICER")) return "Pumpkin";
+		if (id.startsWith("CACTUS_KNIFE")) return "Cactus";
+		if (id.startsWith("COCO_CHOPPER")) return "Cocoa Beans";
+		if (id.startsWith("FUNGI_CUTTER")) return "Mushroom";
+		return "";
 	}
 
 	/** "1h 12m" for minutes, used by the milestone ETA. Public for the self-test. */

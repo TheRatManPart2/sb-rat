@@ -65,6 +65,12 @@ public final class ChatNames {
 
 	private ChatNames() {}
 
+	/** Who typed this chat line, or null if it isn't a player talking (an NPC, a notice from Hypixel). */
+	public static String speaker(String plain) {
+		Matcher chat = CHAT.matcher(plain.strip());
+		return chat.find() ? chat.group(1) : null;
+	}
+
 	/**
 	 * The player name in a chat message's plain text, or null when it doesn't look like it names one. Hypixel sends
 	 * some notices (friend requests, party invites) as one message with dashes above and below, so each line is tried.

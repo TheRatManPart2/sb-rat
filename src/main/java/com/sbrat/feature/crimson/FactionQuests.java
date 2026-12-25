@@ -20,7 +20,7 @@ public final class FactionQuests extends HudWidget {
 	public record Quest(String name, int amount, boolean done) {}
 
 	public FactionQuests() {
-		super("faction_quests", "Faction quests", 4, 205);
+		super("faction_quests", "Faction quests", 4, 191);
 	}
 
 	public static void init() {

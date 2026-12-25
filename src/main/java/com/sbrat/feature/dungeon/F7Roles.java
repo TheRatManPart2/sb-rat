@@ -45,7 +45,7 @@ public final class F7Roles extends HudWidget {
 	private static ClientLevel lastLevel;
 
 	private F7Roles() {
-		super("f7_roles", "F7 roles", 4, 60);
+		super("f7_roles", "F7 roles", 4, 221);
 	}
 
 	public static void init() {

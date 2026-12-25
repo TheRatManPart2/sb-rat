@@ -31,7 +31,12 @@ public final class Waypoints {
 	}
 
 	public static void add(String name, BlockPos pos, int color) {
-		forCurrentIsland().add(new SkyToolsConfig.Waypoint(name, pos.getX(), pos.getY(), pos.getZ(), color));
+		add(islandKey(), name, pos, color);
+	}
+
+	/** Saves a waypoint on any island ({@code island} as {@link #islandKey} writes it). */
+	public static void add(String island, String name, BlockPos pos, int color) {
+		SkyToolsConfig.get().waypoints.computeIfAbsent(island, k -> new ArrayList<>()).add(new SkyToolsConfig.Waypoint(name, pos.getX(), pos.getY(), pos.getZ(), color));
 		SkyToolsConfig.save();
 	}
 
@@ -52,6 +57,55 @@ public final class Waypoints {
 			list.remove(index);
 			SkyToolsConfig.save();
 		}
+	}
+
+	/** Saves a waypoint where you're standing. A blank name becomes "Waypoint 3". */
+	public static void addHere(String name) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) return;
+		if (!SkyblockState.inSkyblock()) {
+			Notify.chat("Waypoints only work on SkyBlock.");
+			return;
+		}
+		BlockPos p = mc.player.blockPosition();
+		String n = name.isBlank() ? nextName() : name.strip();
+		add(n, p, WaypointText.DEFAULT_COLOR);
+		Notify.chat("Saved " + n + " at " + p.getX() + ", " + p.getY() + ", " + p.getZ() + ".");
+	}
+
+	/** The first free "Waypoint N" on this island. */
+	public static String nextName() {
+		List<SkyToolsConfig.Waypoint> list = forCurrentIsland();
+		int n = list.size() + 1;
+		while (true) {
+			String name = "Waypoint " + n;
+			if (list.stream().noneMatch(w -> name.equalsIgnoreCase(w.name))) return name;
+			n++;
+		}
+	}
+
+	/** This island's waypoints as text, one per line. */
+	public static String copyText() {
+		StringBuilder sb = new StringBuilder();
+		for (SkyToolsConfig.Waypoint w : forCurrentIsland()) {
+			sb.append(WaypointText.line(new WaypointText.Spot(w.name, w.x, w.y, w.z, w.color))).append('\n');
+		}
+		return sb.toString().stripTrailing();
+	}
+
+	/** Adds every waypoint in {@code text} to this island, skipping ones already there. {added, found}. */
+	public static int[] paste(String text) {
+		List<WaypointText.Spot> spots = WaypointText.parse(text);
+		List<SkyToolsConfig.Waypoint> list = forCurrentIsland();
+		int added = 0;
+		for (WaypointText.Spot s : spots) {
+			if (list.stream().anyMatch(w -> w.x == s.x() && w.y == s.y() && w.z == s.z()
+					&& (s.name().isEmpty() || s.name().equalsIgnoreCase(w.name)))) continue;
+			list.add(new SkyToolsConfig.Waypoint(s.name().isEmpty() ? nextName() : s.name(), s.x(), s.y(), s.z(), s.color()));
+			added++;
+		}
+		if (added > 0) SkyToolsConfig.save();
+		return new int[]{added, spots.size()};
 	}
 
 	/** Partial tick of the frame being drawn, so moving entities are outlined where they're drawn. */
@@ -77,8 +131,11 @@ public final class Waypoints {
 		ChatWaypoints.tick(mc);
 		if (!SkyblockState.inSkyblock()) return;
 		var look = SkyToolsConfig.get().look;
+		int max = SkyToolsConfig.get().misc.waypointMaxDistance;
 		for (SkyToolsConfig.Waypoint w : forCurrentIsland()) {
+			if (w.hidden) continue;
 			BlockPos pos = new BlockPos(w.x, w.y, w.z);
+			if (max > 0 && mc.player.position().distanceToSqr(Vec3.atCenterOf(pos)) > (double) max * max) continue;
 			draw(mc, w.name, pos, w.color);
 			if (SkyToolsConfig.get().misc.waypointBeacons) beam(pos, look.beaconSaved);
 		}
@@ -192,6 +249,14 @@ public final class Waypoints {
 	public static void solid(AABB box, int rgb, boolean throughWalls) {
 		var g = Gizmos.cuboid(box, GizmoStyle.strokeAndFill(0xFF000000 | rgb, 3.0f, 0x60000000 | rgb));
 		if (throughWalls) g.setAlwaysOnTop();
+	}
+
+	/** One big symbol standing on a point, the same size on screen near or far and always on top (fishing's ? and !). */
+	public static void mark(Minecraft mc, String symbol, Vec3 at, int rgb) {
+		if (mc.player == null) return;
+		float scale = 3 * labelScale(mc.player.position().distanceTo(at), 100);
+		Vec3 anchor = new Vec3(at.x, labelAnchorY(at.y, scale), at.z);
+		Gizmos.billboardText(symbol, anchor, TextGizmo.Style.forColorAndCentered(0xFF000000 | rgb).withScale(scale)).setAlwaysOnTop();
 	}
 
 	/** A text label at a point, without the distance (a number on a puzzle piece, a boss name). */

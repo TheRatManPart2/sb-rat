@@ -28,6 +28,23 @@ Coflnet and Autotip, but every line of code is our own.
 > **Not affiliated with Hypixel.** SB-Rat never touches your account, session token or anything private.
 > It only downloads public data ([full list](#network-use)).
 
+<table>
+<tr>
+<td><a href="docs/gallery/02-hud.png"><img src="docs/gallery/02-hud.png" alt="HUD boxes: commissions, powder, cooldowns, dungeon map, health bars and scoreboard"></a></td>
+<td><a href="docs/gallery/03-prices.png"><img src="docs/gallery/03-prices.png" alt="Item tooltips with bazaar, lowest BIN and estimated value"></a></td>
+</tr>
+<tr>
+<td><a href="docs/gallery/04-crafting.png"><img src="docs/gallery/04-crafting.png" alt="Crafting menu showing a recipe, its cost and whether buying is cheaper"></a></td>
+<td><a href="docs/gallery/05-storage.png"><img src="docs/gallery/05-storage.png" alt="Every ender chest page and backpack on one screen"></a></td>
+</tr>
+<tr>
+<td><a href="docs/gallery/06-party.png"><img src="docs/gallery/06-party.png" alt="Party panel with members and warp, kick and invite buttons"></a></td>
+<td><a href="docs/gallery/08-profile.png"><img src="docs/gallery/08-profile.png" alt="Profile viewer with skills and dungeon levels"></a></td>
+</tr>
+</table>
+
+*Real SB-Rat screens with sample data.*
+
 ## Install
 
 1. Install [Fabric Loader](https://fabricmc.net/use/installer/) 0.20.1 or newer for Minecraft **26.2** or **26.3**.
@@ -68,24 +85,26 @@ Solvers and helpers only show you things. You still do all the clicking.
 **HUD & look**
 - A custom scoreboard, health and mana bars, skill tracker, pet, calendar, mayor, clock and more. Move, resize or
   hide anything with `/sbr hud`.
-- 12 themes, your own highlight colors, a font picker and a compact tab list.
+- 13 themes, your own highlight colors, a font picker and a compact tab list.
 
 **Chat & party**
 - Channel buttons, spam filters that really hide stuff, your own chat rules, and stacked repeats (x2, x3…).
 - Ctrl+click copies a message, Alt+click parties the player in it.
 - **Party panel (P)** with online status and dungeon classes, plus transfer, kick, warp and invite buttons.
-- `!pt` and `!w` for party members, and shortcuts like `/f7`, `/m7`, `/t5` and `/pd`.
+- `!w` for party members, `!pt` for the players you pick, and shortcuts like `/f7`, `/m7`, `/t5` and `/pd`.
 - Item autofill and short names for `/bz` and `/ahs` (`aotv`, `hpb`, `gs`…).
 
 **Waypoints & maps**
-- Coordinates from chat become waypoints you can manage, with optional beacon beams.
+- Coordinates from chat become waypoints, however people write them. Keep one with a click in chat.
+- Your own waypoints: name, color, hide, share with your party, copy and paste whole lists, optional beacon beams.
 - Fairy soul finder, quest guides (`/sbr quest`: the Dean, the Lapis Miner, the Lazy Miner and more) with a waypoint to each NPC you need, `/sbr npc <name>` for any NPC, and Ender Node ESP in The End.
 
 **Dungeons**
 - Secret waypoints for every room, the dungeon map on your HUD, starred mob outlines and door highlights.
 - A solver for every puzzle and every F7 terminal.
 - Live score estimate with S / S+ alerts, Livid finder, blood room alerts, and an F7 / M7 role helper.
-- Chest profit in Croesus and at the end of a run, ranked with the best value chest marked.
+- Run timers: every part of the run next to your best on that floor, plus a Fire Freeze countdown for F3 / M3.
+- Chest profit in Croesus, dungeons and Kuudra: every chest ranked after tax and cost, the best one marked, with what's in it.
 - **Salvage All** (off by default) fills the salvage menu with dungeon junk. It never presses salvage for you, but
   one press makes several clicks, so use it at your own risk.
 
@@ -99,10 +118,11 @@ Solvers and helpers only show you things. You still do all the clicking.
 
 **Slayer, fishing, farming, foraging, hunting**
 - **Slayer:** quest HUD, kill times, XP per hour, boss and miniboss alerts, boss outline and mechanics.
-- **Fishing:** rare sea creature alerts, double hook, catch messages, a tracker and bait warnings.
+- **Fishing:** a ? over your bobber when a fish is coming and a ! when to reel in (water and lava), rare sea creature alerts, double hook, catch messages, tooltips when you hover a catch in chat, a tracker, bait warnings, and alerts for a full inventory, a bad cast, no bite, or getting hit or moved.
 - **Garden:** blocks per second, crops per minute, milestone ETA, pest alerts, a visitors HUD with each request's cost, copper and profit (rare rewards flagged), and Jacob's contest crop timers.
+- **Profit tracker:** your drops and coins per hour from slayer, fishing, Diana and pests.
 - **Trapper:** one key to accept the quest, a waypoint to the animal, and no blindness fog.
-- **Foraging and hunting:** trees per hour, creature glow, shard prices and a lasso alert.
+- **Foraging and hunting:** Moonglade Beacon, Forest and Desert Temple helpers, trees per hour, creature glow, shard prices and a lasso alert.
 
 **Islands & events**
 - **Crimson Isle & Kuudra:** supply, drop-off and build spots, a Kuudra phase HUD, miniboss timers, faction quests, a reputation tracker and every Dojo test.
@@ -111,7 +131,7 @@ Solvers and helpers only show you things. You still do all the clicking.
 - **Jerry's Workshop:** sea creature popups, frozen treasure, and a finder for all 20 White Gifts.
 
 **Everything else**
-- Zoom (**V**), auto tip, reminders (`/sbr remind 10m check minions`), a SkyBlock calendar with extra events right
+- Zoom (**V**), auto tip, reminders (`/sbr remind 10m check minions`), Forge and composter alerts, a SkyBlock calendar with extra events right
   inside Hypixel's /calendar, a profile viewer (`/pv`), Century Cake timers, and Catharsis built in so SkyBlock
   texture packs just work.
 
@@ -129,7 +149,9 @@ Every `/sbr` command also works as `/sbrat`. Most screens are also on the Tools 
 | `/sbr price <item>` | Bazaar, lowest BIN and NPC price |
 | `/sbr crafting [item]` | Crafting menu (or press **O**) |
 | `/sbr remind <time> <message>` | Reminder: `10m`, `1h30m`, `at 18:30`, `every 20m`. `/sbr remind list` to manage them |
+| `/sbr ready` | What's in the Forge, and how long your composter lasts |
 | `/sbr storage` · `/sbr waypoints` · `/sbr customise` | Storage · your waypoints · item customisation |
+| `/sbr waypoints add [name]` | Save a waypoint where you're standing |
 | `/sbr calendar` · `/sbr mayor` | Upcoming events · current mayor and minister |
 | `/sbr museum` · `/sbr accessories` | Cheapest museum donations · cheapest missing accessories |
 | `/sbr hunting` · `/sbr flips [count]` | Hunting guide · best bazaar flips right now |
@@ -139,7 +161,8 @@ Every `/sbr` command also works as `/sbrat`. Most screens are also on the Tools 
 | `/sbr quest` · `/sbr npc <name>` | Step-by-step quest guides · a waypoint to any NPC |
 | `/sbr souls` | Fairy souls found on this island |
 | `/sbr scamcheck <player>` | Check a player before trading |
-| `/sbr reset <tracker>` | Reset `slayer`, `fishing`, `trophy`, `diana`, `powder`, `shards`, `foraging` or `all` |
+| `/sbr profit` | What slayer, fishing, Diana and pests made you, item by item |
+| `/sbr reset <tracker>` | Reset `slayer`, `fishing`, `trophy`, `diana`, `profit`, `powder`, `shards`, `foraging` or `all` |
 | `/sbr update` · `/sbr refresh` | Check for an update · re-download prices and item data |
 | `/sbr reload` · `/sbr debug` | Reload settings · show what SB-Rat reads |
 | `/pv [player]` | Profile viewer |
@@ -149,6 +172,17 @@ Every `/sbr` command also works as `/sbrat`. Most screens are also on the Tools 
 
 **Keys** (change them in Options › Controls › SB-Rat): **R** settings, **P** party panel, **O** crafting menu,
 **V** zoom, **Z** peek at chat, **L** lock item, **Y** accept the trapper's quest, **F4** wiki lookup.
+
+## Hypixel's rules
+
+Hypixel doesn't approve any mod. [Its rules](https://support.hypixel.net/hc/en-us/articles/6472550754962/) say you use
+mods at your own risk, and ban any that give a significant advantage. SB-Rat never plays for you, but some helpers
+show things you couldn't normally see, like mobs outlined through walls, and several of those are on by default.
+Nobody but Hypixel can say which ones are fine.
+
+Want less risk? Turn on **Settings › Misc › Safety › Play it safe**. It switches off every mob, boss, pest and ore
+outline that shows through walls, plus the no-blindness option, and puts them back if you turn it off again.
+Waypoints, puzzle solvers and minigame helpers stay on, so turn those off yourself if you want to go further.
 
 ## Safety
 
@@ -172,7 +206,8 @@ security problem? Please report it privately, as [SECURITY.md](SECURITY.md) expl
 
 ## Network use
 
-SB-Rat only downloads public data, and only once you're on SkyBlock.
+SB-Rat only downloads public data. Most of it waits until you're on SkyBlock. The rat-protection patterns are fetched
+when you join any world, and the crafting menu loads its item list and recipes wherever you open it.
 
 | Where | What | How often |
 |---|---|---|

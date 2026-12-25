@@ -25,7 +25,20 @@ public final class Http {
 	private Http() {}
 
 	public static CompletableFuture<String> get(URI uri) {
-		return send(uri, null);
+		return withRetry(() -> send(uri, null));
+	}
+
+	/** How long to wait before asking again when a server is briefly down. */
+	private static final long RETRY_SECONDS = 3;
+
+	/** Runs a request, and once more a moment later if the server says it's briefly down (HTTP 502, 503 or 504). */
+	private static <T> CompletableFuture<T> withRetry(java.util.function.Supplier<CompletableFuture<T>> request) {
+		return request.get().exceptionallyCompose(e -> {
+			Throwable cause = e instanceof java.util.concurrent.CompletionException && e.getCause() != null ? e.getCause() : e;
+			if (!(cause instanceof HttpError http) || http.status < 502 || http.status > 504) return CompletableFuture.failedFuture(e);
+			return CompletableFuture.supplyAsync(request, CompletableFuture.delayedExecutor(RETRY_SECONDS, java.util.concurrent.TimeUnit.SECONDS))
+					.thenCompose(next -> next);
+		});
 	}
 
 	/**
@@ -104,6 +117,7 @@ public final class Http {
 				.timeout(Duration.ofSeconds(30))
 				.header("User-Agent", "SB-Rat")
 				.header("Accept", "application/json")
+				.header("Accept-Encoding", "gzip") // the price lists are megabytes of text: ask for them compressed
 				.GET();
 		if (hypixelKey != null) builder.header("API-Key", hypixelKey);
 		// Redirects are followed by hand so each hop can be checked. A request carrying the player's API key
@@ -158,9 +172,8 @@ public final class Http {
 			if (response.headers().firstValueAsLong("content-length").orElse(-1) > maxBytes) {
 				throw new IllegalStateException("Response from " + host + " too large");
 			}
-			byte[] data = in.readNBytes(maxBytes + 1);
-			if (data.length > maxBytes) throw new IllegalStateException("Response from " + host + " too large");
-			String body = new String(data, StandardCharsets.UTF_8);
+			String encoding = response.headers().firstValue("content-encoding").orElse(null);
+			String body = new String(HttpBody.read(in, encoding, maxBytes, host), StandardCharsets.UTF_8);
 			if (response.statusCode() != 200) throw new HttpError(response.statusCode(), host, body);
 			return body;
 		} catch (IOException e) {
@@ -285,7 +298,7 @@ public final class Http {
 				.header("User-Agent", "SB-Rat")
 				.GET()
 				.build();
-		return NO_REDIRECTS.sendAsync(request, HttpResponse.BodyHandlers.ofInputStream()).thenApply(response -> {
+		return withRetry(() -> NO_REDIRECTS.sendAsync(request, HttpResponse.BodyHandlers.ofInputStream()).thenApply(response -> {
 			try (java.io.InputStream in = response.body()) {
 				if (response.statusCode() != 200) throw new HttpError(response.statusCode(), uri.getHost(), "");
 				byte[] data = in.readNBytes(maxBytes + 1);
@@ -294,7 +307,7 @@ public final class Http {
 			} catch (IOException e) {
 				throw new java.util.concurrent.CompletionException(e);
 			}
-		});
+		}));
 	}
 
 	/** A file in SB-Rat's cache folder ({@code config/sbrat/cache/<relative>}); the path can't leave that folder. */

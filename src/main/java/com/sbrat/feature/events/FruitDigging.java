@@ -77,7 +77,7 @@ public final class FruitDigging extends HudWidget {
 	private static ClientLevel lastLevel;
 
 	private FruitDigging() {
-		super("fruit_digging", "Fruit Digging", 4, 150);
+		super("fruit_digging", "Fruit Digging", 4, 241);
 	}
 
 	public static void init() {

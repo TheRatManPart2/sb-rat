@@ -32,6 +32,14 @@ public final class SkyToolsConfig {
 	private static final Path BACKUP = FILE.resolveSibling("sbrat.json.bak");
 
 	private static SkyToolsConfig instance = new SkyToolsConfig();
+	/** Writes the settings file in the background, so saving never makes the game stutter. */
+	private static final com.sbrat.util.LatestWriter WRITER = new com.sbrat.util.LatestWriter("SB-Rat settings", text -> {
+		try {
+			writeAtomically(FILE, text);
+		} catch (IOException | RuntimeException e) {
+			SkyTools.LOGGER.error("Could not save {}", FILE, e);
+		}
+	});
 	private static final List<Runnable> reloadListeners = new ArrayList<>();
 
 	public int configVersion = 5;
@@ -53,6 +61,7 @@ public final class SkyToolsConfig {
 	public Crimson crimson = new Crimson();
 	public FairySouls fairySouls = new FairySouls();
 	public Minions minions = new Minions();
+	public Ready ready = new Ready();
 	public Look look = new Look();
 	public ProfileViewer profileViewer = new ProfileViewer();
 	public Map<String, HudPos> hudPositions = new HashMap<>();
@@ -112,9 +121,16 @@ public final class SkyToolsConfig {
 		public boolean chatWaypointsFromPrivate = true;
 		/** Only make a waypoint if the message mentions one of these words. Empty = any message with coords. */
 		public List<String> chatWaypointKeywords = new ArrayList<>();
+		/** Also read coordinates without x, y and z ("-123 70 45"). */
+		public boolean chatWaypointPlainNumbers = true;
+		/** [Keep] / [Waypoint] after chat messages with coordinates. */
+		public boolean chatWaypointButtons = true;
 		/** Party members can type !pt (party transfer to them) and !w (party warp) in party chat. */
 		public boolean partyCommands = true;
 		public boolean partyCommandTransfer = true;
+		/** Who !pt works for. Everyone else in your party is ignored, unless partyTransferAnyone is on. */
+		public List<String> partyTransferPlayers = new ArrayList<>();
+		public boolean partyTransferAnyone = false;
 		public boolean partyCommandWarp = true;
 		/** Remove a chat waypoint once you're standing at it. */
 		public boolean chatWaypointsRemoveOnArrival = true;
@@ -328,6 +344,52 @@ public final class SkyToolsConfig {
 		public Map<String, String> placed = new HashMap<>();
 	}
 
+	/** "It's ready" alerts: Forge items and the Garden composter. */
+	public static final class Ready {
+		/** Tell you when a Forge item is done. */
+		public boolean forge = true;
+		/** Tell you when the composter is running low, and when it has stopped. */
+		public boolean composter = true;
+		/** "Running low" means less than this many minutes left. */
+		public int composterMinutes = 60;
+		/** Also a title and a sound (chat only in dungeons). */
+		public boolean title = true;
+		/** Profile name -> what's in its Forge slots. */
+		public Map<String, List<ForgeItem>> forgeItems = new HashMap<>();
+		/** Profile name -> its composter. */
+		public Map<String, Composter> composters = new HashMap<>();
+	}
+
+	/** One item in the Forge. */
+	public static final class ForgeItem {
+		public int slot;
+		public String item;
+		/** When it's done (epoch ms). */
+		public long doneMs;
+		/** You've been told it's done. */
+		public boolean told;
+
+		public ForgeItem(int slot, String item, long doneMs) {
+			this.slot = slot;
+			this.item = item;
+			this.doneMs = doneMs;
+		}
+	}
+
+	/** What we know about a profile's composter. */
+	public static final class Composter {
+		/** Upgrade levels, or -1 until you've opened Composter Upgrades. */
+		public int speed = -1, costReduction = -1;
+		/** When it runs out (epoch ms), or 0 if we can't tell. */
+		public long emptyMs;
+		public boolean running;
+		/** It has been running at least once. */
+		public boolean used;
+		/** "fuel" or "organic matter": what runs out first. */
+		public String shortOf = "";
+		public boolean toldLow, toldEmpty, hinted;
+	}
+
 	public static final class FairySouls {
 		public boolean enabled = false;
 		/** How many of the nearest unfound souls get a name label (the rest just a dot). */
@@ -366,6 +428,16 @@ public final class SkyToolsConfig {
 		public boolean secretRouteSpots = true;
 		/** F7 / M7: what your class does now and next (standard roles), with a phase timer. */
 		public boolean roleHelper = true;
+		/** HUD: time of each part of the run next to your best on that floor. */
+		public boolean runTimers = true;
+		/** A chat line at the end of a won run: your time against your best, and which parts were your fastest. */
+		public boolean runSummary = true;
+		/** Floor -> part of the run (or "Total") -> your best time in milliseconds. */
+		public Map<String, Map<String, Long>> bestTimes = new HashMap<>();
+		/** F3 / M3: countdown to when to use the Fire Freeze Staff. */
+		public boolean fireFreezeTimer = true;
+		/** Tenths of a second between the Professor's line and using the staff. */
+		public int fireFreezeDelay = 55;
 		/** Party panel shows each member's class and flags two people on the same class; chat warning when a Party Finder join doubles one up. */
 		public boolean dupeClassWarning = true;
 		/** A sign in the Blacksmith's salvage menu that adds every common dungeon mob drop. Off: one press makes several clicks. */
@@ -390,6 +462,14 @@ public final class SkyToolsConfig {
 		public boolean teleportMaze = true;
 		public boolean waterBoard = true;
 		public boolean chestProfit = true;
+		/** How chest loot is priced: one of ChestPrices.WAYS. */
+		public String chestSell = com.sbrat.feature.solver.ChestPrices.NOW;
+		public boolean chestTax = true;
+		public boolean chestEssence = true;
+		/** How many of a chest's items to list. */
+		public int chestItems = 6;
+		/** Croesus's list of runs: outline the unopened ones, dim the finished ones. */
+		public boolean croesusRuns = true;
 		public boolean puzzler = true;
 		public boolean fetchur = true;
 		/** Tia the Fairy's 9f™ Network Relay: tiles numbered from lowest pitch to highest, bombs boxed. */
@@ -434,8 +514,23 @@ public final class SkyToolsConfig {
 		public boolean hotspots = true;
 		/** "You caught 2x Raw Salmon" after reeling in an item. */
 		public boolean catchMessages = true;
+		/** Hover a catch in chat (sea creature, trophy fish, treasure, item) for its tooltip. */
+		public boolean catchTooltips = true;
 		/** HUD with sea creatures caught, rare-creature timers and trophy fish this session. */
 		public boolean trackerHud = true;
+		/** Water and lava: "?" over your bobber when a fish is coming, "!" when it's time to reel in. */
+		public boolean fishMarks = true;
+		/** A soft note with the "?" and a high ding with the "!". */
+		public boolean fishMarkSounds = true;
+		/** Title when your inventory fills up while you're fishing. */
+		public boolean fullAlert = true;
+		/** Title when your bobber lands outside water and lava, or sticks to a mob. */
+		public boolean badCastAlert = true;
+		/** Title when nothing bites for {@link #noBiteSeconds}. */
+		public boolean noBiteAlert = true;
+		public int noBiteSeconds = 40;
+		/** Title when something hits you or moves you while your bobber is out. */
+		public boolean disturbedAlert = true;
 		/** Title when your fishing bait changes or runs out. */
 		public boolean baitChangeWarning = true;
 		/** Title when you cast without bait. */
@@ -546,6 +641,12 @@ public final class SkyToolsConfig {
 	public static final class Foraging {
 		/** HUD: trees felled, trees per hour, last sweep. */
 		public boolean hud = true;
+		/** Moonglade Beacon: clicks for color, speed and pitch in the Tune Frequency menu. */
+		public boolean beaconTuner = true;
+		/** Forest Temple: how often to turn each terracotta block. */
+		public boolean forestTemple = true;
+		/** Desert Temple: the order of the color buttons, and where the statues have to look. */
+		public boolean desertTemple = true;
 	}
 
 	public static final class Misc {
@@ -584,6 +685,8 @@ public final class SkyToolsConfig {
 		public boolean chatWaypointBeacons = true;
 		/** Waypoint label size in percent (50-200). Labels also shrink as you get close. */
 		public int waypointTextScale = 100;
+		/** Saved waypoints further away than this many blocks aren't drawn. 0 = always drawn. */
+		public int waypointMaxDistance = 0;
 		/** How far out (blocks) ESP boxes and mob glows look for mobs: miniboss, goblin, mob highlights, far ender nodes. */
 		public int espRange = 96;
 
@@ -599,6 +702,9 @@ public final class SkyToolsConfig {
 		public boolean scamWarnings = true;
 		/** Stop Minecraft from starting when a mod looks like a rat (account stealer). Warnings show either way. */
 		public boolean blockRatMods = true;
+		/** "Play it safe" is on, and which settings it turned off (see SafePlay). */
+		public boolean playItSafe = false;
+		public List<String> playItSafeTurnedOff = new ArrayList<>();
 		/** Item-name suggestions (Tab) for /bz and /ahs. */
 		public boolean marketAutofill = true;
 		/** Short names in Auction House / Bazaar searches ("aotv" -> "Aspect of the Void"), on the search sign and in /ahs and /bz. */
@@ -641,6 +747,10 @@ public final class SkyToolsConfig {
 		public boolean fruitDigging = true;
 		/** Diana tracker HUD (burrows, mobs, since Inquisitor). */
 		public boolean dianaTracker = true;
+		/** HUD: items, coins and coins per hour from slayer, fishing, Diana and pests. */
+		public boolean profitTracker = true;
+		/** How many of the most valuable items the profit box lists. */
+		public int profitItems = 5;
 		/** Big title when you dig out a Minos Inquisitor. */
 		public boolean inquisitorAlert = true;
 		/** Post your coordinates in party chat when you dig out an Inquisitor (off unless you turn it on). */
@@ -715,6 +825,10 @@ public final class SkyToolsConfig {
 		public String theme = "Original";
 		/** The game's font: Minecraft, Inter, Open Sans or Unifont. */
 		public String font = "Minecraft";
+		/** SB-Rat's screens and HUD boxes use their own font (Nunito) instead of the game's. */
+		public boolean ownFont = true;
+		/** Item tooltips get SB-Rat's flat dark box instead of Minecraft's purple one. */
+		public boolean tooltips = true;
 		public int starredMobs = 0xFFAA00;
 		public int goblins = 0x55FF55;
 		public int enderNodes = 0xAA00FF;
@@ -755,6 +869,8 @@ public final class SkyToolsConfig {
 		public String name;
 		public int x, y, z;
 		public int color;
+		/** Kept in the list but not drawn. */
+		public boolean hidden;
 
 		public Waypoint(String name, int x, int y, int z, int color) {
 			this.name = name;
@@ -780,6 +896,7 @@ public final class SkyToolsConfig {
 	}
 
 	public static void load() {
+		finishSaving();
 		SkyToolsConfig loaded = loadFrom(FILE, BACKUP);
 		if (loaded != null && loaded.configVersion >= 2) {
 			instance = loaded;
@@ -844,6 +961,10 @@ public final class SkyToolsConfig {
 		if (misc == null) misc = d.misc;
 		if (mining == null) mining = d.mining;
 		if (dungeons == null) dungeons = d.dungeons;
+		if (dungeons.bestTimes == null) dungeons.bestTimes = new HashMap<>();
+		dungeons.bestTimes.values().removeIf(java.util.Objects::isNull);
+		dungeons.bestTimes.values().forEach(m -> m.values().removeIf(java.util.Objects::isNull));
+		dungeons.fireFreezeDelay = Math.max(20, Math.min(90, dungeons.fireFreezeDelay));
 		if (winter == null) winter = d.winter;
 		if (end == null) end = d.end;
 		if (solvers == null) solvers = d.solvers;
@@ -853,6 +974,7 @@ public final class SkyToolsConfig {
 		fishing.trophyCounts.values().removeIf(java.util.Objects::isNull);
 		fishing.trophyCounts.values().forEach(m -> m.values().removeIf(java.util.Objects::isNull));
 		fishing.trophyAlertTier = Math.max(0, Math.min(3, fishing.trophyAlertTier));
+		fishing.noBiteSeconds = Math.max(15, Math.min(120, fishing.noBiteSeconds));
 		fishing.capWarnAt = Math.max(5, Math.min(60, fishing.capWarnAt));
 		if (farming == null) farming = d.farming;
 		if (foraging == null) foraging = d.foraging;
@@ -860,16 +982,25 @@ public final class SkyToolsConfig {
 		if (rift == null) rift = d.rift;
 		if (crimson == null) crimson = d.crimson;
 		if (rift.foundEnigma == null) rift.foundEnigma = new ArrayList<>();
+		misc.profitItems = Math.max(0, Math.min(15, misc.profitItems));
 		if (misc.reminderList == null) misc.reminderList = new ArrayList<>();
 		misc.reminderList.removeIf(r -> r == null || r.text == null);
 		if (items.museumMissing == null) items.museumMissing = new ArrayList<>();
 		if (items.looks == null) items.looks = new java.util.HashMap<>();
 		if (items.lockedItems == null) items.lockedItems = new ArrayList<>();
+		if (solvers.chestSell == null || !com.sbrat.feature.solver.ChestPrices.WAYS.contains(solvers.chestSell)) solvers.chestSell = com.sbrat.feature.solver.ChestPrices.NOW;
+		solvers.chestItems = Math.max(0, Math.min(12, solvers.chestItems));
 		if (items.quickNavPlacement == null || !com.sbrat.feature.item.QuickNav.PLACES.contains(items.quickNavPlacement)) items.quickNavPlacement = "Below";
 		if (items.quickNavSize == null || !com.sbrat.feature.item.QuickNav.SIZES.contains(items.quickNavSize)) items.quickNavSize = "Normal";
 		if (fairySouls == null) fairySouls = d.fairySouls;
 		if (minions == null) minions = d.minions;
 		if (minions.placed == null) minions.placed = new HashMap<>();
+		if (ready == null) ready = d.ready;
+		if (ready.forgeItems == null) ready.forgeItems = new HashMap<>();
+		ready.forgeItems.values().removeIf(java.util.Objects::isNull);
+		ready.forgeItems.values().forEach(items -> items.removeIf(f -> f == null || f.item == null));
+		if (ready.composters == null) ready.composters = new HashMap<>();
+		ready.composters.values().removeIf(java.util.Objects::isNull);
 		if (look == null) look = d.look;
 		if (winter.whiteGiftsFound == null) winter.whiteGiftsFound = new java.util.ArrayList<>();
 		if (winter.whiteGiftSpots == null) winter.whiteGiftSpots = new java.util.ArrayList<>();
@@ -885,6 +1016,8 @@ public final class SkyToolsConfig {
 		if (chat.customFilters == null) chat.customFilters = new ArrayList<>();
 		if (chat.chatRules == null) chat.chatRules = new ArrayList<>();
 		if (chat.chatWaypointKeywords == null) chat.chatWaypointKeywords = new ArrayList<>();
+		if (chat.partyTransferPlayers == null) chat.partyTransferPlayers = new ArrayList<>();
+		if (misc.playItSafeTurnedOff == null) misc.playItSafeTurnedOff = new ArrayList<>();
 		if (hud.customTextLines == null) hud.customTextLines = new ArrayList<>();
 		if (hud.tabWidgetNames == null) hud.tabWidgetNames = new ArrayList<>();
 		if (misc.commandAliases == null) misc.commandAliases = new ArrayList<>();
@@ -915,13 +1048,19 @@ public final class SkyToolsConfig {
 		chat.chatHistory = com.sbrat.feature.chat.ChatStack.clampHistory(chat.chatHistory);
 	}
 
+	/** Saves the settings as they are right now. The file itself is written in the background. */
 	public static void save() {
 		try {
-			writeAtomically(FILE, GSON.toJson(instance));
-		} catch (IOException | RuntimeException e) {
+			WRITER.write(GSON.toJson(instance));
+		} catch (RuntimeException e) {
 			SkyTools.LOGGER.error("Could not save {}", FILE, e);
 		}
 		for (Runnable r : reloadListeners) r.run();
+	}
+
+	/** Waits (up to 5 seconds) until every save so far is on disk. Called when the game closes. */
+	public static void finishSaving() {
+		if (!WRITER.flush(5000)) SkyTools.LOGGER.warn("Saving {} is taking long", FILE);
 	}
 
 	/**

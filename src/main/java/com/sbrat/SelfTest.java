@@ -401,6 +401,48 @@ public final class SelfTest implements Runnable {
 			cc.chatWaypointKeywords = new ArrayList<>();
 			return skip && hit;
 		});
+		check("chat waypoints: plain numbers, several at once, no NPCs", () -> {
+			int before = com.sbrat.core.ChatWaypoints.all().size();
+			var e = com.sbrat.core.ChatWaypoints.onChat("Party > [MVP+] Bob: temple -300 100 400, divan -500 90 600");
+			boolean two = e != null && e.label().equals("Bob · temple") && com.sbrat.core.ChatWaypoints.all().size() == before + 2;
+			boolean npc = com.sbrat.core.ChatWaypoints.onChat("[NPC] Odawa: x: 700, y: 70, z: 700") == null;
+			boolean price = com.sbrat.core.ChatWaypoints.onChat("[287] Dan: selling 200 100 300") == null;
+			var all = com.sbrat.core.ChatWaypoints.all();
+			for (int i = before; i < all.size(); i++) com.sbrat.core.ChatWaypoints.remove(all.get(i).id);
+			return two && npc && price;
+		});
+		check("chat waypoint buttons", () -> {
+			var line = Component.literal("Party > Bob: x: 1500, y: 70, z: 1500 chest");
+			var kept = com.sbrat.core.ChatWaypoints.onChat(line.getString());
+			boolean keep = com.sbrat.core.ChatWaypoints.addButton(line).getString().endsWith(" [Keep]")
+					&& com.sbrat.core.ChatWaypoints.addButton(line).getString().equals(line.getString());
+			com.sbrat.core.ChatWaypoints.remove(kept.id);
+			cc.chatWaypointsFromParty = false;
+			boolean skipped = com.sbrat.core.ChatWaypoints.onChat(line.getString()) == null
+					&& com.sbrat.core.ChatWaypoints.addButton(line).getString().endsWith(" [Waypoint]");
+			cc.chatWaypointsFromParty = true;
+			int before = com.sbrat.core.ChatWaypoints.all().size();
+			com.sbrat.core.ChatWaypoints.clicked(kept.id); // gone from the list, so the button adds it again
+			boolean back = com.sbrat.core.ChatWaypoints.all().size() == before + 1;
+			com.sbrat.core.ChatWaypoints.remove(kept.id);
+			return keep && skipped && back;
+		});
+		check("saved waypoints copy, paste, next name", () -> {
+			var list = com.sbrat.core.Waypoints.forCurrentIsland();
+			var old = new ArrayList<>(list);
+			list.clear();
+			com.sbrat.core.Waypoints.add("Waypoint 2", new BlockPos(1, 2, 3), 0x55FFFF);
+			boolean name = com.sbrat.core.Waypoints.nextName().equals("Waypoint 3");
+			String text = com.sbrat.core.Waypoints.copyText();
+			boolean again = com.sbrat.core.Waypoints.paste(text)[0] == 0;
+			list.clear();
+			boolean pasted = com.sbrat.core.Waypoints.paste(text + "\n-20 70 30 shop")[0] == 2
+					&& list.get(0).color == 0x55FFFF && list.get(1).name.equals("shop") && !list.get(1).hidden;
+			list.clear();
+			list.addAll(old);
+			SkyToolsConfig.save();
+			return name && again && pasted;
+		});
 		check("chat waypoint hide, keep, delete", () -> {
 			var list = com.sbrat.core.ChatWaypoints.all();
 			int before = list.size();
@@ -931,19 +973,50 @@ public final class SelfTest implements Runnable {
 				return false;
 			}
 		});
-		check("HUD box on/off from the editor", () -> {
-			var hud = SkyToolsConfig.get().hud;
-			boolean before = hud.clock;
+		check("every HUD box can be turned on and off from the editor", () -> {
+			String stuck = "";
 			for (var w : com.sbrat.core.HudManager.widgets()) {
-				if (!w.id.equals("clock")) continue;
+				boolean before = w.enabled();
 				w.setEnabled(false);
 				boolean off = !w.enabled();
 				w.setEnabled(true);
-				boolean on = w.enabled();
-				hud.clock = before;
-				return off && on;
+				if (!off || !w.enabled()) stuck += w.id + " ";
+				w.setEnabled(before);
 			}
-			return false;
+			if (!stuck.isEmpty()) SkyTools.LOGGER.error("HUD boxes the editor can't switch: {}", stuck);
+			return stuck.isEmpty();
+		});
+		check("play it safe turns outlines off and brings them back", () -> {
+			SkyToolsConfig c = SkyToolsConfig.defaults();
+			c.mining.goblinEsp = false; // off by hand: must stay off
+			com.sbrat.config.SafePlay.set(c, true);
+			boolean safe = com.sbrat.config.SafePlay.isOn(c) && !c.slayer.minibossEsp && !c.dungeons.starredMobsThroughWalls
+					&& c.dungeons.starredMobs && c.misc.waypointsThroughWalls;
+			c.slayer.minibossEsp = true; // turned back on by hand: not safe any more
+			boolean noticed = !com.sbrat.config.SafePlay.isOn(c);
+			com.sbrat.config.SafePlay.set(c, true);
+			com.sbrat.config.SafePlay.set(c, false);
+			return safe && noticed && c.slayer.minibossEsp && c.dungeons.starredMobsThroughWalls && !c.mining.goblinEsp
+					&& !com.sbrat.config.SafePlay.isOn(c) && c.misc.playItSafeTurnedOff.isEmpty();
+		});
+		check("repeated errors are logged once", () -> {
+			var e = new IllegalStateException("test");
+			return com.sbrat.core.ErrorLog.firstTime("self-test", e) && !com.sbrat.core.ErrorLog.firstTime("self-test", e)
+					&& com.sbrat.core.ErrorLog.firstTime("self-test", new ArithmeticException());
+		});
+		check("item data and lore read once per item", () -> {
+			// items can't be built before a world loads, so check the components they're read from
+			CompoundTag tag = new CompoundTag();
+			tag.putString("id", "TEST_STICK");
+			var data = net.minecraft.world.item.component.CustomData.of(tag);
+			var lore = new net.minecraft.world.item.component.ItemLore(List.of(Component.literal("§7A stick."), Component.literal("§6§lLEGENDARY")));
+			boolean first = SkyblockItems.dataOf(data).getStringOr("id", "").equals("TEST_STICK") && SkyblockItems.rarityOf(lore).equals("LEGENDARY")
+					&& SkyblockItems.linesOf(lore).equals(List.of("A stick.", "LEGENDARY"));
+			boolean same = SkyblockItems.dataOf(data) == SkyblockItems.dataOf(data) && SkyblockItems.linesOf(lore) == SkyblockItems.linesOf(lore);
+			tag.putString("id", "OTHER_STICK");
+			var other = net.minecraft.world.item.component.CustomData.of(tag);
+			return first && same && SkyblockItems.dataOf(other).getStringOr("id", "").equals("OTHER_STICK")
+					&& SkyblockItems.dataOf(data).getStringOr("id", "").equals("TEST_STICK");
 		});
 		valueTest();
 		check("missing enchants respects groups and ultimates", () -> {
@@ -981,12 +1054,13 @@ public final class SelfTest implements Runnable {
 			for (var n : d.getRoot().getChildren()) top.add(n.getName());
 			var sub = new java.util.HashSet<String>();
 			for (var n : d.getRoot().getChild("sbrat").getChildren()) sub.add(n.getName());
-			// 0.12.1: everything the /sbr Tools page opens lost its own command
 			boolean removed = !top.contains("rboop") && java.util.Collections.disjoint(sub,
-					java.util.Set.of("copy", "mark", "marks", "calc", "classic", "config", "waypoints", "waypoint", "souls", "bzflips", "update",
-							"refresh", "mayor", "calendar", "events", "hunting", "storage", "accessories", "secrets", "museum", "recipes", "recipe"));
+					java.util.Set.of("copy", "mark", "marks", "classic", "config", "bzflips", "secrets"));
 			boolean kept = top.containsAll(java.util.Set.of("sbrat", "sbr", "pd", "pv", "bz", "ahs"))
-					&& sub.containsAll(java.util.Set.of("hud", "help", "party", "price", "sendcoords", "pv", "debug", "reload"));
+					&& sub.containsAll(java.util.Set.of("hud", "help", "party", "price", "sendcoords", "pv", "debug", "reload",
+							// the commands listed in the README
+							"crafting", "storage", "waypoints", "calendar", "mayor", "museum", "accessories", "hunting", "flips", "minions",
+							"calc", "quest", "npc", "souls", "update", "refresh"));
 			return removed && kept;
 		});
 		check("winter sea creature popups", () -> "REINDRAKE".equals(com.sbrat.feature.winter.JerryWorkshop.creatureFor("A Reindrake forms from the depths."))
@@ -1142,9 +1216,12 @@ public final class SelfTest implements Runnable {
 				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Master Mode Catacombs - Floor VII") instanceof com.sbrat.feature.solver.DungeonChests.Croesus
 				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Bedrock Chest") instanceof com.sbrat.feature.solver.DungeonChests.RewardChest
 				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Paid Chest Chest") instanceof com.sbrat.feature.solver.DungeonChests.KuudraChest
-				&& com.sbrat.feature.solver.DungeonChests.kuudraCost(java.util.List.of("Cost", "Infernal Kuudra Key", "")) >= 3_000_000
+				&& com.sbrat.feature.solver.DungeonChests.cost(java.util.List.of("Cost", "Infernal Kuudra Key", "")) >= 3_000_000
 				&& com.sbrat.feature.solver.DungeonChests.kuudraKeyPrice("Not a key") == 0
-				&& com.sbrat.feature.solver.DungeonChests.contents(java.util.List.of("Contents", "Not a real item", "", "Cost", "250,000 Coins")).unpriced() == 1
+				&& com.sbrat.feature.solver.DungeonChests.contents(java.util.List.of("Contents", "Not a real item", "", "Cost", "250,000 Coins")).stream().noneMatch(com.sbrat.feature.solver.ChestRanking.Item::priced)
+				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Kuudra - Infernal") instanceof com.sbrat.feature.solver.DungeonChests.Croesus
+				&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Croesus") instanceof com.sbrat.feature.solver.DungeonChests.CroesusRuns
+				&& com.sbrat.feature.solver.DungeonChests.CroesusRuns.state(java.util.List.of("No Chests Opened!")) == 1
 				&& com.sbrat.feature.solver.DungeonChests.opened(java.util.List.of("", "Already opened!")));
 		check("trivia, weirdos, blaze", () -> {
 			var p = com.sbrat.feature.dungeon.Puzzles.class;
@@ -1355,6 +1432,8 @@ public final class SelfTest implements Runnable {
 				&& com.sbrat.feature.solver.MoreMenus.CropMilestones.milestoneLeft(java.util.List.of("Max tier reached!")) == -1
 				&& com.sbrat.feature.farming.Garden.cropOfTool("THEORETICAL_HOE_WARTS_2").equals("Nether Wart")
 				&& com.sbrat.feature.farming.Garden.cropOfTool("COCO_CHOPPER").equals("Cocoa Beans")
+				&& com.sbrat.feature.farming.Garden.cropOfTool("CACTUS_KNIFE_3").equals("Cactus")
+				&& com.sbrat.feature.farming.Garden.cropOfTool("THEORETICAL_HOE_WILD_ROSE_1").equals("Wild Rose")
 				&& com.sbrat.feature.farming.Garden.cropOfTool("ASPECT_OF_THE_END").isEmpty()
 				&& com.sbrat.feature.farming.Garden.eta(72.4).equals("1h 12m") && com.sbrat.feature.farming.Garden.eta(0.2).equals("1m"));
 		check("shard tracker", () -> {
@@ -1379,7 +1458,7 @@ public final class SelfTest implements Runnable {
 			String line = com.sbrat.feature.item.CraftCost.line(new double[]{1_000_000, 0}, 1_300_000).getString();
 			var d = new com.mojang.brigadier.CommandDispatcher<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>();
 			Commands.register(d);
-			boolean cmds = d.getRoot().getChild("sbrat").getChild("storage") == null && d.getRoot().getChild("sbrat").getChild("recipe") == null; // in Tools now
+			boolean cmds = d.getRoot().getChild("sbrat").getChild("storage") != null && d.getRoot().getChild("sbrat").getChild("crafting") != null;
 			var multi = com.sbrat.data.Recipes.parseAll("{\"recipes\":[{\"type\":\"crafting\",\"B2\":\"DIAMOND_BLOCK:32\",\"count\":9}]}", "ENCHANTED_DIAMOND");
 			boolean crafting = multi.size() == 1 && multi.get(0).makes() == 9
 					&& com.sbrat.feature.item.RecipeBrowserScreen.craftsFor(10, 9) == 2 && com.sbrat.feature.item.RecipeBrowserScreen.craftsFor(9, 9) == 1
@@ -1492,6 +1571,35 @@ public final class SelfTest implements Runnable {
 			boolean next = s.order(board).equals(java.util.List.of(37, 10, 28));
 			return waiting && ordered && next
 					&& com.sbrat.feature.solver.ContainerSolvers.forTitle("9f™ Network Relay") instanceof com.sbrat.feature.solver.NetworkRelay;
+		});
+		check("moonglade beacon tuner", () -> {
+			var s = new com.sbrat.feature.solver.BeaconTuner();
+			s.reset();
+			var stacks = com.sbrat.feature.solver.ContainerSolver.Board.blank(54);
+			var board = com.sbrat.feature.solver.ContainerSolver.Board.of(stacks);
+			for (int i = 9; i < 18; i++) stacks.set(i, st("black_stained_glass_pane", "", 1, false));
+			stacks.set(10, st("yellow_stained_glass_pane", "", 1, false));
+			stacks.set(46, st("magenta_dye", "Color", 1, false));
+			stacks.set(48, com.sbrat.feature.solver.ContainerSolver.Cell.test("clock", "Speed", 1, false, java.util.List.of("Current Speed: 1")));
+			stacks.set(50, com.sbrat.feature.solver.ContainerSolver.Cell.test("note_block", "Pitch", 1, false, java.util.List.of("Current Pitch: Low")));
+			s.tick(board);
+			var early = new com.sbrat.feature.solver.ContainerSolver.Overlay();
+			s.draw(board, early);
+			boolean waiting = "L2".equals(early.labels.get(46).text()) && "?".equals(early.labels.get(48).text()) && "?".equals(early.labels.get(50).text());
+			for (int t = 1; t <= 60; t++) { // one step to the right every 20 ticks: speed 4
+				if (t % 20 == 0) {
+					stacks.set(9 + t / 20, st("black_stained_glass_pane", "", 1, false));
+					stacks.set(10 + t / 20, st("yellow_stained_glass_pane", "", 1, false));
+				}
+				s.tick(board);
+			}
+			s.heard(0.0952381f); // yours
+			s.heard(1.4920635f); // the beacon's
+			stacks.set(46, st("yellow_dye", "Color", 1, false));
+			var full = new com.sbrat.feature.solver.ContainerSolver.Overlay();
+			s.draw(board, full);
+			return waiting && full.marks.containsKey(46) && "R2".equals(full.labels.get(48).text()) && "R1".equals(full.labels.get(50).text())
+					&& com.sbrat.feature.solver.ContainerSolvers.forTitle("Tune Frequency") instanceof com.sbrat.feature.solver.BeaconTuner;
 		});
 		check("mining alerts, previous servers, hotspots", () -> {
 			boolean alerts = "Mineshaft".equals(com.sbrat.feature.mining.MiningAlerts.alertFor("WOW! You found a Glacite Mineshaft portal!")[0])
@@ -1752,7 +1860,7 @@ public final class SelfTest implements Runnable {
 			}
 			var d = new com.mojang.brigadier.CommandDispatcher<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>();
 			Commands.register(d);
-			boolean cmd = d.getRoot().getChild("sbrat").getChild("hunting") == null; // the guide is in Tools now
+			boolean cmd = d.getRoot().getChild("sbrat").getChild("hunting") != null;
 			return H != null && lasso && targets && cmd && !com.sbrat.feature.hunting.Hunting.onHuntingIsland();
 		});
 		check("water board timings", () -> {
@@ -1792,14 +1900,19 @@ public final class SelfTest implements Runnable {
 			com.sbrat.feature.slayer.Slayers.readSidebar(java.util.List.of("Slayer Quest", "Revenant Horror IV", "Slay the boss!"));
 			boolean alive = com.sbrat.feature.slayer.Slayers.bossAlive();
 			com.sbrat.feature.slayer.Slayers.onChat("NICE! SLAYER BOSS SLAIN!");
+			// the sidebar lags behind: that's still the boss you just killed, not a new one
+			com.sbrat.feature.slayer.Slayers.readSidebar(java.util.List.of("Slayer Quest", "Revenant Horror IV", "Slay the boss!"));
+			boolean stale = com.sbrat.feature.slayer.Slayers.bossAlive();
 			com.sbrat.feature.slayer.Slayers.readSidebar(java.util.List.of());
-			return quest && alive && !com.sbrat.feature.slayer.Slayers.bossAlive()
+			return !stale && quest && alive && !com.sbrat.feature.slayer.Slayers.bossAlive()
 					&& com.sbrat.feature.slayer.Slayers.xpFor("Revenant Horror", 4) == 500
 					&& com.sbrat.feature.slayer.Slayers.xpFor("Riftstalker Bloodfiend", 3) == 60
 					&& com.sbrat.feature.slayer.Slayers.MINIBOSS.matcher("SLAYER MINI-BOSS Revenant Champion has spawned!").find()
 					&& "Revenant Champion".equals(com.sbrat.feature.slayer.Slayers.minibossName("[Lv460] Revenant Champion 1.2M❤"))
 					&& com.sbrat.feature.slayer.Slayers.minibossName("☠ Revenant Horror IV 1.5M❤") == null
 					&& com.sbrat.feature.slayer.Slayers.sameSlayer("Revenant Horror", "Atoned Champion")
+					&& com.sbrat.feature.slayer.Slayers.sameSlayer("Packmaster Soul", "Primal Soul")
+					&& com.sbrat.feature.slayer.Slayers.sameSlayer("Conjoined Brood", "Primordial Jockey")
 					&& com.sbrat.feature.slayer.Slayers.sameSlayer("Inferno Demonlord", "Kindleheart Demon")
 					&& !com.sbrat.feature.slayer.Slayers.sameSlayer("Voidgloom Seraph", "Pack Enforcer");
 		});
@@ -1816,6 +1929,20 @@ public final class SelfTest implements Runnable {
 					&& got.equals(java.util.Map.of("Raw Fish", 2, "Sponge", 1))
 					&& line.equals("You caught 2× Raw Fish, 1× Sponge");
 		});
+		check("fish trail: ? then !", () -> {
+			var trail = new com.sbrat.feature.fishing.FishTrail();
+			for (int i = 0; i < 20; i++) trail.add(0, 3 - i * 0.1, 0.04, 0, i * 50L);
+			boolean coming = trail.state(950) == com.sbrat.feature.fishing.FishTrail.State.COMING;
+			for (int i = 20; i < 30; i++) trail.add(0, 3 - i * 0.1, 0.04, 0, i * 50L);
+			return coming && trail.state(1450) == com.sbrat.feature.fishing.FishTrail.State.BITING;
+		});
+		check("catch tooltips in chat", () -> {
+			var creature = com.sbrat.feature.fishing.CatchTooltips.hoverFor("You have angered a legendary creature... Lord Jawbus has arrived.");
+			var trophy = com.sbrat.feature.fishing.CatchTooltips.hoverFor("♔ TROPHY FISH! You caught Lavahorse SILVER!");
+			return creature instanceof net.minecraft.network.chat.HoverEvent.ShowText c && c.value().getString().contains("Fishing XP: 40,000")
+					&& trophy instanceof net.minecraft.network.chat.HoverEvent.ShowText t && t.value().getString().startsWith("Lava Horse SILVER\nRare trophy fish")
+					&& com.sbrat.feature.fishing.CatchTooltips.hoverFor("[MVP+] Bob: You caught a Sea Walker.") == null;
+		});
 		check("sea creature tags and trophy fish", () -> {
 			var grubber = com.sbrat.feature.fishing.SeaCreatures.creatureInTag("[Lv30] Large Mithril Grubber 12k/12k❤");
 			var jawbus = com.sbrat.feature.fishing.SeaCreatures.creatureInTag("[Lv600] Lord Jawbus 75M/100M❤");
@@ -1830,6 +1957,21 @@ public final class SelfTest implements Runnable {
 					&& com.sbrat.feature.fishing.TrophyFish.FISH.size() == 18
 					&& com.sbrat.feature.fishing.TrophyFish.ordinal(1).equals("1st") && com.sbrat.feature.fishing.TrophyFish.ordinal(12).equals("12th")
 					&& com.sbrat.feature.fishing.TrophyFish.ordinal(23).equals("23rd");
+		});
+		check("profit tracker", () -> {
+			SkyblockState.overrideForSelfTest("Hub");
+			com.sbrat.feature.profit.ProfitTracker.reset();
+			var diana = com.sbrat.feature.profit.ProfitTracker.session(com.sbrat.feature.profit.ProfitTracker.Activity.DIANA);
+			for (String l : java.util.List.of("Wow! You dug out 5,000 coins!", "You dug out a Griffin Burrow! (2/4)", "[MVP+] Steve: Wow! You dug out 9,000 coins!"))
+				com.sbrat.feature.profit.ProfitTracker.onChat(Component.literal(l), l, 1_000_000);
+			boolean dug = diana.coins() == 5000 && diana.count() == 1;
+			var pet = Component.literal("PET DROP! ").append(Component.literal("Slug").withStyle(net.minecraft.ChatFormatting.DARK_PURPLE)).append(" (+1300☘)");
+			boolean pets = com.sbrat.feature.profit.ProfitTracker.petId("Slug", pet).equals("SLUG;3")
+					&& com.sbrat.feature.profit.ProfitTracker.petId("Slug", Component.literal("§6§lPET DROP! §r§6Slug")).equals("SLUG;4");
+			var box = com.sbrat.feature.profit.ProfitTracker.build(com.sbrat.feature.profit.ProfitTracker.Activity.DIANA, diana, 5, 1_000_000)
+					.stream().map(Component::getString).toList();
+			com.sbrat.feature.profit.ProfitTracker.reset();
+			return dug && pets && box.equals(java.util.List.of("Diana profit", "Coins: 5K", "Burrows: 1", "Profit: 5K")) && diana.isEmpty();
 		});
 		check("garden pests and visitors, foraging", () -> {
 			var m1 = com.sbrat.feature.farming.Garden.PEST_SPAWN.matcher("GROSS! A Pest has appeared in Plot - 4!");
@@ -2127,10 +2269,30 @@ public final class SelfTest implements Runnable {
 				.equals("joininstance catacombs_floor_seven"));
 		check("/pt left alone for Hypixel's playtime", () -> ClientSendMessageEvents.MODIFY_COMMAND.invoker().modifySendCommandMessage("pt")
 				.equals("pt") && SkyToolsConfig.get().misc.commandAliases.stream().noneMatch(a -> a.replace(" ", "").startsWith("pt=")));
+		check("!pt only works for the players you picked", () -> {
+			SkyToolsConfig.Chat cc = SkyToolsConfig.get().chat;
+			var players = cc.partyTransferPlayers;
+			boolean anyone = cc.partyTransferAnyone;
+			cc.partyTransferAnyone = false;
+			cc.partyTransferPlayers = new ArrayList<>(List.of(" bob "));
+			boolean listed = "party transfer Bob".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > Bob: !pt", "Me"))
+					&& com.sbrat.feature.chat.PartyCommands.refusedTransfer("Party > Bob: !pt", "Me") == null;
+			boolean stranger = com.sbrat.feature.chat.PartyCommands.commandFor("Party > [VIP] Carl: !pt", "Me") == null
+					&& "Carl".equals(com.sbrat.feature.chat.PartyCommands.refusedTransfer("Party > [VIP] Carl: !pt", "Me"))
+					&& com.sbrat.feature.chat.PartyCommands.refusedTransfer("Party > Carl: hello", "Me") == null;
+			cc.partyTransferAnyone = true;
+			boolean open = "party transfer Carl".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > Carl: !pt", "Me"));
+			cc.partyTransferAnyone = anyone;
+			cc.partyTransferPlayers = players;
+			return listed && stranger && open;
+		});
+		List<String> transferPlayers = SkyToolsConfig.get().chat.partyTransferPlayers;
+		SkyToolsConfig.get().chat.partyTransferPlayers = new ArrayList<>(List.of("Bob"));
 		check("party !pt variations transfer", () -> "party transfer Bob".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > [MVP+] Bob: !pt", "Me"))
 				&& "party transfer Bob".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > [MVP+] Bob: !PT", "Me"))
 				&& "party transfer Bob".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > Bob: !Ptme", "Me"))
 				&& "party transfer Bob".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > [VIP] Bob ♲: !transfer", "Me")));
+		SkyToolsConfig.get().chat.partyTransferPlayers = transferPlayers;
 		check("party !w variations warp", () -> "party warp".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > [MVP+] Bob: !w", "Me"))
 				&& "party warp".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > Bob: !W", "Me"))
 				&& "party warp".equals(com.sbrat.feature.chat.PartyCommands.commandFor("Party > Bob: !warp", "Me")));
@@ -2167,10 +2329,10 @@ public final class SelfTest implements Runnable {
 		c.hud.hideActionBarStats = oldHide;
 	}
 
-	/** Live check against the real published v0.17.0 release (the first built after the repository moved to TheRatManPart2): every updater check must pass, and a tampered digest must fail. */
+	/** Live check against the real published v0.27.0 release (the first with one jar for every Minecraft version): every updater check must pass, and a tampered digest must fail. */
 	private static void updaterNetworkTests() {
 		try {
-			String body = Http.get(java.net.URI.create("https://api.github.com/repos/TheRatManPart2/sb-rat/releases/tags/v0.17.0"))
+			String body = Http.get(java.net.URI.create("https://api.github.com/repos/TheRatManPart2/sb-rat/releases/tags/v0.27.0"))
 					.get(30, java.util.concurrent.TimeUnit.SECONDS);
 			var release = com.google.gson.JsonParser.parseString(body).getAsJsonObject();
 			var plan = com.sbrat.feature.misc.AutoUpdater.plan(release, "0.0.0", System.currentTimeMillis(), true);
@@ -2214,13 +2376,15 @@ public final class SelfTest implements Runnable {
 				&& com.sbrat.feature.misc.ReforgeStones.stonesStartingWith("anc").contains("Precursor Gear")
 				&& com.sbrat.feature.misc.SearchAbbreviations.isBazaarMenu("Bazaar ➜ Mining")
 				&& !com.sbrat.feature.misc.SearchAbbreviations.isBazaarMenu("Auctions Browser"));
-		check("bazaar reforge stones are real bazaar items", () -> {
+		check("reforge stones are real items, most on the bazaar", () -> {
 			if (Prices.bazaarCount() == 0) return true;
-			var missing = new java.util.ArrayList<String>();
-			for (var e : com.sbrat.feature.misc.ReforgeStones.STONES.entrySet())
-				if (com.sbrat.feature.misc.MarketCommands.bazaarStoneFor(e.getKey()) == null) missing.add(e.getValue());
-			if (!missing.isEmpty()) com.sbrat.SkyTools.LOGGER.warn("Reforge stones not on the bazaar: {}", missing);
-			return missing.size() <= 5;
+			// Which stones the bazaar sells is up to Hypixel (searches skip the others); a name that's no item at all is our typo.
+			var stones = com.sbrat.feature.misc.ReforgeStones.STONES;
+			var unknown = stones.values().stream().filter(n -> ItemRepo.idByName(n).isEmpty()).toList();
+			var notSold = stones.entrySet().stream().filter(e -> com.sbrat.feature.misc.MarketCommands.bazaarStoneFor(e.getKey()) == null)
+					.map(java.util.Map.Entry::getValue).toList();
+			SkyTools.LOGGER.info("[selftest] reforge stones: no such item {}, not on the bazaar {}", unknown, notSold);
+			return unknown.isEmpty() && notSold.size() < stones.size() / 2;
 		});
 		check("/ahs autofill finds real items", () -> com.sbrat.feature.misc.MarketCommands.matching("hyper", ItemRepo.allNames(), 10)
 				.stream().anyMatch(n -> n.equalsIgnoreCase("Hyperion")));
@@ -2757,7 +2921,7 @@ public final class SelfTest implements Runnable {
 			boolean partyPanel = false;
 			for (var cat : cats) for (var sec : cat.sections()) for (var st : sec.settings()) partyPanel |= st.name.equals("Party Panel") && st instanceof com.sbrat.config.ui.Setting.Toggle;
 			return cats.getFirst().name().equals("Tools") && cats.get(1).name().equals("General") && partyPanel
-					&& rows.containsAll(java.util.List.of("Storage", "Recipes", "Waypoints", "Inventory tabs", "Customise items", "Museum donations", "Missing accessories", "Hunting guide", "Extra mods"));
+					&& rows.containsAll(java.util.List.of("Storage", "Crafting", "Waypoints", "Inventory tabs", "Customise items", "Museum donations", "Missing accessories", "Hunting guide", "Extra mods"));
 		});
 		check("addons screen lists the mods folder", () -> {
 			var mods = com.sbrat.feature.misc.Addons.scan();
@@ -2804,7 +2968,7 @@ public final class SelfTest implements Runnable {
 			com.sbrat.core.Theme.apply("Ocean");
 			boolean ocean = com.sbrat.core.Theme.ACCENT != original;
 			com.sbrat.core.Theme.apply(SkyToolsConfig.get().look.theme);
-			return changed && back && ocean && com.sbrat.core.Theme.ACCENT == original && com.sbrat.core.Theme.names().size() == 12
+			return changed && back && ocean && com.sbrat.core.Theme.ACCENT == original && com.sbrat.core.Theme.names().size() == 13
 					&& com.sbrat.core.Theme.names().getFirst().equals("Original");
 		});
 		check("HUD boxes stay at their own spot", () -> {
@@ -2850,22 +3014,14 @@ public final class SelfTest implements Runnable {
 			var font = Minecraft.getInstance().font;
 			String text = "Hello SkyBlock 1,234 coins";
 			try {
-				look.font = "Minecraft";
-				int mcw = font.width(text);
-				look.font = "Inter";
-				int inter = font.width(text);
-				look.font = "Open Sans";
-				int open = font.width(text);
-				look.font = "Nunito";
-				int nunito = font.width(text);
-				look.font = "Rubik";
-				int rubik = font.width(text);
-				look.font = "Unifont";
-				int uni = font.width(text);
-				SkyTools.LOGGER.info("[selftest] font widths: minecraft {} inter {} nunito {} rubik {} open sans {} unifont {}",
-						mcw, inter, nunito, rubik, open, uni);
-				return mcw > 0 && inter > 0 && open > 0 && uni > 0 && inter != mcw && open != mcw && inter != open
-						&& nunito > 0 && rubik > 0 && nunito != mcw && rubik != mcw && nunito != rubik;
+				// Two fonts can be equally wide for one text, so tell them apart by several.
+				var widths = new java.util.LinkedHashMap<String, List<Integer>>();
+				for (String f : List.of("Minecraft", "Inter", "Open Sans", "Nunito", "Rubik", "Unifont")) {
+					look.font = f;
+					widths.put(f, java.util.stream.Stream.of(text, "iiiiiiiiii", "WWWWWWWWWW", "0123456789").map(font::width).toList());
+				}
+				SkyTools.LOGGER.info("[selftest] font widths: {}", widths);
+				return widths.values().stream().allMatch(w -> w.getFirst() > 0) && new java.util.HashSet<>(widths.values()).size() == widths.size();
 			} finally {
 				look.font = saved;
 			}
@@ -2903,6 +3059,23 @@ public final class SelfTest implements Runnable {
 			boolean full = true;
 			for (var r : com.sbrat.feature.dungeon.F7Roles.ROLES.values()) full &= r.length == com.sbrat.feature.dungeon.F7Roles.STEPS.length;
 			return cls && steps && p.matches() && p.group(1).equals("7") && full && com.sbrat.feature.dungeon.F7Roles.ROLES.size() == 5;
+		});
+		check("dungeon run timers and Fire Freeze", () -> {
+			var run = new com.sbrat.feature.dungeon.RunSplits();
+			var best = new java.util.HashMap<String, Long>(java.util.Map.of("Blood open", 50_000L, "Total", 100_000L));
+			run.onLine("[NPC] Mort: Here, I found this map when I first entered the dungeon.", "F4", best, 0);
+			run.onLine("The BLOOD DOOR has been opened!", "F4", best, 40_000);
+			run.onLine("[BOSS] The Watcher: You have proven yourself. You may pass.", "F4", best, 60_000);
+			run.onLine("[BOSS] Thorn: Welcome Adventurers!", "F4", best, 65_000);
+			run.onLine("☠ Defeated Thorn in 01m 30s", "F4", best, 90_000);
+			String box = String.join("|", com.sbrat.feature.dungeon.DungeonTimers.build(run, best, 99_000).stream().map(Component::getString).toList());
+			boolean hook = false;
+			for (var m : net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl.class.getDeclaredMethods()) hook |= m.getName().contains("sbrat$serverTick");
+			return hook && box.equals("F4 run  1:30|Blood open: 40.0s  -10.0s|Blood clear: 20.0s|Boss entry: 5.0s|Thorn: 25.0s|Best run: 1:40  -10.0s")
+					&& com.sbrat.feature.dungeon.DungeonTimers.summary(run).getString().equals("F4 in 1:30, 10.0s faster than your best. New best: Blood open 40.0s")
+					&& com.sbrat.feature.dungeon.FireFreeze.isStart("[BOSS] The Professor: Oh? You found my Guardians' one weakness?")
+					&& com.sbrat.feature.dungeon.FireFreeze.line(64).getString().equals("Fire Freeze: 3.2s")
+					&& com.sbrat.feature.dungeon.FireFreeze.line(0).getString().equals("Fire Freeze: NOW");
 		});
 		check("inventory potion effects hook", () -> {
 			int hooks = 0;

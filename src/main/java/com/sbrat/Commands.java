@@ -189,8 +189,16 @@ public final class Commands {
 				.then(crafting("crafting"))
 				.then(crafting("recipe"))
 				.then(crafting("recipes"))
+				.then(literal("profit").executes(c -> ok(com.sbrat.feature.profit.ProfitTracker::show)))
+				.then(literal("ready").executes(c -> ok(com.sbrat.feature.misc.ReadyAlerts::show)))
 				.then(literal("storage").executes(c -> ok(() -> openLater(com.sbrat.feature.item.StorageOverlayScreen::new))))
-				.then(literal("waypoints").executes(c -> ok(() -> openLater(com.sbrat.core.WaypointsScreen::new))))
+				.then(literal("waypoints").executes(c -> ok(() -> openLater(com.sbrat.core.WaypointsScreen::new)))
+						.then(literal("add").executes(c -> ok(() -> com.sbrat.core.Waypoints.addHere("")))
+								.then(argument("name", StringArgumentType.greedyString())
+										.executes(c -> ok(() -> com.sbrat.core.Waypoints.addHere(StringArgumentType.getString(c, "name"))))))
+						// The [Keep] / [Waypoint] buttons in chat
+						.then(literal("chat").then(argument("id", IntegerArgumentType.integer(1))
+								.executes(c -> ok(() -> com.sbrat.core.ChatWaypoints.clicked(IntegerArgumentType.getInteger(c, "id")))))))
 				.then(literal("customise").executes(c -> ok(() -> openLater(com.sbrat.feature.item.ItemCustomiseScreen::new))))
 				.then(literal("souls").executes(c -> ok(com.sbrat.feature.misc.FairySouls::summary)))
 				.then(literal("quest")
@@ -247,6 +255,7 @@ public final class Commands {
 			com.sbrat.feature.events.Diana.clear();
 			com.sbrat.feature.events.Burrows.clear();
 		});
+		TRACKERS.put("profit", com.sbrat.feature.profit.ProfitTracker::reset);
 		TRACKERS.put("powder", com.sbrat.feature.mining.PowderTracker::clear);
 		TRACKERS.put("shards", com.sbrat.feature.hunting.Hunting::clearShards);
 		TRACKERS.put("foraging", com.sbrat.feature.foraging.Foraging::reset);
@@ -308,9 +317,12 @@ public final class Commands {
 				"/pd - disband your party",
 				"/sbr calendar · mayor · museum · accessories · hunting · flips - the lists from Tools",
 				"/sbr crafting [item] · storage · waypoints · customise - open a Tools screen",
+				"/sbr waypoints add [name] - save a waypoint where you're standing",
 				"/sbr minions [tier] · minions mine - best minions by coins/hour, and what yours make",
+				"/sbr ready - what's in the Forge and how long your composter lasts",
+				"/sbr profit - what slayer, fishing, Diana and pests made you, item by item",
 				"/sbr calc <sum> - quick math with k / m / b (1.5m*64 - 20k)",
-				"/sbr reset <slayer|fishing|trophy|diana|powder|shards|foraging|all> - start a tracker over",
+				"/sbr reset <slayer|fishing|trophy|diana|profit|powder|shards|foraging|all> - start a tracker over",
 				"/sbr quest [guide|next|back|stop] - step-by-step quest guides with waypoints",
 				"/sbr npc <name> - a waypoint to any NPC (no name clears it)",
 				"/sbr souls · update · refresh · discord",

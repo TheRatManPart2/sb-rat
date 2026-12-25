@@ -2,6 +2,7 @@ package com.sbrat.feature.hud;
 
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.Theme;
+import com.sbrat.core.Ui;
 import com.sbrat.mixin.TabOverlayAccessor;
 import com.sbrat.util.SkyblockState;
 import com.sbrat.util.Text;
@@ -59,8 +60,8 @@ public final class CompactTab {
 		List<List<Component>> cols = columns(names, c -> Text.strip(c).isBlank());
 		if (cols.isEmpty()) return false;
 
-		Font font = Minecraft.getInstance().font;
-		int pad = 5, gap = 12, line = font.lineHeight + 1;
+		Font font = Ui.FONT;
+		int pad = 7, gap = 14, line = font.lineHeight + 1;
 		int[] widths = new int[cols.size()];
 		int total = pad * 2 - gap, rows = 0;
 		for (int i = 0; i < cols.size(); i++) {
@@ -73,12 +74,10 @@ public final class CompactTab {
 		g.pose().pushMatrix();
 		g.pose().translate((screenWidth - total * scale) / 2f, 8);
 		g.pose().scale(scale, scale);
-		// frosted glass, with a glowing line along the top
-		Theme.glass(g, 0, 0, total, height, Theme.withAlpha(Theme.BG_BOTTOM, 0xCC));
-		Theme.glowLine(g, 4, 0, total - 8);
+		Theme.hudBox(g, 0, 0, total, height);
 		int x = pad;
 		for (int i = 0; i < cols.size(); i++) {
-			if (i > 0) Theme.vgrad(g, x - gap / 2, pad, 1, height - pad * 2, 0x00FFFFFF, 0x18FFFFFF);
+			if (i > 0) g.fill(x - gap / 2, pad, x - gap / 2 + 1, height - pad, Theme.LINE);
 			int y = pad;
 			List<Component> col = cols.get(i);
 			for (int r = 0; r < col.size(); r++) {

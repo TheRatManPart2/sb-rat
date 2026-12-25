@@ -30,14 +30,74 @@ public final class TrophyFish extends HudWidget {
 	static {
 		String[][] list = {
 				{"Sulphur Skitter", "0"}, {"Obfuscated 1", "0"}, {"Steaming-Hot Flounder", "0"}, {"Gusher", "0"}, {"Blobfish", "0"},
-				{"Slugfish", "0"}, {"Obfuscated 2", "1"}, {"Flyfish", "1"}, {"Lava Horse", "2"}, {"Mana Ray", "2"},
+				{"Slugfish", "1"}, {"Obfuscated 2", "1"}, {"Flyfish", "1"}, {"Lava Horse", "2"}, {"Mana Ray", "2"},
 				{"Obfuscated 3", "2"}, {"Vanille", "2"}, {"Volcanic Stonefish", "2"}, {"Skeleton Fish", "3"}, {"Moldfin", "3"},
 				{"Soul Fish", "3"}, {"Karate Fish", "3"}, {"Golden Fish", "4"}};
 		for (String[] f : list) FISH.put(f[0], Integer.parseInt(f[1]));
 	}
 
+	/** How to catch each fish. */
+	private static final Map<String, String> HOW = Map.ofEntries(
+			Map.entry("Sulphur Skitter", "Stand within 4 blocks of a Sulphur block"),
+			Map.entry("Obfuscated 1", "Use Corrupted Bait, or kill corrupted sea creatures"),
+			Map.entry("Steaming-Hot Flounder", "Bobber within 2 blocks of a Blazing Volcano geyser"),
+			Map.entry("Gusher", "Blazing Volcano, 7 to 16 minutes after an eruption"),
+			Map.entry("Blobfish", "Anywhere on the Crimson Isle"),
+			Map.entry("Slugfish", "Leave your bobber out for 20 seconds or more"),
+			Map.entry("Obfuscated 2", "Use Obfuscated 1 as bait"),
+			Map.entry("Flyfish", "Blazing Volcano, 8 blocks or more above the lava"),
+			Map.entry("Lava Horse", "Anywhere on the Crimson Isle"),
+			Map.entry("Mana Ray", "Have 1,200 mana or more (more mana, better odds)"),
+			Map.entry("Obfuscated 3", "Use Obfuscated 2 as bait"),
+			Map.entry("Vanille", "Use a Starter Lava Rod with no enchantments"),
+			Map.entry("Volcanic Stonefish", "Blazing Volcano"),
+			Map.entry("Skeleton Fish", "Burning Desert or Dragontail"),
+			Map.entry("Moldfin", "Mystic Marsh"),
+			Map.entry("Soul Fish", "Stronghold"),
+			Map.entry("Karate Fish", "Dojo"),
+			Map.entry("Golden Fish", "Shows up after 8 to 12 minutes of fishing"));
+
+	/** This class's name for a fish however chat writes it ("Lavahorse", "Obfuscated-1"), or the name as it is. Public for the tests. */
+	public static String canonical(String name) {
+		String key = letters(name);
+		for (String f : FISH.keySet()) if (letters(f).equals(key)) return f;
+		return name;
+	}
+
+	private static String letters(String s) {
+		return s.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]", "");
+	}
+
+	/** The chat tooltip for a trophy fish: how it's caught and how many you have of each tier. Public for the tests. */
+	public static List<Component> tooltip(String name, String tierWord) {
+		String fish = canonical(name);
+		return tooltip(fish, tierOf(tierWord), counts().get(fish));
+	}
+
+	static List<Component> tooltip(String fish, int tier, int[] counts) {
+		List<Component> out = new ArrayList<>();
+		Integer rarity = FISH.get(fish);
+		MutableComponent head = Component.literal(fish).withStyle(s -> s.withColor(Fishing.rarityRgb(rarity == null ? 0 : rarity)));
+		if (tier >= 0) head.append(Component.literal(" " + TIERS[tier].toUpperCase(java.util.Locale.ROOT)).withStyle(s -> s.withColor(TIER_RGB[tier]).withBold(true)));
+		out.add(head);
+		out.add(Component.literal((rarity == null ? "" : Fishing.RARITY[rarity] + " ") + "trophy fish").withStyle(ChatFormatting.DARK_GRAY));
+		String how = HOW.get(fish);
+		if (how != null) {
+			out.add(Component.empty());
+			out.add(Component.literal("How: ").withStyle(ChatFormatting.GRAY).append(Component.literal(how).withStyle(ChatFormatting.WHITE)));
+		}
+		out.add(Component.empty());
+		out.add(Component.literal("Caught on this profile:").withStyle(ChatFormatting.GRAY));
+		for (int i = 0; i < TIERS.length; i++) {
+			int n = counts == null || i >= counts.length ? 0 : counts[i], idx = i;
+			out.add(Component.literal(" " + TIERS[i] + ": ").withStyle(s -> s.withColor(TIER_RGB[idx]))
+					.append(Component.literal(String.valueOf(n)).withStyle(n == 0 ? ChatFormatting.DARK_GRAY : ChatFormatting.WHITE)));
+		}
+		return out;
+	}
+
 	public TrophyFish() {
-		super("trophy_fish", "Trophy fish", 4, 140);
+		super("trophy_fish", "Trophy fish", 4, 242);
 	}
 
 	public static void init() {
@@ -56,8 +116,9 @@ public final class TrophyFish extends HudWidget {
 		return SkyToolsConfig.get().fishing.trophyCounts.computeIfAbsent(profile.isEmpty() ? "default" : profile, k -> new HashMap<>());
 	}
 
-	/** Called by {@link Fishing} for "TROPHY FISH! You caught a Sulphur Skitter BRONZE." */
-	static void onCatch(String fish, String tierWord) {
+	/** Called by {@link Fishing} for "TROPHY FISH! You caught Sulphur Skitter BRONZE!" */
+	static void onCatch(String name, String tierWord) {
+		String fish = canonical(name);
 		int tier = tierOf(tierWord);
 		if (tier < 0) return;
 		int[] c = counts().computeIfAbsent(fish, k -> new int[4]);
@@ -129,7 +190,7 @@ public final class TrophyFish extends HudWidget {
 				continue;
 			}
 			total += sum;
-			MutableComponent l = Component.literal(f.getKey() + " ").withStyle(s -> s.withColor(Fishing.rarityRgb(f.getValue())));
+			MutableComponent l = Component.literal(f.getKey() + "  ").withStyle(s -> s.withColor(Fishing.rarityRgb(f.getValue())));
 			for (int i = 0; i < 4; i++) {
 				int n = i < c.length ? c[i] : 0;
 				int idx = i;

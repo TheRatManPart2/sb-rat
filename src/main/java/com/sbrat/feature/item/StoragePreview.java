@@ -229,15 +229,13 @@ public final class StoragePreview {
 			int pw = cols * 18 + 8, ph = rows * 18 + 8;
 			int px = Math.min(mx + 12, screen.width - pw - 2), py = Math.max(2, Math.min(my - ph / 2, screen.height - ph - 2));
 			g.nextStratum();
-			Theme.panel(g, px, py, pw, ph, 0xF0101018);
-			Theme.outline(g, px, py, pw, ph, Theme.withAlpha(Theme.ACCENT, 0xAA));
+			Theme.soft(g, px, py, pw, ph, Theme.TILE);
 			for (int i = 0; i < shown.size(); i++) {
 				ItemStack s = shown.get(i);
 				int sx = px + 4 + (i % cols) * 18, sy = py + 4 + (i / cols) * 18;
-				g.fill(sx, sy, sx + 16, sy + 16, 0x30FFFFFF);
+				com.sbrat.core.Ui.slot(g, sx, sy);
 				if (!s.isEmpty()) {
-					g.item(s, sx, sy);
-					g.itemDecorations(Minecraft.getInstance().font, s, sx, sy);
+					com.sbrat.core.Ui.item(g, s, sx, sy);
 				}
 			}
 			return;

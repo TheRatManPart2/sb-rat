@@ -26,6 +26,8 @@ public final class Keybinds {
 	public static KeyMapping itemLock;
 	/** Opens the crafting menu (recipe browser); over an item in an inventory, opens that item's recipe. */
 	public static KeyMapping craftingMenu;
+	/** Saves a waypoint where you're standing. */
+	public static KeyMapping addWaypoint;
 
 	private Keybinds() {}
 
@@ -50,6 +52,8 @@ public final class Keybinds {
 				"key.sbrat.itemlock", Keys.KEY_L, CATEGORY));
 		craftingMenu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.sbrat.crafting", Keys.KEY_O, CATEGORY));
+		addWaypoint = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.sbrat.waypoint", InputConstants.UNKNOWN.getValue(), CATEGORY));
 	}
 
 	/**

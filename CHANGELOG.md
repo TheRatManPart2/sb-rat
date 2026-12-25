@@ -2,6 +2,121 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **A new look: Tiles.** Every SB-Rat screen is rebuilt from flat tiles with smooth corners, its own set of 120 icons and
+  its own sharp font, player skins in the party panel and profile viewer, and matching HUD boxes, tab list and tooltips.
+  The old colors are still there as the "Violet" theme. "SB-Rat's own font" and "Tile tooltips" in Settings › General
+  turn those parts off.
+- **The HUD editor shows one place at a time** (mining, Garden, fishing, dungeons...) instead of every box at once, and
+  boxes you never moved start next to each other instead of on top of each other.
+- **Storage shows what it's worth**: the total value and your most valuable items are at the top.
+- **Play it safe** (Settings › Misc › Safety). One switch turns off every mob, boss, pest and ore outline that shows
+  through walls, plus the no-blindness option. Turn it off and what it changed comes back. The README now explains
+  Hypixel's rules on mods.
+- **Ctrl+Z in the HUD editor** also undoes "Reset all" and a right-click reset.
+- **Chat waypoints read almost any coordinates.** Plain numbers (`-123 70 45`), `X=1 Y=2 Z=3`, `(1, 2, 3)` with a word
+  like "at" or "coords", and several spots in one message all work, not only `x: 1, y: 2, z: 3`. Prices, dates and
+  counting are left alone. Setting: Misc › Chat waypoints › Plain numbers.
+- **Buttons in chat.** A message with coordinates gets **[Keep]**, which saves its waypoint for good. If your settings
+  skipped the message, it gets **[Waypoint]** instead, which makes one. Setting: Misc › Chat waypoints › Chat buttons.
+- **Edit your saved waypoints.** In Tools › Waypoints you can now change a waypoint's name and spot, hide it, pick its
+  color, post it in party chat, and undo a delete.
+- **Copy and paste waypoint lists.** Copy puts an island's waypoints on your clipboard as text. Paste reads that, any
+  list of coordinates, or a JSON list.
+- Save a waypoint where you're standing with `/sbr waypoints add [name]` or a key (Controls › SB-Rat, not set at first).
+- Hide saved waypoints that are far away: Misc › Waypoints › Show your waypoints within.
+- **? and ! over your bobber, in water and lava.** A yellow ? with a soft note when a fish is swimming to your bobber,
+  and a red ! with a high ding when it's time to reel in. Only your own bobber counts, not the ones next to it.
+  Settings › Skills › Fishing extras: Fish marks, Fish mark sounds.
+- **Hover your catches in chat.** Sea creatures show their rarity, where they live, fishing XP and how many you caught
+  this session. Trophy fish show how to catch them and how many you have of each tier. Treasure and "You caught…" items
+  show the item with its prices. Setting: Skills › Fishing extras › Catch tooltips.
+- **Fishing alerts.** A title and a sound when your inventory is full, when your bobber misses the water or lava or sticks
+  to a mob, when nothing bites for 40 seconds (you pick how long), and when something hits or moves you while your
+  bobber is out. Settings › Skills › Fishing alerts.
+- **Forge and composter alerts.** SB-Rat tells you when a Forge item is done, and when your composter is about to run
+  out or has stopped, whichever island you're on. Each message has a button to warp there. It reads the Forge and
+  Composter widgets in the tab list, so turn those on in `/tablist`, and open Composter Upgrades once. `/sbr ready`
+  shows both. Settings › Misc › Forge & composter.
+- **Moonglade Beacon helper.** The Tune Frequency menu shows how many left (L) or right (R) clicks the color, speed and
+  pitch buttons need to match the signal. Speed and pitch take a few seconds to measure and show a ? until then.
+- **Forest Temple helper.** Each floor block that doesn't match the wall shows how to turn it: R2 is two right clicks, L1
+  one left click.
+- **Desert Temple helper.** The color buttons outside are numbered in the order to press them, and arrows inside show
+  which way each statue has to look. All three are under Settings › Skills › Foraging.
+- **Dungeon run timers.** A HUD box times each part of the run (blood, boss entry and every boss phase) next to your best
+  on that floor. After a win, a chat line says how you did against your best and which parts were your fastest yet.
+- **Fire Freeze timer for F3 / M3.** With the staff in your inventory, SB-Rat counts down to when to use it on the
+  Professor. It follows the server's speed, and you can change the delay. Both are in Settings › Dungeons › Run timers.
+- **Profit tracker.** A box with your most valuable drops, coins and coins per hour from slayer, fishing, Diana and
+  pests. It switches to what you're doing, counts items that go to your sacks, takes off what slayer quests cost, and
+  pauses when you take a break. `/sbr profit` lists everything and `/sbr reset profit` starts over. Settings › Skills ›
+  Profit tracker.
+
+### Changed
+- **Better chest profit, for dungeons and Kuudra.** One box in the new look ranks the chests and lists what's in the one
+  you point at, with its cost. It replaces the two boxes you got at the end of a run. Kuudra's Free and Paid Chest are
+  compared too, also in Croesus.
+- **Chest profit counts tax**, so it's what you'd really get. New settings under Prices › Reward chests: price loot at
+  "Sell now" or "Sell offer", take off tax, count essence, and how many items to list. A second chest's profit now has
+  the Dungeon Chest Key taken off.
+- Croesus outlines the runs you haven't opened yet and dims the finished ones.
+- **`!pt` only works for players you pick.** Add names in Settings › Chat › Party commands › Who can use !pt. When
+  someone else asks, you get a [Transfer] button in chat. To let every party member use it again, turn on "Anyone can
+  use !pt".
+- Less work per frame in inventories: item data, lore and rarity are read once per item instead of several times per
+  slot every frame. Goblin and starred mob outlines look for mobs once a tick instead of every frame.
+- Settings are saved, and last session's prices and items loaded, in the background, so neither can freeze the game
+  for a moment.
+- Price and item downloads are compressed when the server supports it.
+- The Quest helper box starts in the top left corner, so it no longer covers the calendar. If you moved it, it stays
+  where you put it.
+- Chat waypoint names are cleaner: "I'm at ... come here pls" is just the player's name, and "A MINOS INQUISITOR has
+  spawned near ..." is "MINOS INQUISITOR".
+- Waypoints from all chat only show in the lobby they were posted in, so old ones don't follow you into a new Crystal
+  Hollows.
+
+### Fixed
+- A HUD box that runs into an error no longer shifts or resizes everything drawn after it, and an error that keeps
+  happening is logged once instead of every frame.
+- Del+click in the HUD editor now really turns off the Trophy fish box.
+- Searching the bazaar for a reforge finds its stone again for ten reforges that didn't work, because the stones have
+  other names in game (Auspicious, Dirty, Fortified, Fruitful, Headstrong, Heated, Hyper, Refined, Spiritual, Toil).
+- If the item list fails to download, SB-Rat tries again on its own instead of waiting for a restart.
+- **Forge recipes show in the crafting menu.** Drills, refined ores, perfect gems and everything else made in the Forge
+  said "No crafting recipe". Now you see what goes in, what it costs (coins included) and how long it takes.
+- **Recipes with dyes, logs, fish, wool and other items that share an ID work.** Lapis Lazuli, Spruce Log and the like
+  had no recipe, and showed up as "INK_SACK-4" on a piece of paper with no price inside other recipes, which also
+  threw off the craft cost.
+- **Kat upgrades and villager trades show too**, with the pet, items, coins and time Kat needs.
+- **Pets, enchanted books, attribute shards, Kuudra keys, blueprint scraps and Inferno fuel** are in the crafting menu
+  with their name, icon and price. O over a pet, book or shard opens its recipe.
+- **Auction prices for wool, dyes, enchanted golden apples and similar** were never found, in tooltips and everywhere else.
+- When several items share a name (Terminator, Hay Bale, Midas' Sword…), SB-Rat no longer picks one at random: it uses
+  the one that's for sale, and the plain one over the dungeon-starred one.
+- When a recipe can't be downloaded, the crafting menu says so instead of "Loading recipe…".
+- Chat waypoints work for players with a symbol after their name, and NPC lines no longer count as players.
+- Keeping a chat waypoint from another island saves it on that island, not the one you're on.
+- **Trophy fish are counted again.** Hypixel's message changed, so the Trophy fish box and alert missed your catches.
+- Sea creatures Hypixel added or renamed are recognized (Hub Guardian, Outpost Protector, Night Squid, Sea Guardian,
+  Manta Ray), and eight had the wrong rarity.
+- The bite alert works for every bite of a cast, not only the first one if you let a fish go.
+- **Slayers:** the boss alert no longer goes off again when the sidebar is a few seconds behind after a kill. "BEACON!
+  Break it!" stays on screen instead of flickering. Tier 5 Sven Packmaster and the newer minibosses (Primordial Jockey, Primordial Viscount, Follower Soul, Primal Soul) are recognized.
+- **Upgraded farming tools count.** Better versions of the Cactus Knife, Coco Chopper, Fungi Cutter and Dicers, and the
+  Sunflower and Wild Rose hoes, now show their crop's milestone and Jacob's contest reminder.
+- Garden visitors say "Request price unknown" when an item has no price, instead of looking free.
+- **Shards with another name on the bazaar** (Loch Emperor, Bogged, Inkling and about 15 more) count toward your hunting
+  profit and show their price.
+- Commission mobs and mineshaft corpses glow with Mob highlights turned off too. They have their own switches.
+- The bazaar sell hint uses the tax you set, not always 1.25%.
+- The Crimson miniboss box forgets times from another server, and times older than 15 minutes.
+- Auction averages load for items that share an ID (wool, dyes, logs).
+- If a data server is down for a moment, SB-Rat asks again a few seconds later instead of giving up.
+- If Hypixel doesn't say which island you're on right after you join, SB-Rat asks once more.
+
 ## 0.30.2
 
 ### Added

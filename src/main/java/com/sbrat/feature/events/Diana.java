@@ -35,7 +35,7 @@ public final class Diana extends HudWidget {
 	private static double coins;
 
 	public Diana() {
-		super("diana", "Diana", 4, 120);
+		super("diana", "Diana", 4, 241);
 	}
 
 	public static void init() {

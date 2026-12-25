@@ -128,7 +128,7 @@ public final class Mirrorverse {
 	}
 
 	static final class DanceHud extends HudWidget {
-		DanceHud() { super("dance_room", "Dance Room", 4, 120); }
+		DanceHud() { super("dance_room", "Dance Room", 4, 156); }
 
 		@Override public boolean enabled() { return SkyToolsConfig.get().rift.danceRoom; }
 

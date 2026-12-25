@@ -59,10 +59,11 @@ public final class AuctionStats {
 		if (failed != null && now - failed < FAILED_RETRY_MS) return;
 		if (now - lastRequestAt < MIN_GAP_MS || !inFlight.add(tag)) return;
 		lastRequestAt = now;
-		CompletableFuture<String> history = Http.get(URI.create("https://sky.coflnet.com/api/item/price/" + tag));
-		CompletableFuture<String> bin = Http.get(URI.create("https://sky.coflnet.com/api/item/price/" + tag + "/bin"))
+		String url = "https://sky.coflnet.com/api/item/price/" + tag.replace(':', '-'); // Coflnet writes WOOL:10 as WOOL-10
+		CompletableFuture<String> history = Http.get(URI.create(url));
+		CompletableFuture<String> bin = Http.get(URI.create(url + "/bin"))
 				.exceptionally(e -> "{}");
-		CompletableFuture<String> day = Http.get(URI.create("https://sky.coflnet.com/api/item/price/" + tag + "/history/day"))
+		CompletableFuture<String> day = Http.get(URI.create(url + "/history/day"))
 				.exceptionally(e -> "[]");
 		history.thenCombine(bin, (h, b) -> parse(h, b, System.currentTimeMillis()))
 				.thenCombine(day, (s, d) -> new Stats(s.median(), s.min(), s.max(), s.volume(), s.lowest(), s.secondLowest(), s.fetchedAt(), trend(d)))

@@ -22,7 +22,7 @@ class SlayerKillsTooltipTest {
 	void countsPerTier() {
 		assertEquals("8,000 T1 · 1,600 T2 · 400 T3 · 80 T4 · 27 T5", SlayerKillsTooltip.counts("zombie", 40_000, 0));
 		assertEquals("4,000 T1 · 1,600 T2 · 667 T3 · 334 T4 · 267 T5", SlayerKillsTooltip.counts("vampire", 40_000, 0));
-		assertEquals("8,000 T1 · 1,600 T2 · 400 T3 · 80 T4", SlayerKillsTooltip.counts("wolf", 40_000, 0));
+		assertEquals("8,000 T1 · 1,600 T2 · 400 T3 · 80 T4 · 27 T5", SlayerKillsTooltip.counts("wolf", 40_000, 0));
 		assertEquals("80 T4", SlayerKillsTooltip.counts("enderman", 40_000, 4));
 		assertEquals("", SlayerKillsTooltip.counts("blaze", 40_000, 5));
 		assertEquals("zombie", SlayerKillsTooltip.type("Atoned Horror"));

@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 
 /**
  * Hypixel's internal name for the island you're on ("hub", "mining_3", "winter"...), from its /locraw
- * reply. Asked once a few seconds after each server change (like other SkyBlock mods do), and the reply
+ * reply. Asked a few seconds after each server change (like other SkyBlock mods do), and the reply
  * is kept out of chat. If you type /locraw yourself, you still see it.
  */
 public final class Locraw {
@@ -16,7 +16,8 @@ public final class Locraw {
 	private static String askedFor = "";
 	private static String seenServer = "";
 	private static long serverSeenAt;
-	private static long hideUntil;
+	private static long hideUntil, askedAt;
+	private static boolean retried;
 
 	private Locraw() {}
 
@@ -41,9 +42,16 @@ public final class Locraw {
 			mode = "";
 			map = "";
 		}
-		// wait a moment after joining so the server is ready, then ask once per server
+		// wait a moment after joining so the server is ready, then ask
 		if (!server.equals(askedFor) && now - serverSeenAt > 2500) {
 			askedFor = server;
+			askedAt = now;
+			retried = false;
+			hideUntil = now + 5000;
+			mc.getConnection().sendCommand("locraw");
+		} else if (server.equals(askedFor) && mode.isEmpty() && !retried && now - askedAt > 15_000) {
+			// the reply got lost: one more try, or everything tied to an island stays off until the next one
+			retried = true;
 			hideUntil = now + 5000;
 			mc.getConnection().sendCommand("locraw");
 		}

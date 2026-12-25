@@ -2,13 +2,18 @@ package com.sbrat.feature.item;
 
 import com.sbrat.compat.Keys;
 import com.sbrat.core.Keybinds;
+import com.sbrat.core.Icon;
+import com.sbrat.core.SearchClear;
+import com.sbrat.core.Shapes;
 import com.sbrat.core.Theme;
+import com.sbrat.core.Ui;
+import com.sbrat.data.ExtraItems;
 import com.sbrat.data.ItemRepo;
 import com.sbrat.data.Recipes;
 import com.sbrat.feature.pv.LegacyItems;
 import com.sbrat.util.Numbers;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -25,14 +30,15 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The crafting menu (O, or Tools › Recipes): search every SkyBlock item and see its 3×3 crafting grid, what each
- * ingredient costs for however many you want to make, and the cheapest way to make it from scratch. Click any
- * ingredient (in the grid or the list) to open its recipe; right-click, Backspace or the trail at the top goes back.
+ * The crafting menu (O, or Tools › Recipes): search every SkyBlock item and see its 3×3 crafting grid (or what
+ * the Forge, Kat or a villager needs), what each ingredient costs for however many you want to make, and the
+ * cheapest way to make it from scratch. Click any ingredient (in the grid or the list) to open its recipe; right-click, Backspace or the trail at the top goes back.
  * Recipes come from the NotEnoughUpdates repo, prices from the bazaar and auction house.
  */
 public final class RecipeBrowserScreen extends Screen {
-	private static final int CELL = 18, TOP = 28;
-	private static final int GOLD = 0xFFFFAA00;
+	private static final int CELL = 18, HEADER = 32, PAD = 12, GAP = 4;
+	/** Height of an item tile on the left and of an ingredient line on the right. */
+	private static final int ROW = 28, LINE = 18;
 	private static final int[] PRESETS = {1, 16, 64, 160};
 	/** Items you looked at this session, newest first. */
 	private static final ArrayDeque<String> RECENT = new ArrayDeque<>();
@@ -46,14 +52,16 @@ public final class RecipeBrowserScreen extends Screen {
 	private final Screen parent;
 	private final String initialQuery;
 	private final String initialItem;
-	private EditBox search;
+	private SearchClear.Box search;
 	private String lastQuery;
+	private int searched = -1;
 	private List<String> results = List.of();
 	private final Map<String, ItemStack> icons = new HashMap<>();
 	private final ArrayDeque<String> history = new ArrayDeque<>();
 	private String selected;
 	private double scroll, listScroll;
 	private int variant, amount = 1;
+	private int x0, y0, w, h;
 	/** 0 = this recipe's ingredients, 1 = cheapest from scratch. */
 	private int tab;
 	private final List<Hit> hits = new ArrayList<>();
@@ -71,7 +79,7 @@ public final class RecipeBrowserScreen extends Screen {
 
 	/** Opens straight on {@code itemId}'s recipe (O over an item in an inventory). */
 	public RecipeBrowserScreen(Screen parent, String query, String itemId) {
-		super(Component.literal("Crafting"));
+		super(Minecraft.getInstance(), Ui.FONT, Component.literal("Crafting"));
 		this.parent = parent;
 		this.initialQuery = query == null ? "" : query;
 		this.initialItem = itemId == null || itemId.isEmpty() ? null : itemId;
@@ -80,21 +88,29 @@ public final class RecipeBrowserScreen extends Screen {
 	@Override
 	protected void init() {
 		if (ItemRepo.count() == 0) ItemRepo.load(); // O works off SkyBlock too
-		search = new com.sbrat.core.SearchClear.Box(font, 10, 8, leftWidth(), 14, Component.literal("Search"));
-		search.setHint(Component.literal("Search items…"));
-		search.setValue(initialQuery);
+		w = Math.min(width - 16, 576);
+		h = Math.min(height - 16, 336);
+		x0 = (width - w) / 2;
+		y0 = (height - h) / 2;
+		String typed = search == null ? initialQuery : search.getValue();
+		int sw = Math.min(130, w / 3);
+		search = new SearchClear.Box(font, x0 + w - PAD - 20 - sw, y0 + 8, sw, 16, "Search items");
+		search.setValue(typed);
 		addRenderableWidget(search);
 		if (initialItem != null && selected == null) select(initialItem);
 		if (selected == null) setInitialFocus(search);
 	}
 
-	private int leftWidth() {
-		int cols = Math.max(4, Math.min(12, (width / 2 - 30) / CELL));
-		return cols * CELL + 8;
-	}
+	private int[] closeRect() { return new int[]{x0 + w - PAD - 16, y0 + 8, 16, 16}; }
+	private int top() { return y0 + HEADER; }
+	private int bottom() { return y0 + h - PAD; }
+	private int listW() { return w >= 520 ? 168 : 140; }
+	private int visibleRows() { return Math.max(1, (bottom() - top() + GAP) / (ROW + GAP)); }
 
-	private int cols() {
-		return (leftWidth() - 8) / CELL;
+	/** The panel on the right: {x, y, width, height}. */
+	private int[] panel() {
+		int x = x0 + PAD + listW() + 11;
+		return new int[]{x, top(), x0 + w - PAD - x, bottom() - top()};
 	}
 
 	@Override
@@ -120,12 +136,23 @@ public final class RecipeBrowserScreen extends Screen {
 		return (amount + Math.max(1, makes) - 1) / Math.max(1, makes);
 	}
 
+	/** Hypixel's items, plus the ones it leaves out (pets, books, Kuudra keys…). */
+	private static List<ItemRepo.Info> everything() {
+		List<ItemRepo.Info> out = new ArrayList<>(ItemRepo.all());
+		if (out.isEmpty()) return out; // still loading
+		java.util.Set<String> known = new java.util.HashSet<>();
+		for (ItemRepo.Info i : out) known.add(i.id());
+		for (ItemRepo.Info i : ExtraItems.all()) if (!known.contains(i.id())) out.add(i);
+		return out;
+	}
+
 	private ItemStack icon(String id) {
+		if (ItemRepo.count() == 0) return LegacyItems.icon(id); // don't remember the placeholder
 		return icons.computeIfAbsent(id, LegacyItems::icon);
 	}
 
 	private void select(String id) {
-		if (id == null || id.equals(selected)) return;
+		if (id == null || id.equals(selected) || Recipes.COINS.equals(id)) return;
 		if (selected != null) history.push(selected);
 		show(id);
 	}
@@ -167,12 +194,10 @@ public final class RecipeBrowserScreen extends Screen {
 			return true;
 		}
 		if (selected != null && in(listBox, mx, my)) {
-			listScroll = Math.max(0, Math.min(Math.max(0, listRows - listBox[3] / 18), listScroll - v));
+			listScroll = Math.max(0, Math.min(Math.max(0, listRows - listBox[3] / LINE), listScroll - v));
 			return true;
 		}
-		int rows = (results.size() + cols() - 1) / cols();
-		int visible = Math.max(1, (height - TOP - 12) / CELL);
-		scroll = Math.max(0, Math.min(Math.max(0, rows - visible), scroll - v * 2));
+		scroll = Math.max(0, Math.min(Math.max(0, results.size() - visibleRows()), scroll - Math.signum(v) * (minecraft.hasShiftDown() ? 12 : 3)));
 		return true;
 	}
 
@@ -182,29 +207,34 @@ public final class RecipeBrowserScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (search.clearClicked(event)) {
+			setFocused(search);
+			return true;
+		}
 		if (super.mouseClicked(event, doubleClick)) return true;
 		double mx = event.x(), my = event.y();
-		int lw = leftWidth();
-		if (event.button() == Keys.MOUSE_BUTTON_RIGHT && mx > lw + 20) {
+		if (event.button() == Keys.MOUSE_BUTTON_RIGHT && in(panel(), mx, my)) {
 			back();
 			return true;
 		}
 		if (event.button() != Keys.MOUSE_BUTTON_LEFT) return false;
-		for (Hit h : List.copyOf(hits)) {
-			if (h.contains(mx, my)) {
-				h.action().run();
+		if (in(closeRect(), mx, my)) {
+			onClose();
+			return true;
+		}
+		for (Hit hit : List.copyOf(hits)) {
+			if (hit.contains(mx, my)) {
+				hit.action().run();
 				return true;
 			}
 		}
-		if (mx >= 14 && mx < 14 + cols() * CELL && my >= TOP + 4) {
-			int col = (int) ((mx - 14) / CELL), row = (int) ((my - TOP - 4) / CELL) + (int) scroll;
-			int i = row * cols() + col;
-			if (col < cols() && i >= 0 && i < results.size()) {
-				select(results.get(i));
-				if (search != null) search.setFocused(false);
-				setFocused(null);
-				return true;
-			}
+		for (int i = 0; i < visibleRows(); i++) {
+			int at = (int) scroll + i;
+			if (at >= results.size() || !in(new int[]{x0 + PAD, top() + i * (ROW + GAP), listW(), ROW}, mx, my)) continue;
+			select(results.get(at));
+			search.setFocused(false);
+			setFocused(null);
+			return true;
 		}
 		return false;
 	}
@@ -256,239 +286,258 @@ public final class RecipeBrowserScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
-		g.fill(0, 0, width, height, 0xC0080810);
 		hits.clear();
-		String q = search == null ? "" : search.getValue();
-		if (!q.equals(lastQuery) || (results.isEmpty() && ItemRepo.count() > 0)) {
+		String q = search.getValue();
+		if (!q.equals(lastQuery) || searched != ItemRepo.count()) {
 			lastQuery = q;
-			results = search(ItemRepo.all(), q);
+			searched = ItemRepo.count(); // search again once the item list has loaded
+			results = search(everything(), q);
 			scroll = 0;
 		}
-		int lw = leftWidth(), cols = cols();
 		ItemStack hovered = ItemStack.EMPTY;
 		List<net.minecraft.util.FormattedCharSequence> textTip = null;
+		Theme.window(g, x0, y0, w, h);
+		int titleEnd = Ui.header(g, "Crafting", x0 + PAD, y0, selected == null || w > 480 ? w / 2 : 0);
+		Ui.button(g, closeRect(), "✕", Ui.Kind.PLAIN, true, in(closeRect(), mx, my));
+		int trailX = titleEnd + 10;
+		if (selected != null) trail(g, trailX, y0 + 13, closeRect()[0] - 4 - Math.min(130, w / 3) - 8 - trailX, mx, my);
 
 		// Left: every item matching the search.
-		Theme.panel(g, 10, TOP, lw, height - TOP - 8, 0xF0141420);
-		int visibleRows = Math.max(1, (height - TOP - 12) / CELL);
-		int first = (int) scroll * cols;
-		for (int i = first; i < Math.min(results.size(), first + visibleRows * cols); i++) {
-			int x = 14 + ((i - first) % cols) * CELL, y = TOP + 4 + ((i - first) / cols) * CELL;
-			String id = results.get(i);
-			boolean over = mx >= x - 1 && mx < x + 17 && my >= y - 1 && my < y + 17;
-			if (id.equals(selected)) g.fill(x - 1, y - 1, x + 17, y + 17, Theme.withAlpha(Theme.ACCENT, 0x80));
-			else if (over) g.fill(x - 1, y - 1, x + 17, y + 17, 0x30FFFFFF);
+		int lx = x0 + PAD, lw = listW(), rows = visibleRows();
+		scroll = Math.max(0, Math.min(Math.max(0, results.size() - rows), scroll));
+		for (int i = 0; i < rows && (int) scroll + i < results.size(); i++) {
+			String id = results.get((int) scroll + i);
+			int y = top() + i * (ROW + GAP);
+			boolean over = in(new int[]{lx, y, lw, ROW}, mx, my);
+			if (id.equals(selected)) Ui.selected(g, lx, y, lw, ROW);
+			else Theme.soft(g, lx, y, lw, ROW, over ? Theme.TILE_HOVER : Theme.TILE);
 			ItemStack s = icon(id);
-			g.item(s, x, y);
-			if (over) hovered = s;
+			g.item(s, lx + 7, y + (ROW - 16) / 2);
+			double price = Recipes.buyPrice(id);
+			boolean two = !Double.isNaN(price);
+			g.text(Ui.BOLD, Ui.fit(Ui.BOLD, ItemRepo.displayName(id), lw - 35), lx + 28, y + (two ? 5 : 10), Theme.TEXT, false);
+			if (two) g.text(Ui.SMALL, Numbers.coins(price) + " to buy", lx + 28, y + 15, Theme.MUTED, false);
+			if (mx >= lx + 7 && mx < lx + 23 && over) hovered = s;
 		}
-		if (results.isEmpty()) g.text(font, ItemRepo.count() == 0 ? "Loading items…" : "No items match.", 16, TOP + 8, Theme.MUTED, false);
+		if (results.isEmpty()) {
+			Ui.tile(g, lx, top(), lw, ROW);
+			g.text(font, ItemRepo.count() == 0 ? "Loading items…" : "No items match.", lx + 9, top() + 10, Theme.MUTED, false);
+		}
+		Ui.scrollbar(g, lx + lw + 4, top(), bottom() - top(), scroll, Math.max(0, results.size() - rows));
 
 		// Right: the selected item.
-		int rx = lw + 20, rw = width - rx - 10, bottom = height - 8;
-		Theme.panel(g, rx, TOP, rw, bottom - TOP, 0xF0141420);
+		int[] pan = panel();
+		int rx = pan[0] + 10, rw = pan[2] - 20, y = pan[1] + 10, end = pan[1] + pan[3] - 8;
+		Ui.tile(g, pan[0], pan[1], pan[2], pan[3]);
 		amountBox = new int[]{0, 0, 0, 0};
 		listBox = new int[]{0, 0, 0, 0};
 		if (selected == null) {
-			hovered = emptyState(g, rx, rw, mx, my, hovered);
+			hovered = emptyState(g, rx, y, rw, end, mx, my, hovered);
 		} else {
-			int y = TOP + 6;
-			trail(g, rx + 8, y, rw - 16, mx, my);
-
-			// Header: icon, name, buy price, wiki link.
-			y += 14;
-			ItemStack s = icon(selected);
-			g.item(s, rx + 8, y);
-			if (mx >= rx + 8 && mx < rx + 24 && my >= y && my < y + 16) hovered = s;
-			String wiki = "Wiki ↗";
-			int wx = rx + rw - 10 - font.width(wiki);
-			boolean wikiOver = mx >= wx - 3 && mx < wx + font.width(wiki) + 3 && my >= y && my < y + 12;
-			Theme.accentButton(g, wx - 3, y, font.width(wiki) + 6, 12, wikiOver);
-			g.text(font, wiki, wx, y + 2, Theme.TEXT, false);
-			String name = ItemRepo.displayName(selected);
-			hits.add(new Hit(wx - 3, y, font.width(wiki) + 6, 12, () -> ConfirmLinkScreen.confirmLinkNow(this,
-					java.net.URI.create(ItemHotkeys.wikiSearchUrl(name)))));
-			g.text(font, font.plainSubstrByWidth(name, wx - rx - 40), rx + 30, y + 1, Theme.TEXT, false);
-			double buy = Recipes.buyPrice(selected);
-			g.text(font, "Buy: " + (Double.isNaN(buy) ? "not for sale" : Numbers.coins(buy) + " each"), rx + 30, y + 11, Theme.MUTED, false);
-
-			y += 26;
 			List<Recipes.Recipe> rs = recipes();
-			if (rs == null) {
-				g.text(font, "Loading recipe…", rx + 8, y, Theme.MUTED, false);
-			} else if (rs.isEmpty()) {
-				g.text(font, "No crafting recipe.", rx + 8, y, Theme.MUTED, false);
-				ItemRepo.Info info = ItemRepo.get(selected);
-				if (info != null && info.npcSellPrice() > 0) g.text(font, "NPC pays " + Numbers.coins(info.npcSellPrice()), rx + 8, y + 12, Theme.MUTED, false);
-			} else {
+			boolean craftable = rs != null && !rs.isEmpty();
+			double buy = Recipes.buyPrice(selected);
+			int tx = rx;
+			if (craftable) {
 				variant = Math.floorMod(variant, rs.size());
-				Recipes.Recipe r = rs.get(variant);
-				var gridHover = grid(g, r, rx + 8, y, mx, my, rs.size());
+				var gridHover = grid(g, rs.get(variant), rx, y, mx, my, rs.size());
 				if (gridHover != null) hovered = gridHover;
-				amountControl(g, rx + 130, y, rw - 138, mx, my);
-				y += 64;
-				var listHover = details(g, r, buy, rx, y, rw, bottom, mx, my);
+				tx = rx + 3 * CELL + 28;
+			}
+			Recipes.Recipe shown = craftable ? rs.get(variant) : null;
+			// the result, twice its size
+			Theme.soft(g, tx, y, 40, 40, Theme.WINDOW);
+			ItemStack out = icon(selected);
+			g.pose().pushMatrix();
+			g.pose().translate(tx + 4, y + 4);
+			g.pose().scale(2, 2);
+			g.item(out, 0, 0);
+			g.pose().popMatrix();
+			if (shown != null && shown.makes() > 1) count(g, shown.makes(), tx + 21, y + 22);
+			if (in(new int[]{tx, y, 40, 40}, mx, my)) hovered = out;
+			int nx = tx + 48, nw = rx + rw - nx;
+			ItemRepo.Info info = ItemRepo.get(selected);
+			int rarity = Ui.calm(com.sbrat.util.SkyblockItems.rarityColor(info == null ? "COMMON" : info.tier()));
+			int ny = y;
+			for (String line : Ui.wrap(Ui.BOLD, ItemRepo.displayName(selected), nw, 2)) {
+				g.text(Ui.BOLD, line, nx, ny, rarity < 0 ? Theme.TEXT : 0xFF000000 | rarity, false);
+				ny += 10;
+			}
+			String about = Double.isNaN(buy) ? "Not for sale" : Numbers.coins(buy) + " to buy";
+			if (shown != null && shown.kind() != Recipes.Kind.CRAFT) {
+				about = shown.kind().label + (shown.seconds() > 0 ? ": " + Numbers.duration(shown.seconds() * 1000) : "") + " · " + about;
+			}
+			g.text(font, Ui.fit(font, about, nw), nx, ny, Theme.MUTED, false);
+			if (craftable) {
+				amountControl(g, nx, y + 32, nw, mx, my);
+				y += 3 * CELL + 8;
+				var listHover = details(g, shown, buy, rx, y, rw, end - 25, mx, my);
 				if (listHover != null) {
 					if (listHover.isEmpty()) textTip = List.of(Component.literal("Has its own recipe: click to open it").getVisualOrderText());
 					else hovered = listHover;
 				}
+			} else {
+				y += 52;
+				g.text(font, rs != null ? "No recipe for this item."
+						: Recipes.failed(selected) ? "Couldn't load the recipe. Trying again in a minute." : "Loading recipe…", rx, y, Theme.MUTED, false);
+				if (rs != null && info != null && info.npcSellPrice() > 0) g.text(font, "An NPC pays " + Numbers.coins(info.npcSellPrice()) + " for it.", rx, y + 12, Theme.MUTED, false);
 			}
-			g.text(font, history.isEmpty() ? "↑↓ amount · Tab: switch view" : "Right-click or Backspace: back · ↑↓ amount · Tab: switch view",
-					rx + 8, bottom - 11, Theme.FAINT, false);
+			bottomButtons(g, rx, end - 17, rw, shown != null && shown.kind() == Recipes.Kind.CRAFT, mx, my);
 		}
 		super.extractRenderState(g, mx, my, delta);
 		if (!hovered.isEmpty()) g.setTooltipForNextFrame(font, hovered, mx, my);
 		else if (textTip != null) g.setTooltipForNextFrame(font, textTip, mx, my);
 	}
 
+	/** Open Hypixel's recipe page (to craft it there), find it on the bazaar or auction house, or read the wiki. */
+	private void bottomButtons(GuiGraphicsExtractor g, int x, int y, int bw, boolean craftable, int mx, int my) {
+		String id = selected, name = ItemRepo.displayName(id);
+		boolean onSkyblock = com.sbrat.util.SkyblockState.inSkyblock();
+		boolean bazaar = com.sbrat.data.Prices.bazaar(ExtraItems.marketId(id)) != null;
+		int cw = (bw - GAP * 2) / 3;
+		wide(g, new int[]{x, y, cw, 17}, "Craft it", Ui.Kind.PRIMARY, onSkyblock && craftable, mx, my, () -> command("viewrecipe " + id));
+		wide(g, new int[]{x + cw + GAP, y, cw, 17}, bazaar ? "Buy on bazaar" : "Find on auction", Ui.Kind.NEUTRAL, onSkyblock, mx, my,
+				() -> command((bazaar ? "bz " : "ahs ") + name));
+		wide(g, new int[]{x + (cw + GAP) * 2, y, bw - (cw + GAP) * 2, 17}, "Wiki", Ui.Kind.NEUTRAL, true, mx, my,
+				() -> ConfirmLinkScreen.confirmLinkNow(this, java.net.URI.create(ItemHotkeys.wikiSearchUrl(name))));
+	}
+
+	private void wide(GuiGraphicsExtractor g, int[] r, String label, Ui.Kind kind, boolean enabled, int mx, int my, Runnable action) {
+		Ui.button(g, r, label, kind, enabled, enabled && in(r, mx, my));
+		if (enabled) hits.add(new Hit(r[0], r[1], r[2], r[3], action));
+	}
+
+	private void command(String command) {
+		var connection = minecraft.getConnection();
+		if (connection == null) return;
+		minecraft.setScreenAndShow(null);
+		connection.sendCommand(command);
+	}
+
 	/** Nothing picked yet: recently viewed items and the controls. */
-	private ItemStack emptyState(GuiGraphicsExtractor g, int rx, int rw, int mx, int my, ItemStack hovered) {
-		int y = TOP + 10;
-		g.text(font, "Crafting", rx + 8, y, Theme.ACCENT, false);
-		y += 14;
-		g.text(font, "Pick an item on the left, or type and press Enter.", rx + 8, y, Theme.MUTED, false);
-		y += 18;
+	private ItemStack emptyState(GuiGraphicsExtractor g, int x0, int y, int rw, int end, int mx, int my, ItemStack hovered) {
+		g.text(Ui.BOLD, "Pick an item on the left, or type and press Enter", x0, y, Theme.TEXT, false);
+		y += 17;
 		if (!RECENT.isEmpty()) {
-			g.text(font, "Recently viewed", rx + 8, y, Theme.TEXT, false);
+			g.text(font, "Recently viewed", x0, y, Theme.MUTED, false);
 			y += 12;
-			int x = rx + 8;
+			int x = x0;
 			for (String id : List.copyOf(RECENT)) {
-				if (x + 18 > rx + rw - 8) break;
-				boolean over = mx >= x - 1 && mx < x + 17 && my >= y - 1 && my < y + 17;
-				if (over) g.fill(x - 1, y - 1, x + 17, y + 17, 0x30FFFFFF);
+				if (x + 18 > x0 + rw) break;
+				boolean over = mx >= x && mx < x + 17 && my >= y && my < y + 17;
+				Shapes.slot(g, x, y, over ? Theme.ACCENT : Theme.WINDOW);
 				ItemStack s = icon(id);
-				g.item(s, x, y);
+				Ui.item(g, s, x, y);
 				if (over) hovered = s;
-				hits.add(new Hit(x - 1, y - 1, 18, 18, () -> select(id)));
-				x += 20;
+				hits.add(new Hit(x, y, 17, 17, () -> select(id)));
+				x += 18;
 			}
-			y += 26;
+			y += 25;
 		}
 		String[] tips = {
 				"O opens this anywhere. In an inventory, O over an item opens its recipe.",
-				"Click an ingredient to open its recipe; right-click goes back.",
-				"Scroll over the amount (Shift: ×10) to plan a bigger craft.",
-				"\"Cheapest from scratch\" crafts each part yourself when that's cheaper than buying it."};
+				"Click an ingredient to open its recipe. Right-click or Backspace goes back.",
+				"Scroll over the amount, or press ↑ and ↓, to plan a bigger craft (Shift: ×10).",
+				"\"From scratch\" crafts each part yourself when that's cheaper than buying it. Tab switches to it."};
 		for (String t : tips) {
-			for (var line : font.split(Component.literal("• " + t), rw - 16)) {
-				g.text(font, line, rx + 8, y, Theme.MUTED, false);
+			for (var line : font.split(Component.literal(t), rw)) {
+				if (y + 9 > end) return hovered;
+				g.text(font, line, x0, y, Theme.MUTED, false);
 				y += 10;
 			}
-			y += 2;
+			y += 4;
 		}
 		return hovered;
 	}
 
-	/** "Crafting › A › B › C": click a step to go back to it. */
+	/** "A › B › C": click a step to go back to it. */
 	private void trail(GuiGraphicsExtractor g, int x, int y, int maxW, int mx, int my) {
+		if (history.isEmpty()) return;
 		List<String> steps = new ArrayList<>(history);
 		java.util.Collections.reverse(steps);
 		steps.add(selected);
-		int start = Math.max(0, steps.size() - 4), end = x + maxW;
-		String home = "Crafting";
-		boolean homeOver = mx >= x && mx < x + font.width(home) && my >= y - 1 && my < y + 10;
-		g.text(font, home, x, y, homeOver ? Theme.TEXT : Theme.ACCENT, false);
-		hits.add(new Hit(x, y - 1, font.width(home), 11, () -> {
-			history.clear();
-			show(null);
-		}));
-		x += font.width(home);
-		if (start > 0) {
-			g.text(font, " › …", x, y, Theme.FAINT, false);
-			x += font.width(" › …");
+		int end = x + maxW, start = steps.size() - 1, used = 0;
+		// as many of the last steps as fit
+		while (start >= 0) {
+			int need = font.width(Ui.fit(font, ItemRepo.displayName(steps.get(start)), 80)) + font.width(" › ");
+			if (used + need > maxW) break;
+			used += need;
+			start--;
 		}
-		for (int i = start; i < steps.size(); i++) {
-			String sep = " › ";
-			g.text(font, sep, x, y, Theme.FAINT, false);
-			x += font.width(sep);
+		for (int i = start + 1; i < steps.size(); i++) {
 			String id = steps.get(i);
-			String label = font.plainSubstrByWidth(ItemRepo.displayName(id), 90);
+			String label = Ui.fit(font, ItemRepo.displayName(id), 80);
 			boolean last = i == steps.size() - 1;
 			if (x + font.width(label) > end) break;
 			boolean over = !last && mx >= x && mx < x + font.width(label) && my >= y - 1 && my < y + 10;
-			g.text(font, label, x, y, last ? Theme.TEXT : over ? Theme.TEXT : Theme.MUTED, false);
+			g.text(font, label, x, y, last ? Theme.TEXT : over ? Theme.ACCENT : Theme.MUTED, false);
 			if (!last) hits.add(new Hit(x, y - 1, font.width(label), 11, () -> backTo(id)));
 			x += font.width(label);
+			if (!last) {
+				g.text(font, " › ", x, y, Theme.FAINT, false);
+				x += font.width(" › ");
+			}
 		}
 	}
 
-	/** The 3×3 grid, the arrow and the output. Returns the hovered stack, if any. */
+	/** The 3×3 grid and the arrow to the result. Returns the hovered stack, if any. */
 	private ItemStack grid(GuiGraphicsExtractor g, Recipes.Recipe r, int x, int y, int mx, int my, int variants) {
 		ItemStack hovered = null;
-		Theme.panel(g, x - 2, y - 2, 3 * CELL + 4, 3 * CELL + 4, 0xFF0C0C14);
 		for (int i = 0; i < 9; i++) {
 			int sx = x + (i % 3) * CELL, sy = y + (i / 3) * CELL;
-			g.fill(sx, sy, sx + 17, sy + 17, 0xFF262636);
+			Ui.slot(g, sx, sy);
 			Recipes.Slot slot = r.grid().get(i);
 			if (slot == null) continue;
 			boolean over = mx >= sx && mx < sx + 17 && my >= sy && my < sy + 17;
-			if (over) g.fill(sx, sy, sx + 17, sy + 17, 0x40FFFFFF);
+			if (over) Shapes.slot(g, sx, sy, Theme.ACCENT);
 			ItemStack s = icon(slot.id());
-			g.item(s, sx, sy);
+			Ui.item(g, s, sx, sy);
 			if (slot.count() > 1) count(g, slot.count(), sx, sy);
 			if (over) hovered = s;
 			String id = slot.id();
 			hits.add(new Hit(sx, sy, 17, 17, () -> select(id)));
 		}
-		int ax = x + 3 * CELL + 8, ay = y + CELL + 4;
-		g.text(font, "→", ax, ay, Theme.MUTED, false);
-		int ox = ax + 16, oy = y + CELL;
-		Theme.panel(g, ox - 3, oy - 3, 22, 22, 0xFF0C0C14);
-		g.fill(ox - 1, oy - 1, ox + 17, oy + 17, 0xFF262636);
-		ItemStack out = icon(selected);
-		g.item(out, ox, oy);
-		if (r.makes() > 1) count(g, r.makes(), ox, oy);
-		if (mx >= ox && mx < ox + 16 && my >= oy && my < oy + 16) hovered = out;
+		int ax = x + 3 * CELL + 6;
+		Icon.SPEED.draw(g, ax, y + 19, 16, Theme.withAlpha(Theme.ACCENT, 0x80), Theme.ACCENT);
 		if (variants > 1) {
-			String label = "◀ " + (variant + 1) + "/" + variants + " ▶";
-			int lx = ax - 2, ly = y + 3 * CELL - 6;
-			g.text(font, label, lx, ly, Theme.MUTED, false);
-			int half = font.width(label) / 2;
-			hits.add(new Hit(lx - 2, ly - 2, half + 2, 12, () -> variant--));
-			hits.add(new Hit(lx + half, ly - 2, half + 2, 12, () -> variant++));
-			g.text(font, "recipe", lx, ly + 10, Theme.FAINT, false);
+			String label = "‹ " + (variant + 1) + "/" + variants + " ›";
+			int lw = Ui.SMALL.width(label), lx = ax + 7 - lw / 2, ly = y + 3 * CELL - 10;
+			boolean over = in(new int[]{lx - 2, ly - 2, lw + 4, 12}, mx, my);
+			g.text(Ui.SMALL, label, lx, ly, over ? Theme.ACCENT : Theme.MUTED, false);
+			hits.add(new Hit(lx - 2, ly - 2, lw / 2 + 2, 12, () -> variant--));
+			hits.add(new Hit(lx + lw / 2, ly - 2, lw / 2 + 2, 12, () -> variant++));
 		}
 		return hovered;
 	}
 
 	private void count(GuiGraphicsExtractor g, int n, int x, int y) {
-		String c = n >= 1000 ? (n / 1000) + "k" : String.valueOf(n);
-		g.text(font, c, x + 17 - font.width(c), y + 9, 0xFFFFFFFF, true);
+		Ui.amount(g, n >= 1000 ? n / 1000 + "k" : String.valueOf(n), x, y);
 	}
 
-	/** "Make: [-] 16 [+]" with quick presets. */
-	private void amountControl(GuiGraphicsExtractor g, int x, int y, int w, int mx, int my) {
-		if (w < 60) return;
-		g.text(font, "Make", x, y, Theme.TEXT, false);
-		int by = y + 12;
-		button(g, "−", x, by, 14, mx, my, () -> changeAmount(minecraft.hasShiftDown() ? -10 : -1));
+	/** "− 16 +" with quick presets next to it when there's room. */
+	private void amountControl(GuiGraphicsExtractor g, int x, int y, int aw, int mx, int my) {
+		if (aw < 60) return;
 		String n = String.valueOf(amount);
-		int nw = Math.max(30, font.width(n) + 8);
-		g.fill(x + 16, by, x + 16 + nw, by + 14, 0xFF0C0C14);
-		Theme.outline(g, x + 16, by, nw, 14, Theme.LINE);
-		g.text(font, n, x + 16 + (nw - font.width(n)) / 2, by + 3, GOLD, false);
-		button(g, "+", x + 18 + nw, by, 14, mx, my, () -> changeAmount(minecraft.hasShiftDown() ? 10 : 1));
-		amountBox = new int[]{x, y, Math.min(w, 34 + nw), 28};
-		int px = x, py = by + 18;
+		int nw = Math.max(28, Ui.BOLD.width(n) + 8);
+		small(g, "−", x, y, 14, false, mx, my, () -> changeAmount(minecraft.hasShiftDown() ? -10 : -1));
+		Theme.soft(g, x + 16, y, nw, 14, Theme.WINDOW);
+		Ui.middle(g, Ui.BOLD, n, x + 16, y, nw, 14, Theme.GOLD);
+		small(g, "+", x + 18 + nw, y, 14, false, mx, my, () -> changeAmount(minecraft.hasShiftDown() ? 10 : 1));
+		amountBox = new int[]{x, y, 34 + nw, 14};
+		int px = x + 38 + nw;
 		for (int p : PRESETS) {
 			String label = "×" + p;
-			int pw = font.width(label) + 6;
-			if (px + pw > x + w) break;
-			boolean active = amount == p;
-			boolean over = mx >= px && mx < px + pw && my >= py && my < py + 12;
-			if (active) g.fill(px, py, px + pw, py + 12, Theme.withAlpha(Theme.ACCENT, 0x80));
-			else Theme.accentButton(g, px, py, pw, 12, over);
-			g.text(font, label, px + 3, py + 2, Theme.TEXT, false);
-			hits.add(new Hit(px, py, pw, 12, () -> amount = p));
-			px += pw + 3;
+			int pw = Ui.SMALL.width(label) + 8;
+			if (px + pw > x + aw) break;
+			small(g, label, px, y, pw, amount == p, mx, my, () -> amount = p);
+			px += pw + 2;
 		}
 	}
 
-	private void button(GuiGraphicsExtractor g, String label, int x, int y, int w, int mx, int my, Runnable action) {
-		boolean over = mx >= x && mx < x + w && my >= y && my < y + 14;
-		Theme.accentButton(g, x, y, w, 14, over);
-		g.text(font, label, x + (w - font.width(label)) / 2, y + 3, Theme.TEXT, false);
-		hits.add(new Hit(x, y, w, 14, action));
+	private void small(GuiGraphicsExtractor g, String label, int x, int y, int bw, boolean on, int mx, int my, Runnable action) {
+		int[] r = {x, y, bw, 14};
+		Ui.button(g, Ui.SMALL, r, label, on ? Ui.Kind.PRIMARY : Ui.Kind.NEUTRAL, true, in(r, mx, my));
+		hits.add(new Hit(x, y, bw, 14, action));
 	}
 
 	/**
@@ -497,24 +546,21 @@ public final class RecipeBrowserScreen extends Screen {
 	 */
 	private ItemStack details(GuiGraphicsExtractor g, Recipes.Recipe r, double buy, int rx, int y, int rw, int bottom, int mx, int my) {
 		ItemStack hovered = null;
-		String[] tabs = {"Ingredients", "Cheapest from scratch"};
-		int tx = rx + 8;
+		String[] tabs = {"Ingredients", "From scratch"};
+		int tx = rx;
 		for (int i = 0; i < tabs.length; i++) {
-			int tw = font.width(tabs[i]) + 10;
-			boolean over = mx >= tx && mx < tx + tw && my >= y && my < y + 14;
-			if (tab == i) g.fill(tx, y, tx + tw, y + 14, Theme.withAlpha(Theme.ACCENT, 0x90));
-			else Theme.panel(g, tx, y, tw, 14, over ? Theme.ROW_HOVER : Theme.ROW);
-			g.text(font, tabs[i], tx + 5, y + 3, tab == i || over ? Theme.TEXT : Theme.MUTED, false);
+			int tw = Ui.SMALL.width(tabs[i]) + 14;
 			int which = i;
-			hits.add(new Hit(tx, y, tw, 14, () -> {
+			small(g, tabs[i], tx, y, tw, tab == i, mx, my, () -> {
 				tab = which;
 				listScroll = 0;
-			}));
-			tx += tw + 4;
+			});
+			tx += tw + 3;
 		}
-		y += 20;
 
 		int crafts = craftsFor(amount, r.makes());
+		if (crafts * r.makes() > amount) Ui.right(g, Ui.SMALL, "makes " + Numbers.full(crafts * r.makes()), rx + rw, y + 3, Theme.FAINT);
+		y += 19;
 		List<String> ids = new ArrayList<>();
 		List<Double> counts = new ArrayList<>();
 		if (tab == 0) {
@@ -529,11 +575,11 @@ public final class RecipeBrowserScreen extends Screen {
 			}
 		}
 
-		int summaryH = 34;
-		int listTop = y, listBottom = bottom - 14 - summaryH;
-		listBox = new int[]{rx, listTop, rw, Math.max(18, listBottom - listTop)};
+		int sy = bottom - 32;
+		int listBottom = sy - 6;
+		listBox = new int[]{rx, y, rw, Math.max(LINE, listBottom - y)};
 		listRows = ids.size();
-		int maxRows = Math.max(1, (listBottom - listTop) / 18);
+		int maxRows = Math.max(1, (listBottom - y) / LINE);
 		listScroll = Math.max(0, Math.min(listScroll, Math.max(0, ids.size() - maxRows)));
 		double total = 0;
 		boolean missing = false;
@@ -542,52 +588,46 @@ public final class RecipeBrowserScreen extends Screen {
 			if (Double.isNaN(each)) missing = true;
 			else total += each * counts.get(i);
 		}
-		if (ids.isEmpty()) g.text(font, "Working it out…", rx + 8, y + 4, Theme.MUTED, false);
+		if (ids.isEmpty()) g.text(font, "Working it out…", rx, y + 4, Theme.MUTED, false);
+		boolean scrolls = ids.size() > maxRows;
+		int right = rx + rw - (scrolls ? 8 : 0);
+		if (scrolls) Ui.scrollbar(g, rx + rw - 3, y, maxRows * LINE, listScroll, ids.size() - maxRows);
 		for (int i = (int) listScroll; i < ids.size() && i < (int) listScroll + maxRows; i++) {
 			String ing = ids.get(i);
 			double n = Math.ceil(counts.get(i));
-			boolean over = mx >= rx + 4 && mx < rx + rw - 4 && my >= y - 1 && my < y + 17;
-			if (over) g.fill(rx + 4, y - 1, rx + rw - 4, y + 17, 0x20FFFFFF);
+			boolean over = mx >= rx - 3 && mx < right + 3 && my >= y && my < y + LINE;
+			if (over) Theme.panel(g, rx - 3, y, right - rx + 6, LINE, Theme.BUTTON);
 			ItemStack is = icon(ing);
-			g.item(is, rx + 8, y);
-			if (mx >= rx + 8 && mx < rx + 24 && my >= y && my < y + 16) hovered = is;
+			g.item(is, rx, y + 1);
+			if (over && mx < rx + 16) hovered = is;
 			double each = Recipes.buyPrice(ing);
-			String price = Double.isNaN(each) ? "?" : Numbers.coins(each * n);
-			int px = rx + rw - 8 - font.width(price);
+			String amountText = Numbers.full(n);
+			String price = Double.isNaN(each) ? "no price" : Numbers.coins(each * n);
+			int nx = right - Math.max(24, Ui.BOLD.width(amountText)), px = nx - 10 - font.width(price);
+			Ui.right(g, Ui.BOLD, amountText, right, y + 5, Theme.TEXT);
+			g.text(font, price, px, y + 5, Theme.MUTED, false);
 			Map<String, Integer> sub = Recipes.cached(ing);
 			boolean craftable = sub != null && !sub.isEmpty();
-			String label = Numbers.full(n) + "× " + ItemRepo.displayName(ing);
-			int room = px - (rx + 28) - (craftable ? 14 : 4);
-			g.text(font, font.plainSubstrByWidth(label, room), rx + 28, y + 4, Theme.TEXT, false);
+			String label = Ui.fit(font, ItemRepo.displayName(ing), px - (rx + 21) - (craftable ? 16 : 6));
+			g.text(font, label, rx + 21, y + 5, Theme.TEXT, false);
 			if (craftable) {
-				int cx = px - 12;
-				g.text(font, "⚒", cx, y + 4, Theme.ACCENT, false);
-				if (hovered == null && mx >= cx && mx < cx + 9 && my >= y && my < y + 16) hovered = ItemStack.EMPTY;
+				int cx = rx + 21 + font.width(label) + 4;
+				g.text(font, "›", cx, y + 5, Theme.ACCENT, false);
+				if (hovered == null && mx >= cx - 2 && mx < cx + 8 && over) hovered = ItemStack.EMPTY;
 			}
-			g.text(font, price, px, y + 4, GOLD, false);
-			hits.add(new Hit(rx + 4, y - 1, rw - 8, 18, () -> select(ing)));
-			y += 18;
-		}
-		if (ids.size() > maxRows) {
-			String more = ((int) listScroll + 1) + "–" + Math.min(ids.size(), (int) listScroll + maxRows) + " of " + ids.size() + " (scroll)";
-			g.text(font, more, rx + rw - 8 - font.width(more), listBottom + 1, Theme.FAINT, false);
+			hits.add(new Hit(rx - 3, y, right - rx + 6, LINE, () -> select(ing)));
+			y += LINE;
 		}
 
 		// Summary: what it costs vs buying it.
-		int sy = bottom - 14 - summaryH + 8;
+		g.fill(rx, sy - 3, rx + rw, sy - 2, Theme.TRACK);
 		String what = amount == 1 ? "" : " for " + Numbers.full(amount);
-		g.text(font, (tab == 0 ? "Craft cost" : "From scratch") + what + ": " + Numbers.coins(total) + (missing ? "+" : ""), rx + 8, sy, GOLD, false);
-		if (crafts * r.makes() > amount) {
-			String extra = "(makes " + Numbers.full(crafts * r.makes()) + ")";
-			g.text(font, extra, rx + rw - 8 - font.width(extra), sy, Theme.FAINT, false);
-		}
-		if (!Double.isNaN(buy) && !missing) {
-			double buyAll = buy * amount;
-			boolean craft = total < buyAll;
-			g.text(font, (craft ? "Crafting saves " : "Buying saves ") + Numbers.coins(Math.abs(buyAll - total))
-					+ " (buying: " + Numbers.coins(buyAll) + ")", rx + 8, sy + 11, craft ? Theme.GOOD : Theme.WARN, false);
-		} else if (missing) {
-			g.text(font, "+ some ingredients have no price", rx + 8, sy + 11, Theme.FAINT, false);
+		Ui.pair(g, (tab == 0 ? "Craft cost" : "Cost from scratch") + what, Numbers.coins(total) + (missing ? "+" : ""), rx, rw, sy + 1, Theme.TEXT);
+		if (!Double.isNaN(buy)) Ui.pair(g, "Buying" + what, Numbers.coins(buy * amount), rx, rw, sy + 11, Theme.TEXT);
+		if (missing) g.text(font, "Some ingredients have no price", rx, sy + 21, Theme.FAINT, false);
+		else if (!Double.isNaN(buy)) {
+			double save = buy * amount - total;
+			Ui.pair(g, save > 0 ? "Crafting saves" : "Buying saves", Numbers.coins(Math.abs(save)), rx, rw, sy + 21, save > 0 ? Theme.GOOD : Theme.GOLD);
 		}
 		return hovered;
 	}
