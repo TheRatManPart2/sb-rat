@@ -25,7 +25,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Hover the item's name in a RARE DROP! (or VERY RARE, CRAZY RARE, RNGesus, PET…) chat line to see its tooltip.
+ * Hover the name of an item you got in chat to see its tooltip: drops, slayer and dungeon loot, reward lists, pests,
+ * shards, gemstones... ({@link LootLine} finds the names; fishing is in CatchTooltips).
  * The tooltip is worked out when you hover: if the item is in your inventory you get its real tooltip (the
  * newest one if you have several); otherwise its name, rarity and prices from the item list.
  */
@@ -35,6 +36,9 @@ public final class DropTooltips {
 	private static final Pattern BOOK = Pattern.compile("^Enchanted Book \\((.+)\\)$");
 	/** "Couture Rune I", "Smite VI" */
 	private static final Pattern LEVELED = Pattern.compile("^(?:◆ )?(.+?)( Rune)?(?: ([IVX]+))?$");
+	private static final Pattern ESSENCE = Pattern.compile("^(\\w+) Essence$");
+	/** What drop lines also give that isn't an item. */
+	private static final Pattern NOT_ITEMS = Pattern.compile("(?i)(?:.* )?(?:coins?|xp|exp|experience|bits|loot|(?:mithril|gemstone|glacite) powder)");
 	private static final Pattern DUG = Pattern.compile("^You dug out (?:an? )?(.+?)!?$");
 	/** Marks the chat tooltip's stand-in item, so the tooltip hook knows to look for the real one. */
 	private static final String MARKER = "sbrat_drop";
@@ -47,14 +51,7 @@ public final class DropTooltips {
 	public static void init() {
 		ChatBus.modifyChat((message, plain) -> {
 			if (!SkyToolsConfig.get().chat.dropTooltips || !SkyblockState.onHypixel()) return message;
-			String name = dropName(plain);
-			if (name == null) return message;
-			HoverEvent hover = hoverFor(name, message, plain.trim().startsWith("PET DROP!"));
-			if (hover == null) return message;
-			String raw = Text.raw(message);
-			int at = raw.indexOf(name, Math.max(0, raw.indexOf("DROP!")));
-			if (at < 0) return message.copy().withStyle(s -> s.getHoverEvent() == null ? s.withHoverEvent(hover) : s);
-			return Text.restyle(message, at, at + name.length(), s -> s.withHoverEvent(hover));
+			return withHovers(message);
 		});
 		com.sbrat.core.SafeTooltip.register((stack, context, flag, lines) -> {
 			if (!SkyblockItems.customData(stack).contains(MARKER)) return;
@@ -66,6 +63,30 @@ public final class DropTooltips {
 			lines.clear();
 			lines.addAll(realLines);
 		});
+	}
+
+	/** The message with a hover on each item its lines say you got. Public for the self-test. */
+	public static Component withHovers(Component message) {
+		String raw = Text.raw(message);
+		Component out = message;
+		int start = 0, added = 0; // each hover put on can add color codes, which moves what comes after it
+		for (String line : raw.split("\n", -1)) {
+			LootLine.Found found = LootLine.find(Text.strip(line));
+			if (found != null) {
+				for (String name : found.names()) {
+					HoverEvent hover = hoverFor(name, message, found.pet(), found.sure());
+					if (hover == null) continue;
+					int at = line.indexOf(name), from = start + added + Math.max(0, at), to = at < 0 ? from + line.length() : from + name.length();
+					int before = Text.raw(out).length();
+					// Keep a hover Hypixel put there itself, unless it's a drop line, where ours says more.
+					out = Text.restyle(out, from, to, s -> s.getHoverEvent() == null || found.sure() ? s.withHoverEvent(hover) : s);
+					added += Text.raw(out).length() - before;
+					break;
+				}
+			}
+			start += line.length() + 1;
+		}
+		return out;
 	}
 
 	/** The item's name in a drop line, or null if it isn't one. Public for the self-test. */
@@ -150,18 +171,37 @@ public final class DropTooltips {
 		}
 	}
 
-	/** The chat hover for an item named in a chat line, which also tells its color and, for pets, its rarity. */
-	private static HoverEvent hoverFor(String name, Component message, boolean pet) {
+	/**
+	 * The chat hover for an item named in a chat line, which also tells its color and, for pets, its rarity. Null when
+	 * no such item is known, unless the line is {@code sure} to name one: then it's shown by its name.
+	 */
+	private static HoverEvent hoverFor(String name, Component message, boolean pet, boolean sure) {
+		if (NOT_ITEMS.matcher(name).matches()) return null;
 		try {
 			ItemStack stand = ItemStack.EMPTY;
-			if (pet) {
-				List<String> names = nameVariants(name);
-				stand = petStandIn(com.sbrat.feature.profit.ProfitTracker.petId(names.getLast(), message), names.getLast());
+			if (pet || name.startsWith("[Lvl ")) {
+				String bare = nameVariants(name).getLast();
+				stand = petStandIn(com.sbrat.feature.profit.ProfitTracker.petId(bare, message), bare);
+				if (!sure && !priced(stand)) stand = ItemStack.EMPTY;
 			}
 			if (stand.isEmpty()) {
 				String id = idFor(name);
-				stand = standIn(id.isEmpty() ? guessId(name) : id, name);
-				if (id.isEmpty() && !stand.isEmpty()) {
+				Matcher essence = ESSENCE.matcher(name);
+				if (id.isEmpty() && essence.matches()) {
+					String known = "ESSENCE_" + essence.group(1).toUpperCase(Locale.ROOT);
+					if (com.sbrat.data.Prices.bazaar(known) != null) id = known;
+				}
+				if (!id.isEmpty()) stand = standIn(id, name);
+				else {
+					stand = standIn(guessId(name), name);
+					// A reward list may say only "Smite VI" for the book.
+					if (!priced(stand)) {
+						ItemStack book = standIn(guessId(name), "Enchanted Book (" + name + ")");
+						if (priced(book)) stand = book;
+						else if (!sure) return null;
+					}
+				}
+				if (id.isEmpty()) {
 					int color = nameColor(name, message);
 					stand.set(DataComponents.CUSTOM_NAME, Component.literal(name).withStyle(st -> st.withItalic(false).withColor(color)));
 				}
@@ -170,6 +210,12 @@ public final class DropTooltips {
 		} catch (RuntimeException e) {
 			return null; // same as above
 		}
+	}
+
+	private static boolean priced(ItemStack stand) {
+		if (stand.isEmpty()) return false;
+		String id = SkyblockItems.priceId(stand);
+		return com.sbrat.data.Prices.bazaar(id) != null || !Double.isNaN(com.sbrat.data.Prices.lowestBin(id));
 	}
 
 	/** A pet by its price ID ("BABY_YETI;3"), stored like Hypixel stores pets so the price lines work. Public for the self-test. */
@@ -212,7 +258,8 @@ public final class DropTooltips {
 		boolean isBook = book.matches();
 		Matcher m = LEVELED.matcher(isBook ? book.group(1) : name);
 		if (!m.matches() || isBook == (m.group(2) != null)) return null;
-		String type = guessId(m.group(1)).toLowerCase(Locale.ROOT);
+		String type = guessId(m.group(1).replace("'", "")).toLowerCase(Locale.ROOT);
+		if (isBook && type.equals("duplex")) type = "reiterate"; // its old name, still used by the bazaar
 		int level = m.group(3) == null ? 1 : com.sbrat.util.Numbers.roman(m.group(3));
 		if (type.isEmpty() || level <= 0) return null;
 		if (isBook && com.sbrat.data.Prices.bazaar("ENCHANTMENT_ULTIMATE_" + type.toUpperCase(Locale.ROOT) + "_" + level) != null) type = "ultimate_" + type;

@@ -81,6 +81,8 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   Hollows.
 
 ### Fixed
+- **Many more drops in chat have a tooltip when you hover them**: dungeon chest rewards, pest and crop drops, shards,
+  gemstones, Diana digs, gifts and the rows of reward lists. Before, only lines like "RARE DROP!" with Magic Find did.
 - **Pet, rune and enchanted book drops in chat show a real tooltip**: the right color, a pet's rarity and the price,
   instead of only a white name.
 - After hovering a very tall tooltip, the mouse wheel scrolls chat again.

@@ -250,7 +250,7 @@ public final class SettingsRegistry {
 						t("Rare drop title", "Big title for RARE / CRAZY RARE / RNGesus drops.", c -> c.chat.rareDropAlert, (c, v) -> c.chat.rareDropAlert = v),
 						t("Rare drop sound", "Play a sound with the rare drop title.", c -> c.chat.rareDropSound, (c, v) -> c.chat.rareDropSound = v),
 						t("Rare drop title in dungeons", "Off: no rare drop title or sound while you're in a dungeon.", c -> c.chat.rareDropInDungeons, (c, v) -> c.chat.rareDropInDungeons = v),
-						t("Drop tooltips", "Hover the item's name in a RARE DROP! chat line to see the item: its real tooltip if it's in your inventory (the newest one), otherwise its name, rarity and prices.",
+						t("Drop tooltips", "Hover an item you got in chat (drops, dungeon and slayer loot, reward lists, pests, shards...) to see it: its real tooltip if it's in your inventory (the newest one), otherwise its name, rarity and prices.",
 								c -> c.chat.dropTooltips, (c, v) -> c.chat.dropTooltips = v),
 						t("Server restart warning", "Title when your server is about to restart.", c -> c.chat.serverRestartAlert, (c, v) -> c.chat.serverRestartAlert = v),
 						t("Rat pet celebration", "Getting a Rat pet throws a party: rainbow title, fanfare, fireworks and confetti for 5 seconds. Only you see it. Try it with /sbr ratparty.",
