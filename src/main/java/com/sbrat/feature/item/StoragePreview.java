@@ -251,6 +251,10 @@ public final class StoragePreview {
 		return out;
 	}
 
+	public static void rememberForTest(String key, List<ItemStack> items) {
+		pages.put(key, items);
+	}
+
 	/** For the self-test. */
 	public static int remembered() {
 		return pages.size();
