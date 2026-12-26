@@ -57,7 +57,7 @@ only a download check failed, run that job again.
 | `SelfTest.java` | The self-test |
 | `resources/assets/sbrat/data/` | Bundled data (see `THIRD_PARTY_NOTICES.md`) |
 | `backend/` | The Cloudflare Worker behind `/pv` |
-| `docs/` | The website (GitHub Pages, published from `main`). `ui/` has the full screenshots, `site/` the smaller copies and close-ups the page shows |
+| `docs/` | The website (GitHub Pages, published from `main`). `site.js` runs the HUD editor, themes, viewer and search. `ui/` has the full screenshots, `site/` the close-ups the page shows |
 | `tools/` | Helper scripts. `make_icons.py` holds SB-Rat's icons as pixel art: run it after changing one, and list new ones in `core/Icon.java` |
 
 ## Releasing
