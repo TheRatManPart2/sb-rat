@@ -1708,6 +1708,12 @@ public final class SelfTest implements Runnable {
 				&& !com.sbrat.feature.combat.MobHighlights.isDamageSplash("[Lv5] Zombie 100❤")
 				&& !com.sbrat.feature.combat.MobHighlights.isDamageSplash("Bob")
 				&& !com.sbrat.feature.combat.MobHighlights.isDamageSplash("✧✧"));
+		check("hyperion particles", () -> com.sbrat.feature.combat.HyperionParticles.causedBy(4, "HYPERION", -1)
+				&& com.sbrat.feature.combat.HyperionParticles.causedBy(4, "TERMINATOR", 200) // swapped right after casting
+				&& !com.sbrat.feature.combat.HyperionParticles.causedBy(4, "TERMINATOR", -1)
+				&& !com.sbrat.feature.combat.HyperionParticles.causedBy(4, "TERMINATOR", 5000)
+				&& !com.sbrat.feature.combat.HyperionParticles.causedBy(400, "HYPERION", 200)
+				&& !com.sbrat.feature.combat.HyperionParticles.hides(0, 64, 0)); // off by default
 		check("storage preview keys", () -> "bp3".equals(com.sbrat.feature.item.StoragePreview.keyForScreen("Large Backpack (Slot #3)"))
 				&& "ec2".equals(com.sbrat.feature.item.StoragePreview.keyForScreen("Ender Chest (2/9)"))
 				&& "bp3".equals(com.sbrat.feature.item.StoragePreview.keyForItem("Backpack Slot 3"))

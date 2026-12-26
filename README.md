@@ -139,7 +139,7 @@ Solvers and helpers only show you things. You still do all the clicking.
 - **Jerry's Workshop:** sea creature popups, frozen treasure, and a finder for all 20 White Gifts.
 
 **Everything else**
-- Zoom (**V**), auto tip, reminders (`/sbr remind 10m check minions`), Forge and composter alerts, a SkyBlock calendar with extra events right
+- Zoom (**V**), hidden Hyperion particles, auto tip, reminders (`/sbr remind 10m check minions`), Forge and composter alerts, a SkyBlock calendar with extra events right
   inside Hypixel's /calendar, a profile viewer (`/pv`), Century Cake timers, and Catharsis built in so SkyBlock
   texture packs just work.
 
