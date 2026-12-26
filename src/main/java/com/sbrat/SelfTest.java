@@ -182,6 +182,9 @@ public final class SelfTest implements Runnable {
 						if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "waypoints-saved");
 						if (mc.gui.screen() instanceof com.sbrat.core.WaypointsScreen ws) ws.showTab(0);
 						com.sbrat.core.ChatWaypoints.clear();
+						com.sbrat.feature.party.Party.read(Component.literal("Party Members (3)"), "Party Members (3)");
+						for (String l : new String[]{"Party Leader: [MVP+] Bob ●", "Party Members: Carl ● [VIP] Dave ●"})
+							com.sbrat.feature.party.Party.read(Component.literal(l), l);
 						mc.setScreenAndShow(new com.sbrat.feature.party.PartyPanelScreen(null));
 						wpStep = 2;
 						step--;
@@ -189,8 +192,10 @@ public final class SelfTest implements Runnable {
 						return;
 					}
 					if (wpStep == 2) {
-						check("party panel renders", mc.gui.screen() instanceof com.sbrat.feature.party.PartyPanelScreen, String.valueOf(mc.gui.screen()));
+						check("party panel renders", mc.gui.screen() instanceof com.sbrat.feature.party.PartyPanelScreen
+								&& com.sbrat.feature.party.Party.members().size() == 3, String.valueOf(mc.gui.screen()));
 						if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "party-panel");
+						com.sbrat.feature.party.Party.resetForTest();
 						mc.setScreenAndShow(new com.sbrat.feature.item.QuickNavEditScreen(null, 1));
 						wpStep = 3;
 						step--;
