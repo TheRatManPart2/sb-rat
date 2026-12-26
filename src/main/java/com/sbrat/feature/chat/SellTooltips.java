@@ -22,8 +22,8 @@ import java.util.regex.Pattern;
 public final class SellTooltips {
 	/** The most items the tooltip lists. */
 	private static final int MAX_ITEMS = 8;
-	/** "25,000 Coins" in the raw text, where color codes may sit in front of or inside it. */
-	private static final Pattern COINS = Pattern.compile("(?<!§)\\d[\\d,.]*(?:§.)* (?:§.)*[Cc]oins?");
+	/** "25,000 Coins" in the raw text, with the color codes in front of it: left out, they'd keep an older hover. */
+	private static final Pattern COINS = Pattern.compile("(?:§.)*(?<!§)\\d[\\d,.]*(?:§.)* (?:§.)*[Cc]oins?");
 
 	private static final SellLog LOG = new SellLog();
 
