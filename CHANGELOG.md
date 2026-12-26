@@ -13,6 +13,9 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **The party panel shows everyone's skin.** Each member has a card with their skin, name, role and dungeon class, with
   the leader's buttons under it. Offline members are darkened. Point at a card to see their rank.
 
+### Fixed
+- **Starred pets show their level again.** The level number on a pet's icon went missing once you starred the pet.
+
 ## 0.31.0
 
 ### Added

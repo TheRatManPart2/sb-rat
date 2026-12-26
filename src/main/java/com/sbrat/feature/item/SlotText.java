@@ -21,7 +21,8 @@ import java.util.regex.Pattern;
  * menu levels, ability cooldowns, plus the rarity border and search dimming.
  */
 public final class SlotText {
-	private static final Pattern PET_LEVEL = Pattern.compile("^\\[Lvl (\\d+)]");
+	/** Symbols may come before the level: a pet starred in the pets menu is named "⭐ [Lvl 100] Wolf". */
+	private static final Pattern PET_LEVEL = Pattern.compile("^\\W*\\[Lvl (\\d+)]");
 	private static final Pattern MINION = Pattern.compile(" Minion ([IVXL]+)$");
 	private static final Pattern TRAILING_LEVEL = Pattern.compile(" ([IVXLC]+|\\d{1,3})$");
 	private static final Pattern MENU_TITLES = Pattern.compile(
@@ -76,9 +77,9 @@ public final class SlotText {
 		String id = SkyblockItems.skyblockId(stack);
 
 		if (c.slotPetLevel && id.equals("PET")) {
-			Matcher m = PET_LEVEL.matcher(name);
-			if (m.find()) {
-				corner(g, font, m.group(1), x, y, 0xFFFFFF55);
+			String level = petLevel(name);
+			if (!level.isEmpty()) {
+				corner(g, font, level, x, y, 0xFFFFFF55);
 				return;
 			}
 		}
@@ -114,6 +115,12 @@ public final class SlotText {
 				if (level > 0 && level <= 100) corner(g, font, String.valueOf(level), x, y, 0xFFFFFF55);
 			}
 		}
+	}
+
+	/** The level in a pet's name ("[Lvl 100] Wolf", starred or not), or empty. Public for the tests. */
+	public static String petLevel(String name) {
+		Matcher m = PET_LEVEL.matcher(name);
+		return m.find() ? m.group(1) : "";
 	}
 
 	/** Text in the bottom-right corner, where the stack count normally goes. */
