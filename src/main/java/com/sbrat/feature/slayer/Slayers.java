@@ -49,11 +49,17 @@ public final class Slayers extends HudWidget {
 			+ "|Tarantula Vermin|Tarantula Beast|Mutant Tarantula|Primordial Jockey|Primordial Viscount"
 			+ "|Pack Enforcer|Sven Follower|Sven Alpha|Follower Soul|Primal Soul|Voidling Devotee|Voidling Radical"
 			+ "|Voidcrazed Maniac|Flare Demon|Kindleheart Demon|Burningsoul Demon)\\b");
-	private static final Set<Integer> seenMinibossTags = new HashSet<>();
+	private static final MinibossMemory minibossMemory = new MinibossMemory();
 	/** Slayer minibosses near you, for the through-walls outline. */
 	private static List<Entity> minibosses = List.of();
 	/** The world {@link #minibosses} were found in, so a world change never outlines mobs from the old one. */
 	private static net.minecraft.client.multiplayer.ClientLevel minibossLevel;
+	/** The server {@link #minibossLevel} is on, "" until it's known for sure. */
+	private static String minibossServer = "";
+	private static long minibossWorldAt;
+	private static final long WORLD_SETTLE_MS = 2000;
+	/** A name tag younger than this just appeared. */
+	private static final int NEW_TAG_TICKS = 40;
 	private static long lastMinibossAlert;
 	/** The chat line and the name tag both report one spawn, and either can trail the other by a few seconds. */
 	private static final long MINIBOSS_DEDUPE_MS = 5000;
@@ -198,10 +204,10 @@ public final class Slayers extends HudWidget {
 		readSidebar(SkyblockState.sidebar());
 		if (!SkyToolsConfig.get().slayer.carryMode) partyBosses = List.of();
 		else if (mc.player.tickCount % 10 == 0) tickPartyBosses(mc);
+		tickMinibossWorld(mc);
 		tickMinibosses(mc); // every tick: a miniboss alert a quarter second late is noticeable
 		if (mc.player.tickCount % 5 == 0) {
-			minibosses = SkyToolsConfig.get().slayer.minibossEsp ? findMinibosses(mc) : List.of();
-			minibossLevel = mc.level;
+			minibosses = scanMinibosses(mc);
 		}
 		if (!bossAlive) {
 			mechanic = "";
@@ -269,42 +275,69 @@ public final class Slayers extends HudWidget {
 		Notify.ping();
 	}
 
+	/** Notices a new world, and which server it is once the sidebar shows it. */
+	private static void tickMinibossWorld(Minecraft mc) {
+		long now = System.currentTimeMillis();
+		if (minibossLevel != mc.level) {
+			minibossLevel = mc.level;
+			minibossServer = "";
+			minibossWorldAt = now;
+			minibossScanPrimed = false;
+			minibosses = List.of();
+			minibossMemory.newWorld();
+		}
+		// the sidebar can still name the last server for a moment
+		if (minibossServer.isEmpty() && now - minibossWorldAt > WORLD_SETTLE_MS) minibossServer = SkyblockState.serverId();
+	}
+
 	/**
 	 * Backup for the "SLAYER MINI-BOSS ... has spawned!" chat line: a new miniboss name tag near you while your quest is
-	 * still collecting kills. Each tag alerts once, and not right after the chat line already did.
+	 * still collecting kills. Each miniboss alerts once, also when you leave and come back, and not right after the chat
+	 * line already did.
 	 */
 	private static void tickMinibosses(Minecraft mc) {
-		if (boss.isEmpty() || bossAlive || !SkyToolsConfig.get().slayer.minibossAlert) {
-			seenMinibossTags.clear();
+		if (boss.isEmpty() || bossAlive || !SkyToolsConfig.get().slayer.minibossAlert || minibossServer.isEmpty()) {
 			minibossScanPrimed = false;
 			return;
 		}
-		Set<Integer> present = new HashSet<>();
 		// minibosses spawn where you killed the mob. With a Hyperion you're often 10+ blocks away by the time the tag shows,
 		// so look 20 blocks out, but only alert for tags that just appeared, not another player's miniboss walking up.
 		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(20), ArmorStand::hasCustomName)) {
 			String name = minibossName(Text.strip(tag.getCustomName()));
-			if (name == null || !minibossCounts(name)) continue;
-			present.add(tag.getId());
-			if (!seenMinibossTags.add(tag.getId()) || !minibossScanPrimed || tag.tickCount > 40) continue;
+			if (name == null) continue;
+			boolean isNew = minibossMemory.isNew(minibossServer, tag.getId(), name, tag.position());
+			if (!isNew || !minibossCounts(name) || !minibossScanPrimed || tag.tickCount > NEW_TAG_TICKS) continue;
 			long now = System.currentTimeMillis();
 			if (now - lastMinibossAlert > MINIBOSS_DEDUPE_MS) minibossAlert(name);
 			lastMinibossAlert = now;
 		}
-		seenMinibossTags.retainAll(present);
 		minibossScanPrimed = true;
 	}
 
-	/** The mob under each slayer miniboss name tag within the ESP range. */
-	private static List<Entity> findMinibosses(Minecraft mc) {
+	/**
+	 * Every slayer miniboss the server sends: remembers where it is, for when you walk out of range.
+	 *
+	 * @return the mobs under the tags within the ESP range, to outline
+	 */
+	private static List<Entity> scanMinibosses(Minecraft mc) {
+		if (boss.isEmpty()) return List.of();
 		List<Entity> out = new ArrayList<>();
-		int range = SkyToolsConfig.get().misc.espRange();
-		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(range), ArmorStand::hasCustomName)) {
+		Set<Integer> loaded = new HashSet<>();
+		long now = System.currentTimeMillis();
+		Vec3 player = mc.player.position();
+		AABB espArea = mc.player.getBoundingBox().inflate(SkyToolsConfig.get().misc.espRange());
+		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(160), ArmorStand::hasCustomName)) {
 			String name = minibossName(Text.strip(tag.getCustomName()));
-			if (name == null || !minibossCounts(name)) continue;
+			if (name == null) continue;
+			loaded.add(tag.getId());
+			minibossMemory.see(tag.getId(), name, tag.position(), player, SkyblockState.location(), now);
+			// a tag that just appeared is left to tickMinibosses, which may still alert for it
+			if (tag.tickCount > NEW_TAG_TICKS && !minibossServer.isEmpty()) minibossMemory.isNew(minibossServer, tag.getId(), name, tag.position());
+			if (!minibossCounts(name) || !espArea.intersects(tag.getBoundingBox())) continue;
 			Entity body = com.sbrat.util.NameTags.near(mc, tag, 1, 3);
 			if (body != null && !out.contains(body)) out.add(body);
 		}
+		minibossMemory.update(loaded, player, now);
 		return out;
 	}
 
@@ -518,6 +551,9 @@ public final class Slayers extends HudWidget {
 		if (SkyToolsConfig.get().slayer.minibossEsp && minibossLevel == mc.level) {
 			for (Entity e : minibosses) {
 				if (e.isAlive() && !e.isRemoved()) Waypoints.outline(Waypoints.lerpedBox(e).inflate(0.1), SkyToolsConfig.get().look.slayerMiniboss, true);
+			}
+			for (MinibossMemory.LastSeen m : minibossMemory.lastSeen(SkyblockState.location())) {
+				if (minibossCounts(m.name())) Waypoints.drawMarker(mc, m.name() + " (last seen)", m.at(), SkyToolsConfig.get().look.slayerMiniboss);
 			}
 		}
 		if (SkyToolsConfig.get().slayer.carryMode && SkyToolsConfig.get().slayer.highlightBoss && minibossLevel == mc.level) {
