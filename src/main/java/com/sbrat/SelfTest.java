@@ -1943,6 +1943,25 @@ public final class SelfTest implements Runnable {
 					&& trophy instanceof net.minecraft.network.chat.HoverEvent.ShowText t && t.value().getString().startsWith("Lava Horse SILVER\nRare trophy fish")
 					&& com.sbrat.feature.fishing.CatchTooltips.hoverFor("[MVP+] Bob: You caught a Sea Walker.") == null;
 		});
+		check("sell summary on the coins and the stack count", () -> {
+			var log = new com.sbrat.feature.chat.SellLog();
+			String line = "§aYou sold your §7[Lvl 1] §5Ghoul§a to George for §625,000 Coins§a!";
+			for (int i = 0; i < 7; i++) log.read(com.sbrat.util.Text.strip(line));
+			// The first copy's hover is replaced by the stacked one, like in chat.
+			var once = com.sbrat.feature.chat.SellTooltips.withHover(Component.literal(line), log, 1);
+			var out = com.sbrat.feature.chat.SellTooltips.withHover(once.copy().append(" (x7)"), log, 7);
+			List<String> hovered = new ArrayList<>(), hovers = new ArrayList<>();
+			out.visit((style, text) -> {
+				if (style.getHoverEvent() instanceof net.minecraft.network.chat.HoverEvent.ShowText t) {
+					hovered.add(com.sbrat.util.Text.strip(text));
+					hovers.add(t.value().getString());
+				}
+				return java.util.Optional.empty();
+			}, net.minecraft.network.chat.Style.EMPTY);
+			return hovered.equals(List.of("25,000 Coins", " (x7)"))
+					&& hovers.stream().allMatch(h -> h.contains("7 × 25,000 = 175,000 coins") && h.endsWith("Total income: 175,000 coins"))
+					&& com.sbrat.util.Text.strip(out).equals("You sold your [Lvl 1] Ghoul to George for 25,000 Coins! (x7)");
+		});
 		check("sea creature tags and trophy fish", () -> {
 			var grubber = com.sbrat.feature.fishing.SeaCreatures.creatureInTag("[Lv30] Large Mithril Grubber 12k/12k❤");
 			var jawbus = com.sbrat.feature.fishing.SeaCreatures.creatureInTag("[Lv600] Lord Jawbus 75M/100M❤");
