@@ -762,6 +762,8 @@ public final class SkyToolsConfig {
 		public int dropProtectionMillions = 1;
 		/** Hide the floating damage numbers. */
 		public boolean hideDamageSplash = false;
+		/** Hide the explosion clouds of a Hyperion (any wither blade), yours and other players'. */
+		public boolean hideHyperionParticles = false;
 		/** Title when your quiver is low or empty. */
 		public boolean quiverWarning = true;
 		/** Coins per Bit / Copper / Mote… in shop tooltips. */
