@@ -107,6 +107,8 @@ public final class SkyToolsConfig {
 		public boolean rareDropInDungeons = false;
 		/** Hover the item's name in a RARE DROP! line for its tooltip. */
 		public boolean dropTooltips = true;
+		/** Hover the coins in a "You sold..." line for a summary of your sales. */
+		public boolean sellSummary = true;
 		public boolean serverRestartAlert = true;
 		/** Getting a Rat pet throws a party: rainbow title, fanfare, fireworks and confetti. */
 		public boolean ratPetCelebration = true;

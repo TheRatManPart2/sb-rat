@@ -252,6 +252,8 @@ public final class SettingsRegistry {
 						t("Rare drop title in dungeons", "Off: no rare drop title or sound while you're in a dungeon.", c -> c.chat.rareDropInDungeons, (c, v) -> c.chat.rareDropInDungeons = v),
 						t("Drop tooltips", "Hover an item you got in chat (drops, dungeon and slayer loot, reward lists, pests, shards...) to see it: its real tooltip if it's in your inventory (the newest one), otherwise its name, rarity and prices.",
 								c -> c.chat.dropTooltips, (c, v) -> c.chat.dropTooltips = v),
+						t("Sell summary", "Hover the coins or the (x7) in a \"You sold...\" line to see what those sales made together and everything you sold this session. Counts NPCs, the bazaar and your auctions.",
+								c -> c.chat.sellSummary, (c, v) -> c.chat.sellSummary = v),
 						t("Server restart warning", "Title when your server is about to restart.", c -> c.chat.serverRestartAlert, (c, v) -> c.chat.serverRestartAlert = v),
 						t("Rat pet celebration", "Getting a Rat pet throws a party: rainbow title, fanfare, fireworks and confetti for 5 seconds. Only you see it. Try it with /sbr ratparty.",
 								c -> c.chat.ratPetCelebration, (c, v) -> c.chat.ratPetCelebration = v)),

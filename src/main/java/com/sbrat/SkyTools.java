@@ -63,6 +63,7 @@ public class SkyTools implements ClientModInitializer {
 		ChatFilter.init();
 		ChatRules.init();
 		PlayerChat.init();
+		com.sbrat.feature.chat.SellTooltips.init();
 		CopyChat.init();
 		com.sbrat.feature.chat.ChatChannels.init();
 		com.sbrat.feature.chat.PartyCommands.init();

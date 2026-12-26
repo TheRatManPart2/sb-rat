@@ -2,6 +2,7 @@ package com.sbrat.mixin;
 
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.feature.chat.ChatStack;
+import com.sbrat.feature.chat.SellTooltips;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
@@ -64,7 +65,8 @@ public abstract class ChatHistoryMixin {
 		for (int i = 0; i < lines; i++) trimmedMessages.removeFirst();
 		if (chatScrollbarPos > 0) chatScrollbarPos = Math.max(0, chatScrollbarPos - lines);
 		int count = sbrat$count + 1;
-		Component stacked = content.copy().append(Component.literal(ChatStack.suffix(count)).withStyle(ChatFormatting.GRAY));
+		Component stacked = SellTooltips.stacked(
+				content.copy().append(Component.literal(ChatStack.suffix(count)).withStyle(ChatFormatting.GRAY)), count);
 		ci.cancel();
 		sbrat$readding = true;
 		try {
