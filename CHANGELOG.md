@@ -2,7 +2,7 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## Unreleased
+## 0.31.1
 
 ### Added
 - **Hover a sale in chat for your total income.** Point at the coins or the (x7) in "You sold your [Lvl 1] Ghoul to
@@ -11,6 +11,8 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Hide Hyperion particles.** No more explosion clouds in your face when you or anyone near you uses a Hyperion,
   Astraea, Scylla or Valkyrie. Other explosions still show. Off at first: Misc › Mobs & combat › Hide Hyperion
   particles.
+- **Slayer minibosses stay marked while you're in their area** (Crypts, Ruins...). Walk too far away for Hypixel to send
+  the mob and a marker shows where you last saw it, for up to 3 minutes. Setting: Skills › Slayer › Miniboss ESP.
 
 ### Changed
 - **The party panel shows everyone's skin.** Each member has a card with their skin, name, role and dungeon class, with
@@ -18,6 +20,7 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
 ### Fixed
 - **Starred pets show their level again.** The level number on a pet's icon went missing once you starred the pet.
+- **A slayer miniboss only alerts once.** Leaving its area and coming back no longer sends the alert again.
 
 ## 0.31.0
 
