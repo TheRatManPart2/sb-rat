@@ -94,11 +94,14 @@ public final class PartyPanelScreen extends Screen {
 	}
 
 	private int actionsTop() { return y0 + h - ACTIONS + 8; }
-	private int[] inviteRect() { return new int[]{x0 + PAD, actionsTop(), cell() * 2 + GAP, BTN_H}; }
+	private int[] inviteRect() { return new int[]{x0 + PAD, actionsTop(), column(2, 5)[0] - GAP - x0 - PAD, BTN_H}; }
 	private int listTop() { return y0 + Ui.HEADER + 6; }
 	private int listBottom() { return y0 + h - ACTIONS - 6; }
-	/** Five equal columns for the invite box and the party-wide buttons, the same as a party of five's cards. */
-	private int cell() { return (w - PAD * 2 - GAP * 4) / 5; }
+	/** Left and width of one of {@code of} equal columns. The cards and, on five, the invite box and buttons use them. */
+	private int[] column(int i, int of) {
+		int all = w - PAD * 2 + GAP, left = i * all / of;
+		return new int[]{x0 + PAD + left, (i + 1) * all / of - left - GAP};
+	}
 
 	private int cardH() { return CARD + (iAmLeader() ? CARD_BUTTONS : 0); }
 	/** Five cards next to each other, fewer on a narrow window. */
@@ -197,11 +200,11 @@ public final class PartyPanelScreen extends Screen {
 		for (int i = 0; i < members.size(); i++) {
 			int col = i % per, y = listClipTop + i / per * (ch + GAP) - (int) scroll;
 			if (y + ch <= listClipTop || y >= listClipBottom) continue;
-			int left = rx + col * (rw + GAP) / per, right = rx + (col + 1) * (rw + GAP) / per - GAP;
-			card(g, members.get(i), left, y, right - left, ch, leader, classOf, dupes);
+			int[] c = column(col, per);
+			card(g, members.get(i), c[0], y, c[1], ch, leader, classOf, dupes);
 			// the rank, and the whole name if it was cut, when you point at the skin or the name
 			Party.Member m = members.get(i);
-			if (mx >= left && mx < right && my >= Math.max(y, listClipTop) && my < Math.min(y + 90, listClipBottom))
+			if (mx >= c[0] && mx < c[0] + c[1] && my >= Math.max(y, listClipTop) && my < Math.min(y + 90, listClipBottom))
 				g.setTooltipForNextFrame(font, Component.literal(m.rank().isEmpty() ? m.name() : "[" + m.rank() + "] " + m.name()), mx, my);
 		}
 		for (Pill p : pills) if (inList(p.rect())) draw(g, p, mx, my);
@@ -240,10 +243,11 @@ public final class PartyPanelScreen extends Screen {
 		boolean offline = Boolean.FALSE.equals(m.online());
 		boolean isMe = m.name().equalsIgnoreCase(me());
 		Theme.panel(g, x, y, cw, ch, Theme.SIDE);
+		Theme.panel(g, x, y, cw, 76, Theme.ROW_HOVER); // lighter behind the skin, so dark skins show up too
 		Theme.outline(g, x, y, cw, ch, Theme.LINE);
-		Skins.front(g, Skins.of(m.name()), x + (cw - 16 * SKIN_SCALE) / 2, y + 8, SKIN_SCALE, offline ? 0xFF666666 : 0xFFFFFFFF);
+		Skins.front(g, Skins.of(m.name()), x + (cw - 16 * SKIN_SCALE) / 2, y + 7, SKIN_SCALE, offline ? 0xFF777777 : 0xFFFFFFFF);
 
-		int ty = y + 79;
+		int ty = y + 81;
 		line(g, m.name(), x, ty, cw, offline ? Theme.FAINT : Theme.TEXT);
 		String role = switch (m.role()) {
 			case LEADER -> "Leader";
@@ -254,7 +258,7 @@ public final class PartyPanelScreen extends Screen {
 		else if (isMe) role += " (you)";
 		line(g, role, x, ty + 11, cw, offline ? Theme.BAD : m.role() == Party.Role.LEADER ? Theme.GOLD : Theme.MUTED);
 		String cls = classOf.getOrDefault(m.name(), "");
-		line(g, cls, x, ty + 22, cw, dupes.containsKey(cls) ? Theme.WARN : offline ? Theme.FAINT : Theme.MUTED);
+		line(g, cls, x, ty + 21, cw, dupes.containsKey(cls) ? Theme.WARN : offline ? Theme.FAINT : Theme.MUTED);
 
 		// member actions only make sense for the leader; everyone else gets a clean card
 		if (!leader || isMe) return;
@@ -288,10 +292,10 @@ public final class PartyPanelScreen extends Screen {
 		return missing.isEmpty() ? "" : "Missing: " + String.join(", ", missing);
 	}
 
-	/** A button in one of the five columns under the cards; the last one takes the rounding. */
+	/** A button in one of the five columns under the cards. */
 	private void action(int col, int y, String label, Ui.Kind kind, boolean enabled, Runnable action) {
-		int x = col == 4 ? x0 + w - PAD - cell() : x0 + PAD + col * (cell() + GAP);
-		pills.add(new Pill(new int[]{x, y, cell(), BTN_H}, label, kind, enabled, action));
+		int[] c = column(col, 5);
+		pills.add(new Pill(new int[]{c[0], y, c[1], BTN_H}, label, kind, enabled, action));
 	}
 
 	private void draw(GuiGraphicsExtractor g, Pill p, int mx, int my) {

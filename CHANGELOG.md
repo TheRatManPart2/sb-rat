@@ -4,6 +4,11 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
 ## Unreleased
 
+### Added
+- **Hover a sale in chat for your total income.** Point at the coins or the (x7) in "You sold your [Lvl 1] Ghoul to
+  George for 25,000 Coins! (x7)" to see what those 7 made together, everything you sold this session and the total. It
+  counts NPCs, the bazaar and your auctions. Setting: Chat › Alerts & tweaks › Sell summary.
+
 ### Changed
 - **The party panel shows everyone's skin.** Each member has a card with their skin, name, role and dungeon class, with
   the leader's buttons under it. Offline members are darkened. Point at a card to see their rank.
