@@ -2,303 +2,594 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- The page loads nothing but its own pictures and inline styles: no scripts, frames or outside content. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<!-- The page loads nothing but its own files: pictures, font and site.js. No frames, no outside content, and scripts can't connect anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SB-Rat: a Hypixel SkyBlock mod for Fabric 26.2 and 26.3</title>
 <meta name="description" content="SB-Rat: a free Fabric quality-of-life mod for Hypixel SkyBlock. Prices and item values, a movable HUD, party panel, dungeon and Crystal Hollows maps, mining and Jerry's Workshop helpers, fairy souls, and safe auto-updates.">
 <link rel="icon" href="icon.png">
+<link rel="preload" href="fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:title" content="SB-Rat">
 <meta property="og:description" content="A free Fabric quality-of-life mod for Hypixel SkyBlock: prices, a movable HUD, dungeon and mining helpers, solvers, and safe auto-updates.">
 <meta property="og:image" content="https://theratmanpart2.github.io/sb-rat/gallery/01-cover.png">
 <meta property="og:url" content="https://theratmanpart2.github.io/sb-rat/">
-<meta name="theme-color" content="#8c6cff">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="dark light">
 <style>
+  @font-face{font-family:Rubik;src:url(fonts/rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
   :root{
-    --bg:#0f1016; --panel:#171925; --panel2:#1e2130; --line:#2a2e42;
-    --text:#e8eaf2; --dim:#a4a9c0; --accent:#8c6cff; --accent2:#4fd1c5; --gold:#ffc24b;
+    --bg:#111118; --raised:#1b1b24; --line:#2b2b36; --text:#f0eff4; --dim:#aeadba;
+    --accent:#a78fff; --main:#7350e0; --on-main:#fff;
+    --theme:#8c6cff; --theme-back:#111118;
+  }
+  /* A theme picked under the HUD editor. Same mixes as core/Theme.java. */
+  :root[data-look]{
+    --bg:var(--theme-back); --raised:color-mix(in srgb,var(--bg),#fff 6%); --line:color-mix(in srgb,var(--bg),#fff 13%);
+    --accent:var(--theme); --main:var(--theme); --on-main:color-mix(in srgb,var(--theme),#000 86%);
   }
   @media (prefers-color-scheme: light){
-    :root{ --bg:#f4f5fb; --panel:#ffffff; --panel2:#f0f1f8; --line:#e2e4ef; --text:#1a1c28; --dim:#5a6079; --accent2:#0f8f84; }
+    :root,:root[data-look]{ --bg:#fbfbfd; --raised:#f0f0f5; --line:#dcdce5; --text:#17171f; --dim:#575666; }
+    :root{ --accent:#5b39c9; --main:#6743d6; }
+    :root[data-look]{ --accent:color-mix(in srgb,var(--theme),#000 58%); }
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
-  a{color:var(--accent2);text-decoration:none}
-  a:hover{text-decoration:underline}
-  .wrap{max-width:1000px;margin:0 auto;padding:0 20px}
-  nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-  nav .wrap{display:flex;align-items:center;gap:18px;height:54px}
-  nav .brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text)}
-  nav .brand img{width:26px;height:26px;border-radius:7px}
-  nav .links{margin-left:auto;display:flex;gap:16px;font-size:14px}
-  nav .links a{color:var(--dim)}
-  @media(max-width:640px){nav .links{display:none}}
-  header{padding:56px 0 40px;text-align:center;background:radial-gradient(1200px 420px at 50% -140px,rgba(140,108,255,.28),transparent)}
-  header img.logo{width:120px;height:120px;filter:drop-shadow(0 12px 28px rgba(140,108,255,.35))}
-  h1{font-size:46px;margin:14px 0 6px;letter-spacing:-.5px}
-  h1 span{color:var(--accent)}
-  .slogan{font-size:21px;font-weight:600;font-style:italic;margin:0 0 14px;color:var(--text)}
-  .tag{color:var(--dim);font-size:19px;margin:0 auto 12px;max-width:660px}
-  .badge{display:inline-block;font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 12px;margin:4px 3px 0}
-  .cta{margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-  .btn{display:inline-block;padding:12px 22px;border-radius:12px;font-weight:600;border:1px solid var(--line)}
-  .btn:hover{text-decoration:none;filter:brightness(1.08)}
-  .btn.primary{background:linear-gradient(180deg,var(--accent),#6a4bdd);color:#fff;border-color:transparent}
-  .btn.ghost{background:var(--panel);color:var(--text)}
-  .btn.discord{background:#5865F2;color:#fff;border-color:transparent}
-  section{padding:40px 0;border-top:1px solid var(--line)}
-  h2{font-size:27px;margin:0 0 6px}
-  .sub{color:var(--dim);margin:0 0 20px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-  .shots{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  .shots a{display:block;line-height:0}
-  .shots img{width:100%;height:auto;border:1px solid var(--line);border-radius:12px}
-  @media(max-width:640px){.shots{grid-template-columns:1fr}}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
-  .card h3{margin:0 0 8px;font-size:17px}
-  .card h3 .e{margin-right:8px}
-  .card ul{margin:0;padding-left:18px;color:var(--dim);font-size:14.5px}
-  .card li{margin:2px 0}
-  ol.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
-  ol.steps li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 54px;position:relative}
-  ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:15px;top:13px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
-  code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:13.5px;white-space:nowrap}
-  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14.5px}
-  th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
-  th{background:var(--panel2);font-size:13px;color:var(--dim);font-weight:600}
-  tr:last-child td{border-bottom:0}
-  td:first-child{white-space:nowrap}
-  @media(max-width:640px){td:first-child{white-space:normal} code{white-space:normal} th,td{padding:9px 10px}}
-  .note{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:14px 16px;color:var(--dim);font-size:14.5px}
-  .safe{border-left-color:var(--accent2)}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  @media(max-width:720px){.two{grid-template-columns:1fr}}
-  footer{padding:36px 0 60px;color:var(--dim);font-size:13px;text-align:center;border-top:1px solid var(--line)}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth;scroll-padding-top:40px}
+  body{margin:0;font:400 17px/1.6 Rubik,system-ui,sans-serif;background:var(--bg);color:var(--text)}
+  h1,h2,p,ul,ol,figure{margin:0;padding:0}
+  h1,h2{line-height:1.1;font-weight:600;text-wrap:balance}
+  h2{font-size:clamp(26px,3vw,34px);letter-spacing:-.015em}
+  p,figcaption{text-wrap:pretty}
+  img{display:block;width:100%;height:auto}
+  a{color:var(--accent);text-underline-offset:3px}
+  button,input{font:inherit;color:inherit}
+  button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  code{font:.9em/1.5 ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;color:var(--text)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 32px}
+  .dim{color:var(--dim)}
+
+  nav .wrap{display:flex;align-items:center;gap:28px;min-height:76px}
+  nav a{color:var(--dim);text-decoration:none;font-size:16px}
+  nav a:hover{color:var(--text)}
+  nav .brand{display:flex;align-items:center;gap:10px;margin-right:auto;font-size:18px;font-weight:600;color:var(--text)}
+  nav .brand img{width:30px;height:30px}
+
+  .btn{display:inline-block;padding:13px 22px;border:1px solid var(--line);border-radius:4px;font-size:16px;font-weight:500;line-height:1.3;color:var(--text);text-decoration:none}
+  .btn:hover{background:var(--raised)}
+  .btn.main{background:var(--main);border-color:var(--main);color:var(--on-main)}
+  .btn.main:hover{background:color-mix(in srgb,var(--main),#fff 12%)}
+
+  header{padding:64px 0 48px}
+  h1{font-size:clamp(38px,5.6vw,66px);line-height:1.03;letter-spacing:-.025em}
+  .lead{margin-top:20px;max-width:600px;text-wrap:balance;font-size:19px;color:var(--dim)}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+
+  /* HUD editor */
+  .scene{position:relative;aspect-ratio:1610/760;overflow:hidden;border-radius:4px;background:#3b5aa0 url(site/world.webp) center/cover}
+  .box{--x:var(--dx);--y:var(--dy);position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);translate:calc(var(--x)*-1%) calc(var(--y)*-1%);
+    width:max-content;min-width:150px;padding:7px 11px 9px;border-radius:2px;font-size:14px;line-height:1.45;color:#fff;white-space:nowrap;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+    background:color-mix(in srgb,color-mix(in srgb,var(--theme-back),#000 45%) 74%,transparent)}
+  .box:hover,.box:focus{outline:1px solid #ffffffa0;outline-offset:0}
+  .box:focus-visible{outline:2px solid #fff}
+  .box.dragging{cursor:grabbing;z-index:2}
+  .box b{display:block;font-weight:600;padding-right:22px}
+  .box p{display:flow-root}
+  .box p span{margin-left:4px}
+  .box button{position:absolute;top:0;right:0;width:28px;height:28px;opacity:0;
+    background:linear-gradient(45deg,transparent 46%,#fff 46% 54%,transparent 54%) center/11px 11px no-repeat,linear-gradient(-45deg,transparent 46%,#fff 46% 54%,transparent 54%) center/11px 11px no-repeat}
+  .box:hover button,.box:focus-within button{opacity:.8}
+  .box button:hover,.box button:focus-visible{opacity:1}
+  .bar{display:block;height:3px;margin:1px 0 4px;background:linear-gradient(var(--fill,var(--theme)) 0 0) left/var(--v) 100% no-repeat #0009}
+  .grey{color:#c3c3cc}.aqua{color:#5fe8f0}.gold{color:#ffb938}.green{color:#6fe08c}.yellow{color:#ffee66}.pink{color:#f08cf0}.red{color:#ff8a84}
+  .guide{position:absolute;background:var(--theme);z-index:1;pointer-events:none}
+  .guide.x{top:0;bottom:0;width:1px}.guide.y{left:0;right:0;height:1px}
+  .tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:16px;font-size:16px;color:var(--dim)}
+  .tools p{margin-right:auto}
+  .tools button{padding:4px 0}
+  .tools button:hover{color:var(--text)}
+  .tools button:disabled{opacity:.45;cursor:default;color:inherit}
+  .themes{display:flex;align-items:center;gap:0;margin:0;padding:0;border:0}
+  .themes label{display:grid;padding:4px;cursor:pointer}
+  .themes input{appearance:none;width:18px;height:18px;margin:0;border-radius:3px;background:var(--c);cursor:pointer}
+  .themes input:checked{outline:2px solid var(--text);outline-offset:2px}
+  .themes input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  #theme-name{min-width:76px;margin-left:8px}
+
+  section{padding:112px 0 0}
+  .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 32px;margin-bottom:32px}
+
+  /* Screenshots */
+  .shots{display:grid;grid-template-columns:220px 1fr;gap:48px;align-items:start}
+  [role=tablist]{display:grid}
+  [role=tab]{padding:12px 0;font-size:19px;color:var(--dim)}
+  [role=tab]:hover{color:var(--text)}
+  [role=tab][aria-selected=true]{color:var(--accent);font-weight:500}
+  .shots a{display:block;cursor:zoom-in}
+  .shots img{border-radius:4px}
+  figcaption{margin-top:14px;color:var(--dim)}
+
+  /* Features and safety */
+  details{border-top:1px solid var(--line)}
+  details:last-child{border-bottom:1px solid var(--line)}
+  summary{display:flex;align-items:center;gap:18px;padding:18px 4px;cursor:pointer;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"";flex:none;width:9px;height:9px;margin:0 4px 0 auto;border:solid var(--dim);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}
+  details[open] summary::after{transform:translateY(2px) rotate(225deg)}
+  summary:hover .name{color:var(--accent)}
+  .icon{flex:none;width:22px;height:22px;fill:var(--accent);shape-rendering:crispEdges}
+  .name{font-size:19px;font-weight:500}
+  details ul{columns:2;column-gap:48px;padding:2px 40px 24px 62px;font-size:16px;color:var(--dim)}
+  details li{break-inside:avoid;margin:0 0 10px;line-height:1.5}
+  details p{max-width:720px;padding:0 4px 24px;color:var(--dim)}
+  details p code{overflow-wrap:anywhere}
+  #search{width:280px;max-width:100%;padding:10px 14px;background:var(--raised);border:1px solid var(--line);border-radius:4px;color:var(--text)}
+  #search::placeholder{color:var(--dim);opacity:1}
+  .search{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+
+  /* Install */
+  ol{list-style:none;counter-reset:s}
+  ol li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;padding:18px 4px;border-top:1px solid var(--line)}
+  ol li:last-child{border-bottom:1px solid var(--line)}
+  ol li::before{content:counter(s);font-weight:600;color:var(--accent)}
+  .folder{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:12px}
+  .folder fieldset{display:flex;margin:0;padding:0;border:0}
+  .folder label{padding:4px 14px 4px 0;cursor:pointer;color:var(--dim)}
+  .folder label:hover{color:var(--text)}
+  .folder input{position:absolute;opacity:0}
+  .folder label:has(:checked){color:var(--accent);font-weight:500}
+  .folder label:has(:focus-visible){outline:2px solid var(--accent)}
+  [data-copy]{position:relative}
+  #folder{padding:6px 12px;background:var(--raised);border-radius:4px;overflow-wrap:anywhere}
+  [data-copy].copied::after{content:"Copied";position:absolute;inset:0;display:grid;place-items:center;background:var(--raised);color:var(--accent);font-size:15px;font-weight:500;border-radius:4px}
+
+  /* Keys and commands */
+  .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 24px;margin-bottom:40px}
+  .keys div{display:flex;align-items:center;gap:12px}
+  kbd{flex:none;min-width:38px;padding:6px 8px;text-align:center;font:500 15px/1.4 Rubik,system-ui,sans-serif;background:var(--raised);border:1px solid var(--line);border-bottom-width:3px;border-radius:4px}
+  .commands{display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
+  .commands button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;padding:12px 4px;border-top:1px solid var(--line);color:var(--dim)}
+  .commands button:hover{background:var(--raised)}
+  .commands code span{color:var(--dim)}
+
+  footer{margin-top:112px;padding:32px 0 48px;color:var(--dim);font-size:15px}
+  footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 48px}
+  footer p{max-width:620px}
+  footer div div{display:flex;flex-wrap:wrap;gap:8px 24px}
+  footer div div a{color:var(--text)}
+
+  dialog{width:min(96vw,1600px);max-width:none;max-height:none;padding:0 4px 6px;border:0;background:none;color:#fff}
+  dialog::backdrop{background:#08080ce8}
+  dialog img{width:auto;max-width:100%;max-height:calc(100vh - 110px);margin:0 auto;border-radius:4px}
+  dialog div{display:flex;align-items:center;gap:8px;max-width:1500px;margin:12px auto 0}
+  dialog p{margin-right:auto}
+  dialog button{padding:8px 14px;border-radius:4px}
+  dialog button:hover{background:#ffffff1f}
+  dialog button:focus-visible{outline-color:#fff}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+  @media (max-width:820px){
+    .shots{grid-template-columns:minmax(0,1fr);gap:16px}
+    [role=tablist]{display:flex;gap:24px;overflow-x:auto;scrollbar-width:none;margin:0 -32px;padding:0 32px;position:relative}
+    [role=tab]{flex:none;font-size:17px}
+    .commands{grid-template-columns:1fr}
+    .keys{grid-template-columns:1fr 1fr}
+    .box.wide{display:none}
+    .box{--x:var(--px);--y:var(--py)}
+    .scene{aspect-ratio:3/2}
+  }
+  @media (max-width:560px){
+    body{font-size:16px}
+    .wrap{padding:0 20px}
+    [role=tablist]{margin:0 -20px;padding:0 20px}
+    nav .wrap{gap:18px;min-height:64px}
+    nav a{font-size:15px}
+    nav .out{display:none}
+    header{padding:36px 0 32px}
+    .lead{font-size:17px}
+    section,footer{padding-top:80px}
+    footer{margin-top:0}
+    .scene{aspect-ratio:1/1}
+    .box{font-size:13px;min-width:132px}
+    .tools p{width:100%}
+    .themes{order:3;flex-wrap:wrap}
+    #theme-name{display:none}
+    .themes label{padding:7px 7px 7px 0}
+    details ul{columns:1;padding:0 8px 20px 24px}
+    #search{width:100%}
+    .search{width:100%}
+  }
+  @media (max-width:360px){[role=tablist]{margin:0 -16px;padding:0 16px} .wrap{padding:0 16px} nav .wrap{gap:10px} nav a{font-size:14px}}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
 </style>
+<noscript><style>
+  .tools,.search,.folder,[role=tablist],.box button{display:none!important}
+  .shots{grid-template-columns:1fr} .shots figure[hidden]{display:block!important;margin-top:32px}
+  .box{cursor:default}
+</style></noscript>
 </head>
 <body>
 
-<nav>
+<!-- Icons: the mod's own 11x11 pixel art, from tools/make_icons.py. The chest is only used here. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-coins" viewBox="0 0 11 11"><path d="M3 0h5v1h-5zM2 1h1v1h-1zM8 1h1v1h-1zM1 2h1v1h-1zM5 2h1v1h-1zM9 2h1v1h-1zM0 3h1v1h-1zM4 3h4v1h-4zM10 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM4 5h4v1h-4zM10 5h1v1h-1zM0 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM0 7h1v1h-1zM4 7h4v1h-4zM10 7h1v1h-1zM1 8h1v1h-1zM5 8h1v1h-1zM9 8h1v1h-1zM2 9h1v1h-1zM8 9h1v1h-1zM3 10h5v1h-5z"/><path opacity=".4" d="M3 1h5v1h-5zM2 2h2v1h-2zM7 2h2v1h-2zM1 3h2v1h-2zM8 3h1v1h-1zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM8 5h1v1h-1zM1 6h1v1h-1zM8 6h1v1h-1zM1 7h2v1h-2zM8 7h1v1h-1zM2 8h2v1h-2zM7 8h2v1h-2zM3 9h5v1h-5z"/></symbol>
+  <symbol id="i-chest" viewBox="0 0 11 11"><path d="M1 1h9v1h-9zM0 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM4 4h3v1h-3zM10 4h1v1h-1zM0 5h5v1h-5zM6 5h5v1h-5zM0 6h1v1h-1zM4 6h3v1h-3zM10 6h1v1h-1zM0 7h1v1h-1zM10 7h1v1h-1zM0 8h1v1h-1zM10 8h1v1h-1zM0 9h1v1h-1zM10 9h1v1h-1zM0 10h11v1h-11z"/><path opacity=".4" d="M1 2h9v1h-9zM1 3h9v1h-9zM1 4h3v1h-3zM7 4h3v1h-3zM1 6h3v1h-3zM7 6h3v1h-3zM1 7h9v1h-9zM1 8h9v1h-9zM1 9h9v1h-9z"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 11 11"><path d="M3 0h1v1h-1zM7 0h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM1 2h9v1h-9zM0 3h1v1h-1zM7 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM7 4h1v1h-1zM9 4h2v1h-2zM0 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM7 6h1v1h-1zM9 6h2v1h-2zM0 7h1v1h-1zM7 7h1v1h-1zM10 7h1v1h-1zM1 8h9v1h-9zM2 9h1v1h-1zM8 9h1v1h-1z"/><path opacity=".4" d="M1 3h6v1h-6zM1 4h6v1h-6zM1 5h6v1h-6zM1 6h6v1h-6zM1 7h6v1h-6z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 11 11"><path d="M1 1h9v1h-9zM0 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM2 4h2v1h-2zM5 4h1v1h-1zM7 4h2v1h-2zM10 4h1v1h-1zM0 5h1v1h-1zM10 5h1v1h-1zM0 6h1v1h-1zM10 6h1v1h-1zM1 7h9v1h-9zM3 8h2v1h-2zM2 9h2v1h-2zM2 10h1v1h-1z"/><path opacity=".4" d="M1 2h9v1h-9zM1 3h9v1h-9zM1 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM1 5h9v1h-9zM1 6h9v1h-9z"/></symbol>
+  <symbol id="i-skull" viewBox="0 0 11 11"><path d="M3 0h5v1h-5zM2 1h7v1h-7zM1 2h9v1h-9zM1 3h9v1h-9zM1 4h1v1h-1zM4 4h3v1h-3zM9 4h1v1h-1zM1 5h1v1h-1zM4 5h3v1h-3zM9 5h1v1h-1zM1 6h4v1h-4zM6 6h4v1h-4zM2 7h7v1h-7zM3 8h1v1h-1zM5 8h1v1h-1zM7 8h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1z"/><path opacity=".4" d="M2 4h2v1h-2zM7 4h2v1h-2zM2 5h2v1h-2zM7 5h2v1h-2z"/></symbol>
+  <symbol id="i-pickaxe" viewBox="0 0 11 11"><path d="M3 0h6v1h-6zM2 1h2v1h-2zM7 1h3v1h-3zM6 2h1v1h-1zM8 2h2v1h-2zM5 3h2v1h-2zM8 3h2v1h-2zM4 4h2v1h-2zM9 4h2v1h-2zM3 5h2v1h-2zM9 5h2v1h-2zM2 6h2v1h-2zM9 6h2v1h-2zM1 7h2v1h-2zM10 7h1v1h-1zM0 8h2v1h-2zM10 8h1v1h-1zM0 9h1v1h-1z"/><path opacity=".4" d="M4 1h3v1h-3zM7 2h1v1h-1zM10 3h1v1h-1zM9 7h1v1h-1z"/></symbol>
+  <symbol id="i-sword" viewBox="0 0 11 11"><path d="M8 0h3v1h-3zM7 1h1v1h-1zM10 1h1v1h-1zM6 2h1v1h-1zM9 2h2v1h-2zM5 3h1v1h-1zM8 3h2v1h-2zM4 4h1v1h-1zM7 4h2v1h-2zM0 5h1v1h-1zM3 5h1v1h-1zM6 5h2v1h-2zM0 6h2v1h-2zM3 6h1v1h-1zM5 6h2v1h-2zM1 7h5v1h-5zM2 8h3v1h-3zM1 9h2v1h-2zM4 9h2v1h-2zM0 10h2v1h-2zM5 10h2v1h-2z"/><path opacity=".4" d="M8 1h2v1h-2zM7 2h2v1h-2zM6 3h2v1h-2zM5 4h2v1h-2zM4 5h2v1h-2zM4 6h1v1h-1z"/></symbol>
+  <symbol id="i-bars" viewBox="0 0 11 11"><path d="M8 1h3v1h-3zM8 2h1v1h-1zM10 2h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM0 7h3v1h-3zM4 7h1v1h-1zM6 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM0 9h3v1h-3zM4 9h3v1h-3zM8 9h3v1h-3z"/><path opacity=".4" d="M9 2h1v1h-1zM9 3h1v1h-1zM9 4h1v1h-1zM5 5h1v1h-1zM9 5h1v1h-1zM5 6h1v1h-1zM9 6h1v1h-1zM5 7h1v1h-1zM9 7h1v1h-1zM1 8h1v1h-1zM5 8h1v1h-1zM9 8h1v1h-1z"/></symbol>
+  <symbol id="i-island" viewBox="0 0 11 11"><path d="M2 0h3v1h-3zM6 0h3v1h-3zM1 1h1v1h-1zM4 1h3v1h-3zM9 1h1v1h-1zM4 2h3v1h-3zM2 3h2v1h-2zM5 3h1v1h-1zM7 3h2v1h-2zM1 4h1v1h-1zM5 4h1v1h-1zM9 4h1v1h-1zM5 5h1v1h-1zM5 6h2v1h-2zM6 7h1v1h-1zM5 8h3v1h-3zM0 10h11v1h-11z"/><path opacity=".4" d="M3 8h2v1h-2zM8 8h1v1h-1zM1 9h9v1h-9z"/></symbol>
+</svg>
+
+<nav aria-label="Main">
   <div class="wrap">
-    <a class="brand" href="#"><img src="icon.png" alt="">SB-Rat</a>
-    <div class="links">
-      <a href="#screenshots">Screenshots</a>
-      <a href="#features">Features</a>
-      <a href="#install">Install</a>
-      <a href="#commands">Commands</a>
-      <a href="#safety">Safety</a>
-      <a href="https://discord.gg/PCD9daTxdC">Discord</a>
-      <a href="https://github.com/TheRatManPart2/sb-rat">GitHub</a>
-    </div>
+    <a class="brand" href="./"><img src="icon.png" width="30" height="30" alt="">SB-Rat</a>
+    <a href="#features">Features</a>
+    <a href="#install">Install</a>
+    <a href="#safety">Safety</a>
+    <a class="out" href="https://discord.gg/PCD9daTxdC">Discord</a>
+    <a class="out" href="https://github.com/TheRatManPart2/sb-rat">GitHub</a>
   </div>
 </nav>
 
-<header>
+<main>
   <div class="wrap">
-    <img class="logo" src="icon.png" alt="SB-Rat rat mascot">
-    <h1>SB<span>-</span>Rat</h1>
-    <p class="slogan">Be a rat, <span style="color:var(--accent)">NOT</span> a ratter.</p>
-    <p class="tag">A free quality-of-life mod for <strong>Hypixel SkyBlock</strong> on Minecraft 26.2 and 26.3 (Fabric). Prices and item values, a movable HUD, a party panel, solvers for experiments, dungeon puzzles and terminals, slayer, fishing and farming helpers, dungeon and Crystal Hollows maps. And it keeps itself safely up to date.</p>
-    <div>
-      <span class="badge">Fabric · MC 26.2 &amp; 26.3</span>
-      <span class="badge">Client-side</span>
-      <span class="badge">MIT licensed</span>
-      <span class="badge">Not affiliated with Hypixel</span>
-    </div>
-    <div class="cta">
-      <a class="btn primary" href="https://github.com/TheRatManPart2/sb-rat/releases/latest">⬇ Download the latest version</a>
-      <a class="btn discord" href="https://discord.gg/PCD9daTxdC">💬 Join our Discord</a>
-      <a class="btn ghost" href="https://github.com/TheRatManPart2/sb-rat">View on GitHub</a>
-    </div>
-  </div>
-</header>
+    <header>
+      <h1>Be a rat,<br>NOT a ratter.</h1>
+      <p class="lead">SB-Rat is one free mod for all of Hypixel SkyBlock: prices, maps, timers and solvers. For Fabric on Minecraft 26.2 and 26.3.</p>
+      <div class="cta">
+        <a class="btn main" href="https://github.com/TheRatManPart2/sb-rat/releases/latest">Download</a>
+        <a class="btn" href="https://discord.gg/PCD9daTxdC">Join the Discord</a>
+      </div>
+    </header>
 
-<section id="screenshots">
-  <div class="wrap">
-    <h2>See it</h2>
-    <p class="sub">Real SB-Rat screens with sample data. Click one to see it full size.</p>
-    <div class="shots">
-      <a href="ui/hud.jpg"><img src="ui/hud.jpg" width="1920" height="1080" loading="lazy" alt="HUD boxes: a quest, commissions, powder, cooldowns, scoreboard and calendar"></a>
-      <a href="ui/fishing.jpg"><img src="ui/fishing.jpg" width="1920" height="1080" loading="lazy" alt="Fishing with a red ! over the bobber, and boxes for profit, catches and the bobber timer"></a>
-      <a href="ui/dungeon-timers.jpg"><img src="ui/dungeon-timers.jpg" width="1920" height="1080" loading="lazy" alt="Dungeon run timers against your best run, with score and a Fire Freeze countdown"></a>
-      <a href="ui/chest-profit.jpg"><img src="ui/chest-profit.jpg" width="1920" height="1080" loading="lazy" alt="Croesus chests ranked by profit, the best one marked green"></a>
-      <a href="ui/chat-tooltips.jpg"><img src="ui/chat-tooltips.jpg" width="1920" height="1080" loading="lazy" alt="Hovering a drop in chat shows the item and its prices"></a>
-      <a href="ui/settings.jpg"><img src="ui/settings.jpg" width="1920" height="1080" loading="lazy" alt="Settings with a search box, pages on the left and the price options open"></a>
-      <a href="ui/crafting.jpg"><img src="ui/crafting.jpg" width="1920" height="1080" loading="lazy" alt="Crafting menu with a recipe, its cost and whether buying is cheaper"></a>
-      <a href="ui/storage.jpg"><img src="ui/storage.jpg" width="1920" height="1080" loading="lazy" alt="Every ender chest page and backpack on one screen, with the total value and the most valuable items"></a>
-      <a href="ui/party.jpg"><img src="ui/party.jpg" width="1920" height="1080" loading="lazy" alt="Party panel with members and warp, kick and invite buttons"></a>
-      <a href="ui/hud-editor.jpg"><img src="ui/hud-editor.jpg" width="1920" height="1080" loading="lazy" alt="HUD editor with the boxes for the Crimson Isle, after pressing Spread out"></a>
-      <a href="ui/profile.jpg"><img src="ui/profile.jpg" width="1920" height="1080" loading="lazy" alt="Profile viewer with skill levels"></a>
-      <a href="ui/waypoints.jpg"><img src="ui/waypoints.jpg" width="1920" height="1080" loading="lazy" alt="Coordinates in chat become waypoints in the world, with a Keep button"></a>
-    </div>
-  </div>
-</section>
-
-<section id="features">
-  <div class="wrap">
-    <h2>What it does</h2>
-    <p class="sub">Everything is optional. Turn features on or off in <code>/sbr</code>.</p>
-    <div class="grid">
-      <div class="card"><h3><span class="e">💰</span>Prices &amp; items</h3><ul>
-        <li>Bazaar, lowest BIN and NPC prices in tooltips</li>
-        <li>Estimated item value (enchants, recombs, gems, stars…)</li>
-        <li>Auction and bazaar details, flip profit after tax</li>
-        <li>Missing enchants and craft cost on Shift</li>
-        <li>Search and calculator bar on every chest, with a ✕ to clear it</li>
-        <li>Bazaar order and auction highlights, coins per Bit / Copper</li>
-        <li>Minion profit: the best minions at today's prices, and what yours make</li>
-        <li>Chest, backpack and sack value (hover a line to find the item)</li>
-        <li>Hover a RARE DROP! in chat to see the item</li>
-      </ul></div>
-      <div class="card"><h3><span class="e">🎒</span>Inventory &amp; storage</h3><ul>
-        <li>Storage memory: every backpack and ender chest page, remembered per profile and shown on one screen</li>
-        <li>Crafting menu on <strong>O</strong>: 3×3 recipes, plan how many to make, cheapest way to craft from scratch</li>
-        <li>Accessory, museum and anvil helpers, with museum price estimates (coins per museum XP) on hover</li>
-        <li>Inventory tabs you can move, resize and edit</li>
-        <li>Item customisation: names, looks, dyes, trims, glint (only you see it)</li>
-        <li>Builder's Wand / Ruler placement preview</li>
-        <li>Sign calculator, drop protection and item lock (<strong>L</strong>)</li>
-      </ul></div>
-      <div class="card"><h3><span class="e">🖥️</span>HUD &amp; look</h3><ul>
-        <li>Custom scoreboard with K / M / B / T money</li>
-        <li>Cooldowns, commissions, skills, pet (with pet growth and XP), events…</li>
-        <li>Drag, resize, or Delete+click to hide</li>
-        <li>12 themes, and your own colors for highlights</li>
-        <li>Fonts: Inter, Nunito, Rubik, Open Sans or Unifont</li>
-        <li>Compact tab list</li>
-        <li>Zoom on V, scroll to adjust</li>
-        <li>SkyBlock calendar and event reminders with start – end times, plus Dark Auction, Jacob's and Star Cult right inside /calendar</li>
-        <li>Catharsis built in, so texture packs just work</li>
-      </ul></div>
-      <div class="card"><h3><span class="e">💬</span>Chat, party &amp; profiles</h3><ul>
-        <li>Party Panel on <strong>P</strong>: transfer, kick, warp, invite, and everyone's skin and dungeon class, with duplicate classes flagged</li>
-        <li>Channel buttons and colored channel tags</li>
-        <li>Spam filters and your own chat rules</li>
-        <li>Repeated messages stack into one line, and chat keeps 1000 messages of history</li>
-        <li><code>!pt</code> (for players you pick) / <code>!w</code> party commands, <code>/bz</code> autofill</li>
-        <li>Search short names: <code>aotv</code>, <code>hpb</code>, <code>gs</code>… in AH and Bazaar searches</li>
-        <li>Chat coordinates become waypoints, plus your own saved ones to edit, share and copy, with beacon beams</li>
-        <li>Profile viewer: <code>/pv &lt;player&gt;</code></li>
-        <li>Warnings for known scammers and ratters, <code>/sbr scamcheck</code> before a trade, and auto tip timed to booster waves</li>
-      </ul></div>
-      <div class="card"><h3><span class="e">💀</span>Dungeons</h3><ul>
-        <li>Secret waypoints: every room recognised, its secrets boxed</li>
-        <li>Every puzzle solved, from Three Weirdos to Water Board</li>
-        <li>Every F7 terminal, plus Simon Says, Lights On, Arrow Align</li>
-        <li>F7 / M7 role helper: your job now and next, phase timer</li>
-        <li>Dungeon map on your HUD with secret counts per room, starred mob outlines, door highlights</li>
-        <li>Blood alerts, Livid finder, live score estimate</li>
-        <li>Run timers against your best, Fire Freeze countdown</li>
-        <li>Croesus and end-of-run chest profit</li>
-        <li>Dungeon spam filter, no rare drop titles mid-run</li>
-        <li>Salvage All sign for common mob drops (optional, off by default)</li>
-      </ul></div>
-      <div class="card"><h3><span class="e">⛏️</span>Mining</h3><ul>
-        <li>Commission tracker (% or 157/350)</li>
-        <li>Dwarven Mines waypoints, closest Emissary in gold after a commission</li>
-        <li>Crystal Hollows mini-map with your finds</li>
-        <li>Treasure chest glow, line and timer; bedrock warning</li>
-        <li>Powder tracker, titanium glow, mineshaft corpses</li>
-        <li>Metal detector, wishing compass and Fossil Excavator solvers</li>
-        <li>Puzzler and Fetchur</li>
-        <li>Fairy puzzle: 9f™ Network Relay tiles numbered by pitch</li>
-        <li>Pickobulus preview: the blocks it would break, while it's ready</li>
-      </ul></div>
-      <div class="card"><h3><span class="e">⚔️</span>Slayer &amp; combat</h3><ul>
-        <li>Slayer HUD: kill times, bosses and XP per hour</li>
-        <li>Boss spawn alerts for you and your party, miniboss alerts, boss outline, mechanics</li>
-        <li>Mob highlights by name, commission mobs glow</li>
-        <li>Etherwarp target: purple where you can land</li>
-        <li>Teleport preview for AOTE / AOTV / Wither Impact</li>
-      </ul></div>
-      <div class="card"><h3><span class="e">🌾</span>Skills</h3><ul>
-        <li>Fishing: rare creature alerts and glow, "You caught 2× …", tracker, trophy fish counts, bait warnings</li>
-        <li>Garden: BPS, crops/min, milestone ETA, pests, visitor cost and profit, Jacob's contest crops</li>
-        <li>Profit tracker: drops and coins per hour for slayer, fishing, Diana and pests</li>
-        <li>Trapper: accept on Y, area waypoint, animal glow, no blindness fog</li>
-        <li>Hunting: creatures glow, shard prices and tracker, lasso alert</li>
-        <li>Foraging HUD, Moonglade Beacon, Forest and Desert Temple helpers</li>
-        <li>Experiments: Chronomatron, Ultrasequencer, Superpairs</li>
-      </ul></div>
-      <div class="card"><h3><span class="e">🗺️</span>Islands &amp; events</h3><ul>
-        <li>Kuudra spots and phase HUD, Crimson miniboss timers, faction quests and reputation, every Dojo test</li>
-        <li>Diana: burrow waypoints, next-burrow guess, Inquisitor alert</li>
-        <li>Carnival games and a Fruit Digging solver</li>
-        <li>Jerry's Workshop: sea creature popup, frozen treasure, White Gifts (#/20)</li>
-        <li>Rift Enigma Souls and effigies, chocolate factory</li>
-        <li>Fairy soul finder for the island you're on</li>
-        <li>Quest guides for NPC quests (the Dean, the Lapis Miner and more) with a waypoint to each NPC</li>
-        <li>Century Cakes: green to eat, red while the buff is on</li>
-      </ul></div>
-      <p class="sub" style="grid-column:1/-1;margin:6px 0 0">Solvers and helpers only point things out. You still do every click yourself.</p>
+    <div class="editor">
+      <div class="scene" id="scene">
+        <div class="box wide" tabindex="0" role="group" aria-label="Quest box. Arrow keys move it, Delete hides it." data-name="Quest" style="--dx:1;--dy:2;--px:1;--py:2">
+          <button aria-label="Hide Quest"></button>
+          <b class="aqua">Mage questline (Dean) 2/12</b>
+          <p>Take Dean's Letter of Recommendation<br>to Queen Nyx.</p>
+          <p class="grey">Queen Nyx: <span class="green">38m</span></p>
+        </div>
+        <div class="box wide" tabindex="0" role="group" aria-label="Calendar box. Arrow keys move it, Delete hides it." data-name="Calendar" style="--dx:99;--dy:2;--px:99;--py:2">
+          <button aria-label="Hide Calendar"></button>
+          <b class="aqua">Late Summer 15th, Year 300</b>
+          <p>Traveling Zoo <span class="yellow">2d 3h</span></p>
+          <p>New Year Celebration <span class="yellow">4d 1h</span></p>
+        </div>
+        <div class="box" tabindex="0" role="group" aria-label="Commissions box. Arrow keys move it, Delete hides it." data-name="Commissions" style="--dx:1;--dy:58;--px:4;--py:3">
+          <button aria-label="Hide Commissions"></button>
+          <b class="gold">Commissions</b>
+          <p>Mithril Miner <span>45%</span></p><i class="bar" style="--v:45%"></i>
+          <p>Goblin Slayer <span class="green">DONE</span></p><i class="bar" style="--v:100%;--fill:#6fd08c"></i>
+          <p>Royal Mines Titanium <span>30%</span></p><i class="bar" style="--v:30%"></i>
+        </div>
+        <div class="box" tabindex="0" role="group" aria-label="Powder box. Arrow keys move it, Delete hides it." data-name="Powder" style="--dx:1;--dy:97;--px:4;--py:97">
+          <button aria-label="Hide Powder"></button>
+          <b class="pink">Powder</b>
+          <p class="grey">Mithril: <span class="green">2.4M</span> <span class="yellow">95.5K/h</span></p>
+          <p class="grey">Gemstone: <span class="pink">1.1M</span></p>
+        </div>
+        <div class="box" tabindex="0" role="group" aria-label="Scoreboard box. Arrow keys move it, Delete hides it." data-name="Scoreboard" style="--dx:99;--dy:50;--px:96;--py:52">
+          <button aria-label="Hide Scoreboard"></button>
+          <b class="yellow">SKYBLOCK</b>
+          <p>Late Autumn 21st</p>
+          <p class="aqua">Hub</p>
+          <p>Purse: <span class="gold">12.35M</span></p>
+          <p>Bits: <span class="aqua">45.2K</span></p>
+        </div>
+        <div class="box wide" tabindex="0" role="group" aria-label="Cooldowns box. Arrow keys move it, Delete hides it." data-name="Cooldowns" style="--dx:99;--dy:97;--px:99;--py:97">
+          <button aria-label="Hide Cooldowns"></button>
+          <b class="aqua">Cooldowns</b>
+          <p>Mining Speed Boost <span class="red" id="cooldown">1m 20s</span></p><i class="bar" id="cooldown-bar" style="--v:33%"></i>
+          <p>Wither Impact <span class="green">Ready</span></p><i class="bar" style="--v:100%"></i>
+        </div>
+        <i class="guide x" hidden></i><i class="guide y" hidden></i>
+      </div>
+      <div class="tools">
+        <p>Try it: drag a box, or pick a theme.</p>
+        <button id="undo" disabled>Undo</button>
+        <button id="reset">Reset</button>
+        <fieldset class="themes">
+          <legend class="sr">Theme</legend>
+          <label style="--c:#8C6CFF" title="Original"><input type="radio" name="theme" value="#8C6CFF #111118" data-name="Original" aria-label="Original" checked></label>
+          <label style="--c:#5AA2F5" title="Ocean"><input type="radio" name="theme" value="#5AA2F5 #121A25" data-name="Ocean" aria-label="Ocean"></label>
+          <label style="--c:#6CC481" title="Forest"><input type="radio" name="theme" value="#6CC481 #141C16" data-name="Forest" aria-label="Forest"></label>
+          <label style="--c:#F0915A" title="Ember"><input type="radio" name="theme" value="#F0915A #1E1614" data-name="Ember" aria-label="Ember"></label>
+          <label style="--c:#F07FB0" title="Rose"><input type="radio" name="theme" value="#F07FB0 #1D151B" data-name="Rose" aria-label="Rose"></label>
+          <label style="--c:#C9C9C9" title="Mono"><input type="radio" name="theme" value="#C9C9C9 #181818" data-name="Mono" aria-label="Mono"></label>
+          <label style="--c:#7C8CFA" title="Midnight"><input type="radio" name="theme" value="#7C8CFA #0F1222" data-name="Midnight" aria-label="Midnight"></label>
+          <label style="--c:#52D6A4" title="Aurora"><input type="radio" name="theme" value="#52D6A4 #101B1D" data-name="Aurora" aria-label="Aurora"></label>
+          <label style="--c:#F58468" title="Sunset"><input type="radio" name="theme" value="#F58468 #1F141A" data-name="Sunset" aria-label="Sunset"></label>
+          <label style="--c:#F5A8CB" title="Sakura"><input type="radio" name="theme" value="#F5A8CB #1C171B" data-name="Sakura" aria-label="Sakura"></label>
+          <label style="--c:#9BD3F2" title="Frost"><input type="radio" name="theme" value="#9BD3F2 #131A20" data-name="Frost" aria-label="Frost"></label>
+          <label style="--c:#EFC062" title="Royal"><input type="radio" name="theme" value="#EFC062 #191521" data-name="Royal" aria-label="Royal"></label>
+          <span id="theme-name" aria-hidden="true">Original</span>
+        </fieldset>
+      </div>
     </div>
   </div>
-</section>
 
-<section id="install">
-  <div class="wrap">
-    <h2>Install</h2>
-    <p class="sub">About two minutes.</p>
-    <ol class="steps">
-      <li>Install <a href="https://fabricmc.net/use/installer/">Fabric Loader</a> for Minecraft <strong>26.2</strong> or <strong>26.3</strong>.</li>
-      <li>Put <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> for that version in your <code>mods</code> folder.</li>
-      <li>Download <strong>sbrat-x.y.z.jar</strong> (one jar for both 26.2 and 26.3) from the <a href="https://github.com/TheRatManPart2/sb-rat/releases/latest">latest release</a> and drop it in <code>mods</code>. Only download it from that page.</li>
-      <li>Join SkyBlock and type <code>/sbr</code> for settings, <code>/sbr hud</code> to arrange the HUD, or press <strong>P</strong> for the party panel.</li>
-    </ol>
-    <p class="note" style="margin-top:16px">From then on SB-Rat keeps itself, Fabric API and its bundled libraries up to date, installing updates when you close the game. Questions, ideas or a bug? Come say hi in our <a href="https://discord.gg/PCD9daTxdC">Discord</a>, or <a href="https://github.com/TheRatManPart2/sb-rat/issues">report it on GitHub</a>.</p>
-  </div>
-</section>
-
-<section id="commands">
-  <div class="wrap">
-    <h2>Commands</h2>
-    <p class="sub">Everything on the <strong>Tools</strong> page in <code>/sbr</code> also has its own command. Every <code>/sbr</code> command also works as <code>/sbrat</code>.</p>
-    <table>
-      <tr><th>Command</th><th>What it does</th></tr>
-      <tr><td><code>/sbr</code></td><td>Tools (storage, recipes, waypoints, inventory tabs, item customisation, lists) and settings</td></tr>
-      <tr><td><code>/sbr hud</code></td><td>Move, resize or hide HUD boxes</td></tr>
-      <tr><td><strong>O</strong></td><td>Crafting menu (over an item in an inventory: that item's recipe)</td></tr>
-      <tr><td><strong>P</strong> · <code>/sbr party</code></td><td>Party Panel (members, classes, duplicate class warning)</td></tr>
-      <tr><td><code>/sbr price &lt;item&gt;</code> · <code>/sbr sendcoords [party]</code></td><td>Price lookup · post your coordinates</td></tr>
-      <tr><td><code>/sbr crafting [item]</code> · <code>/sbr storage</code> · <code>/sbr waypoints</code></td><td>Crafting menu (open on that item) · storage overlay · your waypoints</td></tr>
-      <tr><td><code>/sbr calendar</code> · <code>/sbr mayor</code> · <code>/sbr museum</code> · <code>/sbr accessories</code> · <code>/sbr hunting</code> · <code>/sbr flips</code> · <code>/sbr minions</code></td><td>The lists from Tools, in chat</td></tr>
-      <tr><td><code>/sbr calc &lt;sum&gt;</code></td><td>Quick math with k / m / b (1.5m*64 - 20k)</td></tr>
-      <tr><td><code>/sbr quest</code> · <code>/sbr npc &lt;name&gt;</code></td><td>Step-by-step quest guides · a waypoint to any NPC</td></tr>
-      <tr><td><code>/sbr souls</code> · <code>/sbr update</code> · <code>/sbr refresh</code></td><td>Fairy souls on this island · check for an update · download prices again</td></tr>
-      <tr><td><code>/pv [player]</code></td><td>Profile viewer</td></tr>
-      <tr><td><code>/bz &lt;item&gt;</code> · <code>/ahs &lt;item&gt;</code></td><td>Bazaar / auction search with Tab autofill</td></tr>
-      <tr><td><code>/pd</code></td><td>Party disband</td></tr>
-      <tr><td><code>/f1</code>–<code>/f7</code>, <code>/m1</code>–<code>/m7</code>, <code>/t1</code>–<code>/t5</code></td><td>Join a dungeon floor or Kuudra tier</td></tr>
-      <tr><td><code>/w &lt;place&gt;</code></td><td>Same as /warp &lt;place&gt; (/w with a message still whispers)</td></tr>
-      <tr><td><code>/wiki &lt;term&gt;</code></td><td>Search the Hypixel SkyBlock Wiki (F4 on a hovered item)</td></tr>
-    </table>
-  </div>
-</section>
-
-<section id="safety">
-  <div class="wrap">
-    <h2>Safe to download</h2>
-    <p class="sub">Fake "mod" downloads are a common way to steal accounts. SB-Rat is built so you can check it.</p>
-    <div class="two">
-      <div class="note safe"><strong>What SB-Rat never does</strong><br>It never reads or sends your Microsoft/Minecraft session, access token, Discord or any private data. It only downloads public price and game data. The full list of websites it talks to is in the <a href="https://github.com/TheRatManPart2/sb-rat#network-use">README</a>.</div>
-      <div class="note safe"><strong>Only one real download</strong><br>The official jar comes only from <a href="https://github.com/TheRatManPart2/sb-rat/releases">this repository's Releases page</a>, built by GitHub itself from the public code. A copy from anywhere else may not be the real thing.</div>
-      <div class="note safe"><strong>Check a jar yourself</strong><br>Compare its SHA-256 with <code>SHA256SUMS.txt</code> on the release, or run <code>gh attestation verify &lt;jar&gt; --repo TheRatManPart2/sb-rat</code> to confirm GitHub built it.</div>
-      <div class="note safe"><strong>Rat protection</strong><br>Every time Minecraft starts, SB-Rat checks your other mods for what account-stealing "rat" mods do. If one matches, Minecraft doesn't start and SB-Rat tells you which file to delete and how to secure your account. All on your computer: nothing is uploaded.</div>
-      <div class="note safe"><strong>Careful auto-updates</strong><br>An update is only installed if it's at least 12 hours old, comes from this repo over HTTPS, matches its checksum, has GitHub's build record and really is SB-Rat. Fabric API and library updates come from Modrinth and are checked against Modrinth's SHA-512. You can turn either off in settings.</div>
+  <section id="screenshots">
+    <div class="wrap">
+      <div class="head"><h2>See it in game</h2></div>
+      <div class="shots">
+        <div role="tablist" aria-label="Screenshots">
+        <button role="tab" id="t-chest-profit" aria-controls="p-chest-profit" aria-selected="true">Chest profit</button>
+        <button role="tab" id="t-storage" aria-controls="p-storage" aria-selected="false" tabindex="-1">Storage</button>
+        <button role="tab" id="t-crafting" aria-controls="p-crafting" aria-selected="false" tabindex="-1">Crafting</button>
+        <button role="tab" id="t-dungeon-timers" aria-controls="p-dungeon-timers" aria-selected="false" tabindex="-1">Dungeon timers</button>
+        <button role="tab" id="t-fishing" aria-controls="p-fishing" aria-selected="false" tabindex="-1">Fishing</button>
+        <button role="tab" id="t-party" aria-controls="p-party" aria-selected="false" tabindex="-1">Party panel</button>
+        </div>
+        <div>
+        <figure role="tabpanel" id="p-chest-profit" aria-labelledby="t-chest-profit">
+          <a href="ui/chest-profit.jpg"><img src="site/chest-profit.webp" width="1080" height="720" loading="lazy" alt="Croesus chests ranked by profit, the best one marked green"></a>
+          <figcaption>Every dungeon and Kuudra chest, ranked by what you keep after tax and cost.</figcaption>
+        </figure>
+        <figure role="tabpanel" id="p-storage" aria-labelledby="t-storage" hidden>
+          <a href="ui/storage.jpg"><img src="site/storage.webp" width="1080" height="720" loading="lazy" alt="Ender chest pages and backpacks on one screen with their most valuable items"></a>
+          <figcaption>Every backpack and ender chest page on one screen, with what it is all worth.</figcaption>
+        </figure>
+        <figure role="tabpanel" id="p-crafting" aria-labelledby="t-crafting" hidden>
+          <a href="ui/crafting.jpg"><img src="site/crafting.webp" width="1080" height="720" loading="lazy" alt="Crafting menu with a recipe, its ingredients and their cost"></a>
+          <figcaption>Any recipe, how many to make, and what buying it costs.</figcaption>
+        </figure>
+        <figure role="tabpanel" id="p-dungeon-timers" aria-labelledby="t-dungeon-timers" hidden>
+          <a href="ui/dungeon-timers.jpg"><img src="site/dungeon-timers.webp" width="1080" height="720" loading="lazy" alt="Dungeon run timers next to the best run, and a Fire Freeze countdown"></a>
+          <figcaption>Each part of the run, timed against your best on that floor.</figcaption>
+        </figure>
+        <figure role="tabpanel" id="p-fishing" aria-labelledby="t-fishing" hidden>
+          <a href="ui/fishing.jpg"><img src="site/fishing.webp" width="1080" height="720" loading="lazy" alt="A red exclamation mark over the bobber, and boxes for fishing profit and catches"></a>
+          <figcaption>A red ! over your bobber when it is time to reel in.</figcaption>
+        </figure>
+        <figure role="tabpanel" id="p-party" aria-labelledby="t-party" hidden>
+          <a href="ui/party.jpg"><img src="site/party.webp" width="1080" height="720" loading="lazy" alt="Party panel with five members and buttons to warp, invite, transfer and kick"></a>
+          <figcaption>Warp, invite, transfer or kick without typing a command.</figcaption>
+        </figure>
+        </div>
+      </div>
     </div>
-    <div class="note" style="margin:14px 0 20px"><strong>Hypixel's rules</strong><br>Hypixel doesn't approve any mod: you use them at your own risk, and it bans ones that give a significant advantage. Some SB-Rat helpers show mobs or ores through walls. <strong>Settings › Misc › Safety › Play it safe</strong> turns all of those off at once. <a href="https://support.hypixel.net/hc/en-us/articles/6472550754962/">Read Hypixel's rules</a>.</div>
-    <p class="sub">Found a security problem? Please report it privately, as explained in our <a href="https://github.com/TheRatManPart2/sb-rat/blob/main/SECURITY.md">security policy</a>.</p>
-  </div>
-</section>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="head">
+        <h2>Everything it does</h2>
+        <div class="search"><span id="found" class="dim" role="status"></span><input id="search" type="search" placeholder="Search features" aria-label="Search features" autocomplete="off"></div>
+      </div>
+      <div>
+      <details>
+        <summary><svg class="icon" aria-hidden="true"><use href="#i-coins"/></svg><span class="name">Prices &amp; items</span></summary>
+        <ul>
+          <li>Bazaar, lowest BIN and NPC prices in tooltips</li>
+          <li>Estimated item value (enchants, recombs, gems, stars…)</li>
+          <li>Auction and bazaar details, flip profit after tax</li>
+          <li>Missing enchants and craft cost on Shift</li>
+          <li>Search and calculator bar on every chest</li>
+          <li>Bazaar order and auction highlights, coins per Bit / Copper</li>
+          <li>Minion profit: the best minions at today's prices, and what yours make</li>
+          <li>Chest, backpack and sack value (hover a line to find the item)</li>
+          <li>Hover a RARE DROP! in chat to see the item</li>
+        </ul>
+      </details>
+      <details>
+        <summary><svg class="icon" aria-hidden="true"><use href="#i-chest"/></svg><span class="name">Inventory &amp; storage</span></summary>
+        <ul>
+          <li>Storage memory: every backpack and ender chest page, remembered per profile and shown on one screen</li>
+          <li>Crafting menu on <strong>O</strong>: 3×3 recipes, plan how many to make, cheapest way to craft from scratch</li>
+          <li>Accessory, museum and anvil helpers, with museum price estimates (coins per museum XP) on hover</li>
+          <li>Inventory tabs you can move, resize and edit</li>
+          <li>Item customisation: names, looks, dyes, trims, glint (only you see it)</li>
+          <li>Builder's Wand / Ruler placement preview</li>
+          <li>Sign calculator, drop protection and item lock (<strong>L</strong>)</li>
+        </ul>
+      </details>
+      <details>
+        <summary><svg class="icon" aria-hidden="true"><use href="#i-screen"/></svg><span class="name">HUD &amp; look</span></summary>
+        <ul>
+          <li>Custom scoreboard with K / M / B / T money</li>
+          <li>Cooldowns, commissions, skills, pet (with pet growth and XP), events…</li>
+          <li>Drag, resize, or Delete+click to hide</li>
+          <li>12 themes, and your own colors for highlights</li>
+          <li>Fonts: Inter, Nunito, Rubik, Open Sans or Unifont</li>
+          <li>Compact tab list</li>
+          <li>Zoom on V, scroll to adjust</li>
+          <li>SkyBlock calendar and event reminders with start – end times, plus Dark Auction, Jacob's and Star Cult right inside /calendar</li>
+          <li>Catharsis built in, so texture packs just work</li>
+        </ul>
+      </details>
+      <details>
+        <summary><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span class="name">Chat, party &amp; profiles</span></summary>
+        <ul>
+          <li>Party Panel on <strong>P</strong>: transfer, kick, warp, invite, and everyone's skin and dungeon class, with duplicate classes flagged</li>
+          <li>Channel buttons and colored channel tags</li>
+          <li>Spam filters and your own chat rules</li>
+          <li>Repeated messages stack into one line, and chat keeps 1000 messages of history</li>
+          <li><code>!pt</code> (for players you pick) / <code>!w</code> party commands, <code>/bz</code> autofill</li>
+          <li>Search short names: <code>aotv</code>, <code>hpb</code>, <code>gs</code>… in AH and Bazaar searches</li>
+          <li>Chat coordinates become waypoints, plus your own saved ones to edit, share and copy, with beacon beams</li>
+          <li>Profile viewer: <code>/pv &lt;player&gt;</code></li>
+          <li>Warnings for known scammers and ratters, <code>/sbr scamcheck</code> before a trade, and auto tip timed to booster waves</li>
+        </ul>
+      </details>
+      <details>
+        <summary><svg class="icon" aria-hidden="true"><use href="#i-skull"/></svg><span class="name">Dungeons</span></summary>
+        <ul>
+          <li>Secret waypoints: every room recognised, its secrets boxed</li>
+          <li>Every puzzle solved, from Three Weirdos to Water Board</li>
+          <li>Every F7 terminal, plus Simon Says, Lights On, Arrow Align</li>
+          <li>F7 / M7 role helper: your job now and next, phase timer</li>
+          <li>Dungeon map on your HUD with secret counts per room, starred mob outlines, door highlights</li>
+          <li>Blood alerts, Livid finder, live score estimate</li>
+          <li>Run timers against your best, Fire Freeze countdown</li>
+          <li>Croesus and end-of-run chest profit</li>
+          <li>Dungeon spam filter, no rare drop titles mid-run</li>
+          <li>Salvage All sign for common mob drops (optional, off by default)</li>
+        </ul>
+      </details>
+      <details>
+        <summary><svg class="icon" aria-hidden="true"><use href="#i-pickaxe"/></svg><span class="name">Mining</span></summary>
+        <ul>
+          <li>Commission tracker (% or 157/350)</li>
+          <li>Dwarven Mines waypoints, closest Emissary in gold after a commission</li>
+          <li>Crystal Hollows mini-map with your finds</li>
+          <li>Treasure chest glow, line and timer; bedrock warning</li>
+          <li>Powder tracker, titanium glow, mineshaft corpses</li>
+          <li>Metal detector, wishing compass and Fossil Excavator solvers</li>
+          <li>Puzzler and Fetchur</li>
+          <li>Fairy puzzle: 9f™ Network Relay tiles numbered by pitch</li>
+          <li>Pickobulus preview: the blocks it would break, while it's ready</li>
+        </ul>
+      </details>
+      <details>
+        <summary><svg class="icon" aria-hidden="true"><use href="#i-sword"/></svg><span class="name">Slayer &amp; combat</span></summary>
+        <ul>
+          <li>Slayer HUD: kill times, bosses and XP per hour</li>
+          <li>Boss spawn alerts for you and your party, miniboss alerts, boss outline, mechanics</li>
+          <li>Mob highlights by name, commission mobs glow</li>
+          <li>Etherwarp target: purple where you can land</li>
+          <li>Teleport preview for AOTE / AOTV / Wither Impact</li>
+        </ul>
+      </details>
+      <details>
+        <summary><svg class="icon" aria-hidden="true"><use href="#i-bars"/></svg><span class="name">Skills</span></summary>
+        <ul>
+          <li>Fishing: rare creature alerts and glow, "You caught 2× …", tracker, trophy fish counts, bait warnings</li>
+          <li>Garden: BPS, crops/min, milestone ETA, pests, visitor cost and profit, Jacob's contest crops</li>
+          <li>Profit tracker: drops and coins per hour for slayer, fishing, Diana and pests</li>
+          <li>Trapper: accept on Y, area waypoint, animal glow, no blindness fog</li>
+          <li>Hunting: creatures glow, shard prices and tracker, lasso alert</li>
+          <li>Foraging HUD, Moonglade Beacon, Forest and Desert Temple helpers</li>
+          <li>Experiments: Chronomatron, Ultrasequencer, Superpairs</li>
+        </ul>
+      </details>
+      <details>
+        <summary><svg class="icon" aria-hidden="true"><use href="#i-island"/></svg><span class="name">Islands &amp; events</span></summary>
+        <ul>
+          <li>Kuudra spots and phase HUD, Crimson miniboss timers, faction quests and reputation, every Dojo test</li>
+          <li>Diana: burrow waypoints, next-burrow guess, Inquisitor alert</li>
+          <li>Carnival games and a Fruit Digging solver</li>
+          <li>Jerry's Workshop: sea creature popup, frozen treasure, White Gifts (#/20)</li>
+          <li>Rift Enigma Souls and effigies, chocolate factory</li>
+          <li>Fairy soul finder for the island you're on</li>
+          <li>Quest guides for NPC quests (the Dean, the Lapis Miner and more) with a waypoint to each NPC</li>
+          <li>Century Cakes: green to eat, red while the buff is on</li>
+        </ul>
+      </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <div class="head"><h2>Install</h2></div>
+      <ol>
+        <li><span>Install <a href="https://fabricmc.net/use/installer/">Fabric Loader</a> for Minecraft 26.2 or 26.3.</span></li>
+        <li><span>Download <a href="https://modrinth.com/mod/fabric-api">Fabric API</a> and the <a style="white-space:nowrap" href="https://github.com/TheRatManPart2/sb-rat/releases/latest">latest SB-Rat</a>. One SB-Rat jar works on both versions.</span></li>
+        <li><div>Put both in your mods folder.
+          <div class="folder">
+            <fieldset>
+              <legend class="sr">Your system</legend>
+              <label><input type="radio" name="system" value="%appdata%\.minecraft\mods" checked>Windows</label>
+              <label><input type="radio" name="system" value="~/Library/Application Support/minecraft/mods">Mac</label>
+              <label><input type="radio" name="system" value="~/.minecraft/mods">Linux</label>
+            </fieldset>
+            <button id="folder" data-copy="%appdata%\.minecraft\mods" title="Copy"><code>%appdata%\.minecraft\mods</code></button>
+          </div></div></li>
+        <li><span>Join SkyBlock and type <code>/sbr</code>. From here on, SB-Rat updates itself when you close the game.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="commands">
+    <div class="wrap">
+      <div class="head"><h2>Keys and commands</h2><p class="dim">Click a command to copy it. <a href="https://github.com/TheRatManPart2/sb-rat#commands">See them all</a></p></div>
+      <div class="keys">
+      <div><kbd>R</kbd>Settings</div>
+      <div><kbd>P</kbd>Party panel</div>
+      <div><kbd>O</kbd>Crafting</div>
+      <div><kbd>V</kbd>Zoom</div>
+      <div><kbd>Z</kbd>Peek at chat</div>
+      <div><kbd>L</kbd>Lock item</div>
+      <div><kbd>Y</kbd>Trapper quest</div>
+      <div><kbd>F4</kbd>Wiki</div>
+      </div>
+      <div class="commands">
+      <button data-copy="/sbr"><code>/sbr</code>Tools and settings</button>
+      <button data-copy="/sbr hud"><code>/sbr hud</code>Move your HUD boxes</button>
+      <button data-copy="/sbr storage"><code>/sbr storage</code>All your storage</button>
+      <button data-copy="/sbr price "><code>/sbr price <span>&lt;item&gt;</span></code>Price of any item</button>
+      <button data-copy="/sbr flips"><code>/sbr flips</code>Best bazaar flips</button>
+      <button data-copy="/sbr minions"><code>/sbr minions</code>Best minions</button>
+      <button data-copy="/sbr quest"><code>/sbr quest</code>Quest guides</button>
+      <button data-copy="/sbr scamcheck "><code>/sbr scamcheck <span>&lt;player&gt;</span></code>Check a player first</button>
+      <button data-copy="/pv "><code>/pv <span>[player]</span></code>Profile viewer</button>
+      <button data-copy="/bz "><code>/bz <span>&lt;item&gt;</span></code>Bazaar search</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="safety">
+    <div class="wrap">
+      <div class="head"><h2>Safe, and you can check</h2><p class="dim">Hypixel doesn't approve any mod, so use it at your own risk.</p></div>
+      <div>
+      <details>
+        <summary><span class="name">Your account stays private</span></summary>
+        <p>SB-Rat never reads or sends your Microsoft or Minecraft session, access token, Discord or any private data. It only downloads public price and game data. The <a href="https://github.com/TheRatManPart2/sb-rat#network-use">README</a> lists every website it talks to.</p>
+      </details>
+      <details>
+        <summary><span class="name">One official download</span></summary>
+        <p>The official jar comes only from <a href="https://github.com/TheRatManPart2/sb-rat/releases">this repository's Releases page</a>, built by GitHub itself from the public code. A copy from anywhere else may not be the real thing.</p>
+      </details>
+      <details>
+        <summary><span class="name">Check a jar yourself</span></summary>
+        <p>Compare its SHA-256 with <code>SHA256SUMS.txt</code> on the release, or run <code>gh attestation verify &lt;jar&gt; --repo TheRatManPart2/sb-rat</code> to confirm GitHub built it.</p>
+      </details>
+      <details>
+        <summary><span class="name">Rat protection</span></summary>
+        <p>Every time Minecraft starts, SB-Rat checks your other mods for what account-stealing "rat" mods do. If one matches, Minecraft doesn't start and you're told which file to delete and how to secure your account. Nothing is uploaded.</p>
+      </details>
+      <details>
+        <summary><span class="name">Careful updates</span></summary>
+        <p>An update is only installed if it's at least 12 hours old, comes from this repo over HTTPS, matches its checksum, has GitHub's build record and really is SB-Rat. Fabric API and library updates come from Modrinth and are checked against its SHA-512. You can turn either off in settings.</p>
+      </details>
+      <details>
+        <summary><span class="name">Hypixel's rules</span></summary>
+        <p>Hypixel doesn't approve any mod: you use them at your own risk, and it bans ones that give a significant advantage. Some SB-Rat helpers show mobs or ores through walls. Settings › Misc › Safety › Play it safe turns all of those off at once. <a href="https://support.hypixel.net/hc/en-us/articles/6472550754962/">Read Hypixel's rules</a>.</p>
+      </details>
+      </div>
+    </div>
+  </section>
+</main>
 
 <footer>
   <div class="wrap">
-    <p>SB-Rat is free and open source under the MIT licence. It is <strong>not affiliated with, endorsed by, or made by Hypixel</strong>. "Minecraft" is a trademark of Mojang. Bundled mods keep their own licences (<a href="https://github.com/TheRatManPart2/sb-rat/blob/main/THIRD_PARTY_NOTICES.md">notices</a>).</p>
-    <p>Made by <strong>TheRatManPart2</strong> 🐀 · <a href="https://discord.gg/PCD9daTxdC">Discord</a> · <a href="https://github.com/TheRatManPart2/sb-rat">GitHub</a></p>
+    <p>Free and open source, by TheRatManPart2. Not affiliated with, endorsed by, or made by Hypixel. "Minecraft" is a trademark of Mojang.</p>
+    <div>
+      <a href="https://github.com/TheRatManPart2/sb-rat">GitHub</a>
+      <a href="https://github.com/TheRatManPart2/sb-rat/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/TheRatManPart2/sb-rat/issues">Report a bug</a>
+      <a href="https://github.com/TheRatManPart2/sb-rat/blob/main/SECURITY.md">Security</a>
+      <a href="https://github.com/TheRatManPart2/sb-rat/blob/main/THIRD_PARTY_NOTICES.md">Licences</a>
+    </div>
   </div>
 </footer>
+
+<dialog id="viewer" aria-label="Screenshot">
+  <img src="icon.png" alt="">
+  <div>
+    <p></p>
+    <button id="prev">Previous</button>
+    <button id="next">Next</button>
+    <form method="dialog"><button>Close</button></form>
+  </div>
+</dialog>
+<div id="status" class="sr" role="status"></div>
+<script src="site.js"></script>
 </body>
 </html>
