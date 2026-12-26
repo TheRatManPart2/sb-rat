@@ -134,6 +134,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.mining.MiningAlerts.init();
 		com.sbrat.feature.mining.MiningEvents.init();
 		com.sbrat.feature.mining.WishingCompass.init();
+		com.sbrat.feature.combat.HyperionParticles.init();
 		com.sbrat.feature.mining.MineshaftCorpses.init();
 		com.sbrat.feature.mining.TreasureChests.init();
 		com.sbrat.feature.rift.Rift.init();

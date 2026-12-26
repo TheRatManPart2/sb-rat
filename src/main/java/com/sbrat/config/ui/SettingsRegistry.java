@@ -677,6 +677,8 @@ public final class SettingsRegistry {
 						t("Highlight mobs by name", "Mobs whose name tag contains a name on the list glow (Zealots purple, Keepers red, Corleone gold…).", c -> c.misc.mobHighlights, (c, v) -> c.misc.mobHighlights = v),
 						l("Mob names to highlight", "Any part of a mob's name tag, one per line.", c -> c.misc.mobHighlightNames, (c, v) -> c.misc.mobHighlightNames = v, "Zealot"),
 						t("Hide damage numbers", "The floating damage numbers (✧12,345✧) over mobs.", c -> c.misc.hideDamageSplash, (c, v) -> c.misc.hideDamageSplash = v),
+						t("Hide Hyperion particles", "The explosion clouds when you or anyone near you uses a Hyperion, Astraea, Scylla or Valkyrie. Other explosions still show.",
+								c -> c.misc.hideHyperionParticles, (c, v) -> c.misc.hideHyperionParticles = v),
 						t("Quiver warning", "Title when you're down to 50 or 10 arrows, or out.", c -> c.misc.quiverWarning, (c, v) -> c.misc.quiverWarning = v)),
 				sec("Safety", "",
 						t("Play it safe", "Turns off every mob, boss, pest and ore outline that shows through walls, and No trapper blindness: the settings closest to Hypixel's rule against mods that give an advantage. Waypoints, puzzle solvers and minigame helpers stay. Turn it off again and what it changed comes back.",
