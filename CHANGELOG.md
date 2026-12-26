@@ -2,6 +2,12 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Changed
+- **The party panel shows everyone's skin.** Each member has a card with their skin, name, role and dungeon class, with
+  the leader's buttons under it. Offline members are darkened. Point at a card to see their rank.
+
 ## 0.31.0
 
 ### Added

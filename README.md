@@ -90,7 +90,7 @@ Solvers and helpers only show you things. You still do all the clicking.
 **Chat & party**
 - Channel buttons, spam filters that really hide stuff, your own chat rules, and stacked repeats (x2, x3…).
 - Ctrl+click copies a message, Alt+click parties the player in it.
-- **Party panel (P)** with online status and dungeon classes, plus transfer, kick, warp and invite buttons.
+- **Party panel (P)** with everyone's skin, online status and dungeon class, plus transfer, kick, warp and invite buttons.
 - `!w` for party members, `!pt` for the players you pick, and shortcuts like `/f7`, `/m7`, `/t5` and `/pd`.
 - Item autofill and short names for `/bz` and `/ahs` (`aotv`, `hpb`, `gs`…).
 
@@ -217,13 +217,14 @@ when you join any world, and the crafting menu loads its item list and recipes w
 | `raw.githubusercontent.com/SkyblockerMod/Skyblocker/...` | Dungeon room data for secret waypoints (each file SHA-256 checked) | once per room shape |
 | `raw.githubusercontent.com/skyblockz/pricecheckbot/...` | Known scammer and ratter list for scam warnings | every 6 hours |
 | `api.mojang.com` | Player name to UUID for `/pv` | when you use `/pv` |
+| Mojang's player and skin servers | Skins of party members who aren't in your lobby, through the game's own skin loader | when you open the party panel |
 | SB-Rat's profile backend (Cloudflare Worker) | SkyBlock profiles for `/pv` | when you use `/pv` (cached) |
 | `api.github.com` / `github.com` (this repo) | Update check and update download | on join, then every 3 hours |
 | `raw.githubusercontent.com/TheRatManPart2/sb-rat/...` | Rat-protection patterns | daily |
 | `api.modrinth.com` / `cdn.modrinth.com` | Library update check and download | once per session |
 
 SB-Rat also runs Hypixel's `/locraw` once per server (the reply is hidden) to know which island you're on.
-Downloads are cached in `config/sbrat/cache/`, and every request lives in `data/Http.java`.
+Downloads are cached in `config/sbrat/cache/`, and every request except party skins lives in `data/Http.java`.
 
 ## Building
 
