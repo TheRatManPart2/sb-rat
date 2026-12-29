@@ -293,7 +293,7 @@ public final class MoneyScreen extends Screen {
 	// ---------------------------------------------------------------- drawing
 
 	private ItemStack icon(String id) {
-		if (ItemRepo.count() == 0) return LegacyItems.icon(id);
+		if (ItemRepo.count() == 0 || minecraft.level == null) return LegacyItems.icon(id); // a placeholder, so not remembered
 		return icons.computeIfAbsent(id, LegacyItems::icon);
 	}
 
