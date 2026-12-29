@@ -220,8 +220,37 @@ public final class SelfTest implements Runnable {
 						waitTicks = 10;
 						return;
 					}
-					if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "hud-editor");
-					check("HUD editor opens", mc.gui.screen() instanceof HudEditorScreen, String.valueOf(mc.gui.screen()));
+					if (wpStep == 5) {
+						if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "hud-editor");
+						check("HUD editor opens", mc.gui.screen() instanceof HudEditorScreen, String.valueOf(mc.gui.screen()));
+						var bag = new SkyToolsConfig.AccessoryBag();
+						bag.count = 1;
+						bag.pages.put(1, java.util.stream.Stream.of("SPEED_RING", "BAT_TALISMAN", "SEA_CREATURE_RING", "HEGEMONY_ARTIFACT", "FEATHER_TALISMAN")
+								.map(id -> com.sbrat.feature.item.Accessories.Owned.plain(id, false).save()).toList());
+						SkyToolsConfig.get().items.accessoryBags.put(com.sbrat.util.Profile.name(), bag);
+						mc.setScreenAndShow(new com.sbrat.feature.money.MoneyScreen(null, com.sbrat.feature.money.MoneyScreen.Tab.FLIPS));
+						wpStep = 6;
+						step--;
+						waitTicks = 400; // prices, and some auction sales
+						return;
+					}
+					if (mc.gui.screen() instanceof com.sbrat.feature.money.MoneyScreen ms) {
+						var tabs = com.sbrat.feature.money.MoneyScreen.Tab.values();
+						check("money screen renders: " + ms.tab(), () -> ms.tab() == tabs[wpStep - 6]);
+						if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "money-" + ms.tab());
+						if (wpStep == 6) { // the item list has loaded by now
+							com.sbrat.feature.money.PriceAlerts.add("Hyperion", false, 5e8);
+							com.sbrat.feature.money.PriceAlerts.add("Enchanted Diamond", true, 2000);
+						}
+						if (++wpStep - 6 < tabs.length) {
+							ms.show(tabs[wpStep - 6]);
+							step--;
+							waitTicks = 10;
+							return;
+						}
+						SkyToolsConfig.get().items.accessoryBags.clear();
+						SkyToolsConfig.get().items.priceAlertList.clear();
+					}
 					mc.setScreenAndShow(null);
 					Prices.refreshAll();
 					ItemRepo.refresh();
@@ -1064,7 +1093,7 @@ public final class SelfTest implements Runnable {
 			boolean kept = top.containsAll(java.util.Set.of("sbrat", "sbr", "pd", "pv", "bz", "ahs"))
 					&& sub.containsAll(java.util.Set.of("hud", "help", "party", "price", "sendcoords", "pv", "debug", "reload",
 							// the commands listed in the README
-							"crafting", "storage", "waypoints", "calendar", "mayor", "museum", "accessories", "hunting", "flips", "minions",
+							"crafting", "storage", "waypoints", "calendar", "mayor", "museum", "accessories", "hunting", "flips", "minions", "craftflips", "upgrades", "alert",
 							"calc", "quest", "npc", "souls", "update", "refresh"));
 			return removed && kept;
 		});
@@ -1301,8 +1330,10 @@ public final class SelfTest implements Runnable {
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
 		check("accessory helper", () -> com.sbrat.feature.item.Accessories.family("SPEED_RING").equals("SPEED")
-				&& com.sbrat.feature.item.Accessories.missing(java.util.List.of("SPEED_TALISMAN", "SPEED_ARTIFACT", "WOLF_PAW", "CAT_TALISMAN"),
-						java.util.List.of("SPEED_RING", "CAT_TALISMAN")).equals(java.util.List.of("SPEED_ARTIFACT", "WOLF_PAW")));
+				&& com.sbrat.feature.item.Accessories.missing(java.util.stream.Stream.of("SPEED_TALISMAN", "SPEED_ARTIFACT", "WOLF_PAW", "CAT_TALISMAN")
+								.map(com.sbrat.data.AccessoryBook::get).toList(),
+						java.util.List.of(com.sbrat.feature.item.Accessories.Owned.plain("SPEED_RING", false), com.sbrat.feature.item.Accessories.Owned.plain("CAT_TALISMAN", true)))
+						.stream().map(com.sbrat.data.AccessoryBook.Accessory::id).toList().equals(java.util.List.of("SPEED_ARTIFACT", "WOLF_PAW")));
 		check("head textures, thunder sparks, bait", () -> {
 			String b64 = java.util.Base64.getEncoder().encodeToString(
 					"{\"textures\":{\"SKIN\":{\"url\":\"http://textures.minecraft.net/texture/ABC123def\"}}}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -2415,6 +2446,26 @@ public final class SelfTest implements Runnable {
 
 	private static void priceTests(Minecraft mc) {
 		updaterNetworkTests();
+		check("craft flips, upgrades and accessories at real prices", () -> {
+			var flips = com.sbrat.feature.money.CraftFlips.find(com.sbrat.feature.money.CraftFlips.Sort.BEST);
+			for (var f : flips.flips().subList(0, Math.min(15, flips.flips().size()))) {
+				SkyTools.LOGGER.info("Craft flip: {} costs {}, sells for {}, {} a day", f.id(), com.sbrat.util.Numbers.coins(f.cost()),
+						com.sbrat.util.Numbers.coins(f.sale()), com.sbrat.util.Numbers.coins(f.perDay()));
+			}
+			var bag = java.util.List.of(com.sbrat.feature.item.Accessories.Owned.plain("SPEED_RING", false));
+			var power = com.sbrat.feature.money.Upgrades.bestPower(bag);
+			for (var b : power.subList(0, Math.min(10, power.size()))) {
+				SkyTools.LOGGER.info("Accessory: {} for {}, +{} power{}", b.accessory().id(), com.sbrat.util.Numbers.coins(b.cost()), b.gain(), b.craft() == null ? "" : ", crafted");
+			}
+			var skills = com.sbrat.feature.money.Upgrades.skills();
+			for (var s : skills) SkyTools.LOGGER.info("Skill: {} with {} {} for {}", s.name(), s.amount(), s.item(), com.sbrat.util.Numbers.coins(s.cost()));
+			if (Prices.bazaarCount() == 0 || Prices.binCount() == 0) {
+				SkyTools.LOGGER.warn("[selftest] no prices, so craft flips weren't checked");
+				return true;
+			}
+			return !flips.flips().isEmpty() && power.size() > 30 && skills.stream().anyMatch(s -> s.name().equals("Alchemy"))
+					&& com.sbrat.data.CraftBook.of("ENCHANTED_SUGAR_CANE").getFirst().parts().equals(java.util.Map.of("ENCHANTED_SUGAR", 160));
+		});
 		check("/bz and /ahs name autofill order", () -> {
 			var names = List.of("Enchanted Diamond", "Diamond", "Diamond Block", "Refined Diamond", "Hyperion");
 			var m = com.sbrat.feature.misc.MarketCommands.matching("diam", names, 10);

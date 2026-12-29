@@ -55,11 +55,16 @@ public final class SettingsRegistry {
 								p -> new com.sbrat.feature.item.QuickNavEditScreen(p, 0)),
 						open("Customise items", "Name your items (& for colors), make them look like another item, dye or trim armor, or change the glint. Only you see it.", "Open",
 								com.sbrat.feature.item.ItemCustomiseScreen::new)),
+				sec("Money", "",
+						money("Craft flips", "Items that sell for more than their parts cost, after tax (/sbr craftflips).", com.sbrat.feature.money.MoneyScreen.Tab.FLIPS),
+						money("Upgrade advisor", "The cheapest way to more Accessory Power (it used to be called Magical Power), and to the next Alchemy and Carpentry level (/sbr upgrades).",
+								com.sbrat.feature.money.MoneyScreen.Tab.UPGRADES),
+						money("Missing accessories", "The accessories you don't have, cheapest first. Open every page of your Accessory Bag once first (/sbr accessories).",
+								com.sbrat.feature.money.MoneyScreen.Tab.ACCESSORIES),
+						money("Price alerts", "Pick an item and a price, and SB-Rat tells you when it gets there (/sbr alert).", com.sbrat.feature.money.MoneyScreen.Tab.ALERTS)),
 				sec("Lists", "",
 						chat("Museum donations", "The cheapest items you haven't donated. Look through your museum's pages once first.", "Show",
 								com.sbrat.feature.item.Museum::show),
-						chat("Missing accessories", "The cheapest accessories you don't have. Open your Accessory Bag once first.", "Show",
-								com.sbrat.feature.item.Accessories::show),
 						chat("Hunting guide", "What you can hunt, where, and what its shard is worth.", "Show", com.sbrat.feature.hunting.Hunting::guide),
 						chat("Bazaar flips", "The best bazaar order flips right now, after tax.", "Show",
 								() -> com.sbrat.feature.misc.PriceCommands.bazaarFlips(10)),
@@ -124,6 +129,9 @@ public final class SettingsRegistry {
 								c -> c.items.shiftHint, (c, v) -> c.items.shiftHint = v),
 						s("Price refresh", "How often bazaar and lowest BIN prices are downloaded.", 1, 30, 1, v -> v + " min",
 								c -> c.items.priceRefreshMinutes, (c, v) -> c.items.priceRefreshMinutes = v)),
+				sec("Price alerts", "A ping when an item goes below or above a price you pick: /sbr alert Hyperion below 900m, or Tools › Price alerts.",
+						t("Price alerts", "Checks your list each time prices are downloaded, while you're on SkyBlock.", c -> c.items.priceAlerts, (c, v) -> c.items.priceAlerts = v),
+						t("Price alert title", "Also a title on screen. In dungeons it stays a chat message.", c -> c.items.priceAlertTitle, (c, v) -> c.items.priceAlertTitle = v)),
 				sec("Auction house", "Shown in the auction house, or anywhere while holding Shift.",
 						t("Compare to lowest BIN", "How a listing's price compares to the lowest BIN.", c -> c.items.ahComparison, (c, v) -> c.items.ahComparison = v),
 						t("Auction details", "Median price, sales per day, 2nd-lowest BIN and resale profit after AH tax.", c -> c.items.auctionInfo, (c, v) -> c.items.auctionInfo = v)),
@@ -741,6 +749,10 @@ public final class SettingsRegistry {
 	/** A row whose button opens one of SB-Rat's screens (Back returns here). */
 	static Action open(String name, String desc, String button, Function<net.minecraft.client.gui.screens.Screen, net.minecraft.client.gui.screens.Screen> screen) {
 		return new Action(name, desc, button, s -> Minecraft.getInstance().setScreenAndShow(screen.apply(s)));
+	}
+
+	private static Action money(String name, String desc, com.sbrat.feature.money.MoneyScreen.Tab tab) {
+		return open(name, desc, "Open", p -> new com.sbrat.feature.money.MoneyScreen(p, tab));
 	}
 
 	/** A row whose button closes settings and prints something in chat. */

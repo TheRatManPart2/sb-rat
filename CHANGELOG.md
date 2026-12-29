@@ -19,6 +19,9 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 ### Changed
 - **Item value counts normal stars** by the essence and items they cost, not only master stars. Enchants that level up
   as you use the item (Compact, Cultivating, Champion...) count as their first level.
+- **Missing accessories is a list you can scroll** instead of 12 lines in chat, with the Accessory Power each one adds. It
+  knows every accessory family, counts crafting when that's cheaper than buying, and keeps your profiles apart. Open every
+  page of your Accessory Bag once more so it can start over.
 
 ### Fixed
 - **Blaze slayer costs were too low** in the slayer menu tooltips until you had seen the real prices.
@@ -30,6 +33,14 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   Recombobulator add to its price.
 - **Enchanted books no longer count their enchant twice** in the estimated value.
 - **Crimson Isle armor's stars aren't priced as master stars** anymore.
+- **Craft flips** (Tools › Craft flips or `/sbr craftflips`): items that sell for more than their parts cost, after tax,
+  from every crafting and Forge recipe. Auction items only show once their real sales are in, so one silly listing
+  doesn't count as a flip. Sort by profit, return or what a day of it could make, and point at an item for its parts.
+- **Upgrade advisor** (Tools › Upgrade advisor or `/sbr upgrades`): what gives the most Accessory Power (it used to be
+  called Magical Power) for your coins, whether that's a new accessory, crafting the next one up or a Recombobulator. It
+  also shows the cheapest way to your next Alchemy and Carpentry level.
+- **Price alerts:** `/sbr alert Hyperion below 900m`, or hold an item and type `/sbr alert above 5m`. SB-Rat tells you when
+  the price gets there, with a button to open it. See and remove them in Tools › Price alerts.
 
 ## 0.31.1
 

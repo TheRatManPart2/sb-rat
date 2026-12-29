@@ -189,7 +189,16 @@ public final class LegacyItems {
 			}
 			return s;
 		} catch (RuntimeException e) {
-			return new ItemStack(Items.PAPER); // e.g. before a world has loaded
+			return paper();
+		}
+	}
+
+	/** The stand-in icon, or nothing before a world has loaded: items can't be made until then. */
+	private static ItemStack paper() {
+		try {
+			return new ItemStack(Items.PAPER);
+		} catch (RuntimeException e) {
+			return ItemStack.EMPTY;
 		}
 	}
 
