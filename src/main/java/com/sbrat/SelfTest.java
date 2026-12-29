@@ -3145,7 +3145,10 @@ public final class SelfTest implements Runnable {
 			return com.sbrat.feature.item.QuickNavKey.fit(20, 18, 1, 3) == 2 / 3f && com.sbrat.feature.item.QuickNavKey.fit(90, 18, 1, 3) == 2 / 3f
 					&& com.sbrat.feature.item.QuickNavKey.fit(10, 18, 1, 3) == 1 && com.sbrat.feature.item.QuickNavKey.snap(0.7f, 1) == 1
 					&& com.sbrat.feature.item.QuickNavKey.snap(0.7f, 2) == 0.5f && com.sbrat.feature.item.QuickNavKey.middleSpace("My Ender Chest") == 8
-					&& com.sbrat.feature.item.QuickNavKey.middleSpace("Pets") == -1;
+					&& com.sbrat.feature.item.QuickNavKey.middleSpace("Pets") == -1
+					&& com.sbrat.feature.item.QuickNavKey.lastColor("&6My &lDun").equals("&6")
+					&& com.sbrat.feature.item.QuickNavKey.lastColor("&#FF8800Dungeon").equals("&#FF8800")
+					&& com.sbrat.feature.item.QuickNavKey.lastColor("Dungeon").isEmpty();
 		});
 		check("item customisation", () -> {
 			// items can't be built before a world loads, so check the pieces: the hook is in, and what it answers

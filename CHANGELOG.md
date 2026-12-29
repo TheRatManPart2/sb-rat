@@ -2,7 +2,7 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## Unreleased
+## 0.32.0
 
 ### Added
 - **See what George pays for your pets.** A pet's tooltip shows his price, and tells you when it beats the auction house.
@@ -15,6 +15,41 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **RNG meter countdown.** The Slayer and dungeon Score boxes show how many more bosses or runs until the drop you
   picked is guaranteed, and `/sbr rng` lists every meter. Open a meter in `/rngmeter` once so SB-Rat knows your drop.
   Setting: Skills › RNG meter.
+- **See if a trade is fair.** Trading with a player now shows what each side is worth, item by item, and how far ahead or
+  behind you'd be. Offered coins count at their real amount, upgrades on items count too, and anything without a known
+  price shows a ?. Setting: Prices › Inventory value › Trade value.
+- **Item value shows each enchant and gem.** Hold Shift over an item to see what its top enchants, gemstones, stars and
+  Recombobulator add to its price.
+- **Craft flips** (Tools › Craft flips or `/sbr craftflips`): items that sell for more than their parts cost, after tax,
+  from every crafting and Forge recipe. Auction items only show once their real sales are in, so one silly listing
+  doesn't count as a flip. Sort by profit, return or what a day of it could make, and point at an item for its parts.
+- **Upgrade advisor** (Tools › Upgrade advisor or `/sbr upgrades`): what gives the most Accessory Power (it used to be
+  called Magical Power) for your coins, whether that's a new accessory, crafting the next one up or a Recombobulator. It
+  also shows the cheapest way to your next Alchemy and Carpentry level.
+- **Price alerts:** `/sbr alert Hyperion below 900m`, or hold an item and type `/sbr alert above 5m`. SB-Rat tells you when
+  the price gets there, with a button to open it. See and remove them in Tools › Price alerts.
+- **Smart HUD presets.** Your HUD follows what you're doing: dungeons, Kuudra, farming, fishing, slayer and Diana,
+  mining, foraging, the Crimson Isle and the Rift. Open `/sbr hud`, pick a place with the arrows, then move, resize or
+  hide boxes just for there. Setting: HUD › Layout › Smart presets.
+- **Dungeon run recap.** Once a run is over, one box shows your time (and how it compares to your best), score, secrets,
+  deaths and what the reward chests make. Setting: Dungeons › Run timers › Run recap.
+- **Share your setup as a code.** `/sbr setup copy` puts your HUD layout, presets, theme and font on the clipboard as
+  one line of text. A friend copies it and types `/sbr setup paste`; `/sbr setup undo` goes back. Also in HUD › Share
+  your setup.
+- **Pick your event reminders.** Choose which events remind you, how many minutes before (1 to 30) and whether you get a
+  title too. Dark Auction and Jacob's contests can remind you now; they're off at first. Setting: Misc › Event reminders.
+- **Number keys in the wardrobe, loadout and pet menus.** Press 1 to 9 to put on that armor or equipment set, and
+  1 to 9, 0, - and = for loadouts and pets. Each slot shows its key, and your favorite pets get the first ones. One
+  press is one click, holding a key does nothing more, and it never takes off what you're wearing. Settings: Items ›
+  Inventory & menus › Wardrobe hotkeys and Pet hotkeys.
+- **Bug report button** (Tools › Bug report, or `/sbr bugreport`). Copies your versions, the settings you changed and
+  SB-Rat's recent errors, to paste on Discord or GitHub. It holds no names, chat, coins, coordinates or keys.
+- **Press K on an item to customise it**, in any inventory or in your hand. You can change the key in Options › Controls.
+- **Make an item look like any other.** Search every Minecraft and SkyBlock item with its picture instead of typing an
+  ID. SkyBlock heads work too, so your helmet can be any other helmet.
+- **Dyes that move.** Fade between two colors or go through the rainbow. There's a color picker now, and all 16 dyes.
+- **Color names with a click**, or use any color with a code like `&#FF8800`. "Edit the real name" starts from the
+  item's own name.
 
 ### Changed
 - **Item value counts normal stars** by the essence and items they cost, not only master stars. Enchants that level up
@@ -44,46 +79,12 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 ### Fixed
 - **Blaze slayer costs were too low** in the slayer menu tooltips until you had seen the real prices.
 - The Slayer box no longer shows the last slayer's XP to the next level when you switch to another one.
-- **See if a trade is fair.** Trading with a player now shows what each side is worth, item by item, and how far ahead or
-  behind you'd be. Offered coins count at their real amount, upgrades on items count too, and anything without a known
-  price shows a ?. Setting: Prices › Inventory value › Trade value.
-- **Item value shows each enchant and gem.** Hold Shift over an item to see what its top enchants, gemstones, stars and
-  Recombobulator add to its price.
 - **Enchanted books no longer count their enchant twice** in the estimated value.
 - **Crimson Isle armor's stars aren't priced as master stars** anymore.
-- **Craft flips** (Tools › Craft flips or `/sbr craftflips`): items that sell for more than their parts cost, after tax,
-  from every crafting and Forge recipe. Auction items only show once their real sales are in, so one silly listing
-  doesn't count as a flip. Sort by profit, return or what a day of it could make, and point at an item for its parts.
-- **Upgrade advisor** (Tools › Upgrade advisor or `/sbr upgrades`): what gives the most Accessory Power (it used to be
-  called Magical Power) for your coins, whether that's a new accessory, crafting the next one up or a Recombobulator. It
-  also shows the cheapest way to your next Alchemy and Carpentry level.
-- **Price alerts:** `/sbr alert Hyperion below 900m`, or hold an item and type `/sbr alert above 5m`. SB-Rat tells you when
-  the price gets there, with a button to open it. See and remove them in Tools › Price alerts.
-- **Smart HUD presets.** Your HUD follows what you're doing: dungeons, Kuudra, farming, fishing, slayer and Diana,
-  mining, foraging, the Crimson Isle and the Rift. Open `/sbr hud`, pick a place with the arrows, then move, resize or
-  hide boxes just for there. Setting: HUD › Layout › Smart presets.
-- **Dungeon run recap.** Once a run is over, one box shows your time (and how it compares to your best), score, secrets,
-  deaths and what the reward chests make. Setting: Dungeons › Run timers › Run recap.
-- **Share your setup as a code.** `/sbr setup copy` puts your HUD layout, presets, theme and font on the clipboard as
-  one line of text. A friend copies it and types `/sbr setup paste`; `/sbr setup undo` goes back. Also in HUD › Share
-  your setup.
-- **Pick your event reminders.** Choose which events remind you, how many minutes before (1 to 30) and whether you get a
-  title too. Dark Auction and Jacob's contests can remind you now; they're off at first. Setting: Misc › Event reminders.
 - **Deaths count in the dungeon score estimate** even with the death counter's chat messages off.
-- **Number keys in the wardrobe, loadout and pet menus.** Press 1 to 9 to put on that armor or equipment set, and
-  1 to 9, 0, - and = for loadouts and pets. Each slot shows its key, and your favorite pets get the first ones. One
-  press is one click, holding a key does nothing more, and it never takes off what you're wearing. Settings: Items ›
-  Inventory & menus › Wardrobe hotkeys and Pet hotkeys.
-- **Bug report button** (Tools › Bug report, or `/sbr bugreport`). Copies your versions, the settings you changed and
-  SB-Rat's recent errors, to paste on Discord or GitHub. It holds no names, chat, coins, coordinates or keys.
-- **Press K on an item to customise it**, in any inventory or in your hand. You can change the key in Options › Controls.
-- **Make an item look like any other.** Search every Minecraft and SkyBlock item with its picture instead of typing an
-  ID. SkyBlock heads work too, so your helmet can be any other helmet.
-- **Dyes that move.** Fade between two colors or go through the rainbow. There's a color picker now, and all 16 dyes.
-- **Color names with a click**, or use any color with a code like `&#FF8800`. "Edit the real name" starts from the
-  item's own name.
 - **Customised armor looks right when you wear it.** Before, a new look only changed the icon.
 - **Looks work with SkyBlock texture packs.** The pack's own texture used to win over the look you picked.
+- Clicking next to the chat waypoints list no longer hides or shows a waypoint.
 
 ## 0.31.1
 
