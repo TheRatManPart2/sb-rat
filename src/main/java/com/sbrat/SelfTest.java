@@ -1334,23 +1334,6 @@ public final class SelfTest implements Runnable {
 								.map(com.sbrat.data.AccessoryBook::get).toList(),
 						java.util.List.of(com.sbrat.feature.item.Accessories.Owned.plain("SPEED_RING", false), com.sbrat.feature.item.Accessories.Owned.plain("CAT_TALISMAN", true)))
 						.stream().map(com.sbrat.data.AccessoryBook.Accessory::id).toList().equals(java.util.List.of("SPEED_ARTIFACT", "WOLF_PAW")));
-		check("craft flips, upgrades and accessories at real prices", () -> {
-			var flips = com.sbrat.feature.money.CraftFlips.find(com.sbrat.feature.money.CraftFlips.Sort.BEST);
-			for (var f : flips.flips().subList(0, Math.min(15, flips.flips().size()))) {
-				SkyTools.LOGGER.info("Craft flip: {} costs {}, sells for {}, {} a day", f.id(), com.sbrat.util.Numbers.coins(f.cost()),
-						com.sbrat.util.Numbers.coins(f.sale()), com.sbrat.util.Numbers.coins(f.perDay()));
-			}
-			var bag = java.util.List.of(com.sbrat.feature.item.Accessories.Owned.plain("SPEED_RING", false));
-			var power = com.sbrat.feature.money.Upgrades.bestPower(bag);
-			for (var b : power.subList(0, Math.min(10, power.size()))) {
-				SkyTools.LOGGER.info("Accessory: {} for {}, +{} power{}", b.accessory().id(), com.sbrat.util.Numbers.coins(b.cost()), b.gain(), b.craft() == null ? "" : ", crafted");
-			}
-			var skills = com.sbrat.feature.money.Upgrades.skills();
-			for (var s : skills) SkyTools.LOGGER.info("Skill: {} with {} {} for {}", s.name(), s.amount(), s.item(), com.sbrat.util.Numbers.coins(s.cost()));
-			if (Prices.bazaarCount() == 0 || Prices.binCount() == 0) return true; // no prices to go by
-			return !flips.flips().isEmpty() && power.size() > 30 && skills.stream().anyMatch(s -> s.name().equals("Alchemy"))
-					&& com.sbrat.data.CraftBook.of("ENCHANTED_SUGAR_CANE").getFirst().parts().equals(java.util.Map.of("ENCHANTED_SUGAR", 160));
-		});
 		check("head textures, thunder sparks, bait", () -> {
 			String b64 = java.util.Base64.getEncoder().encodeToString(
 					"{\"textures\":{\"SKIN\":{\"url\":\"http://textures.minecraft.net/texture/ABC123def\"}}}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -2433,6 +2416,26 @@ public final class SelfTest implements Runnable {
 
 	private static void priceTests(Minecraft mc) {
 		updaterNetworkTests();
+		check("craft flips, upgrades and accessories at real prices", () -> {
+			var flips = com.sbrat.feature.money.CraftFlips.find(com.sbrat.feature.money.CraftFlips.Sort.BEST);
+			for (var f : flips.flips().subList(0, Math.min(15, flips.flips().size()))) {
+				SkyTools.LOGGER.info("Craft flip: {} costs {}, sells for {}, {} a day", f.id(), com.sbrat.util.Numbers.coins(f.cost()),
+						com.sbrat.util.Numbers.coins(f.sale()), com.sbrat.util.Numbers.coins(f.perDay()));
+			}
+			var bag = java.util.List.of(com.sbrat.feature.item.Accessories.Owned.plain("SPEED_RING", false));
+			var power = com.sbrat.feature.money.Upgrades.bestPower(bag);
+			for (var b : power.subList(0, Math.min(10, power.size()))) {
+				SkyTools.LOGGER.info("Accessory: {} for {}, +{} power{}", b.accessory().id(), com.sbrat.util.Numbers.coins(b.cost()), b.gain(), b.craft() == null ? "" : ", crafted");
+			}
+			var skills = com.sbrat.feature.money.Upgrades.skills();
+			for (var s : skills) SkyTools.LOGGER.info("Skill: {} with {} {} for {}", s.name(), s.amount(), s.item(), com.sbrat.util.Numbers.coins(s.cost()));
+			if (Prices.bazaarCount() == 0 || Prices.binCount() == 0) {
+				SkyTools.LOGGER.warn("[selftest] no prices, so craft flips weren't checked");
+				return true;
+			}
+			return !flips.flips().isEmpty() && power.size() > 30 && skills.stream().anyMatch(s -> s.name().equals("Alchemy"))
+					&& com.sbrat.data.CraftBook.of("ENCHANTED_SUGAR_CANE").getFirst().parts().equals(java.util.Map.of("ENCHANTED_SUGAR", 160));
+		});
 		check("/bz and /ahs name autofill order", () -> {
 			var names = List.of("Enchanted Diamond", "Diamond", "Diamond Block", "Refined Diamond", "Hyperion");
 			var m = com.sbrat.feature.misc.MarketCommands.matching("diam", names, 10);

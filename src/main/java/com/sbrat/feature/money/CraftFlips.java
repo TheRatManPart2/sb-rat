@@ -56,6 +56,8 @@ public final class CraftFlips {
 	/** Most auction items to ask Coflnet about. */
 	private static final int MAX_CHECKED = 40;
 	private static final int BAZAAR_PER_DAY = 50;
+	/** Their price depends on what was once bid for them at the Dark Auction, so the usual price says nothing about yours. */
+	private static final java.util.Set<String> BID_ITEMS = java.util.Set.of("STARRED_MIDAS_SWORD", "STARRED_MIDAS_STAFF");
 
 	private CraftFlips() {}
 
@@ -65,6 +67,7 @@ public final class CraftFlips {
 		boolean offer = SkyToolsConfig.get().items.flipSellOffer;
 		double tax = SkyToolsConfig.get().misc.bazaarTaxPercent / 100;
 		for (Map.Entry<String, List<CraftBook.Way>> e : CraftBook.all().entrySet()) {
+			if (BID_ITEMS.contains(e.getKey())) continue;
 			String market = ExtraItems.marketId(e.getKey());
 			Prices.Bazaar bz = Prices.bazaar(market);
 			double bin = bz == null ? Prices.lowestBin(market) : Double.NaN;

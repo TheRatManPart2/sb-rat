@@ -38,7 +38,7 @@ import java.util.Map;
  */
 public final class MoneyScreen extends Screen {
 	public enum Tab {
-		FLIPS("Craft flips", "Parts", "Sells for", "Profit", "Sales a day"),
+		FLIPS("Craft flips", "Parts", "Sells for", "Profit", "Sales/day"),
 		UPGRADES("Upgrades", "Cost", "You get", "Per power"),
 		ACCESSORIES("Accessories", "Cost", "Power"),
 		ALERTS("Price alerts", "Alert", "Now");
@@ -154,8 +154,9 @@ public final class MoneyScreen extends Screen {
 			tip.add(line((brew ? "Brew " : "Craft ") + what, ChatFormatting.WHITE));
 			tip.add(line(brew ? "Each one brews 3 Awkward Potions." : "Buy the parts on the bazaar and sell what you made there.", ChatFormatting.GRAY));
 			tip.add(line(Numbers.coins(s.xp()) + " XP, without any Wisdom", ChatFormatting.GRAY));
+			if (s.cost() < 0) tip.add(line("You'd even make about " + Numbers.coins(-s.cost()), ChatFormatting.GREEN));
 			out.add(new Row(s.item(), s.level() < 0 ? s.name() + " XP" : s.name() + " " + (s.level() + 1), (brew ? "brew " : "craft ") + what,
-					new String[]{s.cost() < 0 ? "+" + Numbers.coins(-s.cost()) : Numbers.coins(s.cost()),
+					new String[]{s.cost() < 0 ? "free" : Numbers.coins(s.cost()),
 							s.level() < 0 ? "100K XP" : "+1 level", ""}, Theme.MUTED, tip, () -> recipe(s.item()), null));
 		}
 		if (bag.isEmpty()) {
