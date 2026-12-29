@@ -2,7 +2,9 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## 0.32.0
+## 1.0.0
+
+The first official release.
 
 ### Added
 - **See what George pays for your pets.** A pet's tooltip shows his price, and tells you when it beats the auction house.

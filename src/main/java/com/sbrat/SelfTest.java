@@ -338,7 +338,7 @@ public final class SelfTest implements Runnable {
 		check("parse suffix", () -> Numbers.parse("1.5B") == 1.5e9 && Numbers.parse("12.3k") == 12_300);
 		newFeatureTests();
 		check("update isNewer", () -> com.sbrat.feature.misc.UpdateChecker.isNewer("0.2.0", "0.1.0") && com.sbrat.feature.misc.UpdateChecker.isNewer("0.20.10", "0.20.9")
-				&& com.sbrat.feature.misc.UpdateChecker.isNewer("v1.0.0", "0.9.9")
+				&& com.sbrat.feature.misc.UpdateChecker.isNewer("v1.0.0", "0.9.9") && com.sbrat.feature.misc.UpdateChecker.isNewer("v1.0.0", "0.31.1")
 				&& com.sbrat.feature.misc.UpdateChecker.isNewer("1.2.3", "1.2.0")
 				&& !com.sbrat.feature.misc.UpdateChecker.isNewer("0.1.0", "0.1.0")
 				&& !com.sbrat.feature.misc.UpdateChecker.isNewer("0.1.0", "0.2.0")
