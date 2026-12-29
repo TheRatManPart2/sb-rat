@@ -237,6 +237,7 @@ public class SkyTools implements ClientModInitializer {
 			while (Keybinds.openConfig.consumeClick()) Commands.openSettings();
 			while (Keybinds.openHudEditor.consumeClick()) Commands.openLater(HudEditorScreen::new);
 			while (Keybinds.addWaypoint.consumeClick()) com.sbrat.core.Waypoints.addHere("");
+			while (Keybinds.customiseItem.consumeClick()) if (SkyblockState.inSkyblock()) Commands.openLater(com.sbrat.feature.item.ItemCustomiseScreen::new);
 			while (Keybinds.craftingMenu.consumeClick()) Commands.openLater(p -> new com.sbrat.feature.item.RecipeBrowserScreen(p, ""));
 		}
 

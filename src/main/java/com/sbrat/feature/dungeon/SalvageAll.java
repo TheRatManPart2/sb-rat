@@ -128,7 +128,7 @@ public final class SalvageAll {
 		String id = data.getStringOr("id", "");
 		ItemRepo.Info info = id.isEmpty() ? null : ItemRepo.get(id);
 		return keepReason(id, info != null && info.salvageable(), info != null && info.dungeonItem(), data,
-				stack.getHoverName().getString(), ItemLock.isLocked(stack));
+				SkyblockItems.name(stack), ItemLock.isLocked(stack));
 	}
 
 	/** "2 enchanted, 1 starred": why the mob drops in your inventory were kept out, or "" if there are none. */

@@ -3009,7 +3009,12 @@ public final class SelfTest implements Runnable {
 					&& dye instanceof net.minecraft.world.item.component.DyedItemColor d && d.rgb() == 0x123456
 					&& Boolean.FALSE.equals(glint) && "unchanged".equals(trim) && empty.isEmpty() && !look.isEmpty()
 					&& com.sbrat.feature.item.ItemCustomiser.resolve(net.minecraft.core.component.DataComponents.CUSTOM_NAME, empty, "orig").equals("orig")
-					&& com.sbrat.feature.item.ItemCustomiser.parseColor("#ff8800") == 0xFF8800 && com.sbrat.feature.item.ItemCustomiser.parseColor("nope") == -1;
+					&& com.sbrat.feature.item.LookColor.parse("#ff8800") == 0xFF8800 && com.sbrat.feature.item.LookColor.parse("nope") == -1;
+		});
+		check("customised armor shows when worn, over texture packs too", () -> {
+			boolean worn = false;
+			for (var m : net.minecraft.client.renderer.entity.LivingEntityRenderer.class.getDeclaredMethods()) worn |= m.getName().contains("sbrat$wornItem");
+			return worn && com.sbrat.feature.item.ItemCustomiser.packsListen();
 		});
 		check("highlight colors and themes", () -> {
 			com.sbrat.config.ui.Setting.Color color = null;

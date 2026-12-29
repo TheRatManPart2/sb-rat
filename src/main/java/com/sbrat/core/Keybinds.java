@@ -28,6 +28,8 @@ public final class Keybinds {
 	public static KeyMapping craftingMenu;
 	/** Saves a waypoint where you're standing. */
 	public static KeyMapping addWaypoint;
+	/** Changes the look of the item under the mouse in an inventory, or the one in your hand. */
+	public static KeyMapping customiseItem;
 
 	private Keybinds() {}
 
@@ -54,6 +56,8 @@ public final class Keybinds {
 				"key.sbrat.crafting", Keys.KEY_O, CATEGORY));
 		addWaypoint = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.sbrat.waypoint", InputConstants.UNKNOWN.getValue(), CATEGORY));
+		customiseItem = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.sbrat.customise", Keys.KEY_K, CATEGORY));
 	}
 
 	/**

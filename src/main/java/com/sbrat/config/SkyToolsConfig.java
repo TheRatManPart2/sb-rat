@@ -852,16 +852,23 @@ public final class SkyToolsConfig {
 	/** How one of your items looks to you: "" / -1 = unchanged. */
 	public static final class ItemLook {
 		public String name = "";
-		/** Any item id ("diamond_sword") to draw this item as. */
+		/** What to draw this item as: an item id ("diamond_sword") or a SkyBlock one ("skyblock:HYPERION"). */
 		public String model = "";
 		public int dye = -1;
+		/** "" (one color), "fade" (from dye to dyeTo and back) or "rainbow". */
+		public String dyeStyle = "";
+		public int dyeTo = -1;
 		public String trimPattern = "";
 		public String trimMaterial = "";
 		/** "", "on" or "off". */
 		public String glint = "";
 
 		public boolean isEmpty() {
-			return name.isEmpty() && model.isEmpty() && dye < 0 && trimPattern.isEmpty() && glint.isEmpty();
+			return name.isEmpty() && model.isEmpty() && !dyed() && trimPattern.isEmpty() && glint.isEmpty();
+		}
+
+		public boolean dyed() {
+			return dye >= 0 || dyeStyle.equals("rainbow");
 		}
 	}
 
@@ -987,6 +994,7 @@ public final class SkyToolsConfig {
 		misc.reminderList.removeIf(r -> r == null || r.text == null);
 		if (items.museumMissing == null) items.museumMissing = new ArrayList<>();
 		if (items.looks == null) items.looks = new java.util.HashMap<>();
+		items.looks.values().removeIf(java.util.Objects::isNull);
 		if (items.lockedItems == null) items.lockedItems = new ArrayList<>();
 		if (solvers.chestSell == null || !com.sbrat.feature.solver.ChestPrices.WAYS.contains(solvers.chestSell)) solvers.chestSell = com.sbrat.feature.solver.ChestPrices.NOW;
 		solvers.chestItems = Math.max(0, Math.min(12, solvers.chestItems));

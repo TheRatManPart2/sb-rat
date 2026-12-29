@@ -68,7 +68,7 @@ public final class SkyblockItems {
 	/** The skin hash of a player head ("7b3328d3…" from its textures URL), or "" — used to recognise special heads. */
 	public static String headTexture(ItemStack stack) {
 		if (stack == null || stack.isEmpty()) return "";
-		net.minecraft.world.item.component.ResolvableProfile p = stack.get(DataComponents.PROFILE);
+		net.minecraft.world.item.component.ResolvableProfile p = com.sbrat.feature.item.ItemCustomiser.raw(() -> stack.get(DataComponents.PROFILE));
 		if (p == null) return "";
 		for (com.mojang.authlib.properties.Property prop : p.partialProfile().properties().get("textures")) {
 			String hash = textureHash(prop.value());

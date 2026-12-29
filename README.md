@@ -87,8 +87,9 @@ Solvers and helpers only show you things. You still do all the clicking.
 - **Crafting menu (O):** any recipe, how much to make, and the cheapest way to craft it from scratch.
 - Helpers for missing accessories, museum donations and anvil combos.
 - **Item lock (L)** stops an item from being dropped, sold, salvaged or traded by accident.
-- Inventory tabs, Shift-drag to move lots of items at once, Builder's Wand placement preview, and item
-  customisation (name, look, dye, trim, glint) that only you can see.
+- Inventory tabs, Shift-drag to move lots of items at once, and Builder's Wand placement preview.
+- **Item customisation (K):** rename an item, make it look like any other Minecraft or SkyBlock item (also when you wear
+  it), dye it, trim it or change its glint. Only you can see it.
 
 **HUD & look**
 - A custom scoreboard, health and mana bars, skill tracker, pet, calendar, mayor, clock and more. Move, resize or
@@ -178,7 +179,7 @@ Every `/sbr` command also works as `/sbrat`. Most screens are also on the Tools 
 | `/w <place>` | Short for `/warp` (`/w <player> <message>` still whispers) |
 | `/wiki <term>` | Search the Hypixel SkyBlock Wiki |
 
-**Keys** (change them in Options › Controls › SB-Rat): **R** settings, **P** party panel, **O** crafting menu,
+**Keys** (change them in Options › Controls › SB-Rat): **R** settings, **P** party panel, **O** crafting menu, **K** customise the hovered or held item,
 **V** zoom, **Z** peek at chat, **L** lock item, **Y** accept the trapper's quest, **F4** wiki lookup.
 
 ## Hypixel's rules
