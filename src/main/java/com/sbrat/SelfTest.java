@@ -103,6 +103,8 @@ public final class SelfTest implements Runnable {
 		return ClientReceiveMessageEvents.MODIFY_GAME.invoker().modifyReceivedGameMessage(message, true);
 	}
 
+	private static int iconStep;
+
 	private static void tick(Minecraft mc) {
 		if (waitTicks > 0) {
 			waitTicks--;
@@ -203,8 +205,14 @@ public final class SelfTest implements Runnable {
 						return;
 					}
 					if (wpStep == 3) {
-						check("inventory tab editor renders", mc.gui.screen() instanceof com.sbrat.feature.item.QuickNavEditScreen, String.valueOf(mc.gui.screen()));
-						if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "inventory-tabs");
+						check("inventory button editor renders", mc.gui.screen() instanceof com.sbrat.feature.item.QuickNavEditScreen, String.valueOf(mc.gui.screen()));
+						if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "inventory-buttons");
+						if (mc.gui.screen() instanceof com.sbrat.feature.item.QuickNavEditScreen q && iconStep < 2) { // then its two pickers
+							q.showPicker(iconStep++ == 0 ? "sword" : null);
+							step--;
+							waitTicks = 5;
+							return;
+						}
 						mc.setScreenAndShow(new com.sbrat.feature.item.ItemCustomiseScreen(null));
 						wpStep = 4;
 						step--;
@@ -1739,7 +1747,7 @@ public final class SelfTest implements Runnable {
 				&& com.sbrat.feature.item.DropProtection.protects(Double.NaN, "LEGENDARY", 1_000_000)
 				&& !com.sbrat.feature.item.DropProtection.protects(Double.NaN, "EPIC", 1_000_000)
 				&& !com.sbrat.feature.item.DropProtection.blocks(net.minecraft.world.item.ItemStack.EMPTY));
-		check("quick-nav tabs and sign calculator", () -> {
+		check("inventory buttons and sign calculator", () -> {
 			var t = com.sbrat.feature.item.QuickNav.parse("Bazaar | /bz | emerald");
 			boolean nav = t != null && t.label().equals("Bazaar") && t.command().equals("bz") && t.item().equals("emerald")
 					&& com.sbrat.feature.item.QuickNav.parse("just text") == null
@@ -2978,17 +2986,33 @@ public final class SelfTest implements Runnable {
 			boolean partyPanel = false;
 			for (var cat : cats) for (var sec : cat.sections()) for (var st : sec.settings()) partyPanel |= st.name.equals("Party Panel") && st instanceof com.sbrat.config.ui.Setting.Toggle;
 			return cats.getFirst().name().equals("Tools") && cats.get(1).name().equals("General") && partyPanel
-					&& rows.containsAll(java.util.List.of("Storage", "Crafting", "Waypoints", "Inventory tabs", "Customise items", "Museum donations", "Missing accessories", "Hunting guide", "Extra mods"));
+					&& rows.containsAll(java.util.List.of("Storage", "Crafting", "Waypoints", "Inventory buttons", "Customise items", "Museum donations", "Missing accessories", "Hunting guide", "Extra mods"));
 		});
 		check("addons screen lists the mods folder", () -> {
 			var mods = com.sbrat.feature.misc.Addons.scan();
 			return mods.stream().noneMatch(m -> m.self() && !m.locked());
 		});
-		check("inventory tab editor saves clean lines", () -> {
-			var out = com.sbrat.feature.item.QuickNavEditScreen.lines(java.util.List.of(new String[]{"Bazaar", "/bz", "emerald"},
-					new String[]{"Bad | name", "pets", ""}, new String[]{"", "ah", "gold_ingot"}, new String[]{"No command", " ", "paper"}));
-			var t = com.sbrat.feature.item.QuickNav.parse(out.getFirst());
-			return out.size() == 2 && t != null && t.command().equals("bz") && out.get(1).startsWith("Bad name | pets");
+		check("inventory buttons save and load", () -> {
+			var t = new com.sbrat.feature.item.QuickNav.Tab("Bad | name", "/ec", "sb:WOLF;4", "&6My | EC", "Red", 2, new com.sbrat.feature.item.QuickNav.Spot("Right", 3, 1));
+			var back = com.sbrat.feature.item.QuickNav.parse(t.line());
+			var old = com.sbrat.feature.item.QuickNav.parse("Pets | pets | bone");
+			return back != null && back.label().equals("Bad name") && back.command().equals("ec") && back.item().equals("sb:WOLF;4")
+					&& back.text().equals("&6My EC") && back.color().equals("Red") && back.wide() == 2 && t.spot().equals(back.spot())
+					&& old.item().equals("bone") && old.color().equals("Green") && old.spot() == null && old.wide() == 1
+					&& com.sbrat.feature.item.QuickNav.parse("A | b | c | at=Below 0 9 | wide=99 | color=Plaid | new=thing").color().equals("Dark")
+					&& com.sbrat.feature.item.QuickNav.parse("A | b | c | at=Below 0 9").spot() == null;
+		});
+		check("old default inventory buttons get the new look", () -> {
+			var lines = new java.util.ArrayList<>(java.util.List.of("Bazaar | bz | emerald", "Bazaar | bz | diamond"));
+			com.sbrat.feature.item.QuickNav.upgrade(lines);
+			return lines.get(0).equals(com.sbrat.feature.item.QuickNav.DEFAULTS.get(1)) && lines.get(1).equals("Bazaar | bz | diamond");
+		});
+		check("inventory button text sizes", () -> {
+			// GUI scale 3: thirds only, and never under half size
+			return com.sbrat.feature.item.QuickNavKey.fit(20, 18, 1, 3) == 2 / 3f && com.sbrat.feature.item.QuickNavKey.fit(90, 18, 1, 3) == 2 / 3f
+					&& com.sbrat.feature.item.QuickNavKey.fit(10, 18, 1, 3) == 1 && com.sbrat.feature.item.QuickNavKey.snap(0.7f, 1) == 1
+					&& com.sbrat.feature.item.QuickNavKey.snap(0.7f, 2) == 0.5f && com.sbrat.feature.item.QuickNavKey.middleSpace("My Ender Chest") == 8
+					&& com.sbrat.feature.item.QuickNavKey.middleSpace("Pets") == -1;
 		});
 		check("item customisation", () -> {
 			// items can't be built before a world loads, so check the pieces: the hook is in, and what it answers
@@ -3099,15 +3123,21 @@ public final class SelfTest implements Runnable {
 			var cols = com.sbrat.feature.hud.CompactTab.columns(tab, String::isBlank);
 			return cols.size() == 2 && cols.get(0).size() == 3 && cols.get(1).equals(java.util.List.of("Info", "Purse: 1M"));
 		});
-		check("inventory tab placements", () -> {
-			int[][] below = com.sbrat.feature.item.QuickNav.layout("Below", 3, 20, 100, 50, 176, 166, 500, 400, true, false);
-			int[][] above = com.sbrat.feature.item.QuickNav.layout("Above", 3, 20, 100, 50, 176, 166, 500, 400, true, false);
-			int[][] right = com.sbrat.feature.item.QuickNav.layout("Right", 9, 20, 100, 50, 176, 166, 500, 400, true, false);
-			int[][] noRoom = com.sbrat.feature.item.QuickNav.layout("Left", 3, 20, 5, 50, 176, 166, 500, 400, true, false);
-			boolean b = below[0][1] == 50 + 166 + 3 && below[0][0] + 3 * 22 - 2 + below[0][0] == 2 * 100 + 176;
-			boolean a = above[0][1] == 50 - 3 - 20 - 18; // above the search bar
-			boolean r = right[0][0] == 100 + 176 + 3 && right[1][1] == 50 + 22 && right[8][0] == right[0][0] + 22; // wraps into a 2nd column
-			return b && a && r && noRoom == null;
+		check("inventory button places", () -> {
+			var three = com.sbrat.feature.item.QuickNav.place(java.util.List.of(com.sbrat.feature.item.QuickNav.parse("A | a"), com.sbrat.feature.item.QuickNav.parse("B | b"), com.sbrat.feature.item.QuickNav.parse("C | c")), "Below");
+			var mixed = com.sbrat.feature.item.QuickNav.place(java.util.List.of(com.sbrat.feature.item.QuickNav.parse("A | a"), com.sbrat.feature.item.QuickNav.parse("B | b | x | at=Below 0 0 | wide=2"), com.sbrat.feature.item.QuickNav.parse("C | c | x | at=Below 0 1")), "Below");
+			var side = com.sbrat.feature.item.QuickNav.place(java.util.stream.IntStream.range(0, 8).mapToObj(i -> com.sbrat.feature.item.QuickNav.parse("N" + i + " | n")).toList(), "Right");
+			var full = com.sbrat.feature.item.QuickNav.place(java.util.stream.IntStream.range(0, com.sbrat.feature.item.QuickNav.MAX).mapToObj(i -> com.sbrat.feature.item.QuickNav.parse("N" + i + " | n")).toList(), "Left");
+			int[] below = com.sbrat.feature.item.QuickNav.rect(three.get(1).spot(), 1, 20, 100, 50, 176, 166, true, false);
+			int[] above = com.sbrat.feature.item.QuickNav.rect(new com.sbrat.feature.item.QuickNav.Spot("Above", 1, 0), 2, 20, 100, 50, 176, 166, true, false);
+			int[] left = com.sbrat.feature.item.QuickNav.rect(new com.sbrat.feature.item.QuickNav.Spot("Left", 1, 0), 2, 20, 100, 50, 176, 166, true, false);
+			boolean b = below[0] * 2 + 20 == 2 * 100 + 176 && below[1] == 50 + 166 + 3; // three sit in the middle
+			boolean a = above[1] == 50 - 3 - 20 - 22 - 18 && above[2] == 42; // second row, above the search bar
+			boolean l = left[0] + left[2] == 100 - 3 && left[1] == 50 + 22;
+			boolean m = mixed.get(1).spot().col() == 0 && mixed.get(0).spot().col() == 2 && mixed.get(2).spot().col() == 3;
+			boolean r = side.get(6).spot().row() == 6 && side.get(7).spot().equals(new com.sbrat.feature.item.QuickNav.Spot("Right", 0, 1));
+			return b && a && l && m && r && full.size() == com.sbrat.feature.item.QuickNav.MAX
+					&& full.stream().map(t -> t.spot()).distinct().count() == com.sbrat.feature.item.QuickNav.MAX;
 		});
 		check("F7 role helper", () -> {
 			var tab = java.util.List.of("Party (5)", "[42] Steve (Mage 42)", "[40] Alex (Tank XL)");
@@ -3425,7 +3455,7 @@ public final class SelfTest implements Runnable {
 			com.sbrat.feature.misc.MarketCommands.clearRedirect(bz);
 			return before && bz.getRedirect() == null;
 		});
-		check("Loadouts is the default tab", () -> com.sbrat.feature.item.QuickNav.DEFAULTS.stream().anyMatch(t -> t.startsWith("Loadouts |"))
+		check("Loadouts is a default button", () -> com.sbrat.feature.item.QuickNav.DEFAULTS.stream().anyMatch(t -> t.startsWith("Loadouts |"))
 				&& com.sbrat.feature.item.QuickNav.DEFAULTS.stream().noneMatch(t -> t.startsWith("Wardrobe |")));
 		check("century cakes", () -> {
 			var m = com.sbrat.feature.misc.CenturyCakes.EATEN.matcher("Yum! You gain +3❈ Defense for 48 hours!");

@@ -86,8 +86,10 @@ public final class ChestValue {
 		for (String l : lines) width = Math.max(width, font.width(l));
 		var acc = (com.sbrat.mixin.ContainerScreenAccessor) screen;
 		int left = acc.sbrat$left(), right = left + acc.sbrat$imageWidth();
-		boolean leftSide = com.sbrat.feature.item.QuickNav.onRight() || right + 8 + width + 6 > screen.width;
-		int x = leftSide ? Math.max(2, left - width - 12) : right + 8;
+		// past the inventory buttons on that side; a side without any is better
+		int buttonsLeft = QuickNav.reach("Left"), buttonsRight = QuickNav.reach("Right");
+		boolean leftSide = buttonsRight > 0 && buttonsLeft == 0 || right + buttonsRight + 8 + width + 6 > screen.width;
+		int x = leftSide ? Math.max(2, left - buttonsLeft - width - 12) : right + buttonsRight + 8;
 		int y = acc.sbrat$top();
 		int ph = lines.size() * 10 + 6;
 		com.sbrat.core.Theme.hudBox(g, x - 4, y - 3, width + 8, ph);
