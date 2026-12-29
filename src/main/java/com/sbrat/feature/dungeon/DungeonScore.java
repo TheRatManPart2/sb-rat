@@ -158,7 +158,7 @@ public final class DungeonScore extends HudWidget {
 
 	@Override
 	public List<Component> lines() {
-		return build(read());
+		return DungeonRecap.showing() ? List.of() : build(read());
 	}
 
 	@Override

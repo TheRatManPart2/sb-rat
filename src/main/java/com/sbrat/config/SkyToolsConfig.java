@@ -67,6 +67,8 @@ public final class SkyToolsConfig {
 	public Map<String, HudPos> hudPositions = new HashMap<>();
 	/** Per-widget HUD scale (widget id -> 0.5..2.0). */
 	public Map<String, Float> hudScales = new HashMap<>();
+	/** Smart HUD presets: HudPlace name -> what's different there. */
+	public Map<String, HudPreset> hudPresets = new HashMap<>();
 	/** Island name (lower case) → waypoints. */
 	public Map<String, List<Waypoint>> waypoints = new HashMap<>();
 
@@ -235,6 +237,8 @@ public final class SkyToolsConfig {
 
 	public static final class Hud {
 		public boolean backgrounds = true;
+		/** The HUD layout follows what you're doing (dungeons, farming, fishing...), see HudPresets. */
+		public boolean smartPresets = true;
 		/** SkyBlock: a compact tab list (no blank rows, heads, ping bars or adverts). */
 		public boolean compactTab = true;
 		public boolean statBars = false;
@@ -434,6 +438,8 @@ public final class SkyToolsConfig {
 		public boolean runTimers = true;
 		/** A chat line at the end of a won run: your time against your best, and which parts were your fastest. */
 		public boolean runSummary = true;
+		/** HUD: time, score, secrets, deaths and chest profit in one box once the run is over. */
+		public boolean runRecap = true;
 		/** Floor -> part of the run (or "Total") -> your best time in milliseconds. */
 		public Map<String, Map<String, Long>> bestTimes = new HashMap<>();
 		/** F3 / M3: countdown to when to use the Fire Freeze Staff. */
@@ -774,6 +780,11 @@ public final class SkyToolsConfig {
 		public boolean settingsKeyDefaulted = false;
 		/** Remind you a few minutes before a SkyBlock event starts. */
 		public boolean eventReminders = true;
+		public int eventReminderMinutes = 5;
+		/** Also a title on screen. */
+		public boolean eventReminderTitle = false;
+		/** Event name -> whether to remind you; ones that aren't in here follow CalendarEvents.remindsAtFirst. */
+		public Map<String, Boolean> eventReminderPicks = new HashMap<>();
 		/** Inside Hypixel's /calendar: the hourly and recurring events it leaves out (Dark Auction, Jacob's, Star Cult). */
 		public boolean calendarExtras = true;
 		/** Century Cakes on a private island: green when you can eat it for its buff, red while the buff is on. */
@@ -808,6 +819,22 @@ public final class SkyToolsConfig {
 		public String backendUrl = "";
 	}
 
+	/** How one place's HUD differs from your usual one, by box id. */
+	public static final class HudPreset {
+		public Map<String, HudPos> positions = new HashMap<>();
+		public Map<String, Float> scales = new HashMap<>();
+		/** true: hidden there, false: shown there even though it's hidden at first. */
+		public Map<String, Boolean> hidden = new HashMap<>();
+
+		public HudPreset copy() {
+			HudPreset p = new HudPreset();
+			p.positions.putAll(positions);
+			p.scales.putAll(scales);
+			p.hidden.putAll(hidden);
+			return p;
+		}
+	}
+
 	public static final class HudPos {
 		/** Distance from the left edge, or from the right edge when {@link #right}. */
 		public int x;
@@ -829,6 +856,8 @@ public final class SkyToolsConfig {
 		public String theme = "Original";
 		/** The game's font: Minecraft, Inter, Open Sans or Unifont. */
 		public String font = "Minecraft";
+		/** Your own setup from before you last used someone's setup code, as a code; empty if you haven't. */
+		public String setupBefore = "";
 		public int starredMobs = 0xFFAA00;
 		public int goblins = 0x55FF55;
 		public int enderNodes = 0xAA00FF;
@@ -1012,6 +1041,12 @@ public final class SkyToolsConfig {
 		if (profileViewer == null) profileViewer = d.profileViewer;
 		if (hudPositions == null) hudPositions = new HashMap<>();
 		if (hudScales == null) hudScales = new HashMap<>();
+		if (hudPresets == null) hudPresets = new HashMap<>();
+		hudPresets.values().removeIf(p -> p == null || p.positions == null || p.scales == null || p.hidden == null);
+		if (misc.eventReminderPicks == null) misc.eventReminderPicks = new HashMap<>();
+		misc.eventReminderPicks.values().removeIf(java.util.Objects::isNull);
+		misc.eventReminderMinutes = Math.max(1, Math.min(30, misc.eventReminderMinutes));
+		if (look.setupBefore == null) look.setupBefore = "";
 		if (waypoints == null) waypoints = new HashMap<>();
 		if (chat.customFilters == null) chat.customFilters = new ArrayList<>();
 		if (chat.chatRules == null) chat.chatRules = new ArrayList<>();

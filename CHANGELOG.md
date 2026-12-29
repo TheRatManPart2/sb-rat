@@ -2,6 +2,28 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Smart HUD presets.** Your HUD follows what you're doing: dungeons, Kuudra, farming, fishing, slayer and Diana,
+  mining, foraging, the Crimson Isle and the Rift. Open `/sbr hud`, pick a place with the arrows, then move, resize or
+  hide boxes just for there. Setting: HUD › Layout › Smart presets.
+- **Dungeon run recap.** Once a run is over, one box shows your time (and how it compares to your best), score, secrets,
+  deaths and what the reward chests make. Setting: Dungeons › Run timers › Run recap.
+- **Share your setup as a code.** `/sbr setup copy` puts your HUD layout, presets, theme and font on the clipboard as
+  one line of text. A friend copies it and types `/sbr setup paste`; `/sbr setup undo` goes back. Also in HUD › Share
+  your setup.
+- **Pick your event reminders.** Choose which events remind you, how many minutes before (1 to 30) and whether you get a
+  title too. Dark Auction and Jacob's contests can remind you now; they're off at first. Setting: Misc › Event reminders.
+
+### Changed
+- **With smart presets on, dungeons and Kuudra start without the calendar, mayor and skill tracker,** and the fishing,
+  trophy fish, slayer, Diana and foraging boxes go away once you're doing something else. Bring any of them back with
+  Delete + click in `/sbr hud`.
+
+### Fixed
+- **Deaths count in the dungeon score estimate** even with the death counter's chat messages off.
+
 ## 0.31.1
 
 ### Added

@@ -48,7 +48,7 @@ public final class HudManager {
 		List<List<Component>> shownLines = new ArrayList<>();
 		for (HudWidget w : widgets) {
 			try {
-				if (!w.enabled() || !w.visible()) continue;
+				if (!w.enabled() || HudPresets.hidden(w.id) || !w.visible()) continue;
 				List<Component> lines = w.lines();
 				if (lines.isEmpty()) continue;
 				shown.add(w);
@@ -109,7 +109,7 @@ public final class HudManager {
 	 * edge and snaps back to the same spot when it shrinks, instead of drifting. Clamped to stay on screen.
 	 */
 	public static int[] position(HudWidget w, Font font, List<Component> lines, int screenW, int screenH) {
-		SkyToolsConfig.HudPos p = SkyToolsConfig.get().hudPositions.get(w.id);
+		SkyToolsConfig.HudPos p = HudPresets.position(w.id);
 		float scale = scaleOf(w.id);
 		int width = Math.round(w.width(font, lines) * scale);
 		int height = Math.round(w.height(font, lines) * scale);
@@ -160,16 +160,16 @@ public final class HudManager {
 	/** Saves where a box was dropped (its scaled size and the screen size decide which edges it sticks to). */
 	public static void setPosition(HudWidget w, int x, int y, int width, int height, int screenW, int screenH) {
 		int[] c = clamp(x, y, width, height, screenW, screenH);
-		SkyToolsConfig.get().hudPositions.put(w.id, anchor(c[0], c[1], width, height, screenW, screenH));
+		HudPresets.positionsFor(w.id).put(w.id, anchor(c[0], c[1], width, height, screenW, screenH));
 	}
 
 	public static float scaleOf(String id) {
-		Float s = SkyToolsConfig.get().hudScales.get(id);
+		Float s = HudPresets.scale(id);
 		return s == null ? 1f : Math.max(0.5f, Math.min(2f, s));
 	}
 
 	public static void nudgeScale(HudWidget w, double delta) {
 		float next = Math.round((scaleOf(w.id) + (delta > 0 ? 0.1f : -0.1f)) * 10f) / 10f;
-		SkyToolsConfig.get().hudScales.put(w.id, Math.max(0.5f, Math.min(2f, next)));
+		HudPresets.scalesFor(w.id).put(w.id, Math.max(0.5f, Math.min(2f, next)));
 	}
 }

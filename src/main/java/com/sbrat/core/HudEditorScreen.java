@@ -23,54 +23,39 @@ public class HudEditorScreen extends Screen {
 	}
 
 	/** Boxes only show where they're useful, so the editor shows one kind of place at a time. */
-	private enum View {
-		EVERYWHERE("Everywhere"), MINING("Mining"), GARDEN("Garden"), FISHING("Fishing"), COMBAT("Slayer & Diana"),
-		FORAGING("Foraging & hunting"), CRIMSON("Crimson Isle"), KUUDRA("Kuudra"), DUNGEONS("Dungeons"), OTHER("Rift & events");
+	private HudPlace view;
 
-		private final String label;
-
-		View(String label) {
-			this.label = label;
-		}
-
-		static View of(String id) {
-			return switch (id) {
-				case "commissions", "powder", "treasure_chests", "crystal_hollows_map" -> MINING;
-				case "farming", "garden_visitors", "jacob_contests" -> GARDEN;
-				case "fishing", "fishing_tracker", "trophy_fish" -> FISHING;
-				case "slayer", "diana" -> COMBAT;
-				case "foraging", "hunting" -> FORAGING;
-				case "crimson_minibosses", "faction_quests", "faction_rep" -> CRIMSON;
-				case "kuudra" -> KUUDRA;
-				case "dungeon_map", "dungeon_score", "f7_roles", "dungeon_timers", "fire_freeze" -> DUNGEONS;
-				case "dance_room", "fruit_digging" -> OTHER;
-				default -> EVERYWHERE;
-			};
-		}
-	}
-
-	private View view;
-
-	/** The place you're at right now, going by which of its boxes has something to show. */
-	private static View here() {
+	/** What you're doing right now, else the place of the first box that has something to show. */
+	private static HudPlace here() {
+		if (HudPresets.now() != HudPlace.EVERYWHERE) return HudPresets.now();
 		for (HudWidget w : HudManager.widgets()) {
-			if (View.of(w.id) != View.EVERYWHERE && w.enabled() && w.visible() && !w.lines().isEmpty()) return View.of(w.id);
+			if (HudPlace.of(w.id) != HudPlace.EVERYWHERE && w.enabled() && w.visible() && !w.lines().isEmpty()) return HudPlace.of(w.id);
 		}
-		return View.EVERYWHERE;
+		return HudPlace.EVERYWHERE;
 	}
 
 	/** Turned on and in this view. The boxes that show everywhere are in every view, since they'd be there too. */
 	private boolean shown(HudWidget w) {
-		View of = View.of(w.id);
-		return w.enabled() && (of == View.EVERYWHERE || of == view);
+		HudPlace of = HudPlace.of(w.id);
+		return w.enabled() && (of == HudPlace.EVERYWHERE || of == view);
+	}
+
+	/** Left out of this place's preset. The editor still shows it, darkened, so you can bring it back. */
+	private boolean hidden(HudWidget w) {
+		return HudPresets.hidden(w.id, view);
+	}
+
+	/** The place whose layout is open in the editor, or null when the editor is closed. */
+	public static HudPlace editing() {
+		return Minecraft.getInstance().gui.screen() instanceof HudEditorScreen s ? s.view : null;
 	}
 
 	/** Is the editor open on the place this box is for? */
 	public static boolean showing(String id) {
-		return Minecraft.getInstance().gui.screen() instanceof HudEditorScreen s && s.view == View.of(id);
+		return editing() == HudPlace.of(id);
 	}
 
-	private static final int PANEL_W = 258, PANEL_H = 88;
+	private static final int PANEL_W = 258, PANEL_H = 100;
 
 	/** The controls, in the middle of the screen where boxes rarely sit (they hug the edges). */
 	private int[] panel() {
@@ -78,7 +63,37 @@ public class HudEditorScreen extends Screen {
 	}
 
 	private void turn(int by) {
-		view = View.values()[Math.floorMod(view.ordinal() + by, View.values().length)];
+		view = HudPlace.values()[Math.floorMod(view.ordinal() + by, HudPlace.values().length)];
+		nameReset();
+	}
+
+	private net.minecraft.client.gui.components.Button reset;
+
+	/** With smart presets on, a place can go back to your usual layout without losing the others. */
+	private boolean onePlace() {
+		return HudPresets.on() && view != HudPlace.EVERYWHERE;
+	}
+
+	private void nameReset() {
+		if (reset != null) reset.setMessage(Component.literal(onePlace() ? "Reset place" : "Reset all"));
+	}
+
+	private void reset() {
+		SkyToolsConfig c = SkyToolsConfig.get();
+		if (!onePlace()) {
+			if (c.hudPositions.isEmpty() && c.hudScales.isEmpty() && c.hudPresets.isEmpty()) return;
+			rememberLayout();
+			c.hudPositions.clear();
+			c.hudScales.clear();
+			c.hudPresets.clear();
+			say("Reset every box.");
+			return;
+		}
+		rememberLayout();
+		c.hudPresets.remove(view.name());
+		c.hudPositions.keySet().removeIf(id -> HudPlace.of(id) == view);
+		c.hudScales.keySet().removeIf(id -> HudPlace.of(id) == view);
+		say("Reset " + view.label + ".");
 	}
 
 	@Override
@@ -92,14 +107,8 @@ public class HudEditorScreen extends Screen {
 			spreadOut();
 			say("Moved the boxes apart.");
 		}));
-		addRenderableWidget(Ui.button("Reset all", x + bw + 4, y, bw, 18, Ui.Kind.NEUTRAL, b -> {
-			SkyToolsConfig c = SkyToolsConfig.get();
-			if (c.hudPositions.isEmpty() && c.hudScales.isEmpty()) return;
-			rememberLayout();
-			c.hudPositions.clear();
-			c.hudScales.clear();
-			say("Reset every box.");
-		}));
+		reset = addRenderableWidget(Ui.button("Reset all", x + bw + 4, y, bw, 18, Ui.Kind.NEUTRAL, b -> reset()));
+		nameReset();
 		addRenderableWidget(Ui.button("Done", x + (bw + 4) * 2, y, bw, 18, Ui.Kind.PRIMARY, b -> onClose()));
 	}
 
@@ -107,12 +116,16 @@ public class HudEditorScreen extends Screen {
 	private void rememberLayout() {
 		var positions = new java.util.HashMap<>(SkyToolsConfig.get().hudPositions);
 		var scales = new java.util.HashMap<>(SkyToolsConfig.get().hudScales);
+		var presets = new java.util.HashMap<String, SkyToolsConfig.HudPreset>();
+		SkyToolsConfig.get().hudPresets.forEach((place, p) -> presets.put(place, p.copy()));
 		undo.addLast(() -> {
 			SkyToolsConfig now = SkyToolsConfig.get();
 			now.hudPositions.clear();
 			now.hudPositions.putAll(positions);
 			now.hudScales.clear();
 			now.hudScales.putAll(scales);
+			now.hudPresets.clear();
+			now.hudPresets.putAll(presets);
 			say("Your layout is back.");
 		});
 	}
@@ -126,7 +139,7 @@ public class HudEditorScreen extends Screen {
 		taken.add(panel());
 		java.util.Map<HudWidget, int[]> placed = placed();
 		for (HudWidget w : HudManager.widgets()) {
-			if (!shown(w)) continue;
+			if (!shown(w) || hidden(w)) continue;
 			List<Component> lines = linesFor(w);
 			float scale = HudManager.scaleOf(w.id);
 			int ww = Math.round(w.width(font, lines) * scale), hh = Math.round(w.height(font, lines) * scale);
@@ -180,11 +193,14 @@ public class HudEditorScreen extends Screen {
 
 			HudManager.drawBox(g, font, w, pos[0], pos[1], lines);
 
-			boolean deleting = hovered && deleteHeld();
+			boolean out = hidden(w);
+			if (out) g.fill(pos[0], pos[1], pos[0] + ww, pos[1] + hh, Theme.withAlpha(Theme.SIDE, 0xC0));
+			boolean deleting = hovered && !out && deleteHeld();
 			if (deleting) g.fill(pos[0], pos[1], pos[0] + ww, pos[1] + hh, Theme.withAlpha(Theme.BAD, 0x40));
-			Theme.outline(g, pos[0] - 1, pos[1] - 1, ww + 2, hh + 2, deleting ? Theme.BAD : hovered ? Theme.ACCENT : 0x50FFFFFF);
+			Theme.outline(g, pos[0] - 1, pos[1] - 1, ww + 2, hh + 2, deleting ? Theme.BAD : hovered ? Theme.ACCENT : out ? 0x28FFFFFF : 0x50FFFFFF);
 			if (hovered) {
-				String tag = deleting ? "Click to turn off " + w.title : w.title + " §7" + Math.round(scale * 100) + "%";
+				String tag = out ? w.title + " §7hidden here, Delete + click shows it"
+						: deleting ? (HudPresets.onlyHere(w.id, view) ? "Click to hide here: " : "Click to turn off ") + w.title : w.title + " §7" + Math.round(scale * 100) + "%";
 				int th = 13, ty = pos[1] >= th + 2 ? pos[1] - th - 2 : pos[1] + hh + 2;
 				int tx = Math.max(2, Math.min(pos[0] - 1, width - font.width(tag) - 10));
 				g.fill(tx, ty, tx + font.width(tag) + 8, ty + th, Theme.SIDE);
@@ -197,6 +213,8 @@ public class HudEditorScreen extends Screen {
 		Ui.bold(g, view.label, p[0] + (p[2] - Ui.boldWidth(view.label)) / 2, p[1] + 9, Theme.TEXT);
 		Ui.text(g, said ? message : "Drag a box to move it, scroll on it to resize.", p[0] + 8, p[1] + 34, said ? Theme.TEXT : Theme.MUTED);
 		Ui.text(g, said ? undo.isEmpty() ? "" : "Ctrl + Z takes it back." : "Right-click resets it, Delete + click hides it.", p[0] + 8, p[1] + 46, Theme.MUTED);
+		if (!said) Ui.text(g, onePlace() ? "General boxes: changes only count here." : HudPresets.on() ? "Your usual layout. The arrows show each place's." : "",
+				p[0] + 8, p[1] + 58, Theme.FAINT);
 		super.extractRenderState(g, mouseX, mouseY, delta); // the buttons
 	}
 
@@ -234,6 +252,18 @@ public class HudEditorScreen extends Screen {
 			for (int i = list.size() - 1; i >= 0; i--) {
 				HudWidget w = list.get(i);
 				if (shown(w) && hit(w, event.x(), event.y())) {
+					boolean hide = !hidden(w);
+					if (!hide || HudPresets.onlyHere(w.id, view)) {
+						HudPlace place = view;
+						HudPresets.setHidden(w.id, place, hide);
+						SkyToolsConfig.save();
+						undo.addLast(() -> {
+							HudPresets.setHidden(w.id, place, !hide);
+							say((hide ? "Showing " : "Hiding ") + w.title + " again.");
+						});
+						say((hide ? "Hid " : "Showing ") + w.title + " in " + place.label + ".");
+						return true;
+					}
 					w.setEnabled(false);
 					SkyToolsConfig.save();
 					undo.addLast(() -> {
@@ -251,12 +281,13 @@ public class HudEditorScreen extends Screen {
 			for (int i = list.size() - 1; i >= 0; i--) {
 				HudWidget w = list.get(i);
 				if (shown(w) && hit(w, event.x(), event.y())) {
-					SkyToolsConfig.HudPos position = SkyToolsConfig.get().hudPositions.remove(w.id);
-					Float scale = SkyToolsConfig.get().hudScales.remove(w.id);
+					HudPlace place = view;
+					SkyToolsConfig.HudPos position = HudPresets.positionsFor(w.id, place).remove(w.id);
+					Float scale = HudPresets.scalesFor(w.id, place).remove(w.id);
 					if (position != null || scale != null) {
 						undo.addLast(() -> {
-							if (position != null) SkyToolsConfig.get().hudPositions.put(w.id, position);
-							if (scale != null) SkyToolsConfig.get().hudScales.put(w.id, scale);
+							if (position != null) HudPresets.positionsFor(w.id, place).put(w.id, position);
+							if (scale != null) HudPresets.scalesFor(w.id, place).put(w.id, scale);
 							say("Put " + w.title + " back.");
 						});
 						say("Reset " + w.title + ".");

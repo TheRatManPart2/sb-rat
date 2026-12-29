@@ -144,6 +144,27 @@ public final class DungeonChests {
 	/** The world those are from: another one means another run. */
 	private static WeakReference<Object> runWorld = new WeakReference<>(null);
 
+	/** What a run's chests make: the opened ones together, or the best one while none is open yet. */
+	public record RunProfit(String chest, double profit, boolean opened) {}
+
+	/** For the run you're on, from the chests you've looked into; null before that. */
+	public static RunProfit runProfit() {
+		if (runWorld.get() != Minecraft.getInstance().level) return null;
+		return runProfit(List.copyOf(RUN.values()), keyPrice());
+	}
+
+	/** Public for the tests. */
+	public static RunProfit runProfit(List<Chest> chests, double keyPrice) {
+		if (chests.isEmpty()) return null;
+		List<Chest> opened = chests.stream().filter(Chest::opened).toList();
+		if (opened.isEmpty()) {
+			Chest best = new ChestRanking(chests, keyPrice).chests.getFirst();
+			return new RunProfit(best.name(), best.profit(), false);
+		}
+		return new RunProfit(String.join(" + ", opened.stream().map(Chest::name).toList()),
+				opened.stream().mapToDouble(Chest::profit).sum(), true);
+	}
+
 	/** A run opened from Croesus ("Catacombs - Floor VII", "Kuudra - Infernal"): one chest head per reward chest. */
 	public static final class Croesus extends ContainerSolver {
 		private ChestRanking ranking;
@@ -296,7 +317,10 @@ public final class DungeonChests {
 		@Override
 		public void clicked(int slot, int mouseButton, Board board) {
 			int open = button(board);
-			if (open >= 0 && slot == open) pressed = groups[0];
+			if (open < 0 || slot != open) return;
+			pressed = groups[0];
+			// the menu closes right after, so note it now
+			RUN.computeIfPresent(pressed, (name, c) -> new Chest(name, c.slot(), c.items(), c.cost(), true));
 		}
 
 		@Override

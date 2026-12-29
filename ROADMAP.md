@@ -26,6 +26,7 @@ in SB-Rat. Everything is written from scratch, and nothing is automated: SB-Rat 
 
 ## HUD & general
 - [x] Movable HUD, custom scoreboard, stat bars, skill tracker (+ level-up ETA), calendar, mayor
+- [x] Smart HUD presets for each activity · setup codes (layout, theme, font) · event reminders you pick
 - [x] 12 themes and highlight colors · ✕ to clear any search box · Tools page in `/sbr` instead of one command per feature
 - [x] Zoom (hold V, scroll to adjust, smooth, slower mouse)
 - [x] Font picker (Inter, Nunito, Rubik, Open Sans, Unifont) · compact tab list · inventory tab position and size
@@ -43,7 +44,7 @@ in SB-Rat. Everything is written from scratch, and nothing is automated: SB-Rat 
 ## Dungeons
 - [x] Map with secret counts per room, doors, starred mobs, every puzzle, terminals, devices, Livid, blood alerts, chest profit
 - [x] Secret waypoints (room recognition from blocks, every rotation; found secrets disappear)
-- [x] Score estimate with 270 / 300 alerts (optional party chat) · death counter
+- [x] Score estimate with 270 / 300 alerts (optional party chat) · death counter · run recap box
 - [x] Duplicate dungeon class warning (party panel + Party Finder joins)
 - [x] Dungeon spam filter · no rare drop titles mid-run · reward chest profit
 - [x] Run timers (each part against your best per floor) · Fire Freeze countdown for F3 / M3

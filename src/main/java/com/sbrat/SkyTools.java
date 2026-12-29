@@ -129,6 +129,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.dungeon.DungeonScore.init();
 		com.sbrat.feature.dungeon.F7Roles.init();
 		com.sbrat.feature.dungeon.DungeonTimers.init();
+		com.sbrat.feature.dungeon.DungeonRecap.init(); // after the timers, which it reads
 		com.sbrat.feature.dungeon.FireFreeze.init();
 		com.sbrat.feature.mining.MetalDetector.init();
 		com.sbrat.feature.mining.MiningAlerts.init();
@@ -213,6 +214,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("rat warnings", () -> com.sbrat.feature.safety.RatWarnings.tick(mc));
 		tickSafely("quest helper", () -> com.sbrat.feature.misc.QuestHelper.tick(mc));
 		tickSafely("skyblock state", () -> SkyblockState.tick(mc));
+		tickSafely("HUD presets", () -> com.sbrat.core.HudPresets.tick(mc));
 		tickSafely("chat channels", () -> com.sbrat.feature.chat.ChatChannels.tick(mc));
 
 		if (SkyblockState.inSkyblock() && !dataLoaded) {
@@ -291,6 +293,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("f7 roles", () -> com.sbrat.feature.dungeon.F7Roles.tick(mc));
 		tickSafely("server ticks", () -> com.sbrat.util.ServerTicks.tick(mc));
 		tickSafely("dungeon timers", () -> com.sbrat.feature.dungeon.DungeonTimers.tick(mc));
+		tickSafely("dungeon recap", () -> com.sbrat.feature.dungeon.DungeonRecap.tick(mc));
 		tickSafely("fire freeze", () -> com.sbrat.feature.dungeon.FireFreeze.tick(mc));
 		tickSafely("secret waypoints", () -> com.sbrat.feature.dungeon.SecretWaypoints.tick(mc));
 		tickSafely("scam guard", () -> ScamGuard.tick(mc));

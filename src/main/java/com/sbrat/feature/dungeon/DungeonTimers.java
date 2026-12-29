@@ -31,6 +31,16 @@ public final class DungeonTimers extends HudWidget {
 		ChatBus.onChat((message, plain) -> onChat(plain.trim(), System.currentTimeMillis()));
 	}
 
+	/** The whole run's time once it's won, else null. */
+	static RunSplits.Done total() {
+		return run.total();
+	}
+
+	/** How long the run has been going (or took), or -1 if its start was missed. */
+	static long elapsed() {
+		return run.started() ? run.elapsed(System.currentTimeMillis()) : -1;
+	}
+
 	private static Map<String, Long> bests(String floor) {
 		Map<String, Long> best = SkyToolsConfig.get().dungeons.bestTimes.get(floor);
 		return best == null ? Map.of() : best;
