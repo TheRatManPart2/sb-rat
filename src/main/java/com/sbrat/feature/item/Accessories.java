@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
  * upgrade advisor (Tools › Money).
  */
 public final class Accessories {
-	private static final Pattern BAG = Pattern.compile("^(?:\\((\\d+)/(\\d+)\\) )?Accessory Bag$");
+	private static final Pattern BAG = Pattern.compile("^(?:\\((\\d+)/(\\d+)\\) )?Accessory Bag(?: \\((\\d+)/(\\d+)\\))?$");
 	private static final Pattern POWER = Pattern.compile("(?:Accessory|Magical) Power: \\+(\\d+)");
 	private static final String[] TIERS = {"_TALISMAN", "_RING", "_ARTIFACT", "_RELIC"};
 
@@ -59,7 +59,8 @@ public final class Accessories {
 			if (!(screen instanceof AbstractContainerScreen<?> container)) return;
 			Matcher m = BAG.matcher(Text.strip(screen.getTitle()).trim());
 			if (!m.matches()) return;
-			int page = m.group(1) == null ? 1 : Integer.parseInt(m.group(1)), pages = m.group(2) == null ? 1 : Integer.parseInt(m.group(2));
+			int at = m.group(1) != null ? 1 : 3; // the page number is in front, or behind like in Hypixel's other menus
+			int page = m.group(at) == null ? 1 : Integer.parseInt(m.group(at)), pages = m.group(at) == null ? 1 : Integer.parseInt(m.group(at + 1));
 			ScreenEvents.afterTick(screen).register(s -> readPage(container, page, pages));
 		});
 	}

@@ -469,7 +469,8 @@ public final class MoneyScreen extends Screen {
 		if (tab == Tab.ALERTS && (event.key() == Keys.KEY_RETURN || event.key() == Keys.KEY_NUMPADENTER) && (item.isFocused() || price.isFocused())) {
 			// Enter goes by today's price: a target under it is a "below" alert
 			double p = Numbers.parse(price.getValue());
-			String id = ItemRepo.idByName(item.getValue().trim());
+			String name = item.getValue().trim(), id = ItemRepo.idByName(name);
+			if (id.isEmpty()) id = com.sbrat.data.ExtraItems.idByName(name);
 			double now = id.isEmpty() ? Double.NaN : PriceAlerts.now(com.sbrat.data.ExtraItems.marketId(id), false);
 			addAlert(p > now);
 			return true;

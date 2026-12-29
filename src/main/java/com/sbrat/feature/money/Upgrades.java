@@ -67,23 +67,30 @@ public final class Upgrades {
 	private static volatile ProfileData mine;
 	private static volatile String problem = "";
 	private static long askedAt;
+	/** The profile {@link #mine} was loaded for. */
+	private static volatile String askedFor = "";
 
 	private Upgrades() {}
 
 	// ---- your profile ----
 
-	/** Loads your profile if that hasn't happened in the last 10 minutes. */
+	/** Loads your profile if that hasn't happened in the last 10 minutes, or you switched to another one. */
 	public static void loadProfile() {
 		var player = Minecraft.getInstance().player;
 		long now = System.currentTimeMillis();
-		if (player == null || askedAt != 0 && now - askedAt < 10 * 60_000L) return;
-		askedAt = now;
+		if (player == null) return;
 		String profile = Profile.name();
+		boolean switched = !profile.isEmpty() && !profile.equalsIgnoreCase(askedFor);
+		if (askedAt != 0 && now - askedAt < 10 * 60_000L && !switched) return;
+		if (switched && !askedFor.isEmpty()) mine = null; // the other profile's skills and bag
+		askedAt = now;
+		askedFor = profile;
 		ProfileApi.load(player.getGameProfile().name()).whenComplete((r, e) -> {
 			ProfileData found = null;
 			if (r != null) {
 				for (ProfileData p : r.profiles()) if (found == null || p.cuteName.equalsIgnoreCase(profile) || profile.isEmpty() && p.selected) found = p;
 			}
+			if (!profile.equals(askedFor)) return; // switched again while this loaded
 			mine = found;
 			problem = found != null ? "" : "Couldn't load your profile";
 		});

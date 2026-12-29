@@ -1141,6 +1141,7 @@ public final class SkyToolsConfig {
 		if (items.priceAlertList == null) items.priceAlertList = new ArrayList<>();
 		items.priceAlertList.removeIf(a -> a == null || a.id == null || a.name == null);
 		if (items.quickNavTabs == null) items.quickNavTabs = new ArrayList<>(com.sbrat.feature.item.QuickNav.DEFAULTS);
+		items.quickNavTabs.removeIf(java.util.Objects::isNull);
 		if (misc.mobHighlightNames == null) misc.mobHighlightNames = new ArrayList<>(com.sbrat.feature.combat.MobHighlights.DEFAULTS);
 		if (misc.lastVersion == null) misc.lastVersion = "";
 		if (configVersion < 3) {

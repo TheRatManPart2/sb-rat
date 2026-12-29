@@ -122,7 +122,7 @@ public final class QuickNavKey {
 
 	private static void line(GuiGraphicsExtractor g, String text, float x, float y, float w, float scale, int gs, boolean light) {
 		while (text.length() > 1 && width(text) * scale > w + SPARE) text = text.substring(0, text.length() - 1);
-		Component shown = ItemCustomiser.name(text);
+		Component shown = LookName.component(text);
 		g.pose().pushMatrix();
 		g.pose().translate(round(x + (w - width(text) * scale) / 2, gs), round(y, gs));
 		g.pose().scale(scale, scale);
@@ -132,7 +132,7 @@ public final class QuickNavKey {
 
 	/** Without the empty pixel behind the last letter. */
 	private static int width(String text) {
-		return Math.max(1, Ui.font().width(ItemCustomiser.name(text)) - 1);
+		return Math.max(1, Ui.font().width(LookName.component(text)) - 1);
 	}
 
 	/** The space closest to the middle, or -1. Public for the self-test. */
@@ -144,11 +144,14 @@ public final class QuickNavKey {
 		return best;
 	}
 
-	/** "&6Dungeon" -> "&6". */
-	private static String lastColor(String text) {
-		int i = text.lastIndexOf('&');
-		return i >= 0 && i + 1 < text.length() && net.minecraft.ChatFormatting.getByCode(Character.toLowerCase(text.charAt(i + 1))) != null
-				? text.substring(i, i + 2) : "";
+	private static final java.util.regex.Pattern COLOR_CODE = java.util.regex.Pattern.compile("[&§](?:#[0-9a-fA-F]{6}|[0-9a-fA-F])");
+
+	/** "&6Dungeon" -> "&6", and the same for "&#FF8800". Public for the self-test. */
+	public static String lastColor(String text) {
+		String last = "";
+		java.util.regex.Matcher m = COLOR_CODE.matcher(text);
+		while (m.find()) last = m.group();
+		return last;
 	}
 
 	private static int guiScale() {
