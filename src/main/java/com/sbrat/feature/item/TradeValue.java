@@ -70,8 +70,10 @@ public final class TradeValue {
 		for (Line l : lines) width = Math.max(width, font.width(l.text()));
 		var acc = (ContainerScreenAccessor) screen;
 		int left = acc.sbrat$left(), right = left + acc.sbrat$imageWidth();
-		boolean leftSide = QuickNav.onRight() || right + 8 + width + 6 > screen.width;
-		int x = leftSide ? Math.max(6, left - width - 12) : right + 8;
+		// past the inventory buttons on that side; a side without any is better
+		int buttonsLeft = QuickNav.reach("Left"), buttonsRight = QuickNav.reach("Right");
+		boolean leftSide = buttonsRight > 0 && buttonsLeft == 0 || right + buttonsRight + 8 + width + 6 > screen.width;
+		int x = leftSide ? Math.max(6, left - buttonsLeft - width - 12) : right + buttonsRight + 8;
 		int y = Math.max(3, Math.min(acc.sbrat$top(), screen.height - lines.size() * 10 - 6));
 		Theme.hudBox(g, x - 4, y - 3, width + 8, lines.size() * 10 + 6);
 		for (Line l : lines) {
