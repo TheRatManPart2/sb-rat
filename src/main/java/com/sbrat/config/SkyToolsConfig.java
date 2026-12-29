@@ -53,6 +53,7 @@ public final class SkyToolsConfig {
 	public End end = new End();
 	public Solvers solvers = new Solvers();
 	public Slayer slayer = new Slayer();
+	public Rng rng = new Rng();
 	public Fishing fishing = new Fishing();
 	public Farming farming = new Farming();
 	public Foraging foraging = new Foraging();
@@ -507,6 +508,29 @@ public final class SkyToolsConfig {
 		public boolean bossMechanics = true;
 		/** Slayer menu tooltips: kills of each tier until your next slayer level. */
 		public boolean killsToLevel = true;
+		/** After a boss: what the quests until your next slayer level cost, in chat. */
+		public boolean levelCost = true;
+	}
+
+	/** RNG meters of the slayers and Catacombs floors. */
+	public static final class Rng {
+		/** Bosses or runs until the drop you picked is guaranteed, in the slayer and dungeon score boxes. */
+		public boolean enabled = true;
+		/** Also in chat after a dungeon run. */
+		public boolean runMessage = true;
+		/** "Apple/zombie", "Apple/F7" -> that meter. */
+		public Map<String, RngMeterState> meters = new HashMap<>();
+	}
+
+	public static final class RngMeterState {
+		/** The drop you picked, "" for none. */
+		public String goal = "";
+		/** What it needs to be guaranteed, 0 if unknown. */
+		public double need;
+		/** XP or score in the meter, -1 if unknown. */
+		public double stored = -1;
+		/** What the last boss or run added, 0 if unknown. */
+		public double each;
 	}
 
 	public static final class Fishing {
@@ -973,6 +997,10 @@ public final class SkyToolsConfig {
 		if (end == null) end = d.end;
 		if (solvers == null) solvers = d.solvers;
 		if (slayer == null) slayer = d.slayer;
+		if (rng == null) rng = d.rng;
+		if (rng.meters == null) rng.meters = new HashMap<>();
+		rng.meters.values().removeIf(java.util.Objects::isNull);
+		rng.meters.values().forEach(m -> { if (m.goal == null) m.goal = ""; });
 		if (fishing == null) fishing = d.fishing;
 		if (fishing.trophyCounts == null) fishing.trophyCounts = new HashMap<>();
 		fishing.trophyCounts.values().removeIf(java.util.Objects::isNull);

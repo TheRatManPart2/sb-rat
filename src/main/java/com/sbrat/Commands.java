@@ -190,6 +190,7 @@ public final class Commands {
 				.then(crafting("recipe"))
 				.then(crafting("recipes"))
 				.then(literal("profit").executes(c -> ok(com.sbrat.feature.profit.ProfitTracker::show)))
+				.then(literal("rng").executes(c -> ok(com.sbrat.feature.rng.RngMeter::show)))
 				.then(literal("ready").executes(c -> ok(com.sbrat.feature.misc.ReadyAlerts::show)))
 				.then(literal("storage").executes(c -> ok(() -> openLater(com.sbrat.feature.item.StorageOverlayScreen::new))))
 				.then(literal("waypoints").executes(c -> ok(() -> openLater(com.sbrat.core.WaypointsScreen::new)))
@@ -321,6 +322,7 @@ public final class Commands {
 				"/sbr minions [tier] · minions mine - best minions by coins/hour, and what yours make",
 				"/sbr ready - what's in the Forge and how long your composter lasts",
 				"/sbr profit - what slayer, fishing, Diana and pests made you, item by item",
+				"/sbr rng - bosses and runs left until your RNG meter drops are guaranteed",
 				"/sbr calc <sum> - quick math with k / m / b (1.5m*64 - 20k)",
 				"/sbr reset <slayer|fishing|trophy|diana|profit|powder|shards|foraging|all> - start a tracker over",
 				"/sbr quest [guide|next|back|stop] - step-by-step quest guides with waypoints",

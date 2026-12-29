@@ -366,6 +366,9 @@ public final class Http {
 		/** Which enchants each item type can have, and which ones exclude each other. */
 		public static final URI NEU_ENCHANTS = URI.create("https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/enchants.json");
 
+		/** What each RNG meter drop needs to be guaranteed. */
+		public static final URI NEU_RNG = URI.create("https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/rngscore.json");
+
 		/** Known scammers and ratters by UUID, kept by the SkyblockZ Discord's staff. */
 		public static final URI SCAMMER_LIST = URI.create("https://raw.githubusercontent.com/skyblockz/pricecheckbot/master/scammer.json");
 

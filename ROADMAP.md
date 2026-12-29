@@ -54,6 +54,7 @@ in SB-Rat. Everything is written from scratch, and nothing is automated: SB-Rat 
 - [x] Quest HUD, spawn / miniboss alerts, boss outline, kill times, XP/h, mechanics
 - [x] Profit tracker: drops and coins per hour for slayer, fishing, Diana and pests
 - [x] Boss health · fire pillar countdown · Voidgloom laser phase timer · RNG meter
+- [x] Coins left until the next slayer level · bosses and dungeon runs until the RNG meter drop
 
 ## Mining
 - [x] Commissions, waypoints, Crystal Hollows map, powder tracker, Puzzler, Fetchur

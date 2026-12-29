@@ -1487,6 +1487,17 @@ public final class SelfTest implements Runnable {
 			boolean burrow = com.sbrat.feature.events.Burrows.isBurrow(5, 6, 0) && com.sbrat.feature.events.Burrows.isBurrow(10, 0, 10) && !com.sbrat.feature.events.Burrows.isBurrow(9, 2, 9);
 			return score && slayer && event && cookie && burrow;
 		});
+		check("rng meter lines", () -> {
+			var m = new SkyToolsConfig.RngMeterState();
+			m.goal = "Warden Heart";
+			m.need = 2_500_000;
+			m.stored = 2_499_000;
+			boolean some = com.sbrat.feature.rng.RngMeter.row("zombie", m, 500).getString().equals("Warden Heart: 3 bosses  (2.5M/2.5M)");
+			m.stored = 2_500_000;
+			boolean full = com.sbrat.feature.rng.RngMeter.row("zombie", m, 500).getString().contains("next boss");
+			m.goal = "";
+			return some && full && com.sbrat.feature.rng.RngMeter.row("F7", m, 0).getString().equals("RNG Meter: 2,500,000 score");
+		});
 		check("party slayer spawn alert", () -> {
 			var party = java.util.List.of("Me", "Bob_123", "alice");
 			return "Bob_123".equals(com.sbrat.feature.slayer.Slayers.partySpawner("Spawned by: bob_123", "Me", party))

@@ -23,6 +23,15 @@ public final class Election {
 	public static Official mayor() { return mayor; }
 	public static Official minister() { return minister; }
 
+	/** Whether the mayor or minister has this perk right now. */
+	public static boolean hasPerk(String perk) {
+		return hasPerk(mayor, perk) || hasPerk(minister, perk);
+	}
+
+	private static boolean hasPerk(Official o, String perk) {
+		return o != null && o.perks() != null && o.perks().stream().anyMatch(p -> p.contains(perk));
+	}
+
 	public static void tick() {
 		if (System.currentTimeMillis() - lastFetch > 60 * 60_000L) refresh();
 	}

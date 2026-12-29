@@ -113,6 +113,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.mining.CrystalHollowsMap.init();
 		com.sbrat.feature.slayer.Slayers.init();
 		com.sbrat.feature.slayer.SlayerKillsTooltip.init();
+		com.sbrat.feature.rng.RngMeter.init();
 		com.sbrat.feature.fishing.Fishing.init();
 		com.sbrat.feature.fishing.TrophyFish.init();
 		com.sbrat.feature.farming.Garden.init();
@@ -257,6 +258,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("water board", () -> com.sbrat.feature.dungeon.WaterBoard.tick(mc));
 		tickSafely("devices", () -> com.sbrat.feature.dungeon.Devices.tick(mc));
 		tickSafely("slayer", () -> com.sbrat.feature.slayer.Slayers.tick(mc));
+		tickSafely("rng meter", () -> com.sbrat.feature.rng.RngMeter.tick(mc));
 		tickSafely("fishing", () -> com.sbrat.feature.fishing.Fishing.tick(mc));
 		tickSafely("profit", () -> com.sbrat.feature.profit.ProfitTracker.tick(mc));
 		tickSafely("sea creatures", () -> com.sbrat.feature.fishing.SeaCreatures.tick(mc));

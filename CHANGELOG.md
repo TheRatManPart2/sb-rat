@@ -9,6 +9,16 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   The prices come from the SkyBlock wiki. Setting: Prices › Item tooltips › George's pet price.
 - **Clock and star in Elizabeth's Community Shop.** The upgrade in progress gets a clock and maxed ones get a star.
   Setting: Items › Slot text › Elizabeth's upgrades.
+- **What your next slayer level costs.** After a boss, chat says how many coins in quests are left until the next level
+  at the tier you're doing, with your discounts and the mayor's XP bonus counted. It's in the Slayer box too. Setting:
+  Skills › Slayer › Cost to next level.
+- **RNG meter countdown.** The Slayer and dungeon Score boxes show how many more bosses or runs until the drop you
+  picked is guaranteed, and `/sbr rng` lists every meter. Open a meter in `/rngmeter` once so SB-Rat knows your drop.
+  Setting: Skills › RNG meter.
+
+### Fixed
+- **Blaze slayer costs were too low** in the slayer menu tooltips until you had seen the real prices.
+- The Slayer box no longer shows the last slayer's XP to the next level when you switch to another one.
 
 ## 0.31.1
 
