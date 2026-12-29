@@ -242,6 +242,7 @@ public class SkyTools implements ClientModInitializer {
 
 		tickSafely("prices", Prices::tick);
 		tickSafely("item list", ItemRepo::tick);
+		tickSafely("price alerts", () -> com.sbrat.feature.money.PriceAlerts.tick(mc));
 		tickSafely("election", Election::tick);
 		tickSafely("fire sales", FireSales::tick);
 		tickSafely("alerts", Alerts::tick);

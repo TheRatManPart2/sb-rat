@@ -169,8 +169,14 @@ public final class SkyToolsConfig {
 		/** Where the inventory buttons go (Below / Above / Left / Right) and how big they are (Small / Normal / Large). */
 		public String quickNavPlacement = "Below";
 		public String quickNavSize = "Normal";
-		/** Accessories seen in your Accessory Bag (for Tools › Missing accessories). */
-		public List<String> ownedAccessories = new ArrayList<>();
+		/** What was in your Accessory Bag, by profile name (for the upgrade advisor and missing accessories). */
+		public Map<String, AccessoryBag> accessoryBags = new HashMap<>();
+		/** Craft flips: count bazaar items at what a sell offer gets instead of selling right away. */
+		public boolean flipSellOffer = false;
+		/** Price alerts: on/off, whether they also show a title, and the list. */
+		public boolean priceAlerts = true;
+		public boolean priceAlertTitle = true;
+		public List<PriceAlert> priceAlertList = new ArrayList<>();
 		/** Shift: what a craftable item's ingredients cost, and whether crafting beats buying. */
 		public boolean craftCost = true;
 		/** Anvil: light up inventory items that combine with the one in the anvil. */
@@ -788,6 +794,30 @@ public final class SkyToolsConfig {
 		public List<Reminder> reminderList = new ArrayList<>();
 	}
 
+	/** One profile's Accessory Bag: how many pages it has, and what was on the ones you opened (Accessories.Owned lines). */
+	public static final class AccessoryBag {
+		public int count;
+		public java.util.TreeMap<Integer, List<String>> pages = new java.util.TreeMap<>();
+	}
+
+	/** Tell me when an item's price goes below or above {@code price}. */
+	public static final class PriceAlert {
+		/** The item's price ID (SkyblockItems.priceId). */
+		public String id;
+		public String name;
+		public boolean above;
+		public double price;
+		/** It went off, and waits for the price to come back before it can again. */
+		public boolean reached;
+
+		public PriceAlert(String id, String name, boolean above, double price) {
+			this.id = id;
+			this.name = name;
+			this.above = above;
+			this.price = price;
+		}
+	}
+
 	/** One /sbr remind reminder. */
 	public static final class Reminder {
 		public String text;
@@ -1024,7 +1054,11 @@ public final class SkyToolsConfig {
 		if (misc.questGuidesDone == null) misc.questGuidesDone = new ArrayList<>();
 		if (misc.questGuide == null) misc.questGuide = "";
 		if (misc.searchAbbreviationsCustom == null) misc.searchAbbreviationsCustom = new ArrayList<>();
-		if (items.ownedAccessories == null) items.ownedAccessories = new ArrayList<>();
+		if (items.accessoryBags == null) items.accessoryBags = new HashMap<>();
+		items.accessoryBags.values().removeIf(b -> b == null || b.pages == null);
+		items.accessoryBags.values().forEach(b -> b.pages.values().removeIf(java.util.Objects::isNull));
+		if (items.priceAlertList == null) items.priceAlertList = new ArrayList<>();
+		items.priceAlertList.removeIf(a -> a == null || a.id == null || a.name == null);
 		if (items.quickNavTabs == null) items.quickNavTabs = new ArrayList<>(com.sbrat.feature.item.QuickNav.DEFAULTS);
 		if (misc.mobHighlightNames == null) misc.mobHighlightNames = new ArrayList<>(com.sbrat.feature.combat.MobHighlights.DEFAULTS);
 		if (misc.lastVersion == null) misc.lastVersion = "";

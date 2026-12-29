@@ -174,7 +174,12 @@ public final class Commands {
 				.then(literal("calendar").executes(c -> ok(Commands::printCalendar)))
 				.then(literal("mayor").executes(c -> ok(Commands::mayor)))
 				.then(literal("museum").executes(c -> ok(com.sbrat.feature.item.Museum::show)))
-				.then(literal("accessories").executes(c -> ok(com.sbrat.feature.item.Accessories::show)))
+				.then(money("accessories", com.sbrat.feature.money.MoneyScreen.Tab.ACCESSORIES))
+				.then(money("craftflips", com.sbrat.feature.money.MoneyScreen.Tab.FLIPS))
+				.then(money("upgrades", com.sbrat.feature.money.MoneyScreen.Tab.UPGRADES))
+				.then(money("alert", com.sbrat.feature.money.MoneyScreen.Tab.ALERTS)
+						.then(argument("item below or above price", StringArgumentType.greedyString()).suggests(ITEM_NAMES)
+								.executes(c -> ok(() -> com.sbrat.feature.money.PriceAlerts.command(StringArgumentType.getString(c, "item below or above price"))))))
 				.then(literal("hunting").executes(c -> ok(com.sbrat.feature.hunting.Hunting::guide)))
 				.then(literal("flips")
 						.executes(c -> ok(() -> PriceCommands.bazaarFlips(10)))
@@ -242,6 +247,10 @@ public final class Commands {
 					if (open) com.sbrat.compat.Compat.openUri(java.net.URI.create(com.sbrat.config.ui.SettingsRegistry.DISCORD_URL));
 					Minecraft.getInstance().setScreenAndShow(null);
 				}, java.net.URI.create(com.sbrat.config.ui.SettingsRegistry.DISCORD_URL)))))));
+	}
+
+	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<FabricClientCommandSource> money(String name, com.sbrat.feature.money.MoneyScreen.Tab tab) {
+		return literal(name).executes(c -> ok(() -> openLater(p -> new com.sbrat.feature.money.MoneyScreen(p, tab))));
 	}
 
 	/** Trackers /sbr reset can start over, and what each one is called in chat. */
@@ -316,6 +325,8 @@ public final class Commands {
 				"/wiki <term> - search the SkyBlock wiki",
 				"/pd - disband your party",
 				"/sbr calendar · mayor · museum · accessories · hunting · flips - the lists from Tools",
+				"/sbr craftflips · upgrades - items that sell for more than their parts, and the cheapest way to more Accessory Power",
+				"/sbr alert <item> below|above <price> - tell me when an item gets there (no item: the one you're holding)",
 				"/sbr crafting [item] · storage · waypoints · customise - open a Tools screen",
 				"/sbr waypoints add [name] - save a waypoint where you're standing",
 				"/sbr minions [tier] · minions mine - best minions by coins/hour, and what yours make",

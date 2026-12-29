@@ -20,7 +20,8 @@ in SB-Rat. Everything is written from scratch, and nothing is automated: SB-Rat 
 - [x] Storage preview (hover a page in /storage) · storage overlay (Tools, every page on one screen, with search) · remembered per profile across restarts
 - [x] Craft cost on Shift + recipe browser (`/sbr crafting [item]`; recipes from the NEU repo)
 - [x] Crafting menu on O: 3×3 grid, amount planner, cheapest-from-scratch breakdown, recipe variants
-- [x] Accessory helper (`/sbr accessories`: the cheapest accessories you're missing)
+- [x] Missing accessories (`/sbr accessories`) and upgrade advisor (`/sbr upgrades`: cheapest Accessory Power, Alchemy and Carpentry levels)
+- [x] Craft flips (`/sbr craftflips`) · price alerts (`/sbr alert`)
 - [x] Museum helper (not-donated tooltips, finished categories, `/sbr museum`, price + coins per XP on hover) · anvil combine helper
 - [x] Drop protection (valuable items need Alt) · item lock (L: no drop, sell, salvage, auction, bazaar, trade)
 

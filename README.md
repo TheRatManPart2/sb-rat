@@ -85,6 +85,7 @@ Solvers and helpers only show you things. You still do all the clicking.
 - Every backpack and ender chest page is remembered, even after a restart. Hover a page in /storage to peek, or
   search them all at once in Tools › Storage.
 - **Crafting menu (O):** any recipe, how much to make, and the cheapest way to craft it from scratch.
+- Craft flips, price alerts, and an upgrade advisor for the cheapest Accessory Power.
 - Helpers for missing accessories, museum donations and anvil combos.
 - **Item lock (L)** stops an item from being dropped, sold, salvaged or traded by accident.
 - Inventory tabs, Shift-drag to move lots of items at once, Builder's Wand placement preview, and item
@@ -162,6 +163,8 @@ Every `/sbr` command also works as `/sbrat`. Most screens are also on the Tools 
 | `/sbr waypoints add [name]` | Save a waypoint where you're standing |
 | `/sbr calendar` · `/sbr mayor` | Upcoming events · current mayor and minister |
 | `/sbr museum` · `/sbr accessories` | Cheapest museum donations · cheapest missing accessories |
+| `/sbr craftflips` · `/sbr upgrades` | Items that sell for more than their parts · cheapest Accessory Power and skill levels |
+| `/sbr alert <item> below\|above <price>` | A ping when an item gets to a price (no item: the one you hold) |
 | `/sbr hunting` · `/sbr flips [count]` | Hunting guide · best bazaar flips right now |
 | `/sbr minions [tier]` · `/sbr minions mine` | Best minions by coins/hour · what your own minions make |
 | `/sbr calc <sum>` | Quick math with k / m / b, like `1.5m*64 - 20k` |
