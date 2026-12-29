@@ -58,7 +58,7 @@ class MoneyTest {
 		assertNotNull(offers.get(0).craft());
 		assertEquals(3, offers.get(0).gain());
 		assertEquals("SPEED_RING", offers.get(0).replaces().id());
-		assertEquals(5, offers.get(1).gain());
+		assertEquals(12, offers.get(1).gain()); // a new family, so all of an Epic one
 		assertNull(offers.get(1).craft());
 	}
 
