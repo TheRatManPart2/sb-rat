@@ -36,6 +36,7 @@ public final class ItemRepo {
 
 	private static volatile Map<String, Info> items = Map.of();
 	private static volatile Map<String, List<String>> idsByName = Map.of();
+	private static volatile Map<String, List<Map<String, Integer>>> starCosts = Map.of();
 	private static final AtomicBoolean loading = new AtomicBoolean();
 	private static final AtomicBoolean readingCache = new AtomicBoolean();
 	/** After a failed download: when to try again (0: nothing to retry), and how long the wait after that is. */
@@ -65,6 +66,31 @@ public final class ItemRepo {
 		best.sort(Comparator.comparing((String id) -> !onBazaar.test(id)).thenComparing(id -> !onAuction.test(id))
 				.thenComparing(id -> id.startsWith("STARRED_")).thenComparing(String::length).thenComparing(Comparator.naturalOrder()));
 		return best.get(0);
+	}
+
+	/** What each of an item's stars costs, first star first: item ID ("ESSENCE_WITHER"...) to amount. Empty if it can't have any. */
+	public static List<Map<String, Integer>> starCosts(String id) {
+		return starCosts.getOrDefault(id, List.of());
+	}
+
+	/** Reads one item's "upgrade_costs" from Hypixel's list. Public for the tests. */
+	public static List<Map<String, Integer>> parseStarCosts(JsonObject item) {
+		if (!item.has("upgrade_costs") || !item.get("upgrade_costs").isJsonArray()) return List.of();
+		List<Map<String, Integer>> out = new ArrayList<>();
+		for (JsonElement star : item.getAsJsonArray("upgrade_costs")) {
+			Map<String, Integer> cost = new HashMap<>();
+			if (star.isJsonArray()) {
+				for (JsonElement el : star.getAsJsonArray()) {
+					if (!el.isJsonObject()) continue;
+					JsonObject c = el.getAsJsonObject();
+					String id = c.has("essence_type") ? "ESSENCE_" + c.get("essence_type").getAsString()
+							: c.has("item_id") ? c.get("item_id").getAsString() : "";
+					if (!id.isEmpty() && c.has("amount")) cost.merge(id, c.get("amount").getAsInt(), Integer::sum);
+				}
+			}
+			out.add(Map.copyOf(cost));
+		}
+		return List.copyOf(out);
 	}
 
 	private static synchronized void setItems(Map<String, Info> map) {
@@ -134,9 +160,12 @@ public final class ItemRepo {
 	private static Map<String, Info> parse(String body) {
 		JsonObject root = JsonParser.parseString(body).getAsJsonObject();
 		Map<String, Info> out = new HashMap<>();
+		Map<String, List<Map<String, Integer>>> stars = new HashMap<>();
 		for (JsonElement el : root.getAsJsonArray("items")) {
 			JsonObject o = el.getAsJsonObject();
 			String id = o.get("id").getAsString();
+			List<Map<String, Integer>> costs = parseStarCosts(o);
+			if (!costs.isEmpty()) stars.put(id, costs);
 			String skin = "";
 			if (o.has("skin")) {
 				JsonElement s = o.get("skin");
@@ -158,6 +187,7 @@ public final class ItemRepo {
 					o.has("rarity_salvageable") && o.get("rarity_salvageable").getAsBoolean(),
 					o.has("dungeon_item") && o.get("dungeon_item").getAsBoolean()));
 		}
+		starCosts = Map.copyOf(stars);
 		return Map.copyOf(out);
 	}
 

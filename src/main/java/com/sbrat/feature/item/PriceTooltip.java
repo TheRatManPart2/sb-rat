@@ -24,6 +24,9 @@ import java.util.regex.Pattern;
 public final class PriceTooltip {
 	private static final Pattern AH_PRICE = Pattern.compile("^(Buy it now|Starting bid|Top bid): ([\\d,]+) coins");
 
+	/** Enchants or gems listed under their total in the value breakdown: an item can have 20 enchants. */
+	private static final int MAX_DETAILS = 5;
+
 	private static ItemStack lastHovered = ItemStack.EMPTY;
 	private static long lastHoveredAt;
 
@@ -95,6 +98,14 @@ public final class PriceTooltip {
 			for (com.sbrat.data.ItemValue.Part p : est.parts()) {
 				lines.add(Component.literal("  + " + p.label() + " ").withStyle(ChatFormatting.DARK_GRAY)
 						.append(Component.literal(Numbers.coins(p.value())).withStyle(ChatFormatting.YELLOW)));
+				int shown = Math.min(MAX_DETAILS, p.details().size());
+				for (com.sbrat.data.ItemValue.Part d : p.details().subList(0, shown)) {
+					lines.add(Component.literal("      " + d.label() + " ").withStyle(ChatFormatting.DARK_GRAY)
+							.append(Component.literal(Numbers.coins(d.value())).withStyle(ChatFormatting.GRAY)));
+				}
+				if (p.details().size() > shown) {
+					lines.add(Component.literal("      +" + (p.details().size() - shown) + " more").withStyle(ChatFormatting.DARK_GRAY));
+				}
 			}
 			return false;
 		}

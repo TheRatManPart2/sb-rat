@@ -16,9 +16,20 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   picked is guaranteed, and `/sbr rng` lists every meter. Open a meter in `/rngmeter` once so SB-Rat knows your drop.
   Setting: Skills › RNG meter.
 
+### Changed
+- **Item value counts normal stars** by the essence and items they cost, not only master stars. Enchants that level up
+  as you use the item (Compact, Cultivating, Champion...) count as their first level.
+
 ### Fixed
 - **Blaze slayer costs were too low** in the slayer menu tooltips until you had seen the real prices.
 - The Slayer box no longer shows the last slayer's XP to the next level when you switch to another one.
+- **See if a trade is fair.** Trading with a player now shows what each side is worth, item by item, and how far ahead or
+  behind you'd be. Offered coins count at their real amount, upgrades on items count too, and anything without a known
+  price shows a ?. Setting: Prices › Inventory value › Trade value.
+- **Item value shows each enchant and gem.** Hold Shift over an item to see what its top enchants, gemstones, stars and
+  Recombobulator add to its price.
+- **Enchanted books no longer count their enchant twice** in the estimated value.
+- **Crimson Isle armor's stars aren't priced as master stars** anymore.
 
 ## 0.31.1
 

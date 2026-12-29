@@ -2129,6 +2129,25 @@ public final class SelfTest implements Runnable {
 			// = 10.2 + 4.8 + 3.8 + 30 + 5.1 + 300 = 353.9M
 			check("estimated item value adds up upgrades", Math.abs(est.extras() - 353.9e6) < 1
 					&& Math.abs(est.total() - 1053.9e6) < 1 && est.parts().size() == 6, "extras " + est.extras() + " parts " + est.parts());
+			check("item value lists each enchant and gem", () -> est.parts().get(0).details().stream().map(com.sbrat.data.ItemValue.Part::label).toList()
+					.equals(List.of("Sharpness 7", "Ultimate Wise 5"))
+					&& est.parts().stream().filter(x -> x.label().equals("Gemstones")).findFirst().orElseThrow().details().get(0).label().equals("Perfect Sapphire"));
+			check("item value counts star essence", () -> {
+				var cost = List.of(java.util.Map.of("ESSENCE_WITHER", 100), java.util.Map.of("ESSENCE_WITHER", 200));
+				var two = com.sbrat.data.ItemValue.estimate(d, "HYPERION", id -> id.equals("ESSENCE_WITHER") ? 1000 : 0, 0, cost);
+				return Math.abs(two.extras() - 300 * 1000 * 0.75) < 1;
+			});
+			check("a book's enchants are only counted once", () -> com.sbrat.data.ItemValue.estimate(d, "ENCHANTMENT_SHARPNESS_7", id -> id.startsWith("ENCH") ? 1e6 : 0, 0).extras() == 0
+					&& com.sbrat.data.ItemValue.estimate(d, "ENCHANTED_BOOK", id -> id.startsWith("ENCH") ? 1e6 : 0, 0).extras() == 2e6);
+			check("trade box", () -> {
+				var lines = com.sbrat.feature.item.TradeValue.lines(
+						List.of(new com.sbrat.feature.item.TradeValue.Offered("Coins", 1, 1_250_000, List.of(0))),
+						List.of(new com.sbrat.feature.item.TradeValue.Offered("Odd Thing", 1, Double.NaN, List.of(5)),
+								new com.sbrat.feature.item.TradeValue.Offered("Enchanted Diamond", 2, 2_500_000, List.of(6))), false, 5)
+						.stream().map(com.sbrat.feature.item.TradeValue.Line::text).toList();
+				return lines.equals(List.of("§6You give: §e1.25M", " §7Coins §61,250,000", "§6You get: §e2.5M", " §7Odd Thing §c?",
+						" §7Enchanted Diamond §8x2 §62.5M", "§aYou're up 1.25M (100%) §8(not counting ?)"));
+			});
 		}
 	}
 
@@ -2432,6 +2451,8 @@ public final class SelfTest implements Runnable {
 		check("bazaar loaded", Prices.bazaarCount() > 1000, Prices.bazaarCount() + " products");
 		check("lowest BIN loaded", Prices.binCount() > 1000, Prices.binCount() + " items");
 		check("item list loaded", ItemRepo.count() > 3000, ItemRepo.count() + " items");
+		check("star costs loaded", ItemRepo.starCosts("HYPERION").size() == 5 && ItemRepo.starCosts("HYPERION").get(0).containsKey("ESSENCE_WITHER")
+				&& ItemRepo.starCosts("CRIMSON_CHESTPLATE").size() > 5, ItemRepo.starCosts("HYPERION") + " / " + ItemRepo.starCosts("CRIMSON_CHESTPLATE"));
 		check("search short names: swap whole searches only, on the search sign", () -> {
 			var sa = com.sbrat.feature.misc.SearchAbbreviations.class;
 			boolean swap = "Aspect of the Void".equals(com.sbrat.feature.misc.SearchAbbreviations.expand(" AOTV "))
