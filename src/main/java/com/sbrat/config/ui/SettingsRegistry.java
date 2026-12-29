@@ -30,6 +30,9 @@ public final class SettingsRegistry {
 	/** Our guild Discord (the SB-Rat community server). */
 	public static final String DISCORD_URL = "https://discord.gg/PCD9daTxdC";
 
+	/** The section on General that repeats rows from other pages. */
+	public static final String QUICK_SWITCHES = "Quick switches";
+
 	private static List<Category> categories;
 
 	private SettingsRegistry() {}
@@ -84,6 +87,8 @@ public final class SettingsRegistry {
 								s -> ConfirmLinkScreen.confirmLinkNow(s, java.net.URI.create(REPO_URL))),
 						new Action("Discord", "Join our Discord for help, ideas and update news.", "Join",
 								s -> ConfirmLinkScreen.confirmLinkNow(s, java.net.URI.create(DISCORD_URL))),
+						chat("Bug report", "Copies your versions, the settings you changed and SB-Rat's recent errors, to paste on Discord or GitHub. No names, chat, coins or keys.", "Copy",
+								com.sbrat.feature.misc.BugReport::copy),
 						chat("Forget museum", "Clear what SB-Rat remembers about your museum.", "Forget", com.sbrat.feature.item.Museum::reset),
 						chat("Forget accessories", "Clear what SB-Rat remembers about your Accessory Bag.", "Forget", com.sbrat.feature.item.Accessories::reset)),
 				sec("Addons", "",
@@ -92,7 +97,7 @@ public final class SettingsRegistry {
 
 		out.add(cat("General", Icon.SLIDERS, "The theme, the font and the switches people use most.",
 				sec("Get started", "",
-						new Info("Start typing to search for any setting. Click a row to change it, right-click it to put it back. "
+						new Info("Start typing to search for any setting, then press Enter to go to it. Click a row to change it, right-click it to put it back. "
 								+ "SB-Rat's other screens and lists are under Tools."),
 						new Setting.Choice("Theme", "The colors for SB-Rat's screens and HUD boxes. Click to try the next one, Shift+click to go back.",
 								com.sbrat.core.Theme.names(), c -> c.look.theme, (c, v) -> {
@@ -101,7 +106,7 @@ public final class SettingsRegistry {
 								}).withNotes(n -> com.sbrat.core.Theme.blurb()),
 						new Setting.Choice("Font", "The font for all of Minecraft's text. Symbols a font doesn't have still use Minecraft's.",
 								com.sbrat.core.Fonts.NAMES, c -> c.look.font, (c, v) -> c.look.font = v).withNotes(com.sbrat.core.Fonts::blurb)),
-				sec("Quick switches", "",
+				sec(QUICK_SWITCHES, "",
 						t("Custom scoreboard", "SB-Rat's movable scoreboard with K / M / B / T money.", c -> c.hud.scoreboard, (c, v) -> c.hud.scoreboard = v),
 						t("Chat channel buttons", "All / Party / Guild / Co-op / Officer buttons when chat is open.", c -> c.chat.channelButtons, (c, v) -> c.chat.channelButtons = v),
 						t("Scrollable tooltips", "Scroll over a tall tooltip to read the rest. Shift scrolls faster.", c -> c.items.scrollableTooltips, (c, v) -> c.items.scrollableTooltips = v),
@@ -201,6 +206,10 @@ public final class SettingsRegistry {
 								com.sbrat.feature.item.QuickNav.PLACES, c -> c.items.quickNavPlacement, (c, v) -> c.items.quickNavPlacement = v),
 						new Setting.Choice("Tab size", "How big the tab buttons are.", com.sbrat.feature.item.QuickNav.SIZES,
 								c -> c.items.quickNavSize, (c, v) -> c.items.quickNavSize = v),
+						t("Wardrobe hotkeys", "In the armor set, equipment set and loadout menus, press a number key to put on the set with that number. One press is one click, and it never takes off what you're wearing.",
+								c -> c.items.wardrobeHotkeys, (c, v) -> c.items.wardrobeHotkeys = v),
+						t("Pet hotkeys", "In the pets menu, press a number key to summon the pet with that number. Your favorites get the first numbers. One press is one click.",
+								c -> c.items.petHotkeys, (c, v) -> c.items.petHotkeys = v),
 						t("Anvil helper", "With one item in the anvil, the items in your inventory it combines with light up. Two books that won't combine mark the result red.", c -> c.items.anvilHelper, (c, v) -> c.items.anvilHelper = v),
 						t("Museum helper", "Look through your museum's pages once: items you haven't donated get a 'Not in your museum yet' line, and Tools › Museum donations lists the cheapest.", c -> c.items.museumTooltip, (c, v) -> c.items.museumTooltip = v),
 						t("Museum price estimates", "On your museum's pages, hover an item (donated or not) to see what it costs to buy, its museum XP and coins per XP. Needs Museum helper on.", c -> c.items.museumPrices, (c, v) -> c.items.museumPrices = v),

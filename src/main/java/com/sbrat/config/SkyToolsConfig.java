@@ -194,6 +194,10 @@ public final class SkyToolsConfig {
 		public boolean customise = true;
 		/** Builder's Wand / Ruler / Infinidirt Wand: show where blocks will go (island and Garden). */
 		public boolean placementPreview = true;
+		/** Number keys put on sets in the armor, equipment and loadout menus, one click per press. */
+		public boolean wardrobeHotkeys = true;
+		/** Number keys summon pets in the pets menu, one click per press. */
+		public boolean petHotkeys = true;
 		/** Item lock (L over an item): locked items can't be dropped, sold, salvaged or auctioned. */
 		public boolean itemLock = true;
 		public List<String> lockedItems = new ArrayList<>();

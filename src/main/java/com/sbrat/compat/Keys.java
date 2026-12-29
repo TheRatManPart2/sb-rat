@@ -10,10 +10,21 @@ package com.sbrat.compat;
 public final class Keys {
 	private Keys() {}
 
+	public static final int KEY_0 = get("KEY_0");
+	public static final int KEY_1 = get("KEY_1");
+	public static final int KEY_2 = get("KEY_2");
+	public static final int KEY_3 = get("KEY_3");
+	public static final int KEY_4 = get("KEY_4");
+	public static final int KEY_5 = get("KEY_5");
+	public static final int KEY_6 = get("KEY_6");
+	public static final int KEY_7 = get("KEY_7");
+	public static final int KEY_8 = get("KEY_8");
+	public static final int KEY_9 = get("KEY_9");
 	public static final int KEY_BACKSPACE = get("KEY_BACKSPACE");
 	public static final int KEY_DELETE = get("KEY_DELETE");
 	public static final int KEY_DOWN = get("KEY_DOWN");
 	public static final int KEY_END = get("KEY_END");
+	public static final int KEY_EQUALS = get("KEY_EQUALS");
 	public static final int KEY_ESCAPE = get("KEY_ESCAPE");
 	public static final int KEY_F = get("KEY_F");
 	public static final int KEY_F4 = get("KEY_F4");
@@ -23,6 +34,7 @@ public final class Keys {
 	public static final int KEY_L = get("KEY_L");
 	public static final int KEY_LALT = get("KEY_LALT");
 	public static final int KEY_LEFT = get("KEY_LEFT");
+	public static final int KEY_MINUS = get("KEY_MINUS");
 	public static final int KEY_NUMPADENTER = get("KEY_NUMPADENTER");
 	public static final int KEY_O = get("KEY_O");
 	public static final int KEY_P = get("KEY_P");

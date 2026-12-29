@@ -25,6 +25,9 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **With smart presets on, dungeons and Kuudra start without the calendar, mayor and skill tracker,** and the fishing,
   trophy fish, slayer, Diana and foraging boxes go away once you're doing something else. Bring any of them back with
   Delete + click in `/sbr hud`.
+- **Settings search goes straight to the setting.** The best match comes first. Press Enter, or click its name, and its
+  page opens with the setting lit up. ↑ and ↓ pick another result. Words work in any order, small typos are fine, and
+  Theme and Font can be found too. `/sbr settings slayer` opens the search from chat.
 
 ### Fixed
 - **Blaze slayer costs were too low** in the slayer menu tooltips until you had seen the real prices.
@@ -55,6 +58,12 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Pick your event reminders.** Choose which events remind you, how many minutes before (1 to 30) and whether you get a
   title too. Dark Auction and Jacob's contests can remind you now; they're off at first. Setting: Misc › Event reminders.
 - **Deaths count in the dungeon score estimate** even with the death counter's chat messages off.
+- **Number keys in the wardrobe, loadout and pet menus.** Press 1 to 9 to put on that armor or equipment set, and
+  1 to 9, 0, - and = for loadouts and pets. Each slot shows its key, and your favorite pets get the first ones. One
+  press is one click, holding a key does nothing more, and it never takes off what you're wearing. Settings: Items ›
+  Inventory & menus › Wardrobe hotkeys and Pet hotkeys.
+- **Bug report button** (Tools › Bug report, or `/sbr bugreport`). Copies your versions, the settings you changed and
+  SB-Rat's recent errors, to paste on Discord or GitHub. It holds no names, chat, coins, coordinates or keys.
 
 ## 0.31.1
 

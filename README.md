@@ -65,7 +65,8 @@ Coflnet and Autotip, but every line of code is our own.
 That's it. SB-Rat keeps itself and its libraries up to date from then on ([how that stays safe](#safety)).
 
 Stuck, got an idea, or found a bug? Ask on [Discord](https://discord.gg/PCD9daTxdC) or
-[open an issue](https://github.com/TheRatManPart2/sb-rat/issues).
+[open an issue](https://github.com/TheRatManPart2/sb-rat/issues). For a bug, press **Tools › Bug report** first and paste
+what it copies.
 
 ## Features
 
@@ -88,6 +89,7 @@ Solvers and helpers only show you things. You still do all the clicking.
 - Craft flips, price alerts, and an upgrade advisor for the cheapest Accessory Power.
 - Helpers for missing accessories, museum donations and anvil combos.
 - **Item lock (L)** stops an item from being dropped, sold, salvaged or traded by accident.
+- Number keys put on sets in the wardrobe and loadout menus and summon pets in the pets menu, one click per press.
 - Inventory tabs, Shift-drag to move lots of items at once, Builder's Wand placement preview, and item
   customisation (name, look, dye, trim, glint) that only you can see.
 
@@ -181,6 +183,8 @@ Every `/sbr` command also works as `/sbrat`. Most screens are also on the Tools 
 | `/sbr rng` | Bosses and runs left until your RNG meter drops are guaranteed |
 | `/sbr reset <tracker>` | Reset `slayer`, `fishing`, `trophy`, `diana`, `profit`, `powder`, `shards`, `foraging` or `all` |
 | `/sbr update` · `/sbr refresh` | Check for an update · re-download prices and item data |
+| `/sbr settings <words>` | Find a setting |
+| `/sbr bugreport` | Copy a bug report to paste on Discord or GitHub (nothing private in it) |
 | `/sbr reload` · `/sbr debug` | Reload settings · show what SB-Rat reads |
 | `/pv [player]` | Profile viewer |
 | `/bz <item>` · `/ahs <item>` | Bazaar or auction search, with Tab autofill |

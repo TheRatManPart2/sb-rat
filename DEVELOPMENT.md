@@ -36,8 +36,8 @@ only a download check failed, run that job again.
 ## Ground rules
 
 - **SkyBlock only.** No features for other Hypixel games.
-- **Nothing plays for you.** Helpers show and highlight. You click. One key press to accept a prompt (like the
-  trapper's quest) is as far as it goes.
+- **Nothing plays for you.** Helpers show and highlight. You click. One key press for one click (like the
+  trapper's quest or the pet hotkeys) is as far as it goes.
 - **No account data, ever.** Never read or send session tokens, Microsoft or Discord accounts, or anything private.
   Network calls only go to the public endpoints in `data/Http.java`.
 - **Few commands.** New screens go on the Tools page in `/sbr` or a settings row, not a new command.
