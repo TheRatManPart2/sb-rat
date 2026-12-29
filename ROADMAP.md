@@ -14,7 +14,7 @@ in SB-Rat. Everything is written from scratch, and nothing is automated: SB-Rat 
 - [x] Bazaar order highlighter (filled = green, outbid / undercut = red) · best sell method hint
 - [x] Auction highlighter (sold = green, expired = red)
 - [x] 24 h price trend in auction details
-- [x] Quick-nav tabs (right-click to edit) · sign calculator
+- [x] Inventory buttons with their own spot, icon, color and text (right-click to edit) · sign calculator
 - [x] Item customisation (name, look, dye, trim, glint) · Builder's Wand / Ruler placement preview
 - [x] Teleport preview (AOTE / AOTV / Wither Impact, with tuners)
 - [x] Storage preview (hover a page in /storage) · storage overlay (Tools, every page on one screen, with search) · remembered per profile across restarts
@@ -32,7 +32,7 @@ in SB-Rat. Everything is written from scratch, and nothing is automated: SB-Rat 
 - [x] 12 themes and highlight colors · ✕ to clear any search box · Tools page in `/sbr` instead of one command per feature
 - [x] Settings search that goes to the setting · bug report to paste (nothing private in it)
 - [x] Zoom (hold V, scroll to adjust, smooth, slower mouse)
-- [x] Font picker (Inter, Nunito, Rubik, Open Sans, Unifont) · compact tab list · inventory tab position and size
+- [x] Font picker (Inter, Nunito, Rubik, Open Sans, Unifont) · compact tab list · inventory button position and size
 - [x] Party panel, chat channel buttons + tags, chat waypoints, spam filters
 - [x] Edit, hide, color, copy and paste your saved waypoints
 - [x] Waypoint beacon beams (own color for chat and saved waypoints)

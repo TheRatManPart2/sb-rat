@@ -28,6 +28,16 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Settings search goes straight to the setting.** The best match comes first. Press Enter, or click its name, and its
   page opens with the setting lit up. ↑ and ↓ pick another result. Words work in any order, small typos are fine, and
   Theme and Font can be found too. `/sbr settings slayer` opens the search from chat.
+- **New inventory buttons.** The plain tabs around your inventory are now colored keys that light up and press down.
+  - **Put them anywhere:** drag a button to any spot below, above or beside the inventory, up to 40 of them.
+  - **Text on a button,** like a Stream Deck key: with its icon or on its own, with & color codes. Make a button up to 3
+    spots wide for longer text.
+  - **Any icon:** search every Minecraft and SkyBlock item, pets included.
+  - **12 looks,** from a light key that matches the inventory to just the icon.
+  - **28 ready-made buttons** (warps, bags, Wardrobe, HOTM...) when you click an empty spot, or type your own command.
+  - Right-click a button to edit it, or go to Tools › Inventory buttons. Buttons you already had keep their command, icon
+    and order.
+- The chest value and chest profit boxes stay clear of the inventory buttons on both sides.
 
 ### Fixed
 - **Blaze slayer costs were too low** in the slayer menu tooltips until you had seen the real prices.

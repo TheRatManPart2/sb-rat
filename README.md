@@ -90,7 +90,9 @@ Solvers and helpers only show you things. You still do all the clicking.
 - Helpers for missing accessories, museum donations and anvil combos.
 - **Item lock (L)** stops an item from being dropped, sold, salvaged or traded by accident.
 - Number keys put on sets in the wardrobe and loadout menus and summon pets in the pets menu, one click per press.
-- Inventory tabs, Shift-drag to move lots of items at once, Builder's Wand placement preview, and item
+- **Inventory buttons** around every inventory, one click for any command. Drag them where you want, and give each its
+  own icon, color, width and text.
+- Shift-drag to move lots of items at once, Builder's Wand placement preview, and item
   customisation (name, look, dye, trim, glint) that only you can see.
 
 **HUD & look**

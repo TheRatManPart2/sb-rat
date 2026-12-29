@@ -166,10 +166,10 @@ public final class SkyToolsConfig {
 	}
 
 	public static final class Items {
-		/** Tabs under every inventory that run menu commands. */
+		/** Buttons around every inventory that run commands, one line each (QuickNav.Tab). */
 		public boolean quickNav = true;
 		public List<String> quickNavTabs = new ArrayList<>(com.sbrat.feature.item.QuickNav.DEFAULTS);
-		/** Where the inventory buttons go (Below / Above / Left / Right) and how big they are (Small / Normal / Large). */
+		/** The side buttons without a spot of their own go on (Below / Above / Left / Right), and how big they are (Small / Normal / Large). */
 		public String quickNavPlacement = "Below";
 		public String quickNavSize = "Normal";
 		/** What was in your Accessory Bag, by profile name (for the upgrade advisor and missing accessories). */
@@ -1151,6 +1151,7 @@ public final class SkyToolsConfig {
 			items.quickNavTabs.replaceAll(t -> t.equals("Wardrobe | wardrobe | leather_chestplate") ? "Loadouts | loadout | armor_stand" : t);
 			configVersion = 5;
 		}
+		com.sbrat.feature.item.QuickNav.upgrade(items.quickNavTabs);
 		items.priceRefreshMinutes = Math.max(1, items.priceRefreshMinutes);
 		chat.chatHistory = com.sbrat.feature.chat.ChatStack.clampHistory(chat.chatHistory);
 	}
