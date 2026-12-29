@@ -37,9 +37,11 @@ import java.util.Map;
  * Right-click a row to reset it. Opened with /sbr (or /sbrat), Mod Menu, or the keybind.
  *
  * <p>Getting around: the open category lists its sections under it in the sidebar (click one to jump there, the
- * one you're reading is brighter), search result headings open that section in its page, Tab / Shift+Tab switch
- * category, Ctrl+↑ / Ctrl+↓ jump between sections, Home / End go to the top or bottom, Enter in the search box
- * opens the first match, and each category remembers how far down you were.
+ * one you're reading is brighter), Tab / Shift+Tab switch category, Ctrl+↑ / Ctrl+↓ jump between sections,
+ * Home / End go to the top or bottom, and each category remembers how far down you were.
+ *
+ * <p>Searching (see {@link SettingsSearch}): the best match is picked, ↑ / ↓ pick another, and Enter goes to it on
+ * its own page, where it's lit up for a moment. Clicking a result's name or a heading goes there too.
  */
 public final class SettingsScreen extends Screen {
 	private static final int HEADER = Ui.HEADER;
@@ -64,7 +66,7 @@ public final class SettingsScreen extends Screen {
 
 	private enum Kind { TEXT, SECTION, SETTING }
 
-	/** One content row. For section headings, {@code cat} / {@code sec} say which category and section it is. */
+	/** One content row. For section headings and search results, {@code cat} / {@code sec} say which category and section it is. */
 	private record Row(Kind kind, Setting setting, String title, String subtitle, int y, int height, int cat, int sec) {
 		Row(Kind kind, Setting setting, String title, String subtitle, int y, int height) {
 			this(kind, setting, title, subtitle, y, height, -1, -1);
@@ -100,6 +102,18 @@ public final class SettingsScreen extends Screen {
 	/** The section last jumped to; it stays lit in the sidebar until you scroll away (the last ones can't reach the top). */
 	private int jumpSec = -1;
 	private double jumpScroll = -1;
+	/** Search results for {@link #foundFor}, and which of them ↑ / ↓ picked. */
+	private List<SettingsSearch.Group> found = List.of();
+	private String foundFor = "";
+	private Setting picked;
+	/** The setting a search just went to, lit up until {@link #litUntil}. */
+	private Setting lit;
+	private long litUntil;
+	private static final long LIT_MS = 2000;
+	/** What to search for once the screen opens (/sbr settings <words>). */
+	private String openWith = "";
+	/** True while the mouse is over the name of a search result. */
+	private boolean hoveredName;
 
 	// layout
 	private int x0, y0, w, h;
@@ -112,6 +126,12 @@ public final class SettingsScreen extends Screen {
 		scroll = targetScroll = SAVED_SCROLL.getOrDefault(category, 0.0);
 	}
 
+	/** Opens with something already typed in the search box. */
+	public SettingsScreen(Screen parent, String search) {
+		this(parent);
+		openWith = search.trim();
+	}
+
 	@Override
 	protected void init() {
 		w = Math.min(width - 16, 560);
@@ -121,7 +141,7 @@ public final class SettingsScreen extends Screen {
 		y0 = (height - h) / 2;
 		category = Math.max(0, Math.min(categories.size() - 1, category));
 
-		String query = search == null ? "" : search.getValue();
+		String query = search == null ? openWith : search.getValue();
 		int[] sr = searchRect();
 		search = new EditBox(font, sr[0] + Ui.SEARCH, sr[1] + 4, sr[2] - Ui.SEARCH - 4 - SearchClear.SPACE, 10, Component.literal("Search"));
 		search.setMaxLength(40);
@@ -136,6 +156,12 @@ public final class SettingsScreen extends Screen {
 			scroll = targetScroll = now ? 0 : SAVED_SCROLL.getOrDefault(category, 0.0);
 		});
 		addRenderableWidget(search);
+		if (!openWith.isEmpty()) {
+			openWith = "";
+			scroll = targetScroll = 0;
+			setFocused(search);
+			search.setFocused(true);
+		}
 		revealCategoryInSidebar();
 	}
 
@@ -266,6 +292,55 @@ public final class SettingsScreen extends Screen {
 		jumpScroll = targetScroll;
 	}
 
+	/** Opens a setting's page scrolled to it, and lights it up for a moment. */
+	private void jumpTo(int cat, int sec, Setting setting) {
+		search.setFocused(false);
+		setFocused(null);
+		jumpTo(cat, sec);
+		for (Row r : rows) {
+			if (r.setting() != setting) continue;
+			// Start at the section's heading if the setting is on screen then, otherwise put it in the middle.
+			if (r.y() < targetScroll || r.y() + r.height() > targetScroll + contentH()) {
+				targetScroll = Math.max(0, Math.min(maxScroll(), r.y() - (contentH() - r.height()) / 2.0));
+			}
+		}
+		jumpScroll = targetScroll;
+		lit = setting;
+		litUntil = System.currentTimeMillis() + LIT_MS;
+	}
+
+	/** The search results for {@code q}. Looked up once per search, since the rows are built every frame. */
+	private List<SettingsSearch.Group> matches(String q) {
+		if (!q.equals(foundFor)) {
+			foundFor = q;
+			found = SettingsSearch.find(categories, q);
+			picked = found.isEmpty() ? null : found.getFirst().hits().getFirst().setting();
+		}
+		return found;
+	}
+
+	/** The row of the picked search result, or null. */
+	private Row pickedRow() {
+		rows = buildRows();
+		for (Row r : rows) if (searching && picked != null && r.setting() == picked) return r;
+		return null;
+	}
+
+	/** Picks the next (1) or previous (-1) search result and scrolls to it. */
+	private void pick(int by) {
+		List<Setting> all = new ArrayList<>();
+		for (SettingsSearch.Group g : matches(query())) for (SettingsSearch.Hit hit : g.hits()) all.add(hit.setting());
+		if (all.isEmpty()) return;
+		int to = Math.max(0, Math.min(all.size() - 1, all.indexOf(picked) + by));
+		picked = all.get(to);
+		Row r = pickedRow();
+		if (r == null) return;
+		if (to == 0) targetScroll = 0;
+		else if (r.y() - SECTION < targetScroll) targetScroll = r.y() - SECTION;
+		else if (r.y() + r.height() + 4 > targetScroll + contentH()) targetScroll = r.y() + r.height() + 4 - contentH();
+		targetScroll = Math.max(0, Math.min(maxScroll(), targetScroll));
+	}
+
 	// ---------------------------------------------------------------- rows
 
 	private List<Row> buildRows() {
@@ -291,30 +366,18 @@ public final class SettingsScreen extends Screen {
 			int found = 0;
 			List<Row> results = new ArrayList<>();
 			int ry = y + 10 + SECTION_GAP;
-			for (int ci = 0; ci < categories.size(); ci++) {
-				Category c = categories.get(ci);
-				if (c.name().equals("General")) continue; // its quick switches repeat other rows
-				boolean catMatch = c.name().toLowerCase(Locale.ROOT).contains(q);
-				for (int si = 0; si < c.sections().size(); si++) {
-					Section sec = c.sections().get(si);
-					boolean secMatch = catMatch || sec.title().toLowerCase(Locale.ROOT).contains(q);
-					List<Setting> hits = new ArrayList<>();
-					for (Setting s : sec.settings()) {
-						if (s instanceof Info) continue;
-						if (secMatch || s.name.toLowerCase(Locale.ROOT).contains(q)
-								|| s.description.toLowerCase(Locale.ROOT).contains(q)) hits.add(s);
-					}
-					if (hits.isEmpty()) continue;
-					results.add(new Row(Kind.SECTION, null, c.name() + " › " + sec.title(), "", ry, SECTION, ci, si));
-					ry += SECTION;
-					for (Setting s : hits) {
-						int rh = rowHeight(s);
-						results.add(new Row(Kind.SETTING, s, null, null, ry, rh));
-						ry += rh;
-						found++;
-					}
-					ry += SECTION_GAP;
+			for (SettingsSearch.Group group : matches(q)) {
+				Category c = categories.get(group.category());
+				String title = c.name() + " › " + c.sections().get(group.section()).title();
+				results.add(new Row(Kind.SECTION, null, title, "", ry, SECTION, group.category(), group.section()));
+				ry += SECTION;
+				for (SettingsSearch.Hit hit : group.hits()) {
+					int rh = rowHeight(hit.setting());
+					results.add(new Row(Kind.SETTING, hit.setting(), null, null, ry, rh, group.category(), group.section()));
+					ry += rh;
+					found++;
 				}
+				ry += SECTION_GAP;
 			}
 			text(out, found == 0 ? "Nothing matches \"" + search.getValue().trim() + "\". Try a shorter or different word."
 					: found + (found == 1 ? " setting matches" : " settings match") + " \"" + search.getValue().trim() + "\".", y);
@@ -459,6 +522,7 @@ public final class SettingsScreen extends Screen {
 		int rx = rowX(), rw = rowW();
 		hovered = null;
 		hoveredHeading = false;
+		hoveredName = false;
 		g.enableScissor(cx + 1, cy, cx + cw - 1, cy + ch);
 		int top = cy - (int) Math.round(scroll);
 		boolean mouseIn = inContent(mx, my);
@@ -488,7 +552,14 @@ public final class SettingsScreen extends Screen {
 				case SETTING -> {
 					boolean hov = mouseIn && my >= ry && my < ry + r.height();
 					if (hov && !(r.setting() instanceof Info)) hovered = r.setting();
+					hoveredName |= hov && onNameLink(r, mx);
+					if (searching && r.setting() == picked && !hov) Theme.panel(g, rx - 6, ry, rw + 12, r.height(), Theme.ROW);
 					drawSetting(g, r.setting(), rx, ry, rw, r.height(), hov, mx);
+					if (r.setting() == lit && !searching) {
+						float left = (litUntil - System.currentTimeMillis()) / (float) LIT_MS;
+						if (left <= 0) lit = null;
+						else Theme.outline(g, rx - 6, ry, rw + 12, r.height(), Theme.withAlpha(Theme.ACCENT, Math.round(255 * Math.min(1, left * 2))));
+					}
 				}
 			}
 		}
@@ -500,6 +571,12 @@ public final class SettingsScreen extends Screen {
 	/** Whether a heading in the search results is under the mouse (only the words themselves are a link). */
 	private boolean onHeadingLink(Row r, double mx) {
 		return searching && r.cat() >= 0 && mx >= rowX() && mx < rowX() + Ui.boldWidth(r.title()) + 14;
+	}
+
+	/** Whether the name of a search result is under the mouse (a link to the setting's own page). */
+	private boolean onNameLink(Row r, double mx) {
+		return searching && r.cat() >= 0 && r.kind() == Kind.SETTING && mx >= rowX()
+				&& mx < rowX() + Math.min(font.width(r.setting().name), rowW() - controlWidth(r.setting()) - 10);
 	}
 
 	private void drawSetting(GuiGraphicsExtractor g, Setting s, int rx, int ry, int rw, int rh, boolean hov, int mx) {
@@ -518,7 +595,8 @@ public final class SettingsScreen extends Screen {
 		int ty = ry + (rh - 8 - desc.size() * 10 + 1) / 2;
 		if (s.modified()) g.fill(rx - 5, ty + 2, rx - 2, ty + 5, Theme.ACCENT);
 		int controlW = controlWidth(s);
-		Ui.text(g, Ui.fit(s.name, rw - controlW - 10), rx, ty, faded ? Theme.FAINT : Theme.TEXT);
+		Ui.text(g, Ui.fit(s.name, rw - controlW - 10), rx, ty,
+				hov && hoveredName ? Theme.ACCENT : faded ? Theme.FAINT : Theme.TEXT);
 		for (String line : desc) Ui.text(g, line, rx, ty += 10, faded ? Theme.mix(Theme.FAINT, Theme.WINDOW, 0.25f) : Theme.MUTED);
 
 		int right = rx + rw, middle = ry + (rh - 8) / 2;
@@ -589,6 +667,8 @@ public final class SettingsScreen extends Screen {
 		int fx = rowX(), maxW = hud[0] - 10 - fx;
 		String about = "";
 		if (hoveredHeading) about = "Click to open this section.";
+		else if (hoveredName) about = "Click to go to this setting.";
+		else if (searching && picked != null && hovered == null) about = "Enter goes to the picked setting, ↑ ↓ pick another.";
 		else if (hovered != null && hovered.modified()) about = "You changed this. Right-click to reset it.";
 		Ui.text(g, Ui.fit(about.isEmpty() ? "Right-click a setting to reset it." : about, maxW), fx, y0 + h - FOOTER + 10,
 				about.isEmpty() ? Theme.FAINT : Theme.MUTED);
@@ -664,7 +744,10 @@ public final class SettingsScreen extends Screen {
 				return true;
 			}
 			if (button == Keys.MOUSE_BUTTON_LEFT) {
-				if (s instanceof Toggle t) {
+				if (onNameLink(r, mx)) {
+					jumpTo(r.cat(), r.sec(), s);
+					click();
+				} else if (s instanceof Toggle t) {
 					t.flip();
 					SkyToolsConfig.save();
 					click();
@@ -740,18 +823,20 @@ public final class SettingsScreen extends Screen {
 			click();
 			return true;
 		}
-		// Enter in the search box: open the first match's section
-		if ((key == Keys.KEY_RETURN || key == Keys.KEY_NUMPADENTER) && search.isFocused() && searching) {
-			for (Row r : rows) {
-				if (r.kind() == Kind.SECTION && r.cat() >= 0) {
-					search.setFocused(false);
-					setFocused(null);
-					jumpTo(r.cat(), r.sec());
-					click();
-					return true;
-				}
+		// In the search box: ↑ / ↓ pick a result, Enter goes to it
+		if (searching && search.isFocused()) {
+			if (key == Keys.KEY_DOWN || key == Keys.KEY_UP) {
+				pick(key == Keys.KEY_DOWN ? 1 : -1);
+				return true;
 			}
-			return true;
+			if (key == Keys.KEY_RETURN || key == Keys.KEY_NUMPADENTER) {
+				Row r = pickedRow();
+				if (r != null) {
+					jumpTo(r.cat(), r.sec(), r.setting());
+					click();
+				}
+				return true;
+			}
 		}
 		if (!search.isFocused()) {
 			if (event.hasControlDown() && !searching && (key == Keys.KEY_DOWN || key == Keys.KEY_UP)) {
@@ -830,6 +915,18 @@ public final class SettingsScreen extends Screen {
 	}
 
 	public void searchFor(String q) { search.setValue(q); }
+
+	/** Goes to the picked search result, like Enter; returns the setting's name if it's in view then, or "". */
+	public String openPicked() {
+		Row r = pickedRow();
+		if (r == null) return "";
+		jumpTo(r.cat(), r.sec(), r.setting());
+		scroll = targetScroll;
+		for (Row now : rows) {
+			if (now.setting() == r.setting() && now.y() >= scroll && now.y() + now.height() <= scroll + contentH()) return now.setting().name;
+		}
+		return "";
+	}
 
 	/** Setting rows currently listed (after the last frame). */
 	public int settingRowCount() {

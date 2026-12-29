@@ -16,7 +16,10 @@ public final class ErrorLog {
 
 	/** Logs {@code e} the first time {@code what} fails this way. */
 	public static void once(String what, Throwable e) {
-		if (firstTime(what, e)) SkyTools.LOGGER.error("{} failed (logged once)", what, e);
+		if (firstTime(what, e)) {
+			SkyTools.LOGGER.error(RecentErrors.ONCE, what, e);
+			RecentErrors.add(what + " failed", e);
+		}
 	}
 
 	/** Whether this is the first error of this kind from {@code what}. Public for the self-test. */

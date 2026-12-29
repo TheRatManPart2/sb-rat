@@ -44,6 +44,7 @@ public class SkyTools implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		com.sbrat.core.RecentErrors.init();
 		SkyToolsConfig.load();
 		com.sbrat.core.Theme.apply(SkyToolsConfig.get().look.theme);
 		SkyToolsConfig.onReload(() -> com.sbrat.core.Theme.apply(SkyToolsConfig.get().look.theme));
@@ -91,6 +92,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.mining.PickobulusPreview.init();
 		InventorySearch.init();
 		ItemHotkeys.init();
+		com.sbrat.feature.item.MenuHotkeys.init();
 		com.sbrat.feature.tooltip.TooltipScroll.init();
 
 		// HUD (registration order = drawing order)
@@ -248,6 +250,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("rat party", () -> com.sbrat.feature.chat.RatCelebration.tick(mc));
 		tickSafely("calendar", com.sbrat.feature.calendar.CalendarEvents::tick);
 		tickSafely("ender nodes", () -> com.sbrat.feature.misc.EnderNodes.tick(mc));
+		tickSafely("menu hotkeys", com.sbrat.feature.item.MenuHotkeys::tick);
 		tickSafely("storage memory", () -> com.sbrat.feature.item.StoragePreview.tick(mc));
 		tickSafely("auto tip", () -> AutoTip.tick(mc));
 		tickSafely("fishing helper", () -> FishingHelper.tick(mc));

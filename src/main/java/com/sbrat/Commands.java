@@ -170,7 +170,13 @@ public final class Commands {
 	 */
 	private static void registerToolShortcuts(CommandDispatcher<FabricClientCommandSource> d) {
 		d.register(literal("sbrat")
-				.then(literal("settings").executes(c -> ok(Commands::openSettings)))
+				.then(literal("settings").executes(c -> ok(Commands::openSettings))
+						.then(argument("search", StringArgumentType.greedyString())
+								.executes(c -> ok(() -> {
+									String search = StringArgumentType.getString(c, "search");
+									openLater(p -> new com.sbrat.config.ui.SettingsScreen(p, search));
+								}))))
+				.then(literal("bugreport").executes(c -> ok(com.sbrat.feature.misc.BugReport::copy)))
 				.then(literal("calendar").executes(c -> ok(Commands::printCalendar)))
 				.then(literal("mayor").executes(c -> ok(Commands::mayor)))
 				.then(literal("museum").executes(c -> ok(com.sbrat.feature.item.Museum::show)))
@@ -304,6 +310,7 @@ public final class Commands {
 	private static void help() {
 		String[] lines = {
 				"/sbr - open tools and settings (or just press R)",
+				"/sbr settings <words> - find a setting",
 				"/sbr hud - move, resize or hide your HUD boxes",
 				"/sbr party - open the Party Panel (or press P)",
 				"/sbr price <item> - what something's worth right now",
@@ -325,6 +332,7 @@ public final class Commands {
 				"/sbr reset <slayer|fishing|trophy|diana|profit|powder|shards|foraging|all> - start a tracker over",
 				"/sbr quest [guide|next|back|stop] - step-by-step quest guides with waypoints",
 				"/sbr npc <name> - a waypoint to any NPC (no name clears it)",
+				"/sbr bugreport - copy a bug report to paste on Discord or GitHub (nothing private in it)",
 				"/sbr souls · update · refresh · discord",
 				"Shortcuts: /f1-/f7 and /m1-/m7 for dungeons, /t1-/t5 for Kuudra, /w <place> to warp"};
 		Notify.chat(Component.literal("Here's what SB-Rat can do from chat:").withStyle(ChatFormatting.YELLOW));

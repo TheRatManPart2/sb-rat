@@ -2,6 +2,21 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Number keys in the wardrobe, loadout and pet menus.** Press 1 to 9 to put on that armor or equipment set, and
+  1 to 9, 0, - and = for loadouts and pets. Each slot shows its key, and your favorite pets get the first ones. One
+  press is one click, holding a key does nothing more, and it never takes off what you're wearing. Settings: Items ›
+  Inventory & menus › Wardrobe hotkeys and Pet hotkeys.
+- **Bug report button** (Tools › Bug report, or `/sbr bugreport`). Copies your versions, the settings you changed and
+  SB-Rat's recent errors, to paste on Discord or GitHub. It holds no names, chat, coins, coordinates or keys.
+
+### Changed
+- **Settings search goes straight to the setting.** The best match comes first. Press Enter, or click its name, and its
+  page opens with the setting lit up. ↑ and ↓ pick another result. Words work in any order, small typos are fine, and
+  Theme and Font can be found too. `/sbr settings slayer` opens the search from chat.
+
 ## 0.31.1
 
 ### Added

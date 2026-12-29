@@ -144,6 +144,9 @@ public final class SelfTest implements Runnable {
 						int last = cats.get(best).sections().size() - 1;
 						s.showSection(best, last);
 						check("settings sidebar jumps to a section", s.shownSection() == last, "shown " + s.shownSection() + ", wanted " + last);
+						s.searchFor("slayer miniboss");
+						String opened = s.openPicked();
+						check("settings search goes to a setting", opened.toLowerCase(java.util.Locale.ROOT).contains("miniboss"), "opened \"" + opened + "\"");
 						s.searchFor("tip");
 					}
 					waitTicks = 3;
@@ -1004,6 +1007,18 @@ public final class SelfTest implements Runnable {
 			return safe && noticed && c.slayer.minibossEsp && c.dungeons.starredMobsThroughWalls && !c.mining.goblinEsp
 					&& !com.sbrat.config.SafePlay.isOn(c) && c.misc.playItSafeTurnedOff.isEmpty();
 		});
+		check("bug report has the versions and errors but nothing private", () -> {
+			SkyTools.LOGGER.warn("Self-test problem with {}: {}", "Bob_the_player", new java.io.IOException("/home/bob").toString());
+			com.sbrat.core.ErrorLog.once("Self-test box", new IllegalStateException("purse 123456789"));
+			String user = Minecraft.getInstance().getUser().getName();
+			String r = com.sbrat.feature.misc.BugReport.text();
+			SkyTools.LOGGER.info("Bug report:\n{}", r);
+			return r.contains("Minecraft ") && r.contains("Self-test problem with {}: {} (IOException)") && r.contains("Self-test box failed: IllegalStateException")
+					&& r.contains("com.sbrat.SelfTest") && !r.contains("Bob_the_player") && !r.contains("/home/") && !r.contains("123456789")
+					&& !r.contains(user) && !r.contains(System.getProperty("user.name") + "/");
+		});
+		check("menu hotkeys know the number row on this Minecraft", () -> Keys.KEY_1 > 0 && Keys.KEY_9 > 0 && Keys.KEY_0 > 0
+				&& Keys.KEY_MINUS > 0 && Keys.KEY_EQUALS > 0 && !com.sbrat.compat.Compat.isKeyDown(Keys.KEY_1));
 		check("repeated errors are logged once", () -> {
 			var e = new IllegalStateException("test");
 			return com.sbrat.core.ErrorLog.firstTime("self-test", e) && !com.sbrat.core.ErrorLog.firstTime("self-test", e)

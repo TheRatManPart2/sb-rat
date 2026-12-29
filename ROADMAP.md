@@ -22,11 +22,13 @@ in SB-Rat. Everything is written from scratch, and nothing is automated: SB-Rat 
 - [x] Crafting menu on O: 3×3 grid, amount planner, cheapest-from-scratch breakdown, recipe variants
 - [x] Accessory helper (`/sbr accessories`: the cheapest accessories you're missing)
 - [x] Museum helper (not-donated tooltips, finished categories, `/sbr museum`, price + coins per XP on hover) · anvil combine helper
+- [x] Number keys in the wardrobe, loadout and pet menus (one click per press)
 - [x] Drop protection (valuable items need Alt) · item lock (L: no drop, sell, salvage, auction, bazaar, trade)
 
 ## HUD & general
 - [x] Movable HUD, custom scoreboard, stat bars, skill tracker (+ level-up ETA), calendar, mayor
 - [x] 12 themes and highlight colors · ✕ to clear any search box · Tools page in `/sbr` instead of one command per feature
+- [x] Settings search that goes to the setting · bug report to paste (nothing private in it)
 - [x] Zoom (hold V, scroll to adjust, smooth, slower mouse)
 - [x] Font picker (Inter, Nunito, Rubik, Open Sans, Unifont) · compact tab list · inventory tab position and size
 - [x] Party panel, chat channel buttons + tags, chat waypoints, spam filters
