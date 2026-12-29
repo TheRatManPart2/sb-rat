@@ -72,14 +72,17 @@ public final class CalendarEvents {
 	public static long durationOf(String name) {
 		return DURATIONS.getOrDefault(name, 0L);
 	}
-	/** Hourly events (real time): these show in the calendar but don't send reminders (they'd come every hour). */
+	/** Hourly events (real time): these show in the calendar but only send reminders if you pick them. */
 	public static final java.util.Set<String> HOURLY = java.util.Set.of("Dark Auction", "Jacob's Farming Contest");
 
 	private static final Pattern DURATION = Pattern.compile("(?:(\\d+)\\s*d)?\\s*(?:(\\d+)\\s*h)?\\s*(?:(\\d+)\\s*m)?");
 
 	/** Event name -> real start time, read from the Calendar menu. */
 	private static final Map<String, Long> fromMenu = new ConcurrentHashMap<>();
-	private static final java.util.Set<String> reminded = ConcurrentHashMap.newKeySet();
+	/** Event name -> the start time you were last reminded of. */
+	private static final Map<String, Long> reminded = new ConcurrentHashMap<>();
+	/** The pick for events only Hypixel's own calendar knows about. */
+	public static final String OTHERS = "Other events";
 
 	private CalendarEvents() {}
 
@@ -209,18 +212,56 @@ public final class CalendarEvents {
 		return !fromMenu.isEmpty();
 	}
 
+	/** Every event you can pick reminders for, the most frequent first. */
+	public static List<String> pickable() {
+		List<String> out = new ArrayList<>(List.of("Dark Auction", "Jacob's Farming Contest", "Cult of the Fallen Star"));
+		for (Fixed f : FIXED) if (!out.contains(f.name())) out.add(f.name());
+		out.add(OTHERS);
+		return out;
+	}
+
+	/** Whether you want a reminder for this event: your pick, else all but the hourly ones. Public for the self-test. */
+	public static boolean reminds(SkyToolsConfig c, String event) {
+		String key = pickable().contains(event) ? event : OTHERS;
+		Boolean pick = c.misc.eventReminderPicks.get(key);
+		return pick != null ? pick : !HOURLY.contains(key);
+	}
+
+	public static void setReminds(SkyToolsConfig c, String event, boolean on) {
+		c.misc.eventReminderPicks.put(event, on);
+	}
+
+	/**
+	 * Whether it's time to remind you of an event starting at {@code start}. Times read from Hypixel's menu are
+	 * rounded, so a start that moved by a few minutes is still the same event. Public for the self-test.
+	 */
+	public static boolean due(long now, long start, int minutes, Long remindedOf) {
+		long in = start - now;
+		return in > 0 && in <= minutes * 60_000L && (remindedOf == null || Math.abs(start - remindedOf) > 10 * 60_000L);
+	}
+
 	public static void tick() {
 		if (!SkyToolsConfig.get().misc.eventReminders || !SkyblockState.inSkyblock()) return;
+		SkyToolsConfig c = SkyToolsConfig.get();
 		long now = System.currentTimeMillis();
-		long window = 5 * 60_000L;
-		for (Upcoming u : upcoming(12)) {
-			long in = u.atRealMs() - now;
-			if (in <= 0 || in > window || HOURLY.contains(u.name())) continue;
-			if (reminded.add(u.name() + "@" + (u.atRealMs() / 60_000L))) {
-				Notify.chat(Component.literal(u.name()).withStyle(ChatFormatting.AQUA)
-						.append(Component.literal(" starts in " + SkyblockTime.durationShort(in)).withStyle(ChatFormatting.YELLOW)));
-				Notify.sound(SoundEvents.NOTE_BLOCK_PLING, 1.2f);
+		if (now - lastCheck < 1000) return;
+		lastCheck = now;
+		for (Upcoming u : upcoming(Integer.MAX_VALUE)) {
+			if (!due(now, u.atRealMs(), c.misc.eventReminderMinutes, reminded.get(u.name())) || !reminds(c, u.name())) continue;
+			// in the Garden, Jacob's contests have their own reminder with the crops
+			if (u.name().equals("Jacob's Farming Contest") && c.farming.jacobReminder && com.sbrat.feature.farming.Garden.inGarden()) continue;
+			reminded.put(u.name(), u.atRealMs());
+			long minutes = Math.max(1, Math.round((u.atRealMs() - now) / 60_000.0));
+			String when = "starts in " + minutes + (minutes == 1 ? " minute" : " minutes");
+			Notify.chat(Component.literal(u.name()).withStyle(ChatFormatting.AQUA)
+					.append(Component.literal(" " + when).withStyle(ChatFormatting.YELLOW)));
+			if (c.misc.eventReminderTitle && !SkyblockState.inDungeon()) {
+				Notify.title(Component.literal(u.name()).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
+						Component.literal(when).withStyle(ChatFormatting.GRAY), 50);
 			}
+			Notify.sound(SoundEvents.NOTE_BLOCK_PLING, 1.2f);
 		}
 	}
+
+	private static long lastCheck;
 }

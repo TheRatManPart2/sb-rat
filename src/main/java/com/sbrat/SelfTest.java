@@ -1020,6 +1020,37 @@ public final class SelfTest implements Runnable {
 			if (!stuck.isEmpty()) SkyTools.LOGGER.error("HUD boxes the editor can't switch: {}", stuck);
 			return stuck.isEmpty();
 		});
+		check("a setup code puts back the layout, theme and boxes", () -> {
+			String mine = com.sbrat.config.SetupShare.current().write();
+			java.util.function.Predicate<String> known = id -> com.sbrat.core.HudManager.widgets().stream().anyMatch(w -> w.id.equals(id));
+			var other = com.sbrat.config.SetupCode.read("SBR1;theme=Ocean;font=Minecraft;bg=0;smart=1;on=clock;off=pet;at=clock,R7,T9,150;in=DUNGEONS;hide=clock", known);
+			com.sbrat.config.SetupShare.use(other);
+			SkyToolsConfig c = SkyToolsConfig.get();
+			var at = c.hudPositions.get("clock");
+			boolean used = c.look.theme.equals("Ocean") && !c.hud.backgrounds && c.hud.clock && !c.hud.pet && at != null && at.right && at.x == 7
+					&& com.sbrat.core.HudManager.scaleOf("clock") == 1.5f && c.hudPresets.get("DUNGEONS").hidden.get("clock");
+			com.sbrat.config.SetupShare.use(com.sbrat.config.SetupCode.read(mine, known));
+			return used && com.sbrat.config.SetupShare.current().write().equals(mine);
+		});
+		check("event reminders follow your picks", () -> {
+			SkyToolsConfig c = SkyToolsConfig.defaults();
+			boolean first = com.sbrat.feature.calendar.CalendarEvents.reminds(c, "Traveling Zoo") && !com.sbrat.feature.calendar.CalendarEvents.reminds(c, "Dark Auction") && com.sbrat.feature.calendar.CalendarEvents.reminds(c, "Something new");
+			com.sbrat.feature.calendar.CalendarEvents.setReminds(c, "Dark Auction", true);
+			com.sbrat.feature.calendar.CalendarEvents.setReminds(c, com.sbrat.feature.calendar.CalendarEvents.OTHERS, false);
+			long now = 10_000_000_000L, min = 60_000L;
+			boolean due = com.sbrat.feature.calendar.CalendarEvents.due(now, now + 4 * min, 5, null) && !com.sbrat.feature.calendar.CalendarEvents.due(now, now + 6 * min, 5, null)
+					&& !com.sbrat.feature.calendar.CalendarEvents.due(now, now - 1, 5, null) && !com.sbrat.feature.calendar.CalendarEvents.due(now, now + 4 * min, 5, now + 3 * min)
+					&& com.sbrat.feature.calendar.CalendarEvents.due(now, now + 4 * min, 5, now - 56 * min);
+			return first && due && com.sbrat.feature.calendar.CalendarEvents.reminds(c, "Dark Auction") && !com.sbrat.feature.calendar.CalendarEvents.reminds(c, "Something new");
+		});
+		check("dungeon recap", () -> {
+			var won = com.sbrat.feature.dungeon.DungeonRecap.build(new com.sbrat.feature.dungeon.DungeonRecap.Recap("F7", true, 321_000, 333_000, 304, "S+", 82, 0),
+					true, new com.sbrat.feature.solver.DungeonChests.RunProfit("Obsidian", 1_240_000, true)).stream().map(Component::getString).toList();
+			var lost = com.sbrat.feature.dungeon.DungeonRecap.build(new com.sbrat.feature.dungeon.DungeonRecap.Recap("F7", false, -1, -1, 140, "", 30, 4),
+					true, null).stream().map(Component::getString).toList();
+			return won.equals(List.of("F7 done", "Time: 5:21  -12.0s", "Score: 304 S+", "Secrets: 82%", "Deaths: 0", "Chest profit: +1.24M  Obsidian"))
+					&& lost.equals(List.of("F7 over", "Score: about 140 C", "Secrets: 30%", "Deaths: 4"));
+		});
 		check("play it safe turns outlines off and brings them back", () -> {
 			SkyToolsConfig c = SkyToolsConfig.defaults();
 			c.mining.goblinEsp = false; // off by hand: must stay off
@@ -1094,7 +1125,7 @@ public final class SelfTest implements Runnable {
 					&& sub.containsAll(java.util.Set.of("hud", "help", "party", "price", "sendcoords", "pv", "debug", "reload",
 							// the commands listed in the README
 							"crafting", "storage", "waypoints", "calendar", "mayor", "museum", "accessories", "hunting", "flips", "minions", "craftflips", "upgrades", "alert",
-							"calc", "quest", "npc", "souls", "update", "refresh"));
+							"calc", "quest", "npc", "souls", "update", "refresh", "setup"));
 			return removed && kept;
 		});
 		check("winter sea creature popups", () -> "REINDRAKE".equals(com.sbrat.feature.winter.JerryWorkshop.creatureFor("A Reindrake forms from the depths."))

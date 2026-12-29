@@ -154,6 +154,7 @@ public final class DungeonScore extends HudWidget {
 
 	@Override
 	public List<Component> lines() {
+		if (DungeonRecap.showing()) return List.of();
 		List<Component> out = build(read());
 		var meter = com.sbrat.feature.rng.RngMeter.get(SkyblockState.dungeonFloor());
 		if (SkyToolsConfig.get().rng.enabled && meter != null && !meter.goal.isEmpty()) {

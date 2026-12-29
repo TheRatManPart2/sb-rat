@@ -94,6 +94,8 @@ Solvers and helpers only show you things. You still do all the clicking.
 **HUD & look**
 - A custom scoreboard, health and mana bars, skill tracker, pet, calendar, mayor, clock and more. Move, resize or
   hide anything with `/sbr hud`.
+- **Smart presets:** the HUD switches by itself in dungeons, Kuudra, farming, fishing, slayer, mining and more.
+- Share your layout and theme with a friend as a code (`/sbr setup copy`).
 - 12 themes, your own highlight colors, a font picker and a compact tab list.
 
 **Chat & party**
@@ -113,6 +115,7 @@ Solvers and helpers only show you things. You still do all the clicking.
 - A solver for every puzzle and every F7 terminal.
 - Live score estimate with S / S+ alerts, Livid finder, blood room alerts, and an F7 / M7 role helper.
 - Run timers: every part of the run next to your best on that floor, plus a Fire Freeze countdown for F3 / M3.
+- Run recap: time, score, secrets, deaths and chest profit in one box when the run is over.
 - Chest profit in Croesus, dungeons and Kuudra: every chest ranked after tax and cost, the best one marked, with what's in it.
 - **Salvage All** (off by default) fills the salvage menu with dungeon junk. It never presses salvage for you, but
   one press makes several clicks, so use it at your own risk.
@@ -155,6 +158,7 @@ Every `/sbr` command also works as `/sbrat`. Most screens are also on the Tools 
 |---|---|
 | `/sbr` | Tools and settings |
 | `/sbr hud` | Move, resize or hide HUD boxes |
+| `/sbr setup copy` · `paste` · `undo` | Share your HUD layout and theme as a code, use a friend's, or go back |
 | `/sbr party` | Party panel (or press **P**) |
 | `/sbr price <item>` | Bazaar, lowest BIN and NPC price |
 | `/sbr crafting [item]` | Crafting menu (or press **O**) |

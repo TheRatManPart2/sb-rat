@@ -172,6 +172,11 @@ public final class Commands {
 		d.register(literal("sbrat")
 				.then(literal("settings").executes(c -> ok(Commands::openSettings)))
 				.then(literal("calendar").executes(c -> ok(Commands::printCalendar)))
+				.then(literal("setup")
+						.executes(c -> ok(com.sbrat.config.SetupShare::copy))
+						.then(literal("copy").executes(c -> ok(com.sbrat.config.SetupShare::copy)))
+						.then(literal("paste").executes(c -> ok(com.sbrat.config.SetupShare::paste)))
+						.then(literal("undo").executes(c -> ok(com.sbrat.config.SetupShare::undo))))
 				.then(literal("mayor").executes(c -> ok(Commands::mayor)))
 				.then(literal("museum").executes(c -> ok(com.sbrat.feature.item.Museum::show)))
 				.then(money("accessories", com.sbrat.feature.money.MoneyScreen.Tab.ACCESSORIES))
@@ -315,6 +320,7 @@ public final class Commands {
 		String[] lines = {
 				"/sbr - open tools and settings (or just press R)",
 				"/sbr hud - move, resize or hide your HUD boxes",
+				"/sbr setup copy · paste · undo - share your HUD layout and theme as a code",
 				"/sbr party - open the Party Panel (or press P)",
 				"/sbr price <item> - what something's worth right now",
 				"/sbr sendcoords [party] - post where you're standing",

@@ -11,6 +11,7 @@ import com.sbrat.config.ui.Setting.Toggle;
 import com.sbrat.core.HudEditorScreen;
 import com.sbrat.core.Icon;
 import com.sbrat.core.WaypointsScreen;
+import com.sbrat.feature.calendar.CalendarEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 
@@ -279,9 +280,16 @@ public final class SettingsRegistry {
 				sec("Layout", "",
 						new Action("HUD layout", "Drag boxes to move them, scroll over a box to resize it.", "Edit",
 								s -> Minecraft.getInstance().setScreenAndShow(new HudEditorScreen(s))),
+						t("Smart presets", "Your HUD follows what you're doing: dungeons, Kuudra, farming, fishing, slayer, mining and more. Pick a place with the arrows in the HUD layout editor, then move, resize or hide boxes just for there. Dungeons and Kuudra start without the calendar, mayor and skill tracker, and trackers go away once you're doing something else.",
+								c -> c.hud.smartPresets, (c, v) -> c.hud.smartPresets = v),
 						t("Box backgrounds", "A dark background behind HUD boxes.", c -> c.hud.backgrounds, (c, v) -> c.hud.backgrounds = v),
 						t("Compact tab list", "On SkyBlock, the tab list without blank rows, player heads, ping bars or the advert lines, in one tidy panel.",
 								c -> c.hud.compactTab, (c, v) -> c.hud.compactTab = v)),
+				sec("Share your setup", "Your HUD layout, smart presets, theme and font as one line of text. Nothing else is in it: no name, waypoints or custom text.",
+						chat("Copy setup code", "Puts your code on the clipboard, to paste to a friend (/sbr setup copy).", "Copy", com.sbrat.config.SetupShare::copy),
+						chat("Use a setup code", "Copy a friend's code first, then press this (/sbr setup paste). It replaces your layout, and you can go back.", "Paste",
+								com.sbrat.config.SetupShare::paste),
+						chat("Undo the last code", "Your own setup from before you used a code (/sbr setup undo).", "Undo", com.sbrat.config.SetupShare::undo)),
 				master("Scoreboard", "", board,
 						t("Hide vanilla scoreboard", "Hide Hypixel's sidebar while SB-Rat's is showing.", c -> c.hud.scoreboardHideVanilla, (c, v) -> c.hud.scoreboardHideVanilla = v),
 						t("Compact money", "Purse, bank and bits as 12.3K / 4.56M / 1.2B / 3T.", c -> c.hud.scoreboardCompactNumbers, (c, v) -> c.hud.scoreboardCompactNumbers = v),
@@ -397,6 +405,8 @@ public final class SettingsRegistry {
 								c -> c.dungeons.runTimers, (c, v) -> c.dungeons.runTimers = v),
 						t("Run summary in chat", "After a win: your time against your best, and which parts were your fastest yet.",
 								c -> c.dungeons.runSummary, (c, v) -> c.dungeons.runSummary = v),
+						t("Run recap", "Once the run is over, one box with your time, score, secrets, deaths and what the reward chests make (look inside them first). It takes over from the score box and stays until you leave.",
+								c -> c.dungeons.runRecap, (c, v) -> c.dungeons.runRecap = v),
 						t("Fire Freeze timer (F3 / M3)", "With a Fire Freeze Staff in your inventory: counts down to when to use it so the Professor gets frozen, with a title and a sound. It follows the server's speed, so lag doesn't throw it off.",
 								c -> c.dungeons.fireFreezeTimer, (c, v) -> c.dungeons.fireFreezeTimer = v),
 						s("Fire Freeze delay", "How long after the Professor's \"Oh? You found my Guardians' one weakness?\" to use the staff. Freezing too early? Raise it. Too late? Lower it.",
@@ -704,8 +714,8 @@ public final class SettingsRegistry {
 						t("Scam warnings", "Warns when a known scammer or ratter (on the SkyblockZ scammer list) chats, invites you, joins your party or sends a trade or friend request. Nobody else is flagged.", c -> c.misc.scamWarnings, (c, v) -> c.misc.scamWarnings = v),
 						t("Block rat mods", "Every start, SB-Rat checks your mods for rats (mods that steal your Minecraft, Discord or browser logins). If one is found, Minecraft won't start until you delete it. Off: you're only warned. Takes effect next start.",
 								c -> c.misc.blockRatMods, (c, v) -> c.misc.blockRatMods = v)),
+				eventReminders(),
 				sec("Events", "",
-						t("Event reminders", "A chat message and a sound a few minutes before a SkyBlock event starts (see Tools › Calendar).", c -> c.misc.eventReminders, (c, v) -> c.misc.eventReminders = v),
 						t("More events in /calendar", "Inside Hypixel's calendar (it still looks the same): Dark Auction, Jacob's Farming Contest and the Cult of the Fallen Star fill empty slots in the full calendar, with how long until each and its start – end time. In a month's view, each day lists them with their SkyBlock times.",
 								c -> c.misc.calendarExtras, (c, v) -> c.misc.calendarExtras = v),
 						t("Fire sale notifications", "Chat message when a fire sale starts.", c -> c.misc.fireSaleNotify, (c, v) -> c.misc.fireSaleNotify = v)),
@@ -728,6 +738,21 @@ public final class SettingsRegistry {
 						l("Command aliases", "One per line: alias = command (no slashes). Example: pt = party transfer",
 								c -> c.misc.commandAliases, (c, v) -> c.misc.commandAliases = v, "alias = command"))));
 		return List.copyOf(out);
+	}
+
+	/** The event reminder switch, and one for each event under it. */
+	private static Section eventReminders() {
+		List<Setting> rows = new ArrayList<>();
+		rows.add(s("Remind me", "How long before an event starts.", 1, 30, 1, v -> v + " min before",
+				c -> c.misc.eventReminderMinutes, (c, v) -> c.misc.eventReminderMinutes = v));
+		rows.add(t("Event title", "Also a title on screen. In dungeons it stays a chat message.", c -> c.misc.eventReminderTitle, (c, v) -> c.misc.eventReminderTitle = v));
+		for (String event : CalendarEvents.pickable()) {
+			String about = event.equals(CalendarEvents.OTHERS) ? "Anything else Hypixel's /calendar lists. Open it once so SB-Rat knows about them."
+					: CalendarEvents.HOURLY.contains(event) ? "Every hour, so it's off at first." : "";
+			rows.add(t(event, about, c -> CalendarEvents.reminds(c, event), (c, v) -> CalendarEvents.setReminds(c, event, v)));
+		}
+		return master("Event reminders", "", t("Event reminders", "A chat message and a sound before the SkyBlock events you pick below (see Tools › Calendar).",
+				c -> c.misc.eventReminders, (c, v) -> c.misc.eventReminders = v), rows.toArray(Setting[]::new));
 	}
 
 	// ---- tiny builders ----
