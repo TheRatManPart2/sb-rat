@@ -96,6 +96,9 @@ The first official release.
 - A download that gets stuck can't stop prices, items and updates from loading for the rest of the session anymore, and an
   empty answer never replaces the prices you already have.
 - The lock, wiki and price keys do nothing while you're typing in a menu.
+- The profile viewer shows the Hunting skill.
+- The upgrade advisor keeps your profile when a refresh fails, instead of forgetting it for 10 minutes.
+- Item lock messages name the key you picked, not always L.
 
 ## 0.31.1
 

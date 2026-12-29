@@ -91,7 +91,7 @@ public final class Upgrades {
 				for (ProfileData p : r.profiles()) if (found == null || p.cuteName.equalsIgnoreCase(profile) || profile.isEmpty() && p.selected) found = p;
 			}
 			if (!profile.equals(askedFor)) return; // switched again while this loaded
-			mine = found;
+			if (found != null) mine = found; // a failed download keeps what we already had
 			problem = found != null ? "" : "Couldn't load your profile";
 		});
 	}
