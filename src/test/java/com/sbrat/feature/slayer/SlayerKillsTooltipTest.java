@@ -42,4 +42,23 @@ class SlayerKillsTooltipTest {
 		assertNull(SlayerKillsTooltip.feeFor("vampire", 1));
 		assertEquals("4M coins", SlayerKillsTooltip.costText(new SlayerKillsTooltip.Fee(50_000, "coins"), 80));
 	}
+
+	@Test
+	void costToNextLevel() {
+		assertEquals("1.25M coins", SlayerKillsTooltip.costToLevel("wolf", 4, 12_500, 500));
+		assertEquals("1M coins", SlayerKillsTooltip.costToLevel("wolf", 4, 12_500, 625)); // 25% more XP
+		assertEquals("3.75M coins", SlayerKillsTooltip.costToLevel("blaze", 4, 12_500, 500));
+		assertEquals("", SlayerKillsTooltip.costToLevel("blaze", 5, 12_500, 1500));
+		assertEquals("", SlayerKillsTooltip.costToLevel("vampire", 4, 120, 120));
+		assertEquals("", SlayerKillsTooltip.costToLevel("wolf", 4, 0, 500));
+	}
+
+	@Test
+	void learnsWhatAQuestReallyCost() {
+		SlayerKillsTooltip.learnPaid("spider", 4, 48_000);
+		assertEquals(48_000, SlayerKillsTooltip.feeFor("spider", 4).amount());
+		SlayerKillsTooltip.learnPaid("spider", 4, 300_000); // something else you bought
+		SlayerKillsTooltip.learnPaid("spider", 4, 100);
+		assertEquals(48_000, SlayerKillsTooltip.feeFor("spider", 4).amount());
+	}
 }

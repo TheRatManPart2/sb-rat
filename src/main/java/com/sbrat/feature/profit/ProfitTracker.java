@@ -147,7 +147,10 @@ public final class ProfitTracker extends HudWidget {
 		Matcher m = AUTO_SLAYER.matcher(plain);
 		if (m.find()) {
 			double cost = Numbers.parse(m.group(1));
-			if (cost > 0) at(Activity.SLAYER).addCost(cost, now);
+			if (cost > 0) {
+				at(Activity.SLAYER).addCost(cost, now);
+				Slayers.onQuestPaid(cost);
+			}
 			return;
 		}
 		m = FROM_SACK.matcher(plain);
@@ -341,7 +344,10 @@ public final class ProfitTracker extends HudWidget {
 	/** Coins that left your purse around the time a quest started paid for it. Either can be noticed first. */
 	private static void matchQuestCost() {
 		if (paidAt == 0 || questAt == 0 || Math.abs(paidAt - questAt) > 3000) return;
-		if (paid <= MOST_QUEST_COST) at(Activity.SLAYER).addCost(paid, Math.max(paidAt, questAt));
+		if (paid <= MOST_QUEST_COST) {
+			at(Activity.SLAYER).addCost(paid, Math.max(paidAt, questAt));
+			Slayers.onQuestPaid(paid);
+		}
 		paidAt = questAt = 0;
 	}
 

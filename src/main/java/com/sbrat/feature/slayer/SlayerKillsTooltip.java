@@ -41,6 +41,7 @@ public final class SlayerKillsTooltip {
 	private static final int[] VAMPIRE_XP = {10, 25, 60, 120, 150};
 	/** Usual quest start fees in coins, used until the menu's own tier items have been seen. */
 	private static final long[] COST = {2_000, 7_500, 20_000, 50_000, 100_000};
+	private static final long[] BLAZE_COST = {10_000, 25_000, 60_000, 150_000};
 	/** "2,000 Coins" / "Cost: 7,500 Coins" in a tier item's lore. */
 	public static final Pattern COST_LINE = Pattern.compile("^(?:Cost:?\\s*)?([\\d,.]+[kKmM]?) (Coins|Motes)$");
 
@@ -150,7 +151,35 @@ public final class SlayerKillsTooltip {
 	public static Fee feeFor(String type, int tier) {
 		Fee[] seen = fees.get(type);
 		if (seen != null && seen[tier - 1] != null) return seen[tier - 1];
-		return type.equals("vampire") ? null : new Fee(COST[tier - 1], "coins");
+		long usual = usualCost(type, tier);
+		if (usual == 0) return null;
+		return new Fee(com.sbrat.data.Election.hasPerk("Slashed Pricing") ? usual / 2 : usual, "coins");
+	}
+
+	/** Coins a quest costs without discounts, 0 if there's no such tier or it isn't paid in coins. */
+	private static long usualCost(String type, int tier) {
+		if (type.equals("vampire") || tier < 1 || tier > maxTier(type)) return 0;
+		return (type.equals("blaze") ? BLAZE_COST : COST)[tier - 1];
+	}
+
+	/** What a quest really took from your purse or bank, if that's near its usual price (discounts go to about half). Public for the tests. */
+	public static void learnPaid(String type, int tier, double coins) {
+		long usual = usualCost(type, tier);
+		if (usual == 0 || coins < usual * 0.4 || coins > usual * 1.01) return;
+		fees.computeIfAbsent(type, t -> new Fee[5])[tier - 1] = new Fee(Math.round(coins), "coins");
+	}
+
+	/** XP left until this slayer's next level, 0 if it's maxed, -1 if unknown. */
+	static int left(String type) {
+		int[] k = known.get(type);
+		return k == null ? -1 : k[1];
+	}
+
+	/** What the quests for {@code left} XP cost at one tier: "1.25M coins", or "" if the price isn't known. Public for the tests. */
+	public static String costToLevel(String type, int tier, int left, double perBoss) {
+		if (tier < 1 || tier > maxTier(type) || left <= 0 || !(perBoss > 0)) return "";
+		Fee f = feeFor(type, tier);
+		return f == null ? "" : costText(f, (int) Math.ceil(left / perBoss));
 	}
 
 	/** "zombie" from "Revenant Horror". */
@@ -165,7 +194,7 @@ public final class SlayerKillsTooltip {
 		};
 	}
 
-	/** Highest boss tier for a slayer. */
+	/** Highest boss tier for a slayer. Enderman and Blaze still have no tier 5 (checked December 29, 2026). */
 	public static int maxTier(String type) {
 		return switch (type) {
 			case "enderman", "blaze" -> 4;
@@ -173,10 +202,14 @@ public final class SlayerKillsTooltip {
 		};
 	}
 
+	/** Slayer XP one boss gives without bonuses, 0 for a tier there's no such thing as. */
+	static int xp(String type, int tier) {
+		return tier < 1 || tier > maxTier(type) ? 0 : (type.equals("vampire") ? VAMPIRE_XP : XP)[tier - 1];
+	}
+
 	/** Kills of one tier needed for {@code left} XP. Public for the self-test. */
 	public static int kills(String type, int tier, int left) {
-		int per = (type.equals("vampire") ? VAMPIRE_XP : XP)[tier - 1];
-		return (int) Math.ceil(left / (double) per);
+		return (int) Math.ceil(left / (double) xp(type, tier));
 	}
 
 	/** The text after "Kills to LVL n: ", e.g. "8,000 T1 · 1,600 T2". Tier 0 lists every tier. Public for the self-test. */

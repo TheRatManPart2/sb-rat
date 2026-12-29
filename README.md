@@ -125,7 +125,8 @@ Solvers and helpers only show you things. You still do all the clicking.
 - Experimentation table (Chronomatron, Ultrasequencer, Superpairs) and the 9f™ Network Relay fairy puzzle.
 
 **Slayer, fishing, farming, foraging, hunting**
-- **Slayer:** quest HUD, kill times, XP per hour, boss and miniboss alerts, boss outline and mechanics.
+- **Slayer:** quest HUD, kill times, XP per hour, coins left to your next slayer level, boss and miniboss alerts, boss outline and mechanics.
+- **RNG meter:** how many more slayer bosses or dungeon runs until the drop you picked is guaranteed.
 - **Fishing:** a ? over your bobber when a fish is coming and a ! when to reel in (water and lava), rare sea creature alerts, double hook, catch messages, tooltips when you hover a catch in chat, a tracker, bait warnings, and alerts for a full inventory, a bad cast, no bite, or getting hit or moved.
 - **Garden:** blocks per second, crops per minute, milestone ETA, pest alerts, a visitors HUD with each request's cost, copper and profit (rare rewards flagged), and Jacob's contest crop timers.
 - **Profit tracker:** your drops and coins per hour from slayer, fishing, Diana and pests.
@@ -170,6 +171,7 @@ Every `/sbr` command also works as `/sbrat`. Most screens are also on the Tools 
 | `/sbr souls` | Fairy souls found on this island |
 | `/sbr scamcheck <player>` | Check a player before trading |
 | `/sbr profit` | What slayer, fishing, Diana and pests made you, item by item |
+| `/sbr rng` | Bosses and runs left until your RNG meter drops are guaranteed |
 | `/sbr reset <tracker>` | Reset `slayer`, `fishing`, `trophy`, `diana`, `profit`, `powder`, `shards`, `foraging` or `all` |
 | `/sbr update` · `/sbr refresh` | Check for an update · re-download prices and item data |
 | `/sbr reload` · `/sbr debug` | Reload settings · show what SB-Rat reads |
@@ -221,7 +223,7 @@ when you join any world, and the crafting menu loads its item list and recipes w
 |---|---|---|
 | `api.hypixel.net` | Bazaar prices, items, mayor, fire sales | every 5 min to daily |
 | `sky.coflnet.com` | Lowest BIN prices, and auction details for an item you hover | every 5 min / on hover (cached) |
-| `raw.githubusercontent.com/NotEnoughUpdates/...` | Recipes, level tables, fairy souls, museum and shard lists | daily or when needed |
+| `raw.githubusercontent.com/NotEnoughUpdates/...` | Recipes, level tables, fairy souls, museum, shard and RNG meter lists | daily or when needed |
 | `raw.githubusercontent.com/SkyblockerMod/Skyblocker/...` | Dungeon room data for secret waypoints (each file SHA-256 checked) | once per room shape |
 | `raw.githubusercontent.com/skyblockz/pricecheckbot/...` | Known scammer and ratter list for scam warnings | every 6 hours |
 | `api.mojang.com` | Player name to UUID for `/pv` | when you use `/pv` |
