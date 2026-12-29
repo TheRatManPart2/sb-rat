@@ -72,11 +72,11 @@ Stuck, got an idea, or found a bug? Ask on [Discord](https://discord.gg/PCD9daTx
 Solvers and helpers only show you things. You still do all the clicking.
 
 **Prices & items**
-- Bazaar, lowest BIN and NPC prices in tooltips, plus the total value of chests, backpacks, vaults and sacks.
+- Bazaar, lowest BIN and NPC prices in tooltips, what George pays for your pets, plus the total value of chests, backpacks, vaults and sacks.
 - Estimated item value that counts enchants, recombs, books, gemstones, stars and scrolls. Hold **Shift** for the
   breakdown, missing enchants, craft cost, and auction or bazaar details (median, sales per day, flip profit).
 - Search and calculator bar on every inventory (try `1.5m*64`).
-- Cooldown timers, slot numbers (pet level, minion tier, stars), rarity borders, scrollable tooltips, and **F4** to
+- Cooldown timers, slot numbers (pet level, minion tier, stars), a clock and star on Elizabeth's upgrades, rarity borders, scrollable tooltips, and **F4** to
   look an item up on the wiki.
 - Hover the item name in a RARE DROP! message to see the item.
 - Etherwarp and teleport previews show where you'd land.

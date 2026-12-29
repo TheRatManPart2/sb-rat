@@ -66,6 +66,7 @@ Font Name. Every font keeps its own license (the full text ships in the jar). Th
 | Dance Room move list (in `Mirrorverse.java`) | SkyHanni repo (hannibal002) | MIT | https://github.com/hannibal002/SkyHanni-REPO/blob/main/constants/DanceRoomInstructions.json |
 | Drops per activity and Magma Fish per trophy fish (`assets/sbrat/data/profit_drops.json`, written by `tools/make_profit_drops.py`) | SkyHanni repo (hannibal002) | MIT | https://github.com/hannibal002/SkyHanni-REPO/tree/main/constants |
 | Sea creature places, rarities and XP (in `CatchTooltips.java`, `Fishing.java`), and how each trophy fish is caught (in `TrophyFish.java`, reworded) | SkyHanni repo (hannibal002) | MIT | https://github.com/hannibal002/SkyHanni-REPO/tree/main/constants |
+| What George pays per pet and rarity (`assets/sbrat/data/george_prices.json`) | Hypixel SkyBlock Wiki, George page (read Dec 29, 2026) | Only the numbers are used, no text | https://hypixelskyblock.minecraft.wiki/w/George |
 
 ## Skyblocker data (Water Board timings, Enigma Soul and Kuudra positions) — GNU LGPL 3.0
 

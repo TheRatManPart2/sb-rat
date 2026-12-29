@@ -55,7 +55,13 @@ public final class PriceTooltip {
 			priceId = SkyblockItems.priceId(stack);
 		}
 		boolean shift = Minecraft.getInstance().hasShiftDown();
+		int before = lines.size();
 		boolean more = appendPrices(id, priceId, stack.getCount(), () -> SkyblockItems.lore(stack), lines);
+		if (SkyToolsConfig.get().items.tooltipGeorge && id.equals("PET")) {
+			List<Component> george = georgeLines(com.sbrat.data.GeorgePrices.price(SkyblockItems.petInfo(stack)), Prices.lowestBin(priceId));
+			if (!george.isEmpty() && lines.size() == before) lines.add(Component.empty());
+			lines.addAll(george);
+		}
 		if (SkyToolsConfig.get().items.estimatedValue && stack.getCount() == 1) {
 			more |= valueLines(com.sbrat.data.ItemValue.estimate(SkyblockItems.customData(stack), priceId), lines);
 		}
@@ -174,6 +180,15 @@ public final class PriceTooltip {
 		double market = Math.max(bz != null ? bz.instaSell() : 0, Double.isNaN(Prices.lowestBin(priceId)) ? 0 : Prices.lowestBin(priceId) * 0.98);
 		if (market <= 0 || npc <= market) return null;
 		return Component.literal("  ↳ NPC pays more (+" + Numbers.coins(npc - market) + " each)").withStyle(ChatFormatting.GREEN);
+	}
+
+	/** "George pays: 25K", and whether that beats selling the pet on the auction house. Public for the self-test. */
+	public static List<Component> georgeLines(double george, double lowestBin) {
+		if (Double.isNaN(george) || george <= 0) return List.of();
+		Component line = price("George pays: ", george, 1, false);
+		double market = lowestBin * 0.98;
+		if (Double.isNaN(market) || market <= 0 || george <= market) return List.of(line);
+		return List.of(line, Component.literal("  ↳ More than the auction house (+" + Numbers.coins(george - market) + ")").withStyle(ChatFormatting.GREEN));
 	}
 
 	/** "Obtained 2 years ago" from the item's timestamp (shown with Shift). Public for the self-test. */

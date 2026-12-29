@@ -206,6 +206,8 @@ public final class SkyToolsConfig {
 		public boolean tooltipBazaar = true;
 		public boolean tooltipLowestBin = true;
 		public boolean tooltipNpc = true;
+		/** Pets: what George in the Hub pays for them. */
+		public boolean tooltipGeorge = true;
 		public boolean tooltipSkyblockId = false;
 		public boolean tooltipStackTotal = true;
 		public boolean ahComparison = true;
@@ -216,6 +218,8 @@ public final class SkyToolsConfig {
 		public boolean slotBookLevel = true;
 		public boolean slotDungeonStars = true;
 		public boolean slotMenuLevels = true;
+		/** Elizabeth's Community Shop: a clock on the upgrade in progress, a star on maxed ones. */
+		public boolean upgradeMarkers = true;
 		public boolean rarityBorder = false;
 		public boolean abilityCooldowns = true;
 		public boolean inventorySearch = true;

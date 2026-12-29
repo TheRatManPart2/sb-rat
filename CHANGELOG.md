@@ -2,6 +2,14 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **See what George pays for your pets.** A pet's tooltip shows his price, and tells you when it beats the auction house.
+  The prices come from the SkyBlock wiki. Setting: Prices › Item tooltips › George's pet price.
+- **Clock and star in Elizabeth's Community Shop.** The upgrade in progress gets a clock and maxed ones get a star.
+  Setting: Items › Slot text › Elizabeth's upgrades.
+
 ## 0.31.1
 
 ### Added
