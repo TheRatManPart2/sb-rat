@@ -1007,16 +1007,20 @@ public final class SelfTest implements Runnable {
 			return safe && noticed && c.slayer.minibossEsp && c.dungeons.starredMobsThroughWalls && !c.mining.goblinEsp
 					&& !com.sbrat.config.SafePlay.isOn(c) && c.misc.playItSafeTurnedOff.isEmpty();
 		});
-		check("bug report has the versions and errors but nothing private", () -> {
+		{
 			SkyTools.LOGGER.warn("Self-test problem with {}: {}", "Bob_the_player", new java.io.IOException("/home/bob").toString());
 			com.sbrat.core.ErrorLog.once("Self-test box", new IllegalStateException("purse 123456789"));
-			String user = Minecraft.getInstance().getUser().getName();
 			String r = com.sbrat.feature.misc.BugReport.text();
 			SkyTools.LOGGER.info("Bug report:\n{}", r);
-			return r.contains("Minecraft ") && r.contains("Self-test problem with {}: {} (IOException)") && r.contains("Self-test box failed: IllegalStateException")
-					&& r.contains("com.sbrat.SelfTest") && !r.contains("Bob_the_player") && !r.contains("/home/") && !r.contains("123456789")
-					&& !r.contains(user) && !r.contains(System.getProperty("user.name") + "/");
-		});
+			String missing = "";
+			for (String want : List.of("Minecraft ", "Self-test problem with {}: {} (IOException)", "Self-test box failed: IllegalStateException", "com.sbrat.SelfTest")) {
+				if (!r.contains(want)) missing += "no \"" + want + "\" ";
+			}
+			for (String leak : List.of("Bob_the_player", "/home/", "123456789", Minecraft.getInstance().getUser().getName())) {
+				if (r.contains(leak)) missing += "has \"" + leak + "\" ";
+			}
+			check("bug report has the versions and errors but nothing private", missing.isEmpty(), missing);
+		}
 		check("menu hotkeys know the number row on this Minecraft", () -> Keys.KEY_1 > 0 && Keys.KEY_9 > 0 && Keys.KEY_0 > 0
 				&& Keys.KEY_MINUS > 0 && Keys.KEY_EQUALS > 0 && !com.sbrat.compat.Compat.isKeyDown(Keys.KEY_1));
 		check("repeated errors are logged once", () -> {

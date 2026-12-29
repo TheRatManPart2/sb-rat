@@ -46,7 +46,9 @@ public final class RecentErrors {
 		if (!(LogManager.getLogger("SB-Rat") instanceof org.apache.logging.log4j.core.Logger logger)) return;
 		Listener listener = new Listener();
 		listener.start();
-		logger.addAppender(listener);
+		// Added to the settings SB-Rat's log already uses. logger.addAppender would give it settings of its own, and
+		// then nothing SB-Rat logs reaches the log file any more.
+		logger.getContext().getConfiguration().getLoggerConfig("SB-Rat").addAppender(listener, Level.WARN, null);
 	}
 
 	private static final class Listener extends AbstractAppender {
@@ -56,7 +58,7 @@ public final class RecentErrors {
 
 		@Override
 		public void append(LogEvent event) {
-			if (!event.getLevel().isMoreSpecificThan(Level.WARN)) return;
+			if (!event.getLoggerName().equals("SB-Rat") || !event.getLevel().isMoreSpecificThan(Level.WARN)) return;
 			String format = event.getMessage().getFormat();
 			if (format == null || format.equals(ONCE)) return;
 			add(format + details(event.getMessage().getParameters()), event.getThrown());
@@ -131,8 +133,16 @@ public final class RecentErrors {
 	private static boolean isOurs(String className) {
 		if (!className.startsWith("com.sbrat.")) return false;
 		int end = className.indexOf('$');
-		String file = (end < 0 ? className : className.substring(0, end)).replace('.', '/') + ".class";
-		return net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("sbrat").flatMap(m -> m.findPath(file)).isPresent();
+		// Ours come from the same jar (or folder, while developing) as this class.
+		String home = home(RecentErrors.class.getName());
+		return !home.isEmpty() && home.equals(home(end < 0 ? className : className.substring(0, end)));
+	}
+
+	/** The jar or folder a class comes from, or "". */
+	private static String home(String className) {
+		String file = className.replace('.', '/') + ".class";
+		java.net.URL url = RecentErrors.class.getClassLoader().getResource(file);
+		return url == null || !url.toString().endsWith(file) ? "" : url.toString().substring(0, url.toString().length() - file.length());
 	}
 
 	/** Where it happened, as short lines. Code of other mods is only called that, never named. Public for the tests. */
