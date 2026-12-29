@@ -143,7 +143,9 @@ public final class ItemRepo {
 		retryAt = 0;
 		Http.get(Http.Endpoints.ITEMS)
 				.thenAccept(body -> {
-					setItems(parse(body));
+					Map<String, Info> loaded = parse(body);
+					if (loaded.isEmpty()) throw new IllegalStateException("no items in the answer"); // keep the old list
+					setItems(loaded);
 					Http.writeCache(CACHE, body);
 					retryWait = FIRST_RETRY_MS;
 					SkyTools.LOGGER.info("Loaded {} SkyBlock items", items.size());

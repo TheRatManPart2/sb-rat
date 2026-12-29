@@ -35,7 +35,8 @@ public final class ItemLock {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (!(screen instanceof AbstractContainerScreen<?> container)) return;
 			ScreenKeyboardEvents.allowKeyPress(screen).register((s, event) -> {
-				if (Keybinds.itemLock == null || !Keybinds.itemLock.matches(event) || !SkyblockState.inSkyblock()) return true;
+				if (Keybinds.itemLock == null || !Keybinds.itemLock.matches(event) || !SkyblockState.inSkyblock()
+						|| s.getFocused() instanceof net.minecraft.client.gui.components.EditBox) return true;
 				Slot slot = ((ContainerScreenAccessor) container).sbrat$hoveredSlot();
 				if (slot == null || !slot.hasItem()) return true;
 				toggle(slot.getItem());

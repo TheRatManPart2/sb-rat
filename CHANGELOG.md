@@ -85,6 +85,15 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Customised armor looks right when you wear it.** Before, a new look only changed the icon.
 - **Looks work with SkyBlock texture packs.** The pack's own texture used to win over the look you picked.
 - Clicking next to the chat waypoints list no longer hides or shows a waypoint.
+- **Floor 7 "What starts with" terminals.** Items you clicked in one terminal no longer stay unmarked in the next one,
+  a click that didn't count marks the item again, and items that always shine (like a Nether Star) are marked too.
+- Going straight from one dungeon or Kuudra run to the next starts fresh. Deaths, the score messages, the mimic, the
+  devices and the supplies counted could carry over from the last run.
+- The Wishing Compass no longer points to the last lobby's spot after you switch lobbies.
+- Turning the inventory search off while something was typed no longer leaves items dark.
+- A download that gets stuck can't stop prices, items and updates from loading for the rest of the session anymore, and an
+  empty answer never replaces the prices you already have.
+- The lock, wiki and price keys do nothing while you're typing in a menu.
 
 ## 0.31.1
 

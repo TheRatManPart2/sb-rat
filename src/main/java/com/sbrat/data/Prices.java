@@ -112,7 +112,9 @@ public final class Prices {
 		lastBazaarFetch = System.currentTimeMillis();
 		Http.get(Http.Endpoints.BAZAAR)
 				.thenAccept(body -> {
-					setBazaar(parseBazaar(body), false);
+					Map<String, Bazaar> prices = parseBazaar(body);
+					if (prices.isEmpty()) throw new IllegalStateException("no prices in the answer"); // keep the old ones
+					setBazaar(prices, false);
 					bazaarUpdatedAt = System.currentTimeMillis();
 					Http.writeCache("bazaar.json", body);
 				})
@@ -128,7 +130,9 @@ public final class Prices {
 		lastBinFetch = System.currentTimeMillis();
 		Http.get(Http.Endpoints.LOWEST_BIN)
 				.thenAccept(body -> {
-					setBins(parseBins(body), false);
+					Map<String, Double> prices = parseBins(body);
+					if (prices.isEmpty()) throw new IllegalStateException("no prices in the answer");
+					setBins(prices, false);
 					binsUpdatedAt = System.currentTimeMillis();
 					Http.writeCache("lowestbin.json", body);
 				})

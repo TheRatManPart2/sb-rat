@@ -24,12 +24,12 @@ public final class ItemHotkeys {
 			ScreenKeyboardEvents.afterKeyPress(screen).register((s, event) -> {
 				ItemStack hovered = PriceTooltip.hovered();
 				if (hovered.isEmpty()) return;
-				boolean typing = s.getFocused() instanceof net.minecraft.client.gui.components.EditBox;
-				if (Keybinds.craftingMenu.matches(event) && !typing) {
+				if (s.getFocused() instanceof net.minecraft.client.gui.components.EditBox) return; // typing, not a hotkey
+				if (Keybinds.craftingMenu.matches(event)) {
 					openCrafting(s, hovered);
 					return;
 				}
-				if (Keybinds.customiseItem.matches(event) && !typing && com.sbrat.util.SkyblockState.inSkyblock()) {
+				if (Keybinds.customiseItem.matches(event) && com.sbrat.util.SkyblockState.inSkyblock()) {
 					s.onClose(); // the server knows it's closed
 					com.sbrat.Commands.openLater(p -> new ItemCustomiseScreen(p, hovered));
 					return;

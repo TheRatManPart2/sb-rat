@@ -1288,6 +1288,17 @@ public final class SelfTest implements Runnable {
 			s2.set(11, st("apple", "Apple", 1, false));
 			var o2 = new com.sbrat.feature.solver.ContainerSolver.Overlay();
 			sw.draw(com.sbrat.feature.solver.ContainerSolver.Board.of(s2), o2);
+			// a click hides an item, but not in the next terminal; a nether star shines without being done
+			var s2b = com.sbrat.feature.solver.ContainerSolver.Board.of(s2);
+			sw.clicked(10, 0, s2b);
+			var hidden = new com.sbrat.feature.solver.ContainerSolver.Overlay();
+			sw.draw(s2b, hidden);
+			s2.set(10, st("nether_star", "Nether Star", 1, true));
+			s2.set(11, st("nether_wart", "Nether Wart", 1, true));
+			sw.matches("What starts with: 'N'?");
+			var next = new com.sbrat.feature.solver.ContainerSolver.Overlay();
+			sw.draw(com.sbrat.feature.solver.ContainerSolver.Board.of(s2), next);
+			if (!hidden.marks.isEmpty() || !next.marks.containsKey(10) || next.marks.containsKey(11)) return false;
 			var s3 = com.sbrat.feature.solver.ContainerSolver.Board.blank(45);
 			s3.set(10, st("red_stained_glass_pane", " ", 1, false));
 			s3.set(11, st("red_stained_glass_pane", " ", 1, false));
@@ -1619,7 +1630,10 @@ public final class SelfTest implements Runnable {
 			com.sbrat.feature.crimson.Kuudra.onChat("[NPC] Elle: Phew! The Ballista is finally ready! It should be strong enough to tank Kuudra's blows now!");
 			boolean fuel = com.sbrat.feature.crimson.Kuudra.phase() == com.sbrat.feature.crimson.Kuudra.Phase.FUEL;
 			com.sbrat.feature.crimson.Kuudra.reset();
-			return k != null && sup && three && fuel && com.sbrat.feature.crimson.Kuudra.isDropOff("BRING SUPPLY CHEST HERE")
+			com.sbrat.feature.crimson.Kuudra.onChat("[NPC] Elle: ARGH! All of the supplies fell into the lava! You need to retrieve them quickly!");
+			boolean again = com.sbrat.feature.crimson.Kuudra.placed() == 0;
+			com.sbrat.feature.crimson.Kuudra.reset();
+			return k != null && sup && three && fuel && again && com.sbrat.feature.crimson.Kuudra.isDropOff("BRING SUPPLY CHEST HERE")
 					&& !com.sbrat.feature.crimson.Kuudra.isDropOff("SUPPLIES RECEIVED");
 		});
 		check("faction reputation", () -> {

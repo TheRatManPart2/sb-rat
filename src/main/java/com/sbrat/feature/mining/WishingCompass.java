@@ -30,6 +30,7 @@ public final class WishingCompass {
 	private static long capturingSince;
 	private static Vec3[] first; // {point, direction}
 	private static Vec3 target;
+	private static net.minecraft.client.multiplayer.ClientLevel lastLevel;
 
 	private WishingCompass() {}
 
@@ -71,6 +72,11 @@ public final class WishingCompass {
 	}
 
 	public static void tick(Minecraft mc) {
+		if (mc.level != lastLevel) { // another lobby has its structures somewhere else
+			lastLevel = mc.level;
+			reset();
+			target = null;
+		}
 		if (capturingSince == 0 || System.currentTimeMillis() - capturingSince <= CAPTURE_MS) return;
 		capturingSince = 0;
 		if (trail.size() < 4) return;

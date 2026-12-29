@@ -27,7 +27,8 @@ import java.util.Map;
  * it's kept as sbrat.json.broken-… and the backup is used instead of starting from scratch.
  */
 public final class SkyToolsConfig {
-	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+	/** One odd number (NaN) must not stop every setting from being saved, so those are allowed. */
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("sbrat.json");
 	private static final Path BACKUP = FILE.resolveSibling("sbrat.json.bak");
 

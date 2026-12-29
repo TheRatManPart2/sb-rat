@@ -37,7 +37,7 @@ public final class DungeonScore extends HudWidget {
 	private static final Pattern MIMIC = Pattern.compile("(?i)mimic (?:dead|killed)!?$");
 
 	private static boolean mimic, said270, said300;
-	private static String lastFloor = "";
+	private static net.minecraft.client.multiplayer.ClientLevel lastLevel;
 
 	/** Everything the score is built from. */
 	public record Input(String floor, double secretsPct, int clearedPct, int rooms, int crypts, int deaths, int incompletePuzzles,
@@ -118,9 +118,12 @@ public final class DungeonScore extends HudWidget {
 	}
 
 	public static void tick(net.minecraft.client.Minecraft mc) {
+		if (mc.level != lastLevel) { // a requeue goes from one run straight to the next
+			lastLevel = mc.level;
+			mimic = said270 = said300 = false;
+		}
 		if (!SkyblockState.inDungeon()) {
 			mimic = said270 = said300 = false;
-			lastFloor = "";
 			return;
 		}
 		if (mc.player == null || mc.player.tickCount % 20 != 0 || !SkyToolsConfig.get().dungeons.scoreAlerts) return;

@@ -74,6 +74,13 @@ public final class Devices {
 
 	private static int deaths;
 
+	private static void newRun() {
+		deaths = 0;
+		simonReset();
+		arrowSolution = null;
+		sharpReset();
+	}
+
 	/** Team deaths this run. */
 	public static int deaths() {
 		return deaths;
@@ -91,12 +98,10 @@ public final class Devices {
 			LIVID_REVEAL.reset();
 			lividColor = "";
 			livid = null;
+			newRun(); // a requeue goes from one run straight to the next
 		}
 		if (mc.player == null || mc.level == null || !SkyblockState.inDungeon()) {
-			deaths = 0;
-			simonReset();
-			arrowSolution = null;
-			sharpReset();
+			newRun();
 			return;
 		}
 		if (SkyToolsConfig.get().solvers.devices && f7()) {
