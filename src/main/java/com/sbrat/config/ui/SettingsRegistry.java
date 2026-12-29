@@ -112,7 +112,7 @@ public final class SettingsRegistry {
 						t("Bazaar prices", "What you'd pay to buy it instantly, and get for selling it instantly, on the bazaar.", c -> c.items.tooltipBazaar, (c, v) -> c.items.tooltipBazaar = v),
 						t("Lowest BIN", "Cheapest Buy It Now on the auction house (Coflnet).", c -> c.items.tooltipLowestBin, (c, v) -> c.items.tooltipLowestBin = v),
 						t("NPC sell price", "What an NPC pays for it.", c -> c.items.tooltipNpc, (c, v) -> c.items.tooltipNpc = v),
-						t("Estimated item value", "Item price plus what's on it: enchants, Recombobulator, potato books, gemstones, master stars, scrolls. Hold Shift for the breakdown.",
+						t("Estimated item value", "Item price plus what's on it: enchants, Recombobulator, potato books, gemstones, stars, scrolls. Hold Shift to see what each enchant, star and gem adds.",
 								c -> c.items.estimatedValue, (c, v) -> c.items.estimatedValue = v),
 						t("Missing enchants (Shift)", "Hold Shift over a weapon, tool or armor piece to see the enchants it could still get.",
 								c -> c.items.missingEnchants, (c, v) -> c.items.missingEnchants = v),
@@ -145,9 +145,10 @@ public final class SettingsRegistry {
 						s("Chest loot listed", "How many of a chest's most valuable items to list.", 0, 12, 1, Integer::toString,
 								c -> c.solvers.chestItems, (c, v) -> c.solvers.chestItems = v),
 						t("Croesus runs", "In Croesus's list, runs you haven't opened a chest from are outlined green and finished ones are dimmed.", c -> c.solvers.croesusRuns, (c, v) -> c.solvers.croesusRuns = v)),
-				sec("Inventory value", "Totals over open chests, backpacks and sacks.",
+				sec("Inventory value", "Totals over open chests, backpacks, sacks and trades.",
 						t("Chest / sack value", "What the items in an open chest, backpack, ender chest or sack are worth, with how many when there's more than one. Hover a line to light up those items' slots.", c -> c.items.chestValue, (c, v) -> c.items.chestValue = v),
-						s("Top items listed", "How many of the most valuable items to list.", 0, 15, 1, Integer::toString,
+						t("Trade value", "Trading with a player: what each side's items and coins are worth, and who comes out ahead. Items without a known price show a ?. Hover a line to light up its slots.", c -> c.items.tradeValue, (c, v) -> c.items.tradeValue = v),
+						s("Top items listed", "How many of the most valuable items to list, in chests and on each side of a trade.", 0, 15, 1, Integer::toString,
 								c -> c.items.chestValueTopItems, (c, v) -> c.items.chestValueTopItems = v))));
 
 		out.add(cat("Items", Icon.SWORD, "Little helpers for your items: slot numbers, cooldowns, previews, the search bar, item lock and more.",

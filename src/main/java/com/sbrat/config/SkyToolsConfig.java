@@ -211,6 +211,8 @@ public final class SkyToolsConfig {
 		public boolean ahComparison = true;
 		public boolean chestValue = true;
 		public int chestValueTopItems = 5;
+		/** Trading with a player: what each side offers is worth, and how even it is. */
+		public boolean tradeValue = true;
 		public boolean slotPetLevel = true;
 		public boolean slotMinionTier = true;
 		public boolean slotBookLevel = true;

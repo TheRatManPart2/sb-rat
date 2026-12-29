@@ -52,6 +52,7 @@ public final class ChestValue {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (!(screen instanceof AbstractContainerScreen<?> container) || screen instanceof InventoryScreen) return;
 			if (!STORAGE_TITLE.matcher(screen.getTitle().getString()).find()) return;
+			if (TradeValue.isTrade(screen.getTitle())) return; // a trade with someone called "Chest..."
 			// Chest profit already says all of this for reward chests, after what they cost
 			if (SkyToolsConfig.get().solvers.chestProfit && com.sbrat.feature.solver.ContainerSolvers.forTitle(
 					com.sbrat.util.Text.strip(screen.getTitle()).trim()) instanceof com.sbrat.feature.solver.DungeonChests.RewardChest) return;
@@ -110,7 +111,7 @@ public final class ChestValue {
 		return "§7" + name + count + " §6" + Numbers.coins(value);
 	}
 
-	private static void highlight(AbstractContainerScreen<?> screen, GuiGraphicsExtractor g, com.sbrat.mixin.ContainerScreenAccessor acc, List<Integer> slots) {
+	static void highlight(AbstractContainerScreen<?> screen, GuiGraphicsExtractor g, com.sbrat.mixin.ContainerScreenAccessor acc, List<Integer> slots) {
 		var all = screen.getMenu().slots;
 		for (int i : slots) {
 			if (i < 0 || i >= all.size()) continue;

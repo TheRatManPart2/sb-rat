@@ -2,6 +2,23 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **See if a trade is fair.** Trading with a player now shows what each side is worth, item by item, and how far ahead or
+  behind you'd be. Offered coins count at their real amount, upgrades on items count too, and anything without a known
+  price shows a ?. Setting: Prices › Inventory value › Trade value.
+- **Item value shows each enchant and gem.** Hold Shift over an item to see what its top enchants, gemstones, stars and
+  Recombobulator add to its price.
+
+### Changed
+- **Item value counts normal stars** by the essence and items they cost, not only master stars. Enchants that level up
+  as you use the item (Compact, Cultivating, Champion...) count as their first level.
+
+### Fixed
+- **Enchanted books no longer count their enchant twice** in the estimated value.
+- **Crimson Isle armor's stars aren't priced as master stars** anymore.
+
 ## 0.31.1
 
 ### Added
