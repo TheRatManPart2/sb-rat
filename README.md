@@ -92,8 +92,9 @@ Solvers and helpers only show you things. You still do all the clicking.
 - Number keys put on sets in the wardrobe and loadout menus and summon pets in the pets menu, one click per press.
 - **Inventory buttons** around every inventory, one click for any command. Drag them where you want, and give each its
   own icon, color, width and text.
-- Shift-drag to move lots of items at once, Builder's Wand placement preview, and item
-  customisation (name, look, dye, trim, glint) that only you can see.
+- Shift-drag to move lots of items at once, and Builder's Wand placement preview.
+- **Item customisation (K):** rename an item, make it look like any other Minecraft or SkyBlock item (also when you wear
+  it), dye it, trim it or change its glint. Only you can see it.
 
 **HUD & look**
 - A custom scoreboard, health and mana bars, skill tracker, pet, calendar, mayor, clock and more. Move, resize or
@@ -193,7 +194,7 @@ Every `/sbr` command also works as `/sbrat`. Most screens are also on the Tools 
 | `/w <place>` | Short for `/warp` (`/w <player> <message>` still whispers) |
 | `/wiki <term>` | Search the Hypixel SkyBlock Wiki |
 
-**Keys** (change them in Options › Controls › SB-Rat): **R** settings, **P** party panel, **O** crafting menu,
+**Keys** (change them in Options › Controls › SB-Rat): **R** settings, **P** party panel, **O** crafting menu, **K** customise the hovered or held item,
 **V** zoom, **Z** peek at chat, **L** lock item, **Y** accept the trapper's quest, **F4** wiki lookup.
 
 ## Hypixel's rules

@@ -32,6 +32,7 @@
 		"SignSearchMixin",
 		"SoundPacketMixin",
 		"TabOverlayAccessor",
+		"WornLookMixin",
 		"ZoomMixin",
 		"ZoomMouseMixin"
 	],

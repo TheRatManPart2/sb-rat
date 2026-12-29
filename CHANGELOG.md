@@ -38,6 +38,8 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   - Right-click a button to edit it, or go to Tools › Inventory buttons. Buttons you already had keep their command, icon
     and order.
 - The chest value and chest profit boxes stay clear of the inventory buttons on both sides.
+- **The Customise items screen is new.** It shows your whole inventory, you wearing it all, and trims as pictures instead
+  of a button you click through.
 
 ### Fixed
 - **Blaze slayer costs were too low** in the slayer menu tooltips until you had seen the real prices.
@@ -74,6 +76,14 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
   Inventory & menus › Wardrobe hotkeys and Pet hotkeys.
 - **Bug report button** (Tools › Bug report, or `/sbr bugreport`). Copies your versions, the settings you changed and
   SB-Rat's recent errors, to paste on Discord or GitHub. It holds no names, chat, coins, coordinates or keys.
+- **Press K on an item to customise it**, in any inventory or in your hand. You can change the key in Options › Controls.
+- **Make an item look like any other.** Search every Minecraft and SkyBlock item with its picture instead of typing an
+  ID. SkyBlock heads work too, so your helmet can be any other helmet.
+- **Dyes that move.** Fade between two colors or go through the rainbow. There's a color picker now, and all 16 dyes.
+- **Color names with a click**, or use any color with a code like `&#FF8800`. "Edit the real name" starts from the
+  item's own name.
+- **Customised armor looks right when you wear it.** Before, a new look only changed the icon.
+- **Looks work with SkyBlock texture packs.** The pack's own texture used to win over the look you picked.
 
 ## 0.31.1
 

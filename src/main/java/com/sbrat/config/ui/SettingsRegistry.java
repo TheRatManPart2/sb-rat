@@ -57,7 +57,7 @@ public final class SettingsRegistry {
 								com.sbrat.feature.party.PartyPanelScreen::new),
 						open("Inventory buttons", "Edit the buttons around your inventory: spot, command, icon, text and color. You can also right-click a button.", "Edit",
 								p -> new com.sbrat.feature.item.QuickNavEditScreen(p, 0)),
-						open("Customise items", "Name your items (& for colors), make them look like another item, dye or trim armor, or change the glint. Only you see it.", "Open",
+						open("Customise items", "Rename items, make them look like any other item, dye or trim armor, or change the glint. K over an item opens it too. Only you see it.", "Open",
 								com.sbrat.feature.item.ItemCustomiseScreen::new)),
 				sec("Money", "",
 						money("Craft flips", "Items that sell for more than their parts cost, after tax (/sbr craftflips).", com.sbrat.feature.money.MoneyScreen.Tab.FLIPS),
