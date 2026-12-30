@@ -5,11 +5,9 @@ import com.sbrat.core.Waypoints;
 import com.sbrat.util.Locraw;
 import com.sbrat.util.NameTags;
 import com.sbrat.util.SkyblockState;
-import com.sbrat.util.Text;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
@@ -69,10 +67,10 @@ public final class GoblinEsp {
 	private static List<Goblin> find(Minecraft mc, SkyToolsConfig cfg) {
 		List<Goblin> out = new ArrayList<>();
 		AABB area = mc.player.getBoundingBox().inflate(cfg.misc.espRange(), 32, cfg.misc.espRange());
-		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, area, ArmorStand::hasCustomName)) {
-			int color = colorFor(Text.strip(tag.getCustomName()), cfg.look.goblins);
+		for (NameTags.Tag tag : NameTags.in(mc, area)) {
+			int color = colorFor(tag.text(), cfg.look.goblins);
 			if (color == -1) continue;
-			Entity body = NameTags.under(mc, tag);
+			Entity body = NameTags.under(mc, tag.stand());
 			if (body != null) out.add(new Goblin(body, color));
 		}
 		return out;

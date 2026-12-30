@@ -11,13 +11,11 @@ import com.sbrat.core.HudWidget;
 import com.sbrat.core.Notify;
 import com.sbrat.core.Waypoints;
 import com.sbrat.util.Locraw;
-import com.sbrat.util.Text;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Giant;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -159,14 +157,14 @@ public final class Kuudra {
 			}
 			supplies = s;
 			List<BlockPos> b = new ArrayList<>();
-			for (ArmorStand a : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(100), ArmorStand::hasCustomName)) {
-				if (Text.strip(a.getCustomName()).contains("SNEAK + PUNCH")) b.add(a.blockPosition());
+			for (com.sbrat.util.NameTags.Tag t : com.sbrat.util.NameTags.in(mc, mc.player.getBoundingBox().inflate(100))) {
+				if (t.text().contains("SNEAK + PUNCH")) b.add(t.stand().blockPosition());
 			}
 			builds = b;
 			List<Vec3> d = new ArrayList<>();
 			if (phase == Phase.NONE || phase == Phase.SUPPLIES) {
-				for (ArmorStand a : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(200), ArmorStand::hasCustomName)) {
-					if (isDropOff(Text.strip(a.getCustomName()))) d.add(a.position());
+				for (com.sbrat.util.NameTags.Tag t : com.sbrat.util.NameTags.in(mc, mc.player.getBoundingBox().inflate(200))) {
+					if (isDropOff(t.text())) d.add(t.stand().position());
 				}
 			}
 			dropOffs = d;

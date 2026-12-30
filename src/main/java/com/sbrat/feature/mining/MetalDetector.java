@@ -5,7 +5,6 @@ import com.sbrat.core.ChatBus;
 import com.sbrat.core.Notify;
 import com.sbrat.core.Waypoints;
 import com.sbrat.util.SkyblockState;
-import com.sbrat.util.Text;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -122,8 +121,9 @@ public final class MetalDetector {
 	}
 
 	private static void findCenter(Minecraft mc) {
-		for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(256), ArmorStand::hasCustomName)) {
-			BlockPos c = centerFrom(Text.strip(s.getCustomName()).trim(), s.blockPosition());
+		for (com.sbrat.util.NameTags.Tag named : com.sbrat.util.NameTags.in(mc, mc.player.getBoundingBox().inflate(256))) {
+			ArmorStand s = named.stand();
+			BlockPos c = centerFrom(named.text().trim(), s.blockPosition());
 			if (c != null) {
 				center = c;
 				return;

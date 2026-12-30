@@ -1791,7 +1791,8 @@ public final class SelfTest implements Runnable {
 					"net.minecraft.client.player.LocalPlayer", "net.minecraft.client.renderer.entity.ArmorStandRenderer",
 					"net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen", "net.minecraft.client.gui.screens.inventory.AbstractContainerScreen",
 					"net.minecraft.client.gui.components.ChatComponent", "net.minecraft.world.entity.Entity", "net.minecraft.client.gui.Hud",
-					"net.minecraft.client.gui.components.PlayerTabOverlay", "net.minecraft.client.multiplayer.ClientLevel"}) {
+					"net.minecraft.client.gui.components.PlayerTabOverlay", "net.minecraft.client.multiplayer.ClientLevel",
+					"net.minecraft.client.gui.font.FontManager", "net.minecraft.client.renderer.state.gui.GuiRenderState"}) {
 				try {
 					Class.forName(c, true, SelfTest.class.getClassLoader());
 				} catch (ClassNotFoundException e) {
@@ -3230,6 +3231,20 @@ public final class SelfTest implements Runnable {
 			int width = com.sbrat.core.RichText.width(bold);
 			return com.sbrat.core.RichText.width(plain) == font.width(plain) && width > font.width(plain) && width <= font.width(bold)
 					&& com.sbrat.core.RichText.width(Component.literal("§lMm Ww")) == width;
+		});
+		check("a prepared line is as wide as the text it's for", () -> {
+			for (String text : java.util.List.of("", "Plain", "§lBold§r and plain", "§8Dark §lboth", "   ")) {
+				Component line = Component.literal(text);
+				if (com.sbrat.core.RichText.line(line).width() != com.sbrat.core.RichText.width(line)) return false;
+			}
+			return true;
+		});
+		check("price ids read the same from the item as from its data", () -> {
+			var tag = new net.minecraft.nbt.CompoundTag();
+			tag.putString("id", "PET");
+			tag.putString("petInfo", "{\"type\":\"ENDER_DRAGON\",\"tier\":\"LEGENDARY\"}");
+			String want = com.sbrat.util.SkyblockItems.priceId(tag);
+			return want.equals("ENDER_DRAGON;4") && com.sbrat.util.SkyblockItems.priceIdOf(net.minecraft.world.item.component.CustomData.of(tag)).equals(want);
 		});
 		check("HUD boxes stay at their own spot", () -> {
 			// fixed layout: each box is drawn exactly where position() says, nothing slides around other boxes

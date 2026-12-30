@@ -118,6 +118,16 @@ public final class Rift {
 		}
 	}
 
+	/** Enigma Souls you haven't found, nearest first. */
+	private static final com.sbrat.util.PerTick<List<BlockPos>> SOULS_LEFT = new com.sbrat.util.PerTick<>(() -> {
+		List<String> found = SkyToolsConfig.get().rift.foundEnigma;
+		Vec3 me = Minecraft.getInstance().player.position();
+		List<BlockPos> left = new ArrayList<>();
+		for (BlockPos p : souls()) if (!found.contains(key(p))) left.add(p);
+		left.sort(Comparator.comparingDouble(p -> Vec3.atCenterOf(p).distanceToSqr(me)));
+		return left;
+	});
+
 	public static void render(Minecraft mc) {
 		if (mc.player == null || !inRift()) return;
 		for (BlockPos e : unbroken) {
@@ -125,11 +135,7 @@ public final class Rift {
 			Waypoints.text(mc, "Effigy", Vec3.atCenterOf(e).add(0, 1, 0), 0xFF5555);
 		}
 		if (!SkyToolsConfig.get().rift.enigmaSouls) return;
-		List<String> found = SkyToolsConfig.get().rift.foundEnigma;
-		Vec3 me = mc.player.position();
-		List<BlockPos> left = new ArrayList<>();
-		for (BlockPos p : souls()) if (!found.contains(key(p))) left.add(p);
-		left.sort(Comparator.comparingDouble(p -> Vec3.atCenterOf(p).distanceToSqr(me)));
+		List<BlockPos> left = SOULS_LEFT.get();
 		for (int i = 0; i < left.size(); i++) {
 			if (i < 3) Waypoints.draw(mc, "Enigma Soul", left.get(i), 0xD070FF);
 			else Waypoints.drawDot(Vec3.atCenterOf(left.get(i)), 0xD070FF);

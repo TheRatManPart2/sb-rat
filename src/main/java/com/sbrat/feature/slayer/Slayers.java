@@ -233,13 +233,19 @@ public final class Slayers extends HudWidget {
 		return SlayerKillsTooltip.xp(family, tier) * (com.sbrat.data.Election.hasPerk("Slayer XP Buff") ? 1.25 : 1);
 	}
 
+	private static List<String> lastSidebar;
+
 	public static void tick(Minecraft mc) {
 		if (mc.player == null || mc.level == null || !SkyblockState.inSkyblock()) {
 			minibosses = List.of(); // don't keep outlining mobs from a world you've left
 			partyBosses = List.of();
 			return;
 		}
-		readSidebar(SkyblockState.sidebar());
+		List<String> sidebar = SkyblockState.sidebar();
+		if (sidebar != lastSidebar) { // a new list twice a second
+			lastSidebar = sidebar;
+			readSidebar(sidebar);
+		}
 		if (!SkyToolsConfig.get().slayer.carryMode) partyBosses = List.of();
 		else if (mc.player.tickCount % 10 == 0) tickPartyBosses(mc);
 		tickMinibossWorld(mc);
@@ -347,8 +353,9 @@ public final class Slayers extends HudWidget {
 		}
 		// minibosses spawn where you killed the mob. With a Hyperion you're often 10+ blocks away by the time the tag shows,
 		// so look 20 blocks out, but only alert for tags that just appeared, not another player's miniboss walking up.
-		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(20), ArmorStand::hasCustomName)) {
-			String name = minibossName(Text.strip(tag.getCustomName()));
+		for (com.sbrat.util.NameTags.Tag named : com.sbrat.util.NameTags.in(mc, mc.player.getBoundingBox().inflate(20))) {
+			ArmorStand tag = named.stand();
+			String name = minibossName(named);
 			if (name == null) continue;
 			boolean isNew = minibossMemory.isNew(minibossServer, tag.getId(), name, tag.position());
 			if (!isNew || !minibossCounts(name) || !minibossScanPrimed || tag.tickCount > NEW_TAG_TICKS) continue;
@@ -371,8 +378,9 @@ public final class Slayers extends HudWidget {
 		long now = System.currentTimeMillis();
 		Vec3 player = mc.player.position();
 		AABB espArea = mc.player.getBoundingBox().inflate(SkyToolsConfig.get().misc.espRange());
-		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(160), ArmorStand::hasCustomName)) {
-			String name = minibossName(Text.strip(tag.getCustomName()));
+		for (com.sbrat.util.NameTags.Tag named : com.sbrat.util.NameTags.in(mc, mc.player.getBoundingBox().inflate(160))) {
+			ArmorStand tag = named.stand();
+			String name = minibossName(named);
 			if (name == null) continue;
 			loaded.add(tag.getId());
 			minibossMemory.see(tag.getId(), name, tag.position(), player, SkyblockState.location(), now);
@@ -413,6 +421,17 @@ public final class Slayers extends HudWidget {
 		return "";
 	}
 
+	private static final java.util.Map<String, String> MINIBOSS_NAMES = new com.google.common.collect.MapMaker().weakKeys().makeMap();
+
+	/** The miniboss on this name tag, or null. Only worked out when the tag's text changes. */
+	private static String minibossName(com.sbrat.util.NameTags.Tag tag) {
+		String name = MINIBOSS_NAMES.computeIfAbsent(tag.text(), text -> {
+			String found = minibossName(text);
+			return found == null ? "" : found;
+		});
+		return name.isEmpty() ? null : name;
+	}
+
 	/** "Revenant Champion" from a miniboss name tag, or null. Public for the self-test. */
 	public static String minibossName(String tag) {
 		if (tag.startsWith("Spawned by")) return null;
@@ -439,8 +458,9 @@ public final class Slayers extends HudWidget {
 		for (Party.Member m : Party.members()) names.add(m.name());
 		String me = mc.player.getName().getString();
 		Set<Integer> present = new HashSet<>();
-		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(48), ArmorStand::hasCustomName)) {
-			String who = partySpawner(Text.strip(tag.getCustomName()), me, names);
+		for (com.sbrat.util.NameTags.Tag named : com.sbrat.util.NameTags.in(mc, mc.player.getBoundingBox().inflate(48))) {
+			ArmorStand tag = named.stand();
+			String who = partySpawner(named.text(), me, names);
 			if (who == null) continue;
 			present.add(tag.getId());
 			Entity body = bodyUnder(mc, tag);
@@ -477,8 +497,9 @@ public final class Slayers extends HudWidget {
 	/** "Revenant Horror" from the boss's own name tag just above a "Spawned by" tag, or "". */
 	private static String bossNameNear(Minecraft mc, ArmorStand spawnedBy) {
 		AABB around = spawnedBy.getBoundingBox().inflate(1.5, 2, 1.5);
-		for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, around, ArmorStand::hasCustomName)) {
-			Matcher q = QUEST.matcher(Text.strip(s.getCustomName()));
+		for (com.sbrat.util.NameTags.Tag named : com.sbrat.util.NameTags.in(mc, around)) {
+			ArmorStand s = named.stand();
+			Matcher q = QUEST.matcher(named.text());
 			if (q.find()) return q.group(1);
 		}
 		return "";
@@ -491,8 +512,9 @@ public final class Slayers extends HudWidget {
 	/** The boss under your "Spawned by: <you>" tag. */
 	private static Entity findBoss(Minecraft mc) {
 		String me = mc.player.getName().getString();
-		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(40), ArmorStand::hasCustomName)) {
-			String n = Text.strip(tag.getCustomName());
+		for (com.sbrat.util.NameTags.Tag named : com.sbrat.util.NameTags.in(mc, mc.player.getBoundingBox().inflate(40))) {
+			ArmorStand tag = named.stand();
+			String n = named.text();
 			if (!n.startsWith("Spawned by: ") || !n.substring(12).trim().equals(me)) continue;
 			Entity best = bodyUnder(mc, tag);
 			if (best != null) return best;
@@ -508,8 +530,9 @@ public final class Slayers extends HudWidget {
 
 	/** The boss's health from the name tag over it. */
 	private static String readHp(Minecraft mc) {
-		for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, bossEntity.getBoundingBox().inflate(1.5, 3, 1.5), ArmorStand::hasCustomName)) {
-			String h = hpFrom(Text.strip(s.getCustomName()));
+		for (com.sbrat.util.NameTags.Tag named : com.sbrat.util.NameTags.in(mc, bossEntity.getBoundingBox().inflate(1.5, 3, 1.5))) {
+			ArmorStand s = named.stand();
+			String h = hpFrom(named.text());
 			if (!h.isEmpty()) return h;
 		}
 		return "";
@@ -526,8 +549,9 @@ public final class Slayers extends HudWidget {
 		mechanic = "";
 		int pillarSecs = Integer.MAX_VALUE; // the pillar that goes off first
 		AABB near = bossEntity.getBoundingBox().inflate(8, 4, 8);
-		for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, near, ArmorStand::hasCustomName)) {
-			String n = Text.strip(s.getCustomName());
+		for (com.sbrat.util.NameTags.Tag named : com.sbrat.util.NameTags.in(mc, near)) {
+			ArmorStand s = named.stand();
+			String n = named.text();
 			for (String a : new String[]{"ASHEN", "SPIRIT", "CRYSTAL", "AURIC"}) {
 				if (n.contains(a)) {
 					mechanic = "Attunement: " + a;
@@ -588,8 +612,9 @@ public final class Slayers extends HudWidget {
 
 	private static boolean nameTagContains(Minecraft mc, String what) {
 		AABB above = bossEntity.getBoundingBox().inflate(1, 3, 1);
-		for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, above, ArmorStand::hasCustomName)) {
-			String n = Text.strip(s.getCustomName());
+		for (com.sbrat.util.NameTags.Tag named : com.sbrat.util.NameTags.in(mc, above)) {
+			ArmorStand s = named.stand();
+			String n = named.text();
 			if (n.contains(what) && (n.contains("Bloodfiend") || n.contains("❤"))) return true;
 		}
 		return false;

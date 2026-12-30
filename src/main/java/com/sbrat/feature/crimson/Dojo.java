@@ -186,10 +186,8 @@ public final class Dojo {
 	/** The points name over a Force zombie: its own name or the tag just above it. */
 	private static String tagOf(Minecraft mc, Zombie z) {
 		if (z.hasCustomName()) return Text.strip(z.getCustomName());
-		for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, z.getBoundingBox().inflate(0.5, 1.5, 0.5), ArmorStand::hasCustomName)) {
-			return Text.strip(s.getCustomName());
-		}
-		return "";
+		List<com.sbrat.util.NameTags.Tag> tags = com.sbrat.util.NameTags.in(mc, z.getBoundingBox().inflate(0.5, 1.5, 0.5));
+		return tags.isEmpty() ? "" : tags.getFirst().text();
 	}
 
 	/** A Force zombie worth minus points ("-500"). Public for the self-test. */

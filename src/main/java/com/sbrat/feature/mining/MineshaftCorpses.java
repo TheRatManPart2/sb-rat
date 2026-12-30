@@ -93,7 +93,7 @@ public final class MineshaftCorpses {
 			level = mc.level;
 			corpses.clear();
 		}
-		if (mc.player == null || mc.level == null || !on()) return;
+		if (mc.player == null || mc.level == null || !on() || mc.player.tickCount % 5 != 0) return;
 		for (ArmorStand stand : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(48),
 				s -> !s.hasCustomName() && !s.isInvisible() && !s.showBasePlate())) {
 			String type = typeOf(SkyblockItems.skyblockId(stand.getItemBySlot(EquipmentSlot.HEAD)));

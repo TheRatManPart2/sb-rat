@@ -107,14 +107,25 @@ public final class SlotText {
 				small(g, font, stars + "✪", x, y, stars > 5 ? 0xFFFF5555 : 0xFFFFAA00);
 			}
 		}
-		if (c.slotMenuLevels && id.isEmpty() && stack.getCount() == 1 && screen != null
-				&& MENU_TITLES.matcher(screen.getTitle().getString().trim()).find()) {
+		if (c.slotMenuLevels && id.isEmpty() && stack.getCount() == 1 && screen != null && showsLevels(screen)) {
 			Matcher m = TRAILING_LEVEL.matcher(name);
 			if (m.find()) {
 				int level = Numbers.level(m.group(1));
 				if (level > 0 && level <= 100) corner(g, font, String.valueOf(level), x, y, 0xFFFFFF55);
 			}
 		}
+	}
+
+	private static java.lang.ref.WeakReference<Screen> lastScreen = new java.lang.ref.WeakReference<>(null);
+	private static boolean lastShows;
+
+	/** Whether this is a menu that lists levels (skills, collections...). Asked for every slot, so the answer is kept. */
+	private static boolean showsLevels(Screen screen) {
+		if (lastScreen.get() != screen) {
+			lastScreen = new java.lang.ref.WeakReference<>(screen);
+			lastShows = MENU_TITLES.matcher(screen.getTitle().getString().trim()).find();
+		}
+		return lastShows;
 	}
 
 	/** The level in a pet's name ("[Lvl 100] Wolf", starred or not), or empty. Public for the tests. */

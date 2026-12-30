@@ -6,6 +6,8 @@ import com.sbrat.core.Notify;
 import com.sbrat.core.Waypoints;
 import com.sbrat.feature.calendar.SkyblockTime;
 import com.sbrat.feature.misc.FairySouls;
+import com.sbrat.util.NameTags;
+import com.sbrat.util.PerTick;
 import com.sbrat.util.SkyblockState;
 import com.sbrat.util.Text;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -252,29 +254,35 @@ public final class Puzzles {
 		}
 	}
 
-	private static void renderBlaze(Minecraft mc) {
+	/** The next two blazes to kill, by their name tags. Empty when you're not in the room. */
+	private static final PerTick<List<ArmorStand>> BLAZES = new PerTick<>(() -> nextBlazes(Minecraft.getInstance()));
+
+	private static List<ArmorStand> nextBlazes(Minecraft mc) {
 		List<ArmorStand> blazes = new ArrayList<>();
 		Map<ArmorStand, Integer> hp = new HashMap<>();
 		BlockPos me = mc.player.blockPosition();
-		for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(32, 64, 32),
-				e -> e.hasCustomName() && RoomFrame.sameRoom(e.blockPosition(), me))) {
-			int h = blazeHealth(Text.strip(s.getCustomName()));
-			if (h > 0) {
-				blazes.add(s);
-				hp.put(s, h);
+		for (NameTags.Tag t : NameTags.in(mc, mc.player.getBoundingBox().inflate(32, 64, 32))) {
+			int h = blazeHealth(t.text());
+			if (h > 0 && RoomFrame.sameRoom(t.stand().blockPosition(), me)) {
+				blazes.add(t.stand());
+				hp.put(t.stand(), h);
 			}
 		}
-		if (blazes.size() < 2) return;
+		if (blazes.size() < 2) return List.of();
 		blazes.sort(Comparator.comparingInt(hp::get));
 		ArmorStand low = blazes.getFirst(), high = blazes.getLast();
 		// The room has two layouts: kill from the highest health down, or the lowest up.
-		List<ArmorStand> order = new ArrayList<>(blazes);
-		if (high.getY() < 69) order = order.reversed();
-		else if (!(low.getY() > 69)) return;
-		AABB first = blazeBox(order.get(0));
+		if (high.getY() < 69) return List.of(high, blazes.get(blazes.size() - 2));
+		return low.getY() > 69 ? List.of(low, blazes.get(1)) : List.of();
+	}
+
+	private static void renderBlaze(Minecraft mc) {
+		List<ArmorStand> next = BLAZES.get();
+		if (next.isEmpty()) return;
+		AABB first = blazeBox(next.get(0));
 		Waypoints.solid(first, 0x55FF55, true);
 		Waypoints.text(mc, "1", first.getCenter().add(0, 1.2, 0), 0x55FF55);
-		AABB second = blazeBox(order.get(1));
+		AABB second = blazeBox(next.get(1));
 		Waypoints.outline(second, 0xFFFFFF, true);
 		Waypoints.line(first.getCenter(), second.getCenter(), 0xFFFFFF, 2f);
 	}

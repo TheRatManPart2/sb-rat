@@ -30,6 +30,7 @@ public final class Profile {
 
 	/** "Apple" from a tab list line "Profile: Apple ♲", else "". Public for the self-test. */
 	public static String fromTab(String line) {
+		if (!line.contains("Profile: ")) return ""; // nearly every line
 		Matcher m = TAB.matcher(line.trim());
 		return m.find() ? m.group(1) : "";
 	}

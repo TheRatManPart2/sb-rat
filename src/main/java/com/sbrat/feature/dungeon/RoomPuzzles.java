@@ -391,12 +391,15 @@ public final class RoomPuzzles {
 		return left;
 	}
 
+	private static final com.sbrat.util.PerTick<BlockPos> EXIT_PAD = new com.sbrat.util.PerTick<>(() -> {
+		BlockPos p = Minecraft.getInstance().player.blockPosition();
+		return finalPad(pads, usedPads, new Vec3(RoomFrame.corner(p.getX()) + 15.5, 69, RoomFrame.corner(p.getZ()) + 15.5));
+	});
+
 	private static void renderTeleport(Minecraft mc) {
 		if (pads.isEmpty()) return;
 		for (BlockPos q : usedPads) Waypoints.outline(new AABB(q), 0xFF5555, true);
-		BlockPos p = mc.player.blockPosition();
-		Vec3 center = new Vec3(RoomFrame.corner(p.getX()) + 15.5, 69, RoomFrame.corner(p.getZ()) + 15.5);
-		BlockPos last = finalPad(pads, usedPads, center);
+		BlockPos last = EXIT_PAD.get();
 		if (last != null) {
 			Waypoints.solid(new AABB(last), 0x55FF55, true);
 			Waypoints.line(mc.player.getEyePosition(Waypoints.partialTick()).add(mc.player.getLookAngle().scale(0.5)),

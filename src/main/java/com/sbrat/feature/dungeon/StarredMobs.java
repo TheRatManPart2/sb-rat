@@ -5,11 +5,9 @@ import com.sbrat.core.Waypoints;
 import com.sbrat.feature.dungeon.RoomMatcher.Seg;
 import com.sbrat.util.NameTags;
 import com.sbrat.util.SkyblockState;
-import com.sbrat.util.Text;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
@@ -62,10 +60,9 @@ public final class StarredMobs {
 	private static List<Entity> find(Minecraft mc) {
 		List<Entity> out = new ArrayList<>();
 		AABB area = mc.player.getBoundingBox().inflate(48, 24, 48);
-		List<ArmorStand> tags = mc.level.getEntitiesOfClass(ArmorStand.class, area,
-				a -> a.hasCustomName() && isStarredTag(Text.strip(a.getCustomName())));
-		for (ArmorStand tag : tags) {
-			Entity body = NameTags.under(mc, tag);
+		for (NameTags.Tag tag : NameTags.in(mc, area)) {
+			if (!isStarredTag(tag.text())) continue;
+			Entity body = NameTags.under(mc, tag.stand());
 			if (body != null) out.add(body);
 		}
 		return out;

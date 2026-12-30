@@ -7,6 +7,8 @@ import com.sbrat.core.HudWidget;
 import com.sbrat.core.Notify;
 import com.sbrat.core.Theme;
 import com.sbrat.core.Waypoints;
+import com.sbrat.util.NameTags;
+import com.sbrat.util.PerTick;
 import com.sbrat.util.SkyblockState;
 import com.sbrat.util.TabList;
 import net.minecraft.ChatFormatting;
@@ -17,7 +19,6 @@ import net.minecraft.sounds.SoundEvents;
 
 import com.sbrat.util.Numbers;
 import com.sbrat.util.SkyblockItems;
-import com.sbrat.util.Text;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.Slot;
@@ -411,56 +412,65 @@ public final class Commissions {
 		return out;
 	}
 
+	/** An area's marker, with its commission or the mining event in the label. */
+	private record Marker(String label, Vec3 at, int color) {}
+
+	private static final PerTick<List<Marker>> MARKERS = new PerTick<>(() -> {
+		Map<String, String> labels = activeAreaLabels(current);
+		List<String> tab = SkyblockState.tabLines();
+		String zone = eventZone(tab);
+		String event = PowderTracker.miningEvent(tab);
+		List<Marker> out = new ArrayList<>();
+		for (Spot s : AREA_SPOTS) {
+			String label = labels.get(s.name());
+			int color = areaColor(s.name(), label != null, zone);
+			if (label == null) label = s.name();
+			if (color == EVENT_COLOR && !event.isEmpty()) label += " · " + event;
+			out.add(new Marker(label, Vec3.atCenterOf(s.pos()), color));
+		}
+		return out;
+	});
+
 	private static void drawWaypoints(Minecraft mc) {
 		SkyToolsConfig.Mining cfg = SkyToolsConfig.get().mining;
-		boolean anyDone = current.stream().anyMatch(Commission::done);
 		// Areas and gemstone patches are only roughly known, so they get a marker, not a block box.
 		if (cfg.commissionWaypoints) {
-			Map<String, String> labels = activeAreaLabels(current);
-			List<String> tab = SkyblockState.tabLines();
-			String zone = eventZone(tab);
-			String event = PowderTracker.miningEvent(tab);
-			for (Spot s : AREA_SPOTS) {
-				String label = labels.get(s.name());
-				int color = areaColor(s.name(), label != null, zone);
-				if (label == null) label = s.name();
-				if (color == EVENT_COLOR && !event.isEmpty()) label += " · " + event;
-				Waypoints.drawMarker(mc, label, Vec3.atCenterOf(s.pos()), color);
-			}
+			for (Marker m : MARKERS.get()) Waypoints.drawMarker(mc, m.label(), m.at(), m.color());
 		}
 		// Only once a commission is done: the nearest Emissary, in a gold box, so you know where to claim.
-		if (cfg.emissaryWaypoints && anyDone && mc.player != null) {
-			drawEmissary(mc, closestEmissary(mc.player.position()), EMISSARY_COLOR);
+		if (cfg.emissaryWaypoints && mc.player != null && current.stream().anyMatch(Commission::done)) {
+			drawEmissary(mc, EMISSARY.get(), EMISSARY_COLOR);
 		}
 		if (cfg.gemstoneWaypoints) {
 			for (Spot s : GEMSTONES) Waypoints.drawMarker(mc, s.name(), Vec3.atCenterOf(s.pos()), s.color());
 		}
 	}
 
+	/** The nearest Emissary's known spot, and its real name and body when it's loaded (null if not). */
+	private record Emissary(Spot spot, String name, LivingEntity body) {}
+
+	private static final PerTick<Emissary> EMISSARY = new PerTick<>(() -> findEmissary(Minecraft.getInstance()));
+
+	private static Emissary findEmissary(Minecraft mc) {
+		Spot s = closestEmissary(mc.player.position());
+		if (mc.level == null) return new Emissary(s, s.name(), null);
+		Vec3 near = Vec3.atCenterOf(s.pos());
+		NameTags.Tag tag = NameTags.in(mc, new AABB(s.pos()).inflate(12)).stream().filter(t -> t.text().contains("Emissary"))
+				.min(Comparator.comparingDouble(t -> t.stand().position().distanceToSqr(near))).orElse(null);
+		if (tag == null) return new Emissary(s, s.name(), null);
+		LivingEntity body = mc.level.getEntitiesOfClass(LivingEntity.class, tag.stand().getBoundingBox().inflate(0.8, 3.0, 0.8),
+						b -> !(b instanceof ArmorStand) && b != mc.player).stream()
+				.min(Comparator.comparingDouble(b -> b.position().distanceToSqr(tag.stand().position()))).orElse(null);
+		return new Emissary(s, tag.text().trim(), body);
+	}
+
 	/**
 	 * An Emissary in a gold box: around the NPC itself when it's loaded nearby (found by its "Emissary ..." name tag,
 	 * labelled with its real name), otherwise a two-block box at its known spot.
 	 */
-	private static void drawEmissary(Minecraft mc, Spot s, int color) {
-		if (mc.level != null) {
-			AABB search = new AABB(s.pos()).inflate(12);
-			List<ArmorStand> tags = mc.level.getEntitiesOfClass(ArmorStand.class, search,
-					a -> a.hasCustomName() && Text.strip(a.getCustomName()).contains("Emissary"));
-			if (!tags.isEmpty()) {
-				Vec3 near = Vec3.atCenterOf(s.pos());
-				tags.sort(Comparator.comparingDouble(a -> a.position().distanceToSqr(near)));
-				ArmorStand tag = tags.get(0);
-				String name = Text.strip(tag.getCustomName()).trim();
-				List<LivingEntity> bodies = mc.level.getEntitiesOfClass(LivingEntity.class,
-						tag.getBoundingBox().inflate(0.8, 3.0, 0.8), b -> !(b instanceof ArmorStand) && b != mc.player);
-				if (!bodies.isEmpty()) {
-					bodies.sort(Comparator.comparingDouble(b -> b.position().distanceToSqr(tag.position())));
-					Waypoints.drawBox(mc, name, Waypoints.lerpedBox(bodies.get(0)), color, color);
-					return;
-				}
-			}
-		}
-		Waypoints.drawBox(mc, s.name(), standingBox(s.pos()), color, color);
+	private static void drawEmissary(Minecraft mc, Emissary e, int color) {
+		if (e.body() != null && !e.body().isRemoved()) Waypoints.drawBox(mc, e.name(), Waypoints.lerpedBox(e.body()), color, color);
+		else Waypoints.drawBox(mc, e.spot().name(), standingBox(e.spot().pos()), color, color);
 	}
 
 	/** A one-wide, two-tall box from the block an NPC stands in. */

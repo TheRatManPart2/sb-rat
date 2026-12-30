@@ -205,6 +205,11 @@ public class SkyTools implements ClientModInitializer {
 	private static int ticksRun;
 
 	private static void onTick(Minecraft mc) {
+		com.sbrat.util.ClientTicks.next();
+		if (mc.level == null) {
+			com.sbrat.util.NameTags.forget();
+			HudManager.forget();
+		}
 		if (ticksRun < 600) {
 			ticksRun++;
 			// Running 30 s, or in a world: this version works, so a fresh update counts as good.

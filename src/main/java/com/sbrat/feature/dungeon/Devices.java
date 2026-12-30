@@ -302,14 +302,16 @@ public final class Devices {
 		return null;
 	}
 
+	private static final com.sbrat.util.PerTick<List<ItemFrame>> ARROW_FRAMES = new com.sbrat.util.PerTick<>(() ->
+			Minecraft.getInstance().level.getEntitiesOfClass(ItemFrame.class, new AABB(-3, 120, 75, -1, 125, 80), f -> !f.getItem().isEmpty()));
+
 	private static void renderArrows(Minecraft mc) {
 		Vec3 center = new Vec3(-2.5, 122, 77);
 		if (mc.player.position().distanceTo(center) > 12) {
 			arrowSolution = null;
 			return;
 		}
-		List<ItemFrame> frames = mc.level.getEntitiesOfClass(ItemFrame.class,
-				new AABB(-3, 120, 75, -1, 125, 80), f -> !f.getItem().isEmpty());
+		List<ItemFrame> frames = ARROW_FRAMES.get();
 		if (frames.isEmpty()) return;
 		if (arrowSolution == null) {
 			Map<Integer, Character> kinds = new HashMap<>();

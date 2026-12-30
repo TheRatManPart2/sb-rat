@@ -2,6 +2,7 @@ package com.sbrat.core;
 
 import com.sbrat.SkyTools;
 import com.sbrat.config.SkyToolsConfig;
+import com.sbrat.util.ClientTicks;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -17,6 +18,13 @@ import java.util.List;
 /** Draws every registered {@link HudWidget} at its saved position. */
 public final class HudManager {
 	private static final List<HudWidget> widgets = new ArrayList<>();
+
+	/** A box that's on screen: where it goes and what it says. */
+	private record Box(HudWidget widget, int x, int y, List<Component> lines) {}
+
+	/** The boxes on screen, and the tick, screen size, GUI scale and font they were worked out for. */
+	private static List<Box> ready = List.of();
+	private static int readyAt = -1, readyWidth, readyHeight, readyScale, readyFont;
 
 	private HudManager() {}
 
@@ -44,6 +52,27 @@ public final class HudManager {
 		// the tab list covers most of the screen while Tab is held: keep the HUD out of its way
 		if (mc.options.keyPlayerList.isDown() && com.sbrat.util.SkyblockState.onHypixel()) return;
 		Font font = mc.font;
+		// What the boxes say changes at most once a tick, so work it out once and draw the same boxes until the next one.
+		int width = g.guiWidth(), height = g.guiHeight(), scale = (int) mc.getWindow().getGuiScale(), letters = RichText.fontVersion();
+		if (readyAt != ClientTicks.now() || width != readyWidth || height != readyHeight || scale != readyScale || letters != readyFont) {
+			collect(font, width, height);
+			readyAt = ClientTicks.now();
+			readyWidth = width;
+			readyHeight = height;
+			readyScale = scale;
+			readyFont = letters;
+		}
+		for (Box b : ready) drawBox(g, font, b.widget, b.x, b.y, b.lines);
+	}
+
+	/** Forgets the boxes worked out last (you've left the world they were for). */
+	public static void forget() {
+		ready = List.of();
+		readyAt = -1;
+	}
+
+	/** Asks every box what to show and where it goes. */
+	private static void collect(Font font, int screenW, int screenH) {
 		List<HudWidget> shown = new ArrayList<>();
 		List<List<Component>> shownLines = new ArrayList<>();
 		for (HudWidget w : widgets) {
@@ -57,10 +86,12 @@ public final class HudManager {
 				ErrorLog.once("HUD box " + w.id, e);
 			}
 		}
-		List<int[]> placed = layout(shown, shownLines, font, g.guiWidth(), g.guiHeight());
+		List<int[]> placed = layout(shown, shownLines, font, screenW, screenH);
+		List<Box> boxes = new ArrayList<>(shown.size());
 		for (int i = 0; i < shown.size(); i++) {
-			drawBox(g, font, shown.get(i), placed.get(i)[0], placed.get(i)[1], shownLines.get(i));
+			boxes.add(new Box(shown.get(i), placed.get(i)[0], placed.get(i)[1], shownLines.get(i)));
 		}
+		ready = boxes;
 	}
 
 	/**
