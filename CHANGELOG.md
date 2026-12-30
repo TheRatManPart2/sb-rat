@@ -125,6 +125,9 @@ The first official release.
 - The Slayer box's XP per hour counts the mayor's bonus XP.
 - Slayer boss hints (attunement, beacon, laser, fire pillar) go away when the boss is out of sight, and every fire pillar
   warns you from 3 seconds.
+- The "ready!" alert for pickaxe abilities shows once instead of twice, and clicking an ability while it's still on
+  cooldown no longer skips the alert.
+- The Wishing Compass's "move at least 8 blocks away" message no longer fills chat while you hold right-click.
 
 ## 0.31.1
 

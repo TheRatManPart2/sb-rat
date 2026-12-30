@@ -28,6 +28,7 @@ public final class WishingCompass {
 
 	private static final List<Vec3> trail = new ArrayList<>();
 	private static long capturingSince;
+	private static long warnedAt;
 	private static Vec3[] first; // {point, direction}
 	private static Vec3 target;
 	private static net.minecraft.client.multiplayer.ClientLevel lastLevel;
@@ -56,6 +57,9 @@ public final class WishingCompass {
 		if (!active() || !SkyblockItems.skyblockId(player.getMainHandItem()).equals("WISHING_COMPASS")) return;
 		if (System.currentTimeMillis() - capturingSince < CAPTURE_MS) return; // still reading the last trail
 		if (first != null && player.position().distanceTo(first[0]) < 8) {
+			boolean again = System.currentTimeMillis() - warnedAt < CAPTURE_MS; // one click can count as two uses, and holding as many
+			warnedAt = System.currentTimeMillis();
+			if (again) return;
 			Notify.chat(Component.literal("Wishing compass: move at least 8 blocks away before the second use.").withStyle(ChatFormatting.YELLOW));
 			return;
 		}

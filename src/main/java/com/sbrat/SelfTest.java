@@ -922,6 +922,15 @@ public final class SelfTest implements Runnable {
 			com.sbrat.feature.item.AbilityCooldowns.clear();
 			return ok;
 		});
+		check("a cooldown is ready once, and keeps its start when corrected", () -> {
+			var e = new com.sbrat.feature.item.AbilityCooldowns.Entry("pickaxe", "Test", 1_000, 121_000);
+			var late = com.sbrat.feature.item.AbilityCooldowns.readyNow(e, 123_000);
+			var early = com.sbrat.feature.item.AbilityCooldowns.readyNow(e, 100_000);
+			var fixed = com.sbrat.feature.item.AbilityCooldowns.corrected(e, "pickaxe", "Test", 4, 119_000);
+			var over = com.sbrat.feature.item.AbilityCooldowns.corrected(e, "pickaxe", "Test", 1, 122_000);
+			return late.readyAt() == 121_000 && early.readyAt() == 100_000
+					&& fixed.startedAt() == 1_000 && fixed.readyAt() == 123_000 && over.startedAt() == 122_000;
+		});
 		check("commission % and #/#", () -> {
 			var m = SkyToolsConfig.get().mining;
 			boolean before = m.commissionAsCount;
