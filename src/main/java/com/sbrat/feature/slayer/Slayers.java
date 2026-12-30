@@ -253,7 +253,12 @@ public final class Slayers extends HudWidget {
 			return;
 		}
 		if (bossEntity == null || !bossEntity.isAlive() || bossEntity.isRemoved()) bossEntity = findBoss(mc);
-		if (bossEntity != null && SkyToolsConfig.get().slayer.bossMechanics) tickMechanics(mc);
+		if (bossEntity != null && SkyToolsConfig.get().slayer.bossMechanics) {
+			tickMechanics(mc);
+		} else { // out of sight: an old "BEACON!" or attunement would be wrong by now
+			mechanic = "";
+			beacons.clear();
+		}
 		bossHp = bossEntity == null ? "" : readHp(mc);
 	}
 
@@ -519,6 +524,7 @@ public final class Slayers extends HudWidget {
 
 	private static void tickMechanics(Minecraft mc) {
 		mechanic = "";
+		int pillarSecs = Integer.MAX_VALUE; // the pillar that goes off first
 		AABB near = bossEntity.getBoundingBox().inflate(8, 4, 8);
 		for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, near, ArmorStand::hasCustomName)) {
 			String n = Text.strip(s.getCustomName());
@@ -539,18 +545,20 @@ public final class Slayers extends HudWidget {
 				Notify.ping();
 			}
 			Matcher pillar = PILLAR.matcher(n);
-			if (pillar.find()) {
-				int secs = Integer.parseInt(pillar.group(1));
-				mechanic = "Fire pillar: " + secs + "s";
-				mechanicColor = 0xFF5555;
-				if (secs <= 3 && secs != lastPillarAlert) {
-					lastPillarAlert = secs;
-					Notify.title(Component.literal("PILLAR " + secs + "s").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), null, 12);
-				}
-			}
+			if (pillar.find()) pillarSecs = Math.min(pillarSecs, Integer.parseInt(pillar.group(1)));
 			if (n.contains("MANIA")) {
 				mechanic = "MANIA";
 				mechanicColor = 0xFF55FF;
+			}
+		}
+		if (pillarSecs != Integer.MAX_VALUE) {
+			mechanic = "Fire pillar: " + pillarSecs + "s";
+			mechanicColor = 0xFF5555;
+			if (pillarSecs > 3) {
+				lastPillarAlert = -1; // a new pillar: warn from 3 again
+			} else if (pillarSecs != lastPillarAlert) {
+				lastPillarAlert = pillarSecs;
+				Notify.title(Component.literal("PILLAR " + pillarSecs + "s").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), null, 12);
 			}
 		}
 		if (bossEntity.hasCustomName() && Text.strip(bossEntity.getCustomName()).contains("҉") || nameTagContains(mc, "҉")) {

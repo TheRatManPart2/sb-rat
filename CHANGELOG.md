@@ -123,6 +123,8 @@ The first official release.
 - The Pickobulus preview works with recombobulated pickaxes and drills too.
 - `/sbr minions mine` says prices are still loading, instead of showing 0 coins per hour.
 - The Slayer box's XP per hour counts the mayor's bonus XP.
+- Slayer boss hints (attunement, beacon, laser, fire pillar) go away when the boss is out of sight, and every fire pillar
+  warns you from 3 seconds.
 
 ## 0.31.1
 
