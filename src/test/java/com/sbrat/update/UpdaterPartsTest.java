@@ -99,6 +99,26 @@ class UpdaterPartsTest {
 	}
 
 	@Test
+	void aSwapThatFailsKeepsTheOldJar(@TempDir Path dir) throws IOException {
+		Path mods = Files.createDirectories(dir.resolve("mods"));
+		Path backup = dir.resolve("updater").resolve(FinishUpdate.BACKUP_DIR_NAME);
+		Path old = mods.resolve("sbrat-0.23.0.jar");
+		Path fin = mods.resolve("sbrat-0.24.0.jar");
+		Path pending = mods.resolve("sbrat-0.24.0.jar" + FinishUpdate.PENDING_SUFFIX);
+		Files.writeString(old, "old");
+		Files.writeString(pending, "new");
+		Files.createDirectories(fin.resolve("in the way")); // the new jar can't go in
+		assertFalse(FinishUpdate.apply(old, pending, fin, 2, backup));
+		assertEquals("old", Files.readString(old), "put back after every try");
+
+		Path keep = backup.resolve("sbrat-0.23.0.jar");
+		FinishUpdate.backUp(old, keep);
+		assertFalse(Files.exists(old));
+		FinishUpdate.backUp(old, keep); // the next try, when it couldn't be put back
+		assertEquals("old", Files.readString(keep), "the only copy left isn't thrown away");
+	}
+
+	@Test
 	void addonsDisableRenamesOtherModsOnly(@TempDir Path dir) throws IOException {
 		Path mod = dir.resolve("sodium-1.0.jar");
 		Files.writeString(mod, "x");
