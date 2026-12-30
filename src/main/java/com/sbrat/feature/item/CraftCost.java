@@ -14,7 +14,7 @@ import java.util.Map;
 
 /**
  * Craft cost: with Shift, a craftable item's tooltip shows what its ingredients cost and whether crafting beats
- * buying. Tools › Recipes shows every recipe.
+ * buying. Tools › Crafting shows every recipe.
  */
 public final class CraftCost {
 	private CraftCost() {}

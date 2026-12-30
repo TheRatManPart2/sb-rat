@@ -61,12 +61,31 @@ public final class ChatRules {
 	}
 
 	private static String expand(String template, Matcher m) {
-		String out = Text.codes(template);
-		for (int i = m.groupCount(); i >= 1; i--) {
-			String g = m.group(i);
-			out = out.replace("$" + i, g == null ? "" : g);
+		return fill(Text.codes(template), m);
+	}
+
+	/** Puts what the rule's groups caught in place of $1, $2 and so on. What was caught is never filled in again. */
+	static String fill(String template, Matcher m) {
+		StringBuilder out = new StringBuilder();
+		for (int i = 0; i < template.length(); i++) {
+			int group = 0, end = i + 1;
+			if (template.charAt(i) == '$') {
+				// the longest number the rule has a group for, so "$12" is group 1 and a 2 when there are only 9
+				for (int to = end; to < template.length() && template.charAt(to) >= '0' && template.charAt(to) <= '9'; to++) {
+					int n = group * 10 + template.charAt(to) - '0';
+					if (n < 1 || n > m.groupCount()) break;
+					group = n;
+					end = to + 1;
+				}
+			}
+			if (group == 0) {
+				out.append(template.charAt(i));
+				continue;
+			}
+			if (m.group(group) != null) out.append(m.group(group));
+			i = end - 1;
 		}
-		return out;
+		return out.toString();
 	}
 
 	private static void compile() {

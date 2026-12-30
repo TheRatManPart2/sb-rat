@@ -29,7 +29,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The crafting menu (O, or Tools › Recipes): search every SkyBlock item and see its 3×3 crafting grid (or what
+ * The crafting menu (O, or Tools › Crafting): search every SkyBlock item and see its 3×3 crafting grid (or what
  * the Forge, Kat or a villager needs), what each ingredient costs for however many you want to make, and the
  * cheapest way to make it from scratch. Click any ingredient (in the grid or the list) to open its recipe;
  * right-click, Backspace or the trail at the top goes back.

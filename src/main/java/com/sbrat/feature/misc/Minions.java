@@ -187,7 +187,7 @@ public final class Minions {
 		list.sort((a, b) -> Double.compare(b.perHour(), a.perHour()));
 		double total = 0;
 		for (Profit p : list) total += p.perHour();
-		Notify.chat(Component.literal("Your " + list.size() + " minions make about ").withStyle(ChatFormatting.YELLOW)
+		Notify.chat(Component.literal(list.size() == 1 ? "Your minion makes about " : "Your " + list.size() + " minions make about ").withStyle(ChatFormatting.YELLOW)
 				.append(Component.literal(Numbers.coins(total) + "/h").withStyle(ChatFormatting.GOLD))
 				.append(Component.literal(" (" + Numbers.coins(total * 24) + " a day)").withStyle(ChatFormatting.GRAY)));
 		for (Profit p : list) Notify.chat(row("  ", p));

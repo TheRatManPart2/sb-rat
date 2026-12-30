@@ -104,6 +104,10 @@ The first official release.
 - Scrolling sideways no longer shrinks a HUD box in the editor or lowers the amount in the crafting menu.
 - The calculator and the Floor 7 role timer work with every system language.
 - NPC directions and quest guides say Golemforge, the Gold Mine's new name, and the custom text box starts with SB-Rat's own name.
+- An ability that comes off cooldown says "ready!" once, not twice.
+- Shift-dragging moves locked items again when the item lock is off.
+- The update check says when it couldn't reach a library's page, instead of calling everything up to date.
+- Text a chat rule catches is put in exactly as it was, even when it has a $1 in it.
 
 ## 0.31.1
 

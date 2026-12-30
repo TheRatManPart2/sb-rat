@@ -32,15 +32,17 @@ public final class CooldownHud extends HudWidget {
 	public static void tick(Minecraft mc) {
 		if (mc.player == null) return;
 		long now = System.currentTimeMillis();
+		Set<String> listed = new HashSet<>();
 		for (AbilityCooldowns.Entry e : AbilityCooldowns.all()) {
 			String key = e.key() + "@" + e.readyAt();
+			listed.add(key);
 			if (e.readyAt() <= now && alerted.add(key) && e.readyAt() - e.startedAt() >= 5000
 					&& SkyToolsConfig.get().hud.cooldownReadyAlert && SkyToolsConfig.get().hud.cooldowns) {
 				Notify.title(Component.empty(), Component.literal(e.name() + " ready!").withStyle(ChatFormatting.GREEN), 25);
 				Notify.sound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.4f);
 			}
 		}
-		if (alerted.size() > 64) alerted.clear();
+		alerted.retainAll(listed); // not while it's still listed, or it would alert twice
 	}
 
 	@Override public boolean enabled() { return SkyToolsConfig.get().hud.cooldowns && SkyToolsConfig.get().items.abilityCooldowns; }

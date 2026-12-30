@@ -1152,7 +1152,7 @@ public final class SkyToolsConfig {
 			configVersion = 3;
 		}
 		if (configVersion < 4) {
-			// 0.8.0: the fairy soul finder is now off by default (turn it on in Settings › Islands or Settings › Islands).
+			// 0.8.0: the fairy soul finder is now off by default (turn it on in Settings › Islands).
 			fairySouls.enabled = false;
 			configVersion = 4;
 		}
