@@ -103,7 +103,7 @@ The first official release.
 - An old [Cancel] button in the reminder list can't cancel a different reminder anymore.
 - Scrolling sideways no longer shrinks a HUD box in the editor or lowers the amount in the crafting menu.
 - The calculator and the Floor 7 role timer work with every system language.
-- NPC directions say Golemforge, the Gold Mine's new name, and the custom text box starts with SB-Rat's own name.
+- NPC directions and quest guides say Golemforge, the Gold Mine's new name, and the custom text box starts with SB-Rat's own name.
 
 ## 0.31.1
 
