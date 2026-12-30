@@ -48,7 +48,7 @@ public final class SettingsRegistry {
 		out.add(cat("Tools", Icon.TOOLS, "Everything SB-Rat can open for you. Lists pop up in chat.",
 				sec("Screens", "",
 						open("HUD layout", "Drag boxes to move them, scroll over a box to resize it (/sbr hud).", "Edit", HudEditorScreen::new),
-						open("Storage", "Every backpack and ender chest page you've opened this session, on one screen, with search.", "Open",
+						open("Storage", "Every backpack and ender chest page you've opened, on one screen, with search.", "Open",
 								com.sbrat.feature.item.StorageOverlayScreen::new),
 						open("Crafting", "Search any item's recipe, plan how many to make and the cheapest way to craft it (O by default).", "Open",
 								p -> new com.sbrat.feature.item.RecipeBrowserScreen(p, "")),

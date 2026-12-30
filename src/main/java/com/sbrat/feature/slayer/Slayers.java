@@ -275,7 +275,7 @@ public final class Slayers extends HudWidget {
 			}
 			if (!foundBoss.isEmpty()) {
 				Matcher p = PROGRESS.matcher(line);
-				if (p.find()) foundProgress = p.group(1) + "/" + p.group(2);
+				if (p.find()) foundProgress = p.group(1) + "/" + p.group(2) + (p.group().endsWith("Kills") ? " kills" : " XP");
 				if (line.equals("Slay the boss!")) slay = true;
 				if (line.equals("Boss slain!")) foundProgress = "slain";
 			}
@@ -644,7 +644,7 @@ public final class Slayers extends HudWidget {
 		meter.goal = "Warden Heart";
 		meter.need = 2_500_000;
 		meter.stored = 728_269;
-		return build("Revenant Horror", 4, "1,240/5,000", -1, 6, 15 * 60_000L, 6 * 28_000L, 21_000, 3000, 12_500, 500, "1.25M coins", "", 0,
+		return build("Revenant Horror", 4, "1,240/5,000 XP", -1, 6, 15 * 60_000L, 6 * 28_000L, 21_000, 3000, 12_500, 500, "1.25M coins", "", 0,
 				com.sbrat.feature.rng.RngMeter.row("zombie", meter, 500));
 	}
 
@@ -663,7 +663,7 @@ public final class Slayers extends HudWidget {
 			} else if (progress.equals("slain")) {
 				out.add(Component.literal("Boss slain, go claim it").withStyle(ChatFormatting.GREEN));
 			} else if (!progress.isEmpty()) {
-				out.add(kv("Progress", progress + " XP", ChatFormatting.YELLOW));
+				out.add(kv("Progress", progress, ChatFormatting.YELLOW));
 			}
 		}
 		if (!mechanic.isEmpty()) out.add(Component.literal(mechanic).withStyle(s -> s.withColor(mechanicColor).withBold(true)));
