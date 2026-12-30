@@ -93,7 +93,7 @@ public final class Kuudra {
 			placed = Integer.parseInt(m.group(2));
 			return;
 		}
-		if (!plain.startsWith("[NPC] Elle: ") && !plain.contains("KUUDRA DOWN!")) return;
+		if (!plain.startsWith("[NPC] Elle: ") && (plain.contains(": ") || !plain.contains("KUUDRA DOWN!"))) return;
 		if (plain.contains("All of the supplies fell into the lava")) setPhase(Phase.SUPPLIES);
 		else if (plain.contains("build the Ballista")) setPhase(Phase.BUILD);
 		else if (plain.contains("The Ballista is finally ready")) setPhase(Phase.FUEL);

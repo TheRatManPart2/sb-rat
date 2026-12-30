@@ -141,7 +141,7 @@ public final class RunSplits {
 			}
 			return true;
 		}
-		if (line.contains("> EXTRA STATS <")) endedAt = now; // the run ended without a win
+		if (!line.contains(": ") && line.contains("> EXTRA STATS <")) endedAt = now; // the run ended without a win
 		return false;
 	}
 

@@ -112,6 +112,8 @@ The first official release.
 - Opening the Hunting Box with shard prices off no longer shows the last chest's value.
 - Bingo pets show the right level in the profile viewer.
 - The rat celebration's firework twinkle can be heard now.
+- **Players typing in chat can't fool SB-Rat anymore.** Someone writing "my first gift (1/20)" could clear your White Gift
+  list, and slayer levels, Kuudra phases, the dungeon floor and the run timer could be changed the same way.
 
 ## 0.31.1
 

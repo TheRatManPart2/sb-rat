@@ -1629,6 +1629,8 @@ public final class SelfTest implements Runnable {
 			boolean three = com.sbrat.feature.crimson.Kuudra.placed() == 3;
 			com.sbrat.feature.crimson.Kuudra.onChat("[NPC] Elle: Phew! The Ballista is finally ready! It should be strong enough to tank Kuudra's blows now!");
 			boolean fuel = com.sbrat.feature.crimson.Kuudra.phase() == com.sbrat.feature.crimson.Kuudra.Phase.FUEL;
+			com.sbrat.feature.crimson.Kuudra.onChat("Party > Squeakers: KUUDRA DOWN!"); // someone typing it
+			fuel &= com.sbrat.feature.crimson.Kuudra.phase() == com.sbrat.feature.crimson.Kuudra.Phase.FUEL;
 			com.sbrat.feature.crimson.Kuudra.reset();
 			com.sbrat.feature.crimson.Kuudra.onChat("[NPC] Elle: ARGH! All of the supplies fell into the lava! You need to retrieve them quickly!");
 			boolean again = com.sbrat.feature.crimson.Kuudra.placed() == 0;
@@ -3401,11 +3403,13 @@ public final class SelfTest implements Runnable {
 						&& "M3".equals(SkyblockState.floorFromChat("[MVP+] Bob entered MM The Catacombs, Floor III!"))
 						&& "E".equals(SkyblockState.floorFromChat("Bob entered The Catacombs, Entrance!"))
 						&& "".equals(SkyblockState.floorFromChat("Bob joined the lobby!"))
+						&& "".equals(SkyblockState.floorFromChat("Party > Bob: Al entered The Catacombs, Floor VII!"))
 						&& SkyblockState.isLocationLine("⏣ Hub") && SkyblockState.isLocationLine("ф Wyld Woods")
 						&& SkyblockState.isLocationLine("\ue007 The Catacombs (F7)")
 						&& !SkyblockState.isLocationLine("Purse: 1,234") && !SkyblockState.isLocationLine("⏣"));
 		check("white gift count", () -> com.sbrat.feature.winter.JerryWorkshop.giftsFound("You found a White Gift! (5/20)") == 5
 				&& com.sbrat.feature.winter.JerryWorkshop.giftsFound("Purse (5/20)") == -1
+				&& com.sbrat.feature.winter.JerryWorkshop.giftsFound("[MVP+] Squeakers: my first gift (1/20)") == -1
 				&& com.sbrat.feature.winter.JerryWorkshop.newGiftYear(412, 413)
 				&& !com.sbrat.feature.winter.JerryWorkshop.newGiftYear(413, 413)
 				&& !com.sbrat.feature.winter.JerryWorkshop.newGiftYear(0, 413));

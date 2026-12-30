@@ -69,6 +69,12 @@ class RunSplitsTest {
 	}
 
 	@Test
+	void aPlayerTypingTheEndLineDoesNotEndTheRun() {
+		RunSplits run = play("F1", new HashMap<>(), 10_000, "The BLOOD DOOR has been opened!", "Party > Squeakers: > EXTRA STATS <");
+		assertFalse(run.over());
+	}
+
+	@Test
 	void everyFloorHasItsParts() {
 		for (int f = 1; f <= 7; f++) for (String mode : List.of("F", "M")) {
 			List<String> names = RunSplits.names(mode + f);
