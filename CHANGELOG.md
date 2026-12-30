@@ -114,6 +114,9 @@ The first official release.
 - The rat celebration's firework twinkle can be heard now.
 - **Players typing in chat can't fool SB-Rat anymore.** Someone writing "my first gift (1/20)" could clear your White Gift
   list, and slayer levels, Kuudra phases, the dungeon floor and the run timer could be changed the same way.
+- A teammate who switches class in the Party Finder after a run shows their new class, in the party panel and the
+  duplicate class warning.
+- A repeating reminder shows its seconds too: "every 1m 30s" used to say 1m.
 
 ## 0.31.1
 

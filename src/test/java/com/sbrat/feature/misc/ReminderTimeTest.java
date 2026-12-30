@@ -81,5 +81,6 @@ class ReminderTimeTest {
 		assertEquals("2d 3h", ReminderTime.left(2 * 86_400_000L + 3 * 3_600_000L));
 		assertEquals("20m", ReminderTime.every(1_200_000));
 		assertEquals("1h 30m", ReminderTime.every(5_400_000));
+		assertEquals("1m 30s", ReminderTime.every(90_000));
 	}
 }

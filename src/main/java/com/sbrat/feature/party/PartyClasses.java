@@ -34,7 +34,7 @@ import java.util.regex.Pattern;
 public final class PartyClasses {
 	public static final List<String> CLASSES = List.of("Archer", "Berserk", "Healer", "Mage", "Tank");
 
-	/** Where a class came from; a better source replaces a worse one. */
+	/** Where a class came from. */
 	public enum Source { PROFILE, PARTY_FINDER, TAB }
 
 	public record Known(String cls, int level, Source source, long at) {}
@@ -44,7 +44,7 @@ public final class PartyClasses {
 	public static final Pattern PF_SET = Pattern.compile(
 			"^Party Finder > (\\w{1,16}) set (?:their|your) class to (Archer|Berserk|Healer|Mage|Tank) Level (\\d+)!?$");
 
-	/** Party Finder / profile info goes stale after this (people switch class between runs). */
+	/** A class goes stale after this (people switch class between runs). */
 	private static final long STALE_MS = 2 * 60 * 60_000L;
 
 	private static final Map<String, Known> known = new ConcurrentHashMap<>();
@@ -82,16 +82,19 @@ public final class PartyClasses {
 				.withStyle(ChatFormatting.GOLD));
 	}
 
-	/** Remembers a class unless we already know a better or newer one. Public for the self-test. */
+	/**
+	 * Remembers a class. The newest one wins, except that a profile lookup (what they had selected last) never replaces
+	 * something we saw. In a dungeon {@link #known} reads the tab list again each time. Public for the self-test.
+	 */
 	public static void put(String name, String cls, int level, Source source) {
 		String key = name.toLowerCase(Locale.ROOT);
 		long now = System.currentTimeMillis();
-		known.compute(key, (k, old) -> old != null && fresh(old, now) && old.source().ordinal() > source.ordinal()
+		known.compute(key, (k, old) -> source == Source.PROFILE && old != null && old.source() != Source.PROFILE && fresh(old, now)
 				? old : new Known(cls, level, source, now));
 	}
 
 	private static boolean fresh(Known k, long now) {
-		return k.source() == Source.TAB || now - k.at() < STALE_MS;
+		return now - k.at() < STALE_MS;
 	}
 
 	/** The member's class ("Mage"), or "" if unknown. Checks the dungeon tab list first. */

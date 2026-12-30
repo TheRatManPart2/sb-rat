@@ -130,12 +130,13 @@ public final class ReminderTime {
 
 	/** How often a repeating reminder goes off: "20m", "1h 30m", "2d". */
 	public static String every(long ms) {
-		long m = ms / 60_000L;
-		long d = m / 1440, h = m % 1440 / 60, mm = m % 60;
+		long s = ms / 1000;
+		long d = s / 86400, h = s % 86400 / 3600, m = s % 3600 / 60, sec = s % 60;
 		StringBuilder sb = new StringBuilder();
 		if (d > 0) sb.append(d).append("d ");
 		if (h > 0) sb.append(h).append("h ");
-		if (mm > 0) sb.append(mm).append("m");
+		if (m > 0) sb.append(m).append("m ");
+		if (sec > 0) sb.append(sec).append("s");
 		return sb.toString().trim();
 	}
 

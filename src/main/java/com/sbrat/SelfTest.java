@@ -2342,6 +2342,10 @@ public final class SelfTest implements Runnable {
 			// a profile lookup never overrides what Party Finder said
 			com.sbrat.feature.party.PartyClasses.put("Carl", "Tank", 0, com.sbrat.feature.party.PartyClasses.Source.PROFILE);
 			boolean kept = "Mage".equals(com.sbrat.feature.party.PartyClasses.classOf("Carl"));
+			// a class seen in the last run gives way to one they picked since
+			com.sbrat.feature.party.PartyClasses.put("Dave", "Archer", 0, com.sbrat.feature.party.PartyClasses.Source.TAB);
+			chat("Party Finder > Dave set their class to Tank Level 31!");
+			kept &= "Tank".equals(com.sbrat.feature.party.PartyClasses.classOf("Dave"));
 			var map = new java.util.LinkedHashMap<String, String>();
 			map.put("Bob", "Mage"); map.put("Carl", "Mage"); map.put("Dave", "Healer"); map.put("Eve", ""); map.put("Finn", "Healer");
 			var d = com.sbrat.feature.party.PartyClasses.duplicates(map);
