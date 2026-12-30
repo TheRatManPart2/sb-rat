@@ -2,6 +2,133 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 1.0.0
+
+The first official release.
+
+### Added
+- **See what George pays for your pets.** A pet's tooltip shows his price, and tells you when it beats the auction house.
+  The prices come from the SkyBlock wiki. Setting: Prices › Item tooltips › George's pet price.
+- **Clock and star in Elizabeth's Community Shop.** The upgrade in progress gets a clock and maxed ones get a star.
+  Setting: Items › Slot text › Elizabeth's upgrades.
+- **What your next slayer level costs.** After a boss, chat says how many coins in quests are left until the next level
+  at the tier you're doing, with your discounts and the mayor's XP bonus counted. It's in the Slayer box too. Setting:
+  Skills › Slayer › Cost to next level.
+- **RNG meter countdown.** The Slayer and dungeon Score boxes show how many more bosses or runs until the drop you
+  picked is guaranteed, and `/sbr rng` lists every meter. Open a meter in `/rngmeter` once so SB-Rat knows your drop.
+  Setting: Skills › RNG meter.
+- **See if a trade is fair.** Trading with a player now shows what each side is worth, item by item, and how far ahead or
+  behind you'd be. Offered coins count at their real amount, upgrades on items count too, and anything without a known
+  price shows a ?. Setting: Prices › Inventory value › Trade value.
+- **Item value shows each enchant and gem.** Hold Shift over an item to see what its top enchants, gemstones, stars and
+  Recombobulator add to its price.
+- **Craft flips** (Tools › Craft flips or `/sbr craftflips`): items that sell for more than their parts cost, after tax,
+  from every crafting and Forge recipe. Auction items only show once their real sales are in, so one silly listing
+  doesn't count as a flip. Sort by profit, return or what a day of it could make, and point at an item for its parts.
+- **Upgrade advisor** (Tools › Upgrade advisor or `/sbr upgrades`): what gives the most Accessory Power (it used to be
+  called Magical Power) for your coins, whether that's a new accessory, crafting the next one up or a Recombobulator. It
+  also shows the cheapest way to your next Alchemy and Carpentry level.
+- **Price alerts:** `/sbr alert Hyperion below 900m`, or hold an item and type `/sbr alert above 5m`. SB-Rat tells you when
+  the price gets there, with a button to open it. See and remove them in Tools › Price alerts.
+- **Smart HUD presets.** Your HUD follows what you're doing: dungeons, Kuudra, farming, fishing, slayer and Diana,
+  mining, foraging, the Crimson Isle and the Rift. Open `/sbr hud`, pick a place with the arrows, then move, resize or
+  hide boxes just for there. Setting: HUD › Layout › Smart presets.
+- **Dungeon run recap.** Once a run is over, one box shows your time (and how it compares to your best), score, secrets,
+  deaths and what the reward chests make. Setting: Dungeons › Run timers › Run recap.
+- **Share your setup as a code.** `/sbr setup copy` puts your HUD layout, presets, theme and font on the clipboard as
+  one line of text. A friend copies it and types `/sbr setup paste`; `/sbr setup undo` goes back. Also in HUD › Share
+  your setup.
+- **Pick your event reminders.** Choose which events remind you, how many minutes before (1 to 30) and whether you get a
+  title too. Dark Auction and Jacob's contests can remind you now; they're off at first. Setting: Misc › Event reminders.
+- **Number keys in the wardrobe, loadout and pet menus.** Press 1 to 9 to put on that armor or equipment set, and
+  1 to 9, 0, - and = for loadouts and pets. Each slot shows its key, and your favorite pets get the first ones. One
+  press is one click, holding a key does nothing more, and it never takes off what you're wearing. Settings: Items ›
+  Inventory & menus › Wardrobe hotkeys and Pet hotkeys.
+- **Bug report button** (Tools › Bug report, or `/sbr bugreport`). Copies your versions, the settings you changed and
+  SB-Rat's recent errors, to paste on Discord or GitHub. It holds no names, chat, coins, coordinates or keys.
+- **Press K on an item to customise it**, in any inventory or in your hand. You can change the key in Options › Controls.
+- **Make an item look like any other.** Search every Minecraft and SkyBlock item with its picture instead of typing an
+  ID. SkyBlock heads work too, so your helmet can be any other helmet.
+- **Dyes that move.** Fade between two colors or go through the rainbow. There's a color picker now, and all 16 dyes.
+- **Color names with a click**, or use any color with a code like `&#FF8800`. "Edit the real name" starts from the
+  item's own name.
+
+### Changed
+- **Item value counts normal stars** by the essence and items they cost, not only master stars. Enchants that level up
+  as you use the item (Compact, Cultivating, Champion...) count as their first level.
+- **Missing accessories is a list you can scroll** instead of 12 lines in chat, with the Accessory Power each one adds. It
+  knows every accessory family, counts crafting when that's cheaper than buying, and keeps your profiles apart. Open every
+  page of your Accessory Bag once more so it can start over.
+- **With smart presets on, dungeons and Kuudra start without the calendar, mayor and skill tracker,** and the fishing,
+  trophy fish, slayer, Diana and foraging boxes go away once you're doing something else. Bring any of them back with
+  Delete + click in `/sbr hud`.
+- **Settings search goes straight to the setting.** The best match comes first. Press Enter, or click its name, and its
+  page opens with the setting lit up. ↑ and ↓ pick another result. Words work in any order, small typos are fine, and
+  Theme and Font can be found too. `/sbr settings slayer` opens the search from chat.
+- **New inventory buttons.** The plain tabs around your inventory are now colored keys that light up and press down.
+  - **Put them anywhere:** drag a button to any spot below, above or beside the inventory, up to 40 of them.
+  - **Text on a button,** like a Stream Deck key: with its icon or on its own, with & color codes. Make a button up to 3
+    spots wide for longer text.
+  - **Any icon:** search every Minecraft and SkyBlock item, pets included.
+  - **12 looks,** from a light key that matches the inventory to just the icon.
+  - **28 ready-made buttons** (warps, bags, Wardrobe, HOTM...) when you click an empty spot, or type your own command.
+  - Right-click a button to edit it, or go to Tools › Inventory buttons. Buttons you already had keep their command, icon
+    and order.
+- The chest value and chest profit boxes stay clear of the inventory buttons on both sides.
+- **The Customise items screen is new.** It shows your whole inventory, you wearing it all, and trims as pictures instead
+  of a button you click through.
+
+### Fixed
+- **Blaze slayer costs were too low** in the slayer menu tooltips until you had seen the real prices.
+- The Slayer box no longer shows the last slayer's XP to the next level when you switch to another one.
+- **Enchanted books no longer count their enchant twice** in the estimated value.
+- **Crimson Isle armor's stars aren't priced as master stars** anymore.
+- **Deaths count in the dungeon score estimate** even with the death counter's chat messages off.
+- **Customised armor looks right when you wear it.** Before, a new look only changed the icon.
+- **Looks work with SkyBlock texture packs.** The pack's own texture used to win over the look you picked.
+- Clicking next to the chat waypoints list no longer hides or shows a waypoint.
+- **Floor 7 "What starts with" terminals.** Items you clicked in one terminal no longer stay unmarked in the next one,
+  a click that didn't count marks the item again, and items that always shine (like a Nether Star) are marked too.
+- Going straight from one dungeon or Kuudra run to the next starts fresh. Deaths, the score messages, the mimic, the
+  devices and the supplies counted could carry over from the last run.
+- The Wishing Compass no longer points to the last lobby's spot after you switch lobbies.
+- Turning the inventory search off while something was typed no longer leaves items dark.
+- A download that gets stuck can't stop prices, items and updates from loading for the rest of the session anymore, and an
+  empty answer never replaces the prices you already have.
+- The lock, wiki and price keys do nothing while you're typing in a menu.
+- The profile viewer shows the Hunting skill.
+- The upgrade advisor keeps your profile when a refresh fails, instead of forgetting it for 10 minutes.
+- Messages and hints name the key you picked, not always the default one.
+- **A plain & stays in custom text and chat rules.** "Tom & Jerry" used to lose the & and the space after it.
+- An old [Cancel] button in the reminder list can't cancel a different reminder anymore.
+- Scrolling sideways no longer shrinks a HUD box in the editor or lowers the amount in the crafting menu.
+- The calculator and the Floor 7 role timer work with every system language.
+- NPC directions and quest guides say Golemforge, the Gold Mine's new name, and the custom text box starts with SB-Rat's own name.
+- An ability that comes off cooldown says "ready!" once, not twice.
+- Shift-dragging moves locked items again when the item lock is off.
+- The update check says when it couldn't reach a library's page, instead of calling everything up to date.
+- Text a chat rule catches is put in exactly as it was, even when it has a $1 in it.
+- A dungeon teammate whose name starts like someone else's (Al and Alex) no longer gets the other one's class.
+- Opening the Hunting Box with shard prices off no longer shows the last chest's value.
+- Bingo pets show the right level in the profile viewer.
+- The rat celebration's firework twinkle can be heard now.
+- **Players typing in chat can't fool SB-Rat anymore.** Someone writing "my first gift (1/20)" could clear your White Gift
+  list, and slayer levels, Kuudra phases, the dungeon floor and the run timer could be changed the same way.
+- A teammate who switches class in the Party Finder after a run shows their new class, in the party panel and the
+  duplicate class warning.
+- A repeating reminder shows its seconds too: "every 1m 30s" used to say 1m.
+- The Slayer box counts kills, not XP, during a Riftstalker Bloodfiend quest, and the profile viewer says Accessory Power, its
+  new name.
+- An update that can't be put in place on the first try no longer risks losing the old SB-Rat jar and its backup.
+- The Pickobulus preview works with recombobulated pickaxes and drills too.
+- `/sbr minions mine` says prices are still loading, instead of showing 0 coins per hour.
+- The Slayer box's XP per hour counts the mayor's bonus XP.
+- Slayer boss hints (attunement, beacon, laser, fire pillar) go away when the boss is out of sight, and every fire pillar
+  warns you from 3 seconds.
+- The "ready!" alert for pickaxe abilities shows once instead of twice, and clicking an ability while it's still on
+  cooldown no longer skips the alert.
+- The Wishing Compass's "move at least 8 blocks away" message no longer fills chat while you hold right-click.
+
 ## 0.31.1
 
 ### Added

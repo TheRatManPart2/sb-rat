@@ -387,7 +387,7 @@ public final class WaypointsScreen extends Screen {
 		if (my < lt || my >= lb) return false;
 		int y = lt - (int) scroll;
 		for (ChatWaypoints.Entry e : chatRows()) {
-			if (my >= y && my < y + ROW) {
+			if (my >= y && my < y + ROW && mx >= rowX() && mx < rowX() + rowW()) {
 				click();
 				if (Ui.in(rowDelete(y), mx, my)) {
 					ChatWaypoints.remove(e.id);

@@ -118,6 +118,7 @@ public final class LibraryUpdater {
 		String mc = minecraftVersion();
 		long now = System.currentTimeMillis();
 		List<CompletableFuture<Optional<Verified>>> work = new ArrayList<>();
+		AtomicBoolean failed = new AtomicBoolean();
 		for (Library lib : LIBRARIES) {
 			if (staged.contains(lib.modId())) continue;
 			Optional<ModContainer> loaded = FabricLoader.getInstance().getModContainer(lib.modId());
@@ -131,6 +132,7 @@ public final class LibraryUpdater {
 					})
 					.exceptionally(e -> {
 						Throwable cause = e.getCause() != null ? e.getCause() : e;
+						failed.set(true);
 						SkyTools.LOGGER.warn("Library update check for {} failed: {}", lib.name(), cause.toString());
 						return Optional.empty();
 					}));
@@ -148,6 +150,13 @@ public final class LibraryUpdater {
 						Notify.chatLater(Component.literal("Downloaded and checked some library updates: ").withStyle(ChatFormatting.GREEN)
 								.append(Component.literal(String.join(", ", installed) + ". ").withStyle(ChatFormatting.WHITE))
 								.append(Component.literal("They kick in next time you start Minecraft.").withStyle(ChatFormatting.GRAY)));
+					} else if (announce && failed.get()) {
+						Notify.chatLater(Component.literal("Couldn't check all of SB-Rat's libraries just now. Try again in a bit.").withStyle(ChatFormatting.GRAY));
+					} else if (announce && !found.isEmpty()) {
+						List<String> newer = found.stream().map(v -> v.candidate().library().name() + " " + v.info().version().getFriendlyString()).toList();
+						Notify.chatLater(Component.literal("There's a newer " + String.join(" and ", newer) + ", but SB-Rat can't install it for you here.").withStyle(ChatFormatting.GRAY));
+					} else if (announce && !staged.isEmpty()) {
+						Notify.chatLater(Component.literal("Library updates are already downloaded. They kick in next time you start Minecraft.").withStyle(ChatFormatting.GRAY));
 					} else if (announce) {
 						Notify.chatLater(Component.literal("Fabric API and SB-Rat's libraries are all up to date for Minecraft " + mc + ".")
 								.withStyle(ChatFormatting.GREEN));

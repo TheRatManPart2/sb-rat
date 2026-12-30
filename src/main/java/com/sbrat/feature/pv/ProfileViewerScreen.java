@@ -223,7 +223,7 @@ public class ProfileViewerScreen extends Screen {
 			case BACKPACKS -> backpacks(g, p, cx, cy, mouseX, mouseY);
 			case WARDROBE -> wardrobe(g, p, cx, cy, mouseX, mouseY);
 			case ACCESSORIES -> paged(g, p.accessories, 45, cx, cy, mouseX, mouseY, "Accessory bag",
-					p.magicalPower >= 0 ? Numbers.full(p.magicalPower) + " magical power" : "");
+					p.magicalPower >= 0 ? Numbers.full(p.magicalPower) + " accessory power" : "");
 			case PETS -> pets(g, p, cx, cy, cw);
 			case VAULT -> paged(g, p.vault, 45, cx, cy, mouseX, mouseY, "Personal vault", "");
 		}
@@ -299,7 +299,7 @@ public class ProfileViewerScreen extends Screen {
 		y = fact(g, "Purse", Numbers.coins(p.purse), x, y, Theme.GOLD);
 		y = fact(g, "Bank", Double.isNaN(p.bank) ? "Hidden" : Numbers.coins(p.bank), x, y, Double.isNaN(p.bank) ? Theme.FAINT : Theme.GOLD);
 		y += 5;
-		if (p.magicalPower >= 0) y = fact(g, "Magical power", Numbers.full(p.magicalPower)
+		if (p.magicalPower >= 0) y = fact(g, "Accessory power", Numbers.full(p.magicalPower)
 				+ (p.selectedPower.isEmpty() ? "" : " (" + ProfileData.prettyName(p.selectedPower) + ")"), x, y, Theme.TEXT);
 		fact(g, "Fairy souls", String.valueOf(p.fairySouls), x, y, Theme.TEXT);
 	}

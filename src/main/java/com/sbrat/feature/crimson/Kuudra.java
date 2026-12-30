@@ -53,6 +53,7 @@ public final class Kuudra {
 	private static int placed;
 	private static List<Vec3> dropOffs = List.of();
 	private static boolean was;
+	private static net.minecraft.client.multiplayer.ClientLevel lastLevel;
 
 	private static final Map<String, Integer> DANGER = Map.of("green_terracotta", 0x55AA55, "lime_terracotta", 0x55FF55,
 			"yellow_terracotta", 0xFFFF55, "orange_terracotta", 0xFFAA00, "pink_terracotta", 0xFF77CC, "red_terracotta", 0xFF5555);
@@ -92,7 +93,7 @@ public final class Kuudra {
 			placed = Integer.parseInt(m.group(2));
 			return;
 		}
-		if (!plain.startsWith("[NPC] Elle: ") && !plain.contains("KUUDRA DOWN!")) return;
+		if (!plain.startsWith("[NPC] Elle: ") && (plain.contains(": ") || !plain.contains("KUUDRA DOWN!"))) return;
 		if (plain.contains("All of the supplies fell into the lava")) setPhase(Phase.SUPPLIES);
 		else if (plain.contains("build the Ballista")) setPhase(Phase.BUILD);
 		else if (plain.contains("The Ballista is finally ready")) setPhase(Phase.FUEL);
@@ -105,6 +106,7 @@ public final class Kuudra {
 		if (p == phase) return;
 		phase = p;
 		phaseAt = System.currentTimeMillis();
+		if (p == Phase.SUPPLIES) placed = 0;
 		if (p == Phase.BUILD) placed = 6;
 	}
 
@@ -126,8 +128,9 @@ public final class Kuudra {
 
 	public static void tick(Minecraft mc) {
 		boolean in = mc.player != null && mc.level != null && inKuudra();
-		if (in != was) {
+		if (in != was || mc.level != lastLevel) { // a requeue goes from one Kuudra straight to the next
 			was = in;
+			lastLevel = mc.level;
 			reset();
 		}
 		if (!in || mc.player.tickCount % 5 != 0) {

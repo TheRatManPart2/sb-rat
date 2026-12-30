@@ -42,7 +42,7 @@ public final class Slayers extends HudWidget {
 	public static final Pattern QUEST = Pattern.compile("\\b(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster|Packmaster Soul"
 			+ "|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend|Bloodfiend)(?:\\s+(V|IV|III|II|I))?\\b");
 	public static final Pattern PROGRESS = Pattern.compile("\\(?([\\d,.]+[kKmM]?)/([\\d,.]+[kKmM]?)\\)? (?:Combat XP|Kills)");
-	public static final Pattern NEXT_LEVEL = Pattern.compile("(Wolf|Zombie|Spider|Enderman|Blaze|Vampire) Slayer LVL (\\d) - (?:Next LVL in ([\\d,]+) XP!|LVL MAXED OUT!)");
+	public static final Pattern NEXT_LEVEL = Pattern.compile("^\\W*(Wolf|Zombie|Spider|Enderman|Blaze|Vampire) Slayer LVL (\\d) - (?:Next LVL in ([\\d,]+) XP!|LVL MAXED OUT!)");
 	public static final Pattern MINIBOSS = Pattern.compile("^SLAYER MINI-BOSS (.+?) has spawned!");
 	/** Slayer miniboss name tags, e.g. "[Lv460] Revenant Champion 1.2M❤". */
 	public static final Pattern MINIBOSS_TAG = Pattern.compile("\\b(Revenant Sycophant|Revenant Champion|Deformed Revenant|Atoned Champion|Atoned Revenant"
@@ -91,7 +91,15 @@ public final class Slayers extends HudWidget {
 	private static int lastPillarAlert = -1;
 	/** "   RNG Meter - 728,269 Stored XP" after a kill. */
 	public static final Pattern RNG = Pattern.compile("^RNG Meter - ([\\d,]+) Stored XP");
-	private static String rngXp = "";
+	/** Slayer ("zombie") and tier of the last boss that spawned: the lines after it can come once the sidebar has moved on. */
+	private static String lastFamily = "";
+	private static int lastTier;
+	/** What the current quest cost, 0 if not seen. */
+	private static double questPaid;
+	/** Slayer XP the last boss of {@link #gainFamily} at {@link #gainTier} gave, so mayor bonuses count. */
+	private static String gainFamily = "";
+	private static int gainTier;
+	private static double gain;
 	private static long laserSince;
 	public static final Pattern HP = Pattern.compile("([\\d.,]+[kKmMbB]?)(?:/[\\d.,]+[kKmMbB]?)?❤");
 	private static int mechanicColor = 0xFFFFFF;
@@ -110,7 +118,6 @@ public final class Slayers extends HudWidget {
 	private static long sessionStart;
 	private static long totalKillMs, bestKillMs;
 	private static double xpGained;
-	private static int xpToNext = -1;
 
 	public Slayers() {
 		super("slayer", "Slayer", 4, 156);
@@ -160,8 +167,9 @@ public final class Slayers extends HudWidget {
 					kills++;
 					totalKillMs += took;
 					if (bestKillMs == 0 || took < bestKillMs) bestKillMs = took;
-					xpGained += xpFor(boss, tier);
-					if (xpToNext > 0) xpToNext = Math.max(0, xpToNext - xpFor(boss, tier));
+					xpGained += xpPerBoss(slayerFamily(boss), tier); // with the mayor's bonus, like "Next level"
+					SlayerKillsTooltip.learnPaid(lastFamily, lastTier, questPaid);
+					questPaid = 0;
 					if (c.killTime) {
 						String total = questStartAt > 0 ? "  (quest " + secs(now - questStartAt) + ")" : "";
 						Notify.chat(Component.literal("Boss killed in ").withStyle(ChatFormatting.GRAY)
@@ -185,14 +193,44 @@ public final class Slayers extends HudWidget {
 		}
 		Matcher rng = RNG.matcher(plain);
 		if (rng.find()) {
-			rngXp = rng.group(1);
+			com.sbrat.feature.rng.RngMeter.onSlayerStored(lastFamily, Numbers.parse(rng.group(1)));
 			return;
 		}
 		Matcher n = NEXT_LEVEL.matcher(plain);
 		if (n.find()) {
-			xpToNext = n.group(3) == null ? 0 : (int) Numbers.parse(n.group(3));
-			SlayerKillsTooltip.fromChat(n.group(1), Integer.parseInt(n.group(2)), xpToNext);
+			onLevelLine(n.group(1).toLowerCase(Locale.ROOT), Integer.parseInt(n.group(2)), n.group(3) == null ? 0 : (int) Numbers.parse(n.group(3)));
 		}
+	}
+
+	/** "Zombie Slayer LVL 7 - Next LVL in 12,345 XP!" after a boss: says what the way there costs. */
+	private static void onLevelLine(String family, int level, int left) {
+		int before = SlayerKillsTooltip.left(family);
+		SlayerKillsTooltip.fromChat(family, level, left);
+		if (!family.equals(lastFamily) || lastTier < 1) return;
+		double base = SlayerKillsTooltip.xp(family, lastTier), got = before - left;
+		// anything else means a level-up or bosses done without the mod
+		if (left > 0 && got >= base && got <= base * 1.5) {
+			gainFamily = family;
+			gainTier = lastTier;
+			gain = got;
+		}
+		String cost = SlayerKillsTooltip.costToLevel(family, lastTier, left, xpPerBoss(family, lastTier));
+		if (cost.isEmpty() || !SkyToolsConfig.get().slayer.levelCost) return;
+		int bosses = (int) Math.ceil(left / xpPerBoss(family, lastTier));
+		Notify.chat(Component.literal("Slayer LVL " + (level + 1) + " costs ").withStyle(ChatFormatting.GRAY)
+				.append(Component.literal(cost).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
+				.append(Component.literal(" more (" + Numbers.full(bosses) + " T" + lastTier + ")").withStyle(ChatFormatting.GRAY)));
+	}
+
+	/** Coins a quest just took from your purse or bank. Called by the profit tracker, which watches both. */
+	public static void onQuestPaid(double coins) {
+		questPaid = coins;
+	}
+
+	/** Slayer XP one boss gives: what the last one gave, else the usual amount with the mayor's bonus. */
+	private static double xpPerBoss(String family, int tier) {
+		if (gain > 0 && family.equals(gainFamily) && tier == gainTier) return gain;
+		return SlayerKillsTooltip.xp(family, tier) * (com.sbrat.data.Election.hasPerk("Slayer XP Buff") ? 1.25 : 1);
 	}
 
 	public static void tick(Minecraft mc) {
@@ -215,7 +253,12 @@ public final class Slayers extends HudWidget {
 			return;
 		}
 		if (bossEntity == null || !bossEntity.isAlive() || bossEntity.isRemoved()) bossEntity = findBoss(mc);
-		if (bossEntity != null && SkyToolsConfig.get().slayer.bossMechanics) tickMechanics(mc);
+		if (bossEntity != null && SkyToolsConfig.get().slayer.bossMechanics) {
+			tickMechanics(mc);
+		} else { // out of sight: an old "BEACON!" or attunement would be wrong by now
+			mechanic = "";
+			beacons.clear();
+		}
 		bossHp = bossEntity == null ? "" : readHp(mc);
 	}
 
@@ -237,7 +280,7 @@ public final class Slayers extends HudWidget {
 			}
 			if (!foundBoss.isEmpty()) {
 				Matcher p = PROGRESS.matcher(line);
-				if (p.find()) foundProgress = p.group(1) + "/" + p.group(2);
+				if (p.find()) foundProgress = p.group(1) + "/" + p.group(2) + (p.group().endsWith("Kills") ? " kills" : " XP");
 				if (line.equals("Slay the boss!")) slay = true;
 				if (line.equals("Boss slain!")) foundProgress = "slain";
 			}
@@ -250,6 +293,8 @@ public final class Slayers extends HudWidget {
 			if (System.currentTimeMillis() - endedAt < STALE_SIDEBAR_MS) return; // the one you just killed
 			bossAlive = true;
 			spawnAt = System.currentTimeMillis();
+			lastFamily = slayerFamily(boss);
+			lastTier = tier;
 			bossEntity = null;
 			boolean alert = spawnAlertArmed;
 			spawnAlertArmed = false;
@@ -479,6 +524,7 @@ public final class Slayers extends HudWidget {
 
 	private static void tickMechanics(Minecraft mc) {
 		mechanic = "";
+		int pillarSecs = Integer.MAX_VALUE; // the pillar that goes off first
 		AABB near = bossEntity.getBoundingBox().inflate(8, 4, 8);
 		for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, near, ArmorStand::hasCustomName)) {
 			String n = Text.strip(s.getCustomName());
@@ -499,18 +545,20 @@ public final class Slayers extends HudWidget {
 				Notify.ping();
 			}
 			Matcher pillar = PILLAR.matcher(n);
-			if (pillar.find()) {
-				int secs = Integer.parseInt(pillar.group(1));
-				mechanic = "Fire pillar: " + secs + "s";
-				mechanicColor = 0xFF5555;
-				if (secs <= 3 && secs != lastPillarAlert) {
-					lastPillarAlert = secs;
-					Notify.title(Component.literal("PILLAR " + secs + "s").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), null, 12);
-				}
-			}
+			if (pillar.find()) pillarSecs = Math.min(pillarSecs, Integer.parseInt(pillar.group(1)));
 			if (n.contains("MANIA")) {
 				mechanic = "MANIA";
 				mechanicColor = 0xFF55FF;
+			}
+		}
+		if (pillarSecs != Integer.MAX_VALUE) {
+			mechanic = "Fire pillar: " + pillarSecs + "s";
+			mechanicColor = 0xFF5555;
+			if (pillarSecs > 3) {
+				lastPillarAlert = -1; // a new pillar: warn from 3 again
+			} else if (pillarSecs != lastPillarAlert) {
+				lastPillarAlert = pillarSecs;
+				Notify.title(Component.literal("PILLAR " + pillarSecs + "s").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), null, 12);
 			}
 		}
 		if (bossEntity.hasCustomName() && Text.strip(bossEntity.getCustomName()).contains("҉") || nameTagContains(mc, "҉")) {
@@ -587,17 +635,30 @@ public final class Slayers extends HudWidget {
 
 	@Override
 	public List<Component> lines() {
+		String family = boss.isEmpty() ? lastFamily : slayerFamily(boss);
+		int t = boss.isEmpty() ? lastTier : tier;
+		int left = SlayerKillsTooltip.left(family);
+		double per = xpPerBoss(family, t);
+		var meter = SkyToolsConfig.get().rng.enabled ? com.sbrat.feature.rng.RngMeter.get(family) : null;
+		Component rng = meter == null ? null : com.sbrat.feature.rng.RngMeter.row(family, meter, t >= 3 ? per : 0); // T1 and T2 don't fill it
 		return build(boss, tier, progress, bossAlive ? System.currentTimeMillis() - spawnAt : -1, kills,
-				sessionStart == 0 ? 0 : System.currentTimeMillis() - sessionStart, totalKillMs, bestKillMs, xpGained, xpToNext, mechanic, mechanicColor, rngXp);
+				sessionStart == 0 ? 0 : System.currentTimeMillis() - sessionStart, totalKillMs, bestKillMs, xpGained, left, per,
+				SlayerKillsTooltip.costToLevel(family, t, left, per), mechanic, mechanicColor, rng);
 	}
 
 	@Override
 	public List<Component> exampleLines() {
-		return build("Revenant Horror", 4, "1,240/2,400", -1, 6, 15 * 60_000L, 6 * 28_000L, 21_000, 3000, 12_500, "", 0, "728,269");
+		SkyToolsConfig.RngMeterState meter = new SkyToolsConfig.RngMeterState();
+		meter.goal = "Warden Heart";
+		meter.need = 2_500_000;
+		meter.stored = 728_269;
+		return build("Revenant Horror", 4, "1,240/5,000 XP", -1, 6, 15 * 60_000L, 6 * 28_000L, 21_000, 3000, 12_500, 500, "1.25M coins", "", 0,
+				com.sbrat.feature.rng.RngMeter.row("zombie", meter, 500));
 	}
 
 	static List<Component> build(String boss, int tier, String progress, long aliveMs, int kills, long sessionMs,
-								 long totalKillMs, long bestMs, double xp, int toNext, String mechanic, int mechanicColor, String rng) {
+								 long totalKillMs, long bestMs, double xp, int toNext, double per, String cost,
+								 String mechanic, int mechanicColor, Component rng) {
 		List<Component> out = new ArrayList<>();
 		out.add(title("Slayer", ChatFormatting.RED));
 		if (!boss.isEmpty()) {
@@ -610,7 +671,7 @@ public final class Slayers extends HudWidget {
 			} else if (progress.equals("slain")) {
 				out.add(Component.literal("Boss slain, go claim it").withStyle(ChatFormatting.GREEN));
 			} else if (!progress.isEmpty()) {
-				out.add(kv("Progress", progress + " XP", ChatFormatting.YELLOW));
+				out.add(kv("Progress", progress, ChatFormatting.YELLOW));
 			}
 		}
 		if (!mechanic.isEmpty()) out.add(Component.literal(mechanic).withStyle(s -> s.withColor(mechanicColor).withBold(true)));
@@ -624,12 +685,12 @@ public final class Slayers extends HudWidget {
 						.append(Component.literal("  " + Numbers.coins(xp / hours) + " XP").withStyle(ChatFormatting.GRAY)));
 			}
 		}
-		if (!rng.isEmpty()) out.add(kv("RNG Meter", rng + " XP", ChatFormatting.LIGHT_PURPLE));
-		int per = xpFor(boss, tier);
+		if (rng != null) out.add(rng);
 		if (toNext > 0) {
-			String left = per > 0 ? "  (" + (int) Math.ceil(toNext / (double) per) + " bosses)" : "";
+			String left = per > 0 ? "  (" + (int) Math.ceil(toNext / per) + " bosses)" : "";
 			out.add(kv("Next level", Numbers.full(toNext) + " XP", ChatFormatting.LIGHT_PURPLE)
 					.append(Component.literal(left).withStyle(ChatFormatting.DARK_GRAY)));
+			if (!cost.isEmpty()) out.add(kv("Cost to level", cost, ChatFormatting.GOLD));
 		}
 		return out;
 	}

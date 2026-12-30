@@ -95,7 +95,7 @@ public final class RatCelebration {
 			Notify.sound(t % 24 == 10 ? SoundEvents.FIREWORK_ROCKET_LARGE_BLAST : SoundEvents.FIREWORK_ROCKET_BLAST, 1.0f);
 			burst(mc, p);
 		}
-		if (t % 12 == 14 && t < 90) Notify.sound(SoundEvents.FIREWORK_ROCKET_TWINKLE, 1.0f);
+		if (t % 12 == 2 && t >= 14 && t < 90) Notify.sound(SoundEvents.FIREWORK_ROCKET_TWINKLE, 1.0f);
 
 		// Confetti falling around you the whole time.
 		for (int i = 0; i < 6; i++) {

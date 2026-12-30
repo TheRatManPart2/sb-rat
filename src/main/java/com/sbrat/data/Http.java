@@ -94,6 +94,9 @@ public final class Http {
 	/** Largest normal API/data response we'll accept (the full item list and bazaar are a few MB). */
 	private static final int MAX_RESPONSE_BYTES = 32 * 1024 * 1024;
 
+	/** How long an answer may take to arrive once it has started: data, and whole files. */
+	private static final int TEXT_SECONDS = 120, FILE_SECONDS = 600;
+
 	/** Most redirects a normal data request follows. */
 	private static final int MAX_REDIRECTS = 3;
 
@@ -168,7 +171,7 @@ public final class Http {
 
 	/** Reads a response as UTF-8 text, stopping (not buffering) once it passes {@code maxBytes}. */
 	private static String readText(HttpResponse<java.io.InputStream> response, String host, int maxBytes) {
-		try (java.io.InputStream in = response.body()) {
+		try (java.io.InputStream in = HttpBody.limited(response.body(), TEXT_SECONDS)) {
 			if (response.headers().firstValueAsLong("content-length").orElse(-1) > maxBytes) {
 				throw new IllegalStateException("Response from " + host + " too large");
 			}
@@ -257,7 +260,7 @@ public final class Http {
 						throw new HttpError(code, current.getHost(), "");
 					}
 					long declared = response.headers().firstValueAsLong("content-length").orElse(-1);
-					try (java.io.InputStream in = response.body()) {
+					try (java.io.InputStream in = HttpBody.limited(response.body(), FILE_SECONDS)) {
 						if (declared > maxBytes) throw new IllegalStateException("Download too large");
 						if (progress == null) {
 							byte[] data = in.readNBytes(maxBytes + 1);
@@ -299,7 +302,7 @@ public final class Http {
 				.GET()
 				.build();
 		return withRetry(() -> NO_REDIRECTS.sendAsync(request, HttpResponse.BodyHandlers.ofInputStream()).thenApply(response -> {
-			try (java.io.InputStream in = response.body()) {
+			try (java.io.InputStream in = HttpBody.limited(response.body(), FILE_SECONDS)) {
 				if (response.statusCode() != 200) throw new HttpError(response.statusCode(), uri.getHost(), "");
 				byte[] data = in.readNBytes(maxBytes + 1);
 				if (data.length > maxBytes) throw new IllegalStateException("Download too large");
@@ -350,7 +353,7 @@ public final class Http {
 		}
 	}
 
-	/** Every URL SkyTools talks to. */
+	/** Every URL SB-Rat talks to. */
 	public static final class Endpoints {
 		public static final URI BAZAAR = URI.create("https://api.hypixel.net/v2/skyblock/bazaar");
 		public static final URI ITEMS = URI.create("https://api.hypixel.net/v2/resources/skyblock/items");
@@ -365,6 +368,9 @@ public final class Http {
 		public static final URI NEU_FAIRY_SOULS = URI.create("https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/fairy_souls.json");
 		/** Which enchants each item type can have, and which ones exclude each other. */
 		public static final URI NEU_ENCHANTS = URI.create("https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/enchants.json");
+
+		/** What each RNG meter drop needs to be guaranteed. */
+		public static final URI NEU_RNG = URI.create("https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/rngscore.json");
 
 		/** Known scammers and ratters by UUID, kept by the SkyblockZ Discord's staff. */
 		public static final URI SCAMMER_LIST = URI.create("https://raw.githubusercontent.com/skyblockz/pricecheckbot/master/scammer.json");

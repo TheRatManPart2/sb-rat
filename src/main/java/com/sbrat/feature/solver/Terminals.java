@@ -4,7 +4,6 @@ import com.sbrat.config.SkyToolsConfig;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -43,7 +42,14 @@ public final class Terminals {
 
 	/** "What starts with: 'X'?": every item starting with that letter you haven't clicked yet. */
 	public static final class StartsWith extends ContainerSolver {
-		private final Set<Integer> clicked = new HashSet<>();
+		/** Items that shine by themselves, so shining doesn't mean they're done. */
+		private static final Set<String> SHINY = Set.of("nether_star", "enchanted_golden_apple", "experience_bottle",
+				"enchanted_book", "written_book", "end_crystal");
+		/** How long a click hides an item. If it isn't marked as done by then, the click didn't count. */
+		private static final long CLICK_MS = 1500;
+
+		private final Map<Integer, Long> clicked = new HashMap<>();
+		private String letter = "";
 
 		public StartsWith() { super("Terminal: starts with", "^What starts with: '([A-Z])'\\?$"); }
 
@@ -52,20 +58,36 @@ public final class Terminals {
 		@Override public void reset() { clicked.clear(); }
 
 		boolean wanted(Cell s) {
-			if (s.isEmpty() || s.foil() || path(s).endsWith("_stained_glass_pane")) return false;
+			boolean done = s.foil() && (!SHINY.contains(path(s)) || s.stack().isEnchanted());
+			if (s.isEmpty() || done || path(s).endsWith("_stained_glass_pane")) return false;
 			String n = s.name();
 			return groups.length > 0 && n.toUpperCase(Locale.ROOT).startsWith(groups[0]);
 		}
 
 		@Override
 		public void clicked(int slot, int button, Board board) {
-			if (wanted(board.get(slot))) clicked.add(slot);
+			newLetter();
+			if (wanted(board.get(slot))) clicked.put(slot, System.currentTimeMillis());
+		}
+
+		/** The next terminal can open right after this one: what you clicked there says nothing about it. */
+		private void newLetter() {
+			if (groups.length == 0 || letter.equals(groups[0])) return;
+			letter = groups[0];
+			clicked.clear();
+		}
+
+		/** Whether a click on this item still hides it. Shiny items may never show they're done, so theirs stays. */
+		private boolean justClicked(int slot, Cell s) {
+			Long at = clicked.get(slot);
+			return at != null && (SHINY.contains(path(s)) || System.currentTimeMillis() - at < CLICK_MS);
 		}
 
 		@Override
 		public void draw(Board board, Overlay out) {
+			newLetter();
 			for (int i = 0; i < board.size(); i++) {
-				if (!clicked.contains(i) && wanted(board.get(i))) out.mark(i, 0x9055FF55);
+				if (!justClicked(i, board.get(i)) && wanted(board.get(i))) out.mark(i, 0x9055FF55);
 			}
 		}
 	}

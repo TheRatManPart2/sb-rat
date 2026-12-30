@@ -23,7 +23,7 @@
    "steps": [
     {"text": "Talk to the Blacksmith in the Mining District.", "npc": "Blacksmith"},
     {"text": "Mine 10 Coal in the Coal Mine and bring it to the Blacksmith.", "npc": "Blacksmith"},
-    {"text": "Travel to the Gold Mine.", "island": "mining_1"}
+    {"text": "Travel to Golemforge.", "island": "mining_1"}
    ]
   },
   {
@@ -36,7 +36,7 @@
    "id": "lost_and_found", "name": "Lost and Found (Lazy Miner)", "island": "hub",
    "steps": [
     {"text": "Talk to the Lazy Miner.", "npc": "Lazy Miner"},
-    {"text": "Find his lost Iron Pickaxe down in the Gold Mine.", "island": "mining_1"},
+    {"text": "Find his lost Iron Pickaxe down in Golemforge.", "island": "mining_1"},
     {"text": "Mine 1 Iron Ingot and 1 Gold Ingot with it (Smelting Touch smelts the ore for you).", "island": "mining_1"},
     {"text": "Talk to Rusty.", "npc": "Rusty", "island": "mining_1"}
    ]

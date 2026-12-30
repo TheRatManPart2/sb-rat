@@ -29,7 +29,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The crafting menu (O, or Tools › Recipes): search every SkyBlock item and see its 3×3 crafting grid (or what
+ * The crafting menu (O, or Tools › Crafting): search every SkyBlock item and see its 3×3 crafting grid (or what
  * the Forge, Kat or a villager needs), what each ingredient costs for however many you want to make, and the
  * cheapest way to make it from scratch. Click any ingredient (in the grid or the list) to open its recipe;
  * right-click, Backspace or the trail at the top goes back.
@@ -195,7 +195,7 @@ public final class RecipeBrowserScreen extends Screen {
 	public boolean mouseScrolled(double mx, double my, double h, double v) {
 		int step = minecraft.hasShiftDown() ? 10 : 1;
 		if (selected != null && Ui.in(amountBox, mx, my)) {
-			changeAmount(v > 0 ? step : -step);
+			if (v != 0) changeAmount(v > 0 ? step : -step); // a sideways scroll has no v
 			return true;
 		}
 		if (selected != null && Ui.in(listBox, mx, my)) {
@@ -423,11 +423,12 @@ public final class RecipeBrowserScreen extends Screen {
 			y += 25;
 		}
 		String[] tips = {
-				"O opens this anywhere. In an inventory, O over an item opens its recipe.",
+				Keybinds.hint(Keybinds.craftingMenu, "%s opens this anywhere. In an inventory, %s over an item opens its recipe."),
 				"Click an ingredient to open its recipe. Right-click or Backspace goes back.",
 				"Scroll over the amount, or press ↑ and ↓, to plan a bigger craft (Shift for 10 at a time).",
 				"\"From scratch\" crafts each part yourself when that's cheaper than buying it. Tab switches to it."};
 		for (String t : tips) {
+			if (t.isEmpty()) continue; // its key is unbound
 			for (String line : Ui.wrap(t, rw, 4)) {
 				if (y + 9 > end) return hovered;
 				Ui.text(g, line, x0, y, Theme.MUTED);

@@ -174,7 +174,7 @@ public final class JerryWorkshop {
 
 	/** How many hidden White Gifts a chat line says you've found ("... (5/20)"), or -1. Public for the self-test. */
 	public static int giftsFound(String plain) {
-		if (!plain.toLowerCase(Locale.ROOT).contains("gift")) return -1;
+		if (plain.contains(": ") || !plain.toLowerCase(Locale.ROOT).contains("gift")) return -1; // never from player chat
 		java.util.regex.Matcher m = GIFT_COUNT.matcher(plain);
 		return m.find() ? Integer.parseInt(m.group(1)) : -1;
 	}

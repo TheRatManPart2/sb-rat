@@ -30,7 +30,7 @@ public final class ContainerSolvers {
 			new Terminals.SameColor(), new Terminals.Melody(),
 			new DungeonChests.Croesus(), new DungeonChests.CroesusRuns(), new DungeonChests.RewardChest(), new DungeonChests.KuudraChest(),
 			new MarketMenus.BazaarOrders(), new MarketMenus.Auctions(),
-			new MoreMenus.ChocolateFactory(), new MoreMenus.CropMilestones(), new MoreMenus.Anvil(), new MoreMenus.MuseumPages(),
+			new MoreMenus.ChocolateFactory(), new MoreMenus.CropMilestones(), new MoreMenus.Anvil(), new MoreMenus.MuseumPages(), new CommunityShop(),
 			new com.sbrat.feature.misc.ReadyAlerts.ForgeMenu(), new com.sbrat.feature.misc.ReadyAlerts.ComposterUpgrades(),
 			new FossilSolver(), new NetworkRelay(), new Harp(), new LeapMenu(), new BeaconTuner());
 
@@ -168,6 +168,13 @@ public final class ContainerSolvers {
 			int x = acc.sbrat$left() + slot.x, y = acc.sbrat$top() + slot.y;
 			String t = e.getValue().text();
 			g.text(font, t, x + 8 - font.width(t) / 2, y + 4, e.getValue().color(), true);
+		}
+		for (Map.Entry<Integer, ContainerSolver.Badge> e : out.badges.entrySet()) {
+			if (e.getKey() < 0 || e.getKey() >= size) continue;
+			Slot slot = menu.slots.get(e.getKey());
+			int x = acc.sbrat$left() + slot.x + 6, y = acc.sbrat$top() + slot.y + 6;
+			e.getValue().icon().draw(g, x + 1, y + 1, 0xFF202020); // a shadow, like the game's text has
+			e.getValue().icon().draw(g, x, y, e.getValue().color());
 		}
 		if (out.chests != null) ChestPanel.draw(screen, out.chests, g, mouseX, mouseY);
 	}

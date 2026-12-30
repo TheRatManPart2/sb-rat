@@ -8,6 +8,7 @@ import com.sbrat.data.Election;
 import com.sbrat.util.Numbers;
 import com.sbrat.util.SkyblockState;
 import com.sbrat.util.TabList;
+import com.sbrat.util.Text;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -173,7 +174,7 @@ public final class Widgets {
 		public List<Component> lines() {
 			List<Component> out = new ArrayList<>();
 			for (String line : SkyToolsConfig.get().hud.customTextLines) {
-				if (line != null) out.add(Component.literal(line.replace('&', '§')));
+				if (line != null) out.add(Component.literal(Text.codes(line)));
 			}
 			return out;
 		}

@@ -103,10 +103,12 @@ public final class F7Roles extends HudWidget {
 
 	/** Your class, from your own line in the tab list ("[42] You (Mage 42)"), or "". Public for the self-test. */
 	public static String classOf(List<String> tab, String name) {
+		Pattern whole = Pattern.compile("(?<!\\w)" + Pattern.quote(name) + "(?!\\w)"); // "Al" isn't "Alex"
 		for (String line : tab) {
-			if (!line.contains(name)) continue;
-			Matcher m = CLASS.matcher(line.substring(line.indexOf(name)));
-			if (m.find()) return m.group(1);
+			Matcher at = whole.matcher(line);
+			if (!at.find()) continue;
+			Matcher m = CLASS.matcher(line);
+			if (m.find(at.end())) return m.group(1);
 		}
 		return "";
 	}
@@ -138,7 +140,7 @@ public final class F7Roles extends HudWidget {
 		String[] role = ROLES.get(cls);
 		List<Component> out = new ArrayList<>();
 		out.add(title(cls + " · " + STEPS[s], ChatFormatting.GOLD)
-				.append(Component.literal(String.format("  %d:%02d", seconds / 60, seconds % 60)).withStyle(ChatFormatting.GRAY)));
+				.append(Component.literal(String.format(java.util.Locale.ROOT, "  %d:%02d", seconds / 60, seconds % 60)).withStyle(ChatFormatting.GRAY)));
 		out.add(Component.literal("Now: ").withStyle(ChatFormatting.GRAY).append(Component.literal(role[s]).withStyle(ChatFormatting.WHITE)));
 		if (s + 1 < role.length) {
 			out.add(Component.literal("Next: ").withStyle(ChatFormatting.DARK_GRAY)

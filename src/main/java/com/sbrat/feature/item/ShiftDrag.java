@@ -117,7 +117,8 @@ public final class ShiftDrag {
 			if (index >= menu.slots.size()) continue;
 			Slot slot = menu.slots.get(index);
 			ItemStack stack = slot.getItem();
-			if (stack.isEmpty() || !slot.mayPickup(mc.player) || ItemLock.isLocked(stack)) continue;
+			if (stack.isEmpty() || !slot.mayPickup(mc.player) 
+					|| SkyToolsConfig.get().items.itemLock && ItemLock.isLocked(stack)) continue;
 			mc.gameMode.handleContainerInput(menu.containerId, index, 0, ContainerInput.QUICK_MOVE, mc.player);
 			return; // one per tick
 		}

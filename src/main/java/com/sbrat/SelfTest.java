@@ -103,6 +103,8 @@ public final class SelfTest implements Runnable {
 		return ClientReceiveMessageEvents.MODIFY_GAME.invoker().modifyReceivedGameMessage(message, true);
 	}
 
+	private static int iconStep;
+
 	private static void tick(Minecraft mc) {
 		if (waitTicks > 0) {
 			waitTicks--;
@@ -144,6 +146,9 @@ public final class SelfTest implements Runnable {
 						int last = cats.get(best).sections().size() - 1;
 						s.showSection(best, last);
 						check("settings sidebar jumps to a section", s.shownSection() == last, "shown " + s.shownSection() + ", wanted " + last);
+						s.searchFor("slayer miniboss");
+						String opened = s.openPicked();
+						check("settings search goes to a setting", opened.toLowerCase(java.util.Locale.ROOT).contains("miniboss"), "opened \"" + opened + "\"");
 						s.searchFor("tip");
 					}
 					waitTicks = 3;
@@ -203,8 +208,14 @@ public final class SelfTest implements Runnable {
 						return;
 					}
 					if (wpStep == 3) {
-						check("inventory tab editor renders", mc.gui.screen() instanceof com.sbrat.feature.item.QuickNavEditScreen, String.valueOf(mc.gui.screen()));
-						if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "inventory-tabs");
+						check("inventory button editor renders", mc.gui.screen() instanceof com.sbrat.feature.item.QuickNavEditScreen, String.valueOf(mc.gui.screen()));
+						if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "inventory-buttons");
+						if (mc.gui.screen() instanceof com.sbrat.feature.item.QuickNavEditScreen q && iconStep < 2) { // then its two pickers
+							q.showPicker(iconStep++ == 0 ? "sword" : null);
+							step--;
+							waitTicks = 5;
+							return;
+						}
 						mc.setScreenAndShow(new com.sbrat.feature.item.ItemCustomiseScreen(null));
 						wpStep = 4;
 						step--;
@@ -220,8 +231,37 @@ public final class SelfTest implements Runnable {
 						waitTicks = 10;
 						return;
 					}
-					if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "hud-editor");
-					check("HUD editor opens", mc.gui.screen() instanceof HudEditorScreen, String.valueOf(mc.gui.screen()));
+					if (wpStep == 5) {
+						if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "hud-editor");
+						check("HUD editor opens", mc.gui.screen() instanceof HudEditorScreen, String.valueOf(mc.gui.screen()));
+						var bag = new SkyToolsConfig.AccessoryBag();
+						bag.count = 1;
+						bag.pages.put(1, java.util.stream.Stream.of("SPEED_RING", "BAT_TALISMAN", "SEA_CREATURE_RING", "HEGEMONY_ARTIFACT", "FEATHER_TALISMAN")
+								.map(id -> com.sbrat.feature.item.Accessories.Owned.plain(id, false).save()).toList());
+						SkyToolsConfig.get().items.accessoryBags.put(com.sbrat.util.Profile.name(), bag);
+						mc.setScreenAndShow(new com.sbrat.feature.money.MoneyScreen(null, com.sbrat.feature.money.MoneyScreen.Tab.FLIPS));
+						wpStep = 6;
+						step--;
+						waitTicks = 400; // prices, and some auction sales
+						return;
+					}
+					if (mc.gui.screen() instanceof com.sbrat.feature.money.MoneyScreen ms) {
+						var tabs = com.sbrat.feature.money.MoneyScreen.Tab.values();
+						check("money screen renders: " + ms.tab(), () -> ms.tab() == tabs[wpStep - 6]);
+						if (Boolean.getBoolean("sbrat.screenshots")) shot(mc, "money-" + ms.tab());
+						if (wpStep == 6) { // the item list has loaded by now
+							com.sbrat.feature.money.PriceAlerts.add("Hyperion", false, 5e8);
+							com.sbrat.feature.money.PriceAlerts.add("Enchanted Diamond", true, 2000);
+						}
+						if (++wpStep - 6 < tabs.length) {
+							ms.show(tabs[wpStep - 6]);
+							step--;
+							waitTicks = 10;
+							return;
+						}
+						SkyToolsConfig.get().items.accessoryBags.clear();
+						SkyToolsConfig.get().items.priceAlertList.clear();
+					}
 					mc.setScreenAndShow(null);
 					Prices.refreshAll();
 					ItemRepo.refresh();
@@ -298,7 +338,7 @@ public final class SelfTest implements Runnable {
 		check("parse suffix", () -> Numbers.parse("1.5B") == 1.5e9 && Numbers.parse("12.3k") == 12_300);
 		newFeatureTests();
 		check("update isNewer", () -> com.sbrat.feature.misc.UpdateChecker.isNewer("0.2.0", "0.1.0") && com.sbrat.feature.misc.UpdateChecker.isNewer("0.20.10", "0.20.9")
-				&& com.sbrat.feature.misc.UpdateChecker.isNewer("v1.0.0", "0.9.9")
+				&& com.sbrat.feature.misc.UpdateChecker.isNewer("v1.0.0", "0.9.9") && com.sbrat.feature.misc.UpdateChecker.isNewer("v1.0.0", "0.31.1")
 				&& com.sbrat.feature.misc.UpdateChecker.isNewer("1.2.3", "1.2.0")
 				&& !com.sbrat.feature.misc.UpdateChecker.isNewer("0.1.0", "0.1.0")
 				&& !com.sbrat.feature.misc.UpdateChecker.isNewer("0.1.0", "0.2.0")
@@ -882,6 +922,15 @@ public final class SelfTest implements Runnable {
 			com.sbrat.feature.item.AbilityCooldowns.clear();
 			return ok;
 		});
+		check("a cooldown is ready once, and keeps its start when corrected", () -> {
+			var e = new com.sbrat.feature.item.AbilityCooldowns.Entry("pickaxe", "Test", 1_000, 121_000);
+			var late = com.sbrat.feature.item.AbilityCooldowns.readyNow(e, 123_000);
+			var early = com.sbrat.feature.item.AbilityCooldowns.readyNow(e, 100_000);
+			var fixed = com.sbrat.feature.item.AbilityCooldowns.corrected(e, "pickaxe", "Test", 4, 119_000);
+			var over = com.sbrat.feature.item.AbilityCooldowns.corrected(e, "pickaxe", "Test", 1, 122_000);
+			return late.readyAt() == 121_000 && early.readyAt() == 100_000
+					&& fixed.startedAt() == 1_000 && fixed.readyAt() == 123_000 && over.startedAt() == 122_000;
+		});
 		check("commission % and #/#", () -> {
 			var m = SkyToolsConfig.get().mining;
 			boolean before = m.commissionAsCount;
@@ -991,6 +1040,37 @@ public final class SelfTest implements Runnable {
 			if (!stuck.isEmpty()) SkyTools.LOGGER.error("HUD boxes the editor can't switch: {}", stuck);
 			return stuck.isEmpty();
 		});
+		check("a setup code puts back the layout, theme and boxes", () -> {
+			String mine = com.sbrat.config.SetupShare.current().write();
+			java.util.function.Predicate<String> known = id -> com.sbrat.core.HudManager.widgets().stream().anyMatch(w -> w.id.equals(id));
+			var other = com.sbrat.config.SetupCode.read("SBR1;theme=Ocean;font=Minecraft;bg=0;smart=1;on=clock;off=pet;at=clock,R7,T9,150;in=DUNGEONS;hide=clock", known);
+			com.sbrat.config.SetupShare.use(other);
+			SkyToolsConfig c = SkyToolsConfig.get();
+			var at = c.hudPositions.get("clock");
+			boolean used = c.look.theme.equals("Ocean") && !c.hud.backgrounds && c.hud.clock && !c.hud.pet && at != null && at.right && at.x == 7
+					&& com.sbrat.core.HudManager.scaleOf("clock") == 1.5f && c.hudPresets.get("DUNGEONS").hidden.get("clock");
+			com.sbrat.config.SetupShare.use(com.sbrat.config.SetupCode.read(mine, known));
+			return used && com.sbrat.config.SetupShare.current().write().equals(mine);
+		});
+		check("event reminders follow your picks", () -> {
+			SkyToolsConfig c = SkyToolsConfig.defaults();
+			boolean first = com.sbrat.feature.calendar.CalendarEvents.reminds(c, "Traveling Zoo") && !com.sbrat.feature.calendar.CalendarEvents.reminds(c, "Dark Auction") && com.sbrat.feature.calendar.CalendarEvents.reminds(c, "Something new");
+			com.sbrat.feature.calendar.CalendarEvents.setReminds(c, "Dark Auction", true);
+			com.sbrat.feature.calendar.CalendarEvents.setReminds(c, com.sbrat.feature.calendar.CalendarEvents.OTHERS, false);
+			long now = 10_000_000_000L, min = 60_000L;
+			boolean due = com.sbrat.feature.calendar.CalendarEvents.due(now, now + 4 * min, 5, null) && !com.sbrat.feature.calendar.CalendarEvents.due(now, now + 6 * min, 5, null)
+					&& !com.sbrat.feature.calendar.CalendarEvents.due(now, now - 1, 5, null) && !com.sbrat.feature.calendar.CalendarEvents.due(now, now + 4 * min, 5, now + 3 * min)
+					&& com.sbrat.feature.calendar.CalendarEvents.due(now, now + 4 * min, 5, now - 56 * min);
+			return first && due && com.sbrat.feature.calendar.CalendarEvents.reminds(c, "Dark Auction") && !com.sbrat.feature.calendar.CalendarEvents.reminds(c, "Something new");
+		});
+		check("dungeon recap", () -> {
+			var won = com.sbrat.feature.dungeon.DungeonRecap.build(new com.sbrat.feature.dungeon.DungeonRecap.Recap("F7", true, 321_000, 333_000, 304, "S+", 82, 0),
+					true, new com.sbrat.feature.solver.DungeonChests.RunProfit("Obsidian", 1_240_000, true)).stream().map(Component::getString).toList();
+			var lost = com.sbrat.feature.dungeon.DungeonRecap.build(new com.sbrat.feature.dungeon.DungeonRecap.Recap("F7", false, -1, -1, 140, "", 30, 4),
+					true, null).stream().map(Component::getString).toList();
+			return won.equals(List.of("F7 done", "Time: 5:21  -12.0s", "Score: 304 S+", "Secrets: 82%", "Deaths: 0", "Chest profit: +1.24M  Obsidian"))
+					&& lost.equals(List.of("F7 over", "Score: about 140 C", "Secrets: 30%", "Deaths: 4"));
+		});
 		check("play it safe turns outlines off and brings them back", () -> {
 			SkyToolsConfig c = SkyToolsConfig.defaults();
 			c.mining.goblinEsp = false; // off by hand: must stay off
@@ -1004,6 +1084,22 @@ public final class SelfTest implements Runnable {
 			return safe && noticed && c.slayer.minibossEsp && c.dungeons.starredMobsThroughWalls && !c.mining.goblinEsp
 					&& !com.sbrat.config.SafePlay.isOn(c) && c.misc.playItSafeTurnedOff.isEmpty();
 		});
+		{
+			SkyTools.LOGGER.warn("Self-test problem with {}: {}", "Bob_the_player", new java.io.IOException("/home/bob").toString());
+			com.sbrat.core.ErrorLog.once("Self-test box", new IllegalStateException("purse 123456789"));
+			String r = com.sbrat.feature.misc.BugReport.text();
+			SkyTools.LOGGER.info("Bug report:\n{}", r);
+			String missing = "";
+			for (String want : List.of("Minecraft ", "Self-test problem with {}: {} (IOException)", "Self-test box failed: IllegalStateException", "com.sbrat.SelfTest")) {
+				if (!r.contains(want)) missing += "no \"" + want + "\" ";
+			}
+			for (String leak : List.of("Bob_the_player", "/home/", "123456789", Minecraft.getInstance().getUser().getName())) {
+				if (r.contains(leak)) missing += "has \"" + leak + "\" ";
+			}
+			check("bug report has the versions and errors but nothing private", missing.isEmpty(), missing);
+		}
+		check("menu hotkeys know the number row on this Minecraft", () -> Keys.KEY_1 > 0 && Keys.KEY_9 > 0 && Keys.KEY_0 > 0
+				&& Keys.KEY_MINUS > 0 && Keys.KEY_EQUALS > 0 && !com.sbrat.compat.Compat.isKeyDown(Keys.KEY_1));
 		check("repeated errors are logged once", () -> {
 			var e = new IllegalStateException("test");
 			return com.sbrat.core.ErrorLog.firstTime("self-test", e) && !com.sbrat.core.ErrorLog.firstTime("self-test", e)
@@ -1064,8 +1160,8 @@ public final class SelfTest implements Runnable {
 			boolean kept = top.containsAll(java.util.Set.of("sbrat", "sbr", "pd", "pv", "bz", "ahs"))
 					&& sub.containsAll(java.util.Set.of("hud", "help", "party", "price", "sendcoords", "pv", "debug", "reload",
 							// the commands listed in the README
-							"crafting", "storage", "waypoints", "calendar", "mayor", "museum", "accessories", "hunting", "flips", "minions",
-							"calc", "quest", "npc", "souls", "update", "refresh"));
+							"crafting", "storage", "waypoints", "calendar", "mayor", "museum", "accessories", "hunting", "flips", "minions", "craftflips", "upgrades", "alert",
+							"calc", "quest", "npc", "souls", "update", "refresh", "setup"));
 			return removed && kept;
 		});
 		check("winter sea creature popups", () -> "REINDRAKE".equals(com.sbrat.feature.winter.JerryWorkshop.creatureFor("A Reindrake forms from the depths."))
@@ -1201,6 +1297,17 @@ public final class SelfTest implements Runnable {
 			s2.set(11, st("apple", "Apple", 1, false));
 			var o2 = new com.sbrat.feature.solver.ContainerSolver.Overlay();
 			sw.draw(com.sbrat.feature.solver.ContainerSolver.Board.of(s2), o2);
+			// a click hides an item, but not in the next terminal; a nether star shines without being done
+			var s2b = com.sbrat.feature.solver.ContainerSolver.Board.of(s2);
+			sw.clicked(10, 0, s2b);
+			var hidden = new com.sbrat.feature.solver.ContainerSolver.Overlay();
+			sw.draw(s2b, hidden);
+			s2.set(10, st("nether_star", "Nether Star", 1, true));
+			s2.set(11, st("nether_wart", "Nether Wart", 1, true));
+			sw.matches("What starts with: 'N'?");
+			var next = new com.sbrat.feature.solver.ContainerSolver.Overlay();
+			sw.draw(com.sbrat.feature.solver.ContainerSolver.Board.of(s2), next);
+			if (!hidden.marks.isEmpty() || !next.marks.containsKey(10) || next.marks.containsKey(11)) return false;
 			var s3 = com.sbrat.feature.solver.ContainerSolver.Board.blank(45);
 			s3.set(10, st("red_stained_glass_pane", " ", 1, false));
 			s3.set(11, st("red_stained_glass_pane", " ", 1, false));
@@ -1301,8 +1408,10 @@ public final class SelfTest implements Runnable {
 			return fillOk && slideOk && boulderOk && none == null && pads.get(4).equals(last);
 		});
 		check("accessory helper", () -> com.sbrat.feature.item.Accessories.family("SPEED_RING").equals("SPEED")
-				&& com.sbrat.feature.item.Accessories.missing(java.util.List.of("SPEED_TALISMAN", "SPEED_ARTIFACT", "WOLF_PAW", "CAT_TALISMAN"),
-						java.util.List.of("SPEED_RING", "CAT_TALISMAN")).equals(java.util.List.of("SPEED_ARTIFACT", "WOLF_PAW")));
+				&& com.sbrat.feature.item.Accessories.missing(java.util.stream.Stream.of("SPEED_TALISMAN", "SPEED_ARTIFACT", "WOLF_PAW", "CAT_TALISMAN")
+								.map(com.sbrat.data.AccessoryBook::get).toList(),
+						java.util.List.of(com.sbrat.feature.item.Accessories.Owned.plain("SPEED_RING", false), com.sbrat.feature.item.Accessories.Owned.plain("CAT_TALISMAN", true)))
+						.stream().map(com.sbrat.data.AccessoryBook.Accessory::id).toList().equals(java.util.List.of("SPEED_ARTIFACT", "WOLF_PAW")));
 		check("head textures, thunder sparks, bait", () -> {
 			String b64 = java.util.Base64.getEncoder().encodeToString(
 					"{\"textures\":{\"SKIN\":{\"url\":\"http://textures.minecraft.net/texture/ABC123def\"}}}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -1487,6 +1596,17 @@ public final class SelfTest implements Runnable {
 			boolean burrow = com.sbrat.feature.events.Burrows.isBurrow(5, 6, 0) && com.sbrat.feature.events.Burrows.isBurrow(10, 0, 10) && !com.sbrat.feature.events.Burrows.isBurrow(9, 2, 9);
 			return score && slayer && event && cookie && burrow;
 		});
+		check("rng meter lines", () -> {
+			var m = new SkyToolsConfig.RngMeterState();
+			m.goal = "Warden Heart";
+			m.need = 2_500_000;
+			m.stored = 2_499_000;
+			boolean some = com.sbrat.feature.rng.RngMeter.row("zombie", m, 500).getString().equals("Warden Heart: 3 bosses  (2.5M/2.5M)");
+			m.stored = 2_500_000;
+			boolean full = com.sbrat.feature.rng.RngMeter.row("zombie", m, 500).getString().contains("next boss");
+			m.goal = "";
+			return some && full && com.sbrat.feature.rng.RngMeter.row("F7", m, 0).getString().equals("RNG Meter: 2,500,000 score");
+		});
 		check("party slayer spawn alert", () -> {
 			var party = java.util.List.of("Me", "Bob_123", "alice");
 			return "Bob_123".equals(com.sbrat.feature.slayer.Slayers.partySpawner("Spawned by: bob_123", "Me", party))
@@ -1518,8 +1638,13 @@ public final class SelfTest implements Runnable {
 			boolean three = com.sbrat.feature.crimson.Kuudra.placed() == 3;
 			com.sbrat.feature.crimson.Kuudra.onChat("[NPC] Elle: Phew! The Ballista is finally ready! It should be strong enough to tank Kuudra's blows now!");
 			boolean fuel = com.sbrat.feature.crimson.Kuudra.phase() == com.sbrat.feature.crimson.Kuudra.Phase.FUEL;
+			com.sbrat.feature.crimson.Kuudra.onChat("Party > Squeakers: KUUDRA DOWN!"); // someone typing it
+			fuel &= com.sbrat.feature.crimson.Kuudra.phase() == com.sbrat.feature.crimson.Kuudra.Phase.FUEL;
 			com.sbrat.feature.crimson.Kuudra.reset();
-			return k != null && sup && three && fuel && com.sbrat.feature.crimson.Kuudra.isDropOff("BRING SUPPLY CHEST HERE")
+			com.sbrat.feature.crimson.Kuudra.onChat("[NPC] Elle: ARGH! All of the supplies fell into the lava! You need to retrieve them quickly!");
+			boolean again = com.sbrat.feature.crimson.Kuudra.placed() == 0;
+			com.sbrat.feature.crimson.Kuudra.reset();
+			return k != null && sup && three && fuel && again && com.sbrat.feature.crimson.Kuudra.isDropOff("BRING SUPPLY CHEST HERE")
 					&& !com.sbrat.feature.crimson.Kuudra.isDropOff("SUPPLIES RECEIVED");
 		});
 		check("faction reputation", () -> {
@@ -1739,7 +1864,7 @@ public final class SelfTest implements Runnable {
 				&& com.sbrat.feature.item.DropProtection.protects(Double.NaN, "LEGENDARY", 1_000_000)
 				&& !com.sbrat.feature.item.DropProtection.protects(Double.NaN, "EPIC", 1_000_000)
 				&& !com.sbrat.feature.item.DropProtection.blocks(net.minecraft.world.item.ItemStack.EMPTY));
-		check("quick-nav tabs and sign calculator", () -> {
+		check("inventory buttons and sign calculator", () -> {
 			var t = com.sbrat.feature.item.QuickNav.parse("Bazaar | /bz | emerald");
 			boolean nav = t != null && t.label().equals("Bazaar") && t.command().equals("bz") && t.item().equals("emerald")
 					&& com.sbrat.feature.item.QuickNav.parse("just text") == null
@@ -2118,6 +2243,25 @@ public final class SelfTest implements Runnable {
 			// = 10.2 + 4.8 + 3.8 + 30 + 5.1 + 300 = 353.9M
 			check("estimated item value adds up upgrades", Math.abs(est.extras() - 353.9e6) < 1
 					&& Math.abs(est.total() - 1053.9e6) < 1 && est.parts().size() == 6, "extras " + est.extras() + " parts " + est.parts());
+			check("item value lists each enchant and gem", () -> est.parts().get(0).details().stream().map(com.sbrat.data.ItemValue.Part::label).toList()
+					.equals(List.of("Sharpness 7", "Ultimate Wise 5"))
+					&& est.parts().stream().filter(x -> x.label().equals("Gemstones")).findFirst().orElseThrow().details().get(0).label().equals("Perfect Sapphire"));
+			check("item value counts star essence", () -> {
+				var cost = List.of(java.util.Map.of("ESSENCE_WITHER", 100), java.util.Map.of("ESSENCE_WITHER", 200));
+				var two = com.sbrat.data.ItemValue.estimate(d, "HYPERION", id -> id.equals("ESSENCE_WITHER") ? 1000 : 0, 0, cost);
+				return Math.abs(two.extras() - 300 * 1000 * 0.75) < 1;
+			});
+			check("a book's enchants are only counted once", () -> com.sbrat.data.ItemValue.estimate(d, "ENCHANTMENT_SHARPNESS_7", id -> id.startsWith("ENCH") ? 1e6 : 0, 0).extras() == 0
+					&& com.sbrat.data.ItemValue.estimate(d, "ENCHANTED_BOOK", id -> id.startsWith("ENCH") ? 1e6 : 0, 0).extras() == 2e6);
+			check("trade box", () -> {
+				var lines = com.sbrat.feature.item.TradeValue.lines(
+						List.of(new com.sbrat.feature.item.TradeValue.Offered("Coins", 1, 1_250_000, List.of(0))),
+						List.of(new com.sbrat.feature.item.TradeValue.Offered("Odd Thing", 1, Double.NaN, List.of(5)),
+								new com.sbrat.feature.item.TradeValue.Offered("Enchanted Diamond", 2, 2_500_000, List.of(6))), false, 5)
+						.stream().map(com.sbrat.feature.item.TradeValue.Line::text).toList();
+				return lines.equals(List.of("§6You give: §e1.25M", " §7Coins §61,250,000", "§6You get: §e2.5M", " §7Odd Thing §c?",
+						" §7Enchanted Diamond §8x2 §62.5M", "§aYou're up 1.25M (100%) §8(not counting ?)"));
+			});
 		}
 	}
 
@@ -2207,6 +2351,10 @@ public final class SelfTest implements Runnable {
 			// a profile lookup never overrides what Party Finder said
 			com.sbrat.feature.party.PartyClasses.put("Carl", "Tank", 0, com.sbrat.feature.party.PartyClasses.Source.PROFILE);
 			boolean kept = "Mage".equals(com.sbrat.feature.party.PartyClasses.classOf("Carl"));
+			// a class seen in the last run gives way to one they picked since
+			com.sbrat.feature.party.PartyClasses.put("Dave", "Archer", 0, com.sbrat.feature.party.PartyClasses.Source.TAB);
+			chat("Party Finder > Dave set their class to Tank Level 31!");
+			kept &= "Tank".equals(com.sbrat.feature.party.PartyClasses.classOf("Dave"));
 			var map = new java.util.LinkedHashMap<String, String>();
 			map.put("Bob", "Mage"); map.put("Carl", "Mage"); map.put("Dave", "Healer"); map.put("Eve", ""); map.put("Finn", "Healer");
 			var d = com.sbrat.feature.party.PartyClasses.duplicates(map);
@@ -2385,6 +2533,26 @@ public final class SelfTest implements Runnable {
 
 	private static void priceTests(Minecraft mc) {
 		updaterNetworkTests();
+		check("craft flips, upgrades and accessories at real prices", () -> {
+			var flips = com.sbrat.feature.money.CraftFlips.find(com.sbrat.feature.money.CraftFlips.Sort.BEST);
+			for (var f : flips.flips().subList(0, Math.min(15, flips.flips().size()))) {
+				SkyTools.LOGGER.info("Craft flip: {} costs {}, sells for {}, {} a day", f.id(), com.sbrat.util.Numbers.coins(f.cost()),
+						com.sbrat.util.Numbers.coins(f.sale()), com.sbrat.util.Numbers.coins(f.perDay()));
+			}
+			var bag = java.util.List.of(com.sbrat.feature.item.Accessories.Owned.plain("SPEED_RING", false));
+			var power = com.sbrat.feature.money.Upgrades.bestPower(bag);
+			for (var b : power.subList(0, Math.min(10, power.size()))) {
+				SkyTools.LOGGER.info("Accessory: {} for {}, +{} power{}", b.accessory().id(), com.sbrat.util.Numbers.coins(b.cost()), b.gain(), b.craft() == null ? "" : ", crafted");
+			}
+			var skills = com.sbrat.feature.money.Upgrades.skills();
+			for (var s : skills) SkyTools.LOGGER.info("Skill: {} with {} {} for {}", s.name(), s.amount(), s.item(), com.sbrat.util.Numbers.coins(s.cost()));
+			if (Prices.bazaarCount() == 0 || Prices.binCount() == 0) {
+				SkyTools.LOGGER.warn("[selftest] no prices, so craft flips weren't checked");
+				return true;
+			}
+			return !flips.flips().isEmpty() && power.size() > 30 && skills.stream().anyMatch(s -> s.name().equals("Alchemy"))
+					&& com.sbrat.data.CraftBook.of("ENCHANTED_SUGAR_CANE").getFirst().parts().equals(java.util.Map.of("ENCHANTED_SUGAR", 160));
+		});
 		check("/bz and /ahs name autofill order", () -> {
 			var names = List.of("Enchanted Diamond", "Diamond", "Diamond Block", "Refined Diamond", "Hyperion");
 			var m = com.sbrat.feature.misc.MarketCommands.matching("diam", names, 10);
@@ -2421,6 +2589,8 @@ public final class SelfTest implements Runnable {
 		check("bazaar loaded", Prices.bazaarCount() > 1000, Prices.bazaarCount() + " products");
 		check("lowest BIN loaded", Prices.binCount() > 1000, Prices.binCount() + " items");
 		check("item list loaded", ItemRepo.count() > 3000, ItemRepo.count() + " items");
+		check("star costs loaded", ItemRepo.starCosts("HYPERION").size() == 5 && ItemRepo.starCosts("HYPERION").get(0).containsKey("ESSENCE_WITHER")
+				&& ItemRepo.starCosts("CRIMSON_CHESTPLATE").size() > 5, ItemRepo.starCosts("HYPERION") + " / " + ItemRepo.starCosts("CRIMSON_CHESTPLATE"));
 		check("search short names: swap whole searches only, on the search sign", () -> {
 			var sa = com.sbrat.feature.misc.SearchAbbreviations.class;
 			boolean swap = "Aspect of the Void".equals(com.sbrat.feature.misc.SearchAbbreviations.expand(" AOTV "))
@@ -2582,6 +2752,7 @@ public final class SelfTest implements Runnable {
 		check("pet level 1 at 0 xp", () -> Leveling.pet("ENDER_DRAGON", "LEGENDARY", 0).level() == 1);
 		check("legendary pet 100", () -> Leveling.pet("ENDER_DRAGON", "LEGENDARY", 25_353_230).level() == 100);
 		check("golden dragon past 100", () -> Leveling.pet("GOLDEN_DRAGON", "LEGENDARY", 30_000_000).level() == 102);
+		check("bingo pet levels like a common one", () -> Leveling.pet("BINGO", "LEGENDARY", 5_624_785).level() == 100);
 
 		check("legacy material skull", () -> LegacyItems.material("SKULL_ITEM", 3) == net.minecraft.world.item.Items.PLAYER_HEAD);
 		check("legacy material glass", () -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(LegacyItems.material("STAINED_GLASS_PANE", 14)).getPath().equals("red_stained_glass_pane"));
@@ -2978,17 +3149,36 @@ public final class SelfTest implements Runnable {
 			boolean partyPanel = false;
 			for (var cat : cats) for (var sec : cat.sections()) for (var st : sec.settings()) partyPanel |= st.name.equals("Party Panel") && st instanceof com.sbrat.config.ui.Setting.Toggle;
 			return cats.getFirst().name().equals("Tools") && cats.get(1).name().equals("General") && partyPanel
-					&& rows.containsAll(java.util.List.of("Storage", "Crafting", "Waypoints", "Inventory tabs", "Customise items", "Museum donations", "Missing accessories", "Hunting guide", "Extra mods"));
+					&& rows.containsAll(java.util.List.of("Storage", "Crafting", "Waypoints", "Inventory buttons", "Customise items", "Museum donations", "Missing accessories", "Hunting guide", "Extra mods"));
 		});
 		check("addons screen lists the mods folder", () -> {
 			var mods = com.sbrat.feature.misc.Addons.scan();
 			return mods.stream().noneMatch(m -> m.self() && !m.locked());
 		});
-		check("inventory tab editor saves clean lines", () -> {
-			var out = com.sbrat.feature.item.QuickNavEditScreen.lines(java.util.List.of(new String[]{"Bazaar", "/bz", "emerald"},
-					new String[]{"Bad | name", "pets", ""}, new String[]{"", "ah", "gold_ingot"}, new String[]{"No command", " ", "paper"}));
-			var t = com.sbrat.feature.item.QuickNav.parse(out.getFirst());
-			return out.size() == 2 && t != null && t.command().equals("bz") && out.get(1).startsWith("Bad name | pets");
+		check("inventory buttons save and load", () -> {
+			var t = new com.sbrat.feature.item.QuickNav.Tab("Bad | name", "/ec", "sb:WOLF;4", "&6My | EC", "Red", 2, new com.sbrat.feature.item.QuickNav.Spot("Right", 3, 1));
+			var back = com.sbrat.feature.item.QuickNav.parse(t.line());
+			var old = com.sbrat.feature.item.QuickNav.parse("Pets | pets | bone");
+			return back != null && back.label().equals("Bad name") && back.command().equals("ec") && back.item().equals("sb:WOLF;4")
+					&& back.text().equals("&6My EC") && back.color().equals("Red") && back.wide() == 2 && t.spot().equals(back.spot())
+					&& old.item().equals("bone") && old.color().equals("Green") && old.spot() == null && old.wide() == 1
+					&& com.sbrat.feature.item.QuickNav.parse("A | b | c | at=Below 0 9 | wide=99 | color=Plaid | new=thing").color().equals("Dark")
+					&& com.sbrat.feature.item.QuickNav.parse("A | b | c | at=Below 0 9").spot() == null;
+		});
+		check("old default inventory buttons get the new look", () -> {
+			var lines = new java.util.ArrayList<>(java.util.List.of("Bazaar | bz | emerald", "Bazaar | bz | diamond"));
+			com.sbrat.feature.item.QuickNav.upgrade(lines);
+			return lines.get(0).equals(com.sbrat.feature.item.QuickNav.DEFAULTS.get(1)) && lines.get(1).equals("Bazaar | bz | diamond");
+		});
+		check("inventory button text sizes", () -> {
+			// GUI scale 3: thirds only, and never under half size
+			return com.sbrat.feature.item.QuickNavKey.fit(20, 18, 1, 3) == 2 / 3f && com.sbrat.feature.item.QuickNavKey.fit(90, 18, 1, 3) == 2 / 3f
+					&& com.sbrat.feature.item.QuickNavKey.fit(10, 18, 1, 3) == 1 && com.sbrat.feature.item.QuickNavKey.snap(0.7f, 1) == 1
+					&& com.sbrat.feature.item.QuickNavKey.snap(0.7f, 2) == 0.5f && com.sbrat.feature.item.QuickNavKey.middleSpace("My Ender Chest") == 8
+					&& com.sbrat.feature.item.QuickNavKey.middleSpace("Pets") == -1
+					&& com.sbrat.feature.item.QuickNavKey.lastColor("&6My &lDun").equals("&6")
+					&& com.sbrat.feature.item.QuickNavKey.lastColor("&#FF8800Dungeon").equals("&#FF8800")
+					&& com.sbrat.feature.item.QuickNavKey.lastColor("Dungeon").isEmpty();
 		});
 		check("item customisation", () -> {
 			// items can't be built before a world loads, so check the pieces: the hook is in, and what it answers
@@ -3009,7 +3199,12 @@ public final class SelfTest implements Runnable {
 					&& dye instanceof net.minecraft.world.item.component.DyedItemColor d && d.rgb() == 0x123456
 					&& Boolean.FALSE.equals(glint) && "unchanged".equals(trim) && empty.isEmpty() && !look.isEmpty()
 					&& com.sbrat.feature.item.ItemCustomiser.resolve(net.minecraft.core.component.DataComponents.CUSTOM_NAME, empty, "orig").equals("orig")
-					&& com.sbrat.feature.item.ItemCustomiser.parseColor("#ff8800") == 0xFF8800 && com.sbrat.feature.item.ItemCustomiser.parseColor("nope") == -1;
+					&& com.sbrat.feature.item.LookColor.parse("#ff8800") == 0xFF8800 && com.sbrat.feature.item.LookColor.parse("nope") == -1;
+		});
+		check("customised armor shows when worn, over texture packs too", () -> {
+			boolean worn = false;
+			for (var m : net.minecraft.client.renderer.entity.LivingEntityRenderer.class.getDeclaredMethods()) worn |= m.getName().contains("sbrat$wornItem");
+			return worn && com.sbrat.feature.item.ItemCustomiser.packsListen();
 		});
 		check("highlight colors and themes", () -> {
 			com.sbrat.config.ui.Setting.Color color = null;
@@ -3099,21 +3294,28 @@ public final class SelfTest implements Runnable {
 			var cols = com.sbrat.feature.hud.CompactTab.columns(tab, String::isBlank);
 			return cols.size() == 2 && cols.get(0).size() == 3 && cols.get(1).equals(java.util.List.of("Info", "Purse: 1M"));
 		});
-		check("inventory tab placements", () -> {
-			int[][] below = com.sbrat.feature.item.QuickNav.layout("Below", 3, 20, 100, 50, 176, 166, 500, 400, true, false);
-			int[][] above = com.sbrat.feature.item.QuickNav.layout("Above", 3, 20, 100, 50, 176, 166, 500, 400, true, false);
-			int[][] right = com.sbrat.feature.item.QuickNav.layout("Right", 9, 20, 100, 50, 176, 166, 500, 400, true, false);
-			int[][] noRoom = com.sbrat.feature.item.QuickNav.layout("Left", 3, 20, 5, 50, 176, 166, 500, 400, true, false);
-			boolean b = below[0][1] == 50 + 166 + 3 && below[0][0] + 3 * 22 - 2 + below[0][0] == 2 * 100 + 176;
-			boolean a = above[0][1] == 50 - 3 - 20 - 18; // above the search bar
-			boolean r = right[0][0] == 100 + 176 + 3 && right[1][1] == 50 + 22 && right[8][0] == right[0][0] + 22; // wraps into a 2nd column
-			return b && a && r && noRoom == null;
+		check("inventory button places", () -> {
+			var three = com.sbrat.feature.item.QuickNav.place(java.util.List.of(com.sbrat.feature.item.QuickNav.parse("A | a"), com.sbrat.feature.item.QuickNav.parse("B | b"), com.sbrat.feature.item.QuickNav.parse("C | c")), "Below");
+			var mixed = com.sbrat.feature.item.QuickNav.place(java.util.List.of(com.sbrat.feature.item.QuickNav.parse("A | a"), com.sbrat.feature.item.QuickNav.parse("B | b | x | at=Below 0 0 | wide=2"), com.sbrat.feature.item.QuickNav.parse("C | c | x | at=Below 0 1")), "Below");
+			var side = com.sbrat.feature.item.QuickNav.place(java.util.stream.IntStream.range(0, 8).mapToObj(i -> com.sbrat.feature.item.QuickNav.parse("N" + i + " | n")).toList(), "Right");
+			var full = com.sbrat.feature.item.QuickNav.place(java.util.stream.IntStream.range(0, com.sbrat.feature.item.QuickNav.MAX).mapToObj(i -> com.sbrat.feature.item.QuickNav.parse("N" + i + " | n")).toList(), "Left");
+			int[] below = com.sbrat.feature.item.QuickNav.rect(three.get(1).spot(), 1, 20, 100, 50, 176, 166, true, false);
+			int[] above = com.sbrat.feature.item.QuickNav.rect(new com.sbrat.feature.item.QuickNav.Spot("Above", 1, 0), 2, 20, 100, 50, 176, 166, true, false);
+			int[] left = com.sbrat.feature.item.QuickNav.rect(new com.sbrat.feature.item.QuickNav.Spot("Left", 1, 0), 2, 20, 100, 50, 176, 166, true, false);
+			boolean b = below[0] * 2 + 20 == 2 * 100 + 176 && below[1] == 50 + 166 + 3; // three sit in the middle
+			boolean a = above[1] == 50 - 3 - 20 - 22 - 18 && above[2] == 42; // second row, above the search bar
+			boolean l = left[0] + left[2] == 100 - 3 && left[1] == 50 + 22;
+			boolean m = mixed.get(1).spot().col() == 0 && mixed.get(0).spot().col() == 2 && mixed.get(2).spot().col() == 3;
+			boolean r = side.get(6).spot().row() == 6 && side.get(7).spot().equals(new com.sbrat.feature.item.QuickNav.Spot("Right", 0, 1));
+			return b && a && l && m && r && full.size() == com.sbrat.feature.item.QuickNav.MAX
+					&& full.stream().map(t -> t.spot()).distinct().count() == com.sbrat.feature.item.QuickNav.MAX;
 		});
 		check("F7 role helper", () -> {
 			var tab = java.util.List.of("Party (5)", "[42] Steve (Mage 42)", "[40] Alex (Tank XL)");
 			boolean cls = com.sbrat.feature.dungeon.F7Roles.classOf(tab, "Steve").equals("Mage")
 					&& com.sbrat.feature.dungeon.F7Roles.classOf(tab, "Alex").equals("Tank")
-					&& com.sbrat.feature.dungeon.F7Roles.classOf(tab, "Nobody").isEmpty();
+					&& com.sbrat.feature.dungeon.F7Roles.classOf(tab, "Nobody").isEmpty()
+					&& com.sbrat.feature.dungeon.F7Roles.classOf(java.util.List.of("[40] Alex (Tank XL)", "[38] Al (Healer X)"), "Al").equals("Healer");
 			boolean steps = com.sbrat.feature.dungeon.F7Roles.stepFor("[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!", 0) == 1
 					&& com.sbrat.feature.dungeon.F7Roles.stepFor("[BOSS] Storm: Pathetic Maxor, just like expected.", 1) == 2
 					&& com.sbrat.feature.dungeon.F7Roles.stepFor("[BOSS] Goldor: Who dares trespass into my domain?", 2) == 3
@@ -3214,11 +3416,13 @@ public final class SelfTest implements Runnable {
 						&& "M3".equals(SkyblockState.floorFromChat("[MVP+] Bob entered MM The Catacombs, Floor III!"))
 						&& "E".equals(SkyblockState.floorFromChat("Bob entered The Catacombs, Entrance!"))
 						&& "".equals(SkyblockState.floorFromChat("Bob joined the lobby!"))
+						&& "".equals(SkyblockState.floorFromChat("Party > Bob: Al entered The Catacombs, Floor VII!"))
 						&& SkyblockState.isLocationLine("⏣ Hub") && SkyblockState.isLocationLine("ф Wyld Woods")
 						&& SkyblockState.isLocationLine("\ue007 The Catacombs (F7)")
 						&& !SkyblockState.isLocationLine("Purse: 1,234") && !SkyblockState.isLocationLine("⏣"));
 		check("white gift count", () -> com.sbrat.feature.winter.JerryWorkshop.giftsFound("You found a White Gift! (5/20)") == 5
 				&& com.sbrat.feature.winter.JerryWorkshop.giftsFound("Purse (5/20)") == -1
+				&& com.sbrat.feature.winter.JerryWorkshop.giftsFound("[MVP+] Squeakers: my first gift (1/20)") == -1
 				&& com.sbrat.feature.winter.JerryWorkshop.newGiftYear(412, 413)
 				&& !com.sbrat.feature.winter.JerryWorkshop.newGiftYear(413, 413)
 				&& !com.sbrat.feature.winter.JerryWorkshop.newGiftYear(0, 413));
@@ -3425,7 +3629,7 @@ public final class SelfTest implements Runnable {
 			com.sbrat.feature.misc.MarketCommands.clearRedirect(bz);
 			return before && bz.getRedirect() == null;
 		});
-		check("Loadouts is the default tab", () -> com.sbrat.feature.item.QuickNav.DEFAULTS.stream().anyMatch(t -> t.startsWith("Loadouts |"))
+		check("Loadouts is a default button", () -> com.sbrat.feature.item.QuickNav.DEFAULTS.stream().anyMatch(t -> t.startsWith("Loadouts |"))
 				&& com.sbrat.feature.item.QuickNav.DEFAULTS.stream().noneMatch(t -> t.startsWith("Wardrobe |")));
 		check("century cakes", () -> {
 			var m = com.sbrat.feature.misc.CenturyCakes.EATEN.matcher("Yum! You gain +3❈ Defense for 48 hours!");

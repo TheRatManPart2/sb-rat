@@ -10,5 +10,6 @@
   "key.sbrat.zoom": "Zoom (hold, scroll to adjust)",
   "key.sbrat.itemlock": "Lock / unlock hovered item",
   "key.sbrat.crafting": "Crafting menu",
-  "key.sbrat.waypoint": "Save a waypoint here"
+  "key.sbrat.waypoint": "Save a waypoint here",
+  "key.sbrat.customise": "Customise item (hovered or held)"
 }

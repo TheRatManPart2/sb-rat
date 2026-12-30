@@ -66,6 +66,7 @@ public abstract class HudWidget {
 			case "fruit_digging" -> c.misc.fruitDigging = on;
 			case "f7_roles" -> c.dungeons.roleHelper = on;
 			case "dungeon_timers" -> c.dungeons.runTimers = on;
+			case "dungeon_recap" -> c.dungeons.runRecap = on;
 			case "fire_freeze" -> c.dungeons.fireFreezeTimer = on;
 			default -> { }
 		}

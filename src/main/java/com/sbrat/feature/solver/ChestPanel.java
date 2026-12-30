@@ -31,10 +31,11 @@ public final class ChestPanel {
 		if (r.chests.isEmpty()) return;
 		ContainerScreenAccessor acc = (ContainerScreenAccessor) screen;
 		int left = acc.sbrat$left(), top = acc.sbrat$top();
-		int roomRight = screen.width - (left + acc.sbrat$imageWidth()) - 10, roomLeft = left - 10;
-		boolean onLeft = roomLeft > roomRight || QuickNav.onRight() && roomLeft >= NARROWEST;
+		int buttonsLeft = QuickNav.reach("Left"), buttonsRight = QuickNav.reach("Right");
+		int roomRight = screen.width - (left + acc.sbrat$imageWidth()) - 10 - buttonsRight, roomLeft = left - 10 - buttonsLeft;
+		boolean onLeft = roomLeft > roomRight || buttonsRight > 0 && buttonsLeft == 0 && roomLeft >= NARROWEST;
 		int w = Math.max(NARROWEST, Math.min(WIDTH, onLeft ? roomLeft : roomRight));
-		int x = onLeft ? Math.max(2, left - w - 6) : left + acc.sbrat$imageWidth() + 6;
+		int x = onLeft ? Math.max(2, left - buttonsLeft - w - 6) : left + acc.sbrat$imageWidth() + buttonsRight + 6;
 
 		int list = HEAD + r.chests.size() * ROW;
 		Chest shown = pointedAt(screen, r, acc, x, top + HEAD, w, mouseX, mouseY);

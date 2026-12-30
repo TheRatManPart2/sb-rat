@@ -45,9 +45,9 @@ public final class Devices {
 	public static void init() {
 		ChatBus.onChat((message, plain) -> {
 			LIVID_REVEAL.onChat(plain);
-			if (SkyblockState.inDungeon() && SkyToolsConfig.get().dungeons.deathCounter && isDeath(plain)) {
+			if (SkyblockState.inDungeon() && isDeath(plain)) {
 				deaths++;
-				Notify.chat(Component.literal("Team deaths: ").withStyle(ChatFormatting.GRAY)
+				if (SkyToolsConfig.get().dungeons.deathCounter) Notify.chat(Component.literal("Team deaths: ").withStyle(ChatFormatting.GRAY)
 						.append(Component.literal(String.valueOf(deaths)).withStyle(deaths >= 3 ? ChatFormatting.RED : ChatFormatting.YELLOW))
 						.append(Component.literal("  (about -" + (deaths * 2) + " score)").withStyle(ChatFormatting.DARK_GRAY)));
 			}
@@ -74,6 +74,13 @@ public final class Devices {
 
 	private static int deaths;
 
+	private static void newRun() {
+		deaths = 0;
+		simonReset();
+		arrowSolution = null;
+		sharpReset();
+	}
+
 	/** Team deaths this run. */
 	public static int deaths() {
 		return deaths;
@@ -91,12 +98,10 @@ public final class Devices {
 			LIVID_REVEAL.reset();
 			lividColor = "";
 			livid = null;
+			newRun(); // a requeue goes from one run straight to the next
 		}
 		if (mc.player == null || mc.level == null || !SkyblockState.inDungeon()) {
-			deaths = 0;
-			simonReset();
-			arrowSolution = null;
-			sharpReset();
+			newRun();
 			return;
 		}
 		if (SkyToolsConfig.get().solvers.devices && f7()) {

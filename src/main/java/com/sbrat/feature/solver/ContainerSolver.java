@@ -1,5 +1,6 @@
 package com.sbrat.feature.solver;
 
+import com.sbrat.core.Icon;
 import com.sbrat.util.SkyblockItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
@@ -177,10 +178,14 @@ public abstract class ContainerSolver {
 
 	public record Label(String text, int color) {}
 
+	/** A small icon in a slot's bottom-right corner. */
+	public record Badge(Icon icon, int color) {}
+
 	/** What a solver wants drawn this frame. */
 	public static final class Overlay {
 		public final Map<Integer, Mark> marks = new LinkedHashMap<>();
 		public final Map<Integer, Label> labels = new LinkedHashMap<>();
+		public final Map<Integer, Badge> badges = new LinkedHashMap<>();
 		public final Map<Integer, ItemStack> reveals = new LinkedHashMap<>();
 		/** The box with a run's reward chests, next to the menu. */
 		public ChestPanel.Data chests;
@@ -191,10 +196,12 @@ public abstract class ContainerSolver {
 
 		public void label(int slot, String text, int argb) { labels.put(slot, new Label(text, argb)); }
 
+		public void badge(int slot, Icon icon, int argb) { badges.put(slot, new Badge(icon, argb)); }
+
 		/** Show a remembered item in place of what's in the slot now. */
 		public void reveal(int slot, ItemStack stack) { reveals.put(slot, stack); }
 
-		public boolean isEmpty() { return marks.isEmpty() && labels.isEmpty() && reveals.isEmpty() && chests == null; }
+		public boolean isEmpty() { return marks.isEmpty() && labels.isEmpty() && badges.isEmpty() && reveals.isEmpty() && chests == null; }
 	}
 
 	public static final int GREEN = 0xFF55FF55;

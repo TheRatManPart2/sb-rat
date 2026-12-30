@@ -27,7 +27,8 @@ import java.util.Map;
  * it's kept as sbrat.json.broken-… and the backup is used instead of starting from scratch.
  */
 public final class SkyToolsConfig {
-	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+	/** One odd number (NaN) must not stop every setting from being saved, so those are allowed. */
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().serializeSpecialFloatingPointValues().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("sbrat.json");
 	private static final Path BACKUP = FILE.resolveSibling("sbrat.json.bak");
 
@@ -53,6 +54,7 @@ public final class SkyToolsConfig {
 	public End end = new End();
 	public Solvers solvers = new Solvers();
 	public Slayer slayer = new Slayer();
+	public Rng rng = new Rng();
 	public Fishing fishing = new Fishing();
 	public Farming farming = new Farming();
 	public Foraging foraging = new Foraging();
@@ -67,6 +69,8 @@ public final class SkyToolsConfig {
 	public Map<String, HudPos> hudPositions = new HashMap<>();
 	/** Per-widget HUD scale (widget id -> 0.5..2.0). */
 	public Map<String, Float> hudScales = new HashMap<>();
+	/** Smart HUD presets: HudPlace name -> what's different there. */
+	public Map<String, HudPreset> hudPresets = new HashMap<>();
 	/** Island name (lower case) → waypoints. */
 	public Map<String, List<Waypoint>> waypoints = new HashMap<>();
 
@@ -163,14 +167,20 @@ public final class SkyToolsConfig {
 	}
 
 	public static final class Items {
-		/** Tabs under every inventory that run menu commands. */
+		/** Buttons around every inventory that run commands, one line each (QuickNav.Tab). */
 		public boolean quickNav = true;
 		public List<String> quickNavTabs = new ArrayList<>(com.sbrat.feature.item.QuickNav.DEFAULTS);
-		/** Where the inventory buttons go (Below / Above / Left / Right) and how big they are (Small / Normal / Large). */
+		/** The side buttons without a spot of their own go on (Below / Above / Left / Right), and how big they are (Small / Normal / Large). */
 		public String quickNavPlacement = "Below";
 		public String quickNavSize = "Normal";
-		/** Accessories seen in your Accessory Bag (for Tools › Missing accessories). */
-		public List<String> ownedAccessories = new ArrayList<>();
+		/** What was in your Accessory Bag, by profile name (for the upgrade advisor and missing accessories). */
+		public Map<String, AccessoryBag> accessoryBags = new HashMap<>();
+		/** Craft flips: count bazaar items at what a sell offer gets instead of selling right away. */
+		public boolean flipSellOffer = false;
+		/** Price alerts: on/off, whether they also show a title, and the list. */
+		public boolean priceAlerts = true;
+		public boolean priceAlertTitle = true;
+		public List<PriceAlert> priceAlertList = new ArrayList<>();
 		/** Shift: what a craftable item's ingredients cost, and whether crafting beats buying. */
 		public boolean craftCost = true;
 		/** Anvil: light up inventory items that combine with the one in the anvil. */
@@ -185,6 +195,10 @@ public final class SkyToolsConfig {
 		public boolean customise = true;
 		/** Builder's Wand / Ruler / Infinidirt Wand: show where blocks will go (island and Garden). */
 		public boolean placementPreview = true;
+		/** Number keys put on sets in the armor, equipment and loadout menus, one click per press. */
+		public boolean wardrobeHotkeys = true;
+		/** Number keys summon pets in the pets menu, one click per press. */
+		public boolean petHotkeys = true;
 		/** Item lock (L over an item): locked items can't be dropped, sold, salvaged or auctioned. */
 		public boolean itemLock = true;
 		public List<String> lockedItems = new ArrayList<>();
@@ -206,16 +220,22 @@ public final class SkyToolsConfig {
 		public boolean tooltipBazaar = true;
 		public boolean tooltipLowestBin = true;
 		public boolean tooltipNpc = true;
+		/** Pets: what George in the Hub pays for them. */
+		public boolean tooltipGeorge = true;
 		public boolean tooltipSkyblockId = false;
 		public boolean tooltipStackTotal = true;
 		public boolean ahComparison = true;
 		public boolean chestValue = true;
 		public int chestValueTopItems = 5;
+		/** Trading with a player: what each side offers is worth, and how even it is. */
+		public boolean tradeValue = true;
 		public boolean slotPetLevel = true;
 		public boolean slotMinionTier = true;
 		public boolean slotBookLevel = true;
 		public boolean slotDungeonStars = true;
 		public boolean slotMenuLevels = true;
+		/** Elizabeth's Community Shop: a clock on the upgrade in progress, a star on maxed ones. */
+		public boolean upgradeMarkers = true;
 		public boolean rarityBorder = false;
 		public boolean abilityCooldowns = true;
 		public boolean inventorySearch = true;
@@ -235,6 +255,8 @@ public final class SkyToolsConfig {
 
 	public static final class Hud {
 		public boolean backgrounds = true;
+		/** The HUD layout follows what you're doing (dungeons, farming, fishing...), see HudPresets. */
+		public boolean smartPresets = true;
 		/** SkyBlock: a compact tab list (no blank rows, heads, ping bars or adverts). */
 		public boolean compactTab = true;
 		public boolean statBars = false;
@@ -249,7 +271,7 @@ public final class SkyToolsConfig {
 		public boolean yawPitch = false;
 		public boolean customText = false;
 		/** Lines for the custom text box. Use & for colour codes. */
-		public List<String> customTextLines = new ArrayList<>(List.of("&bSkyTools &7custom text"));
+		public List<String> customTextLines = new ArrayList<>(List.of("&bSB-Rat &7custom text"));
 		public boolean tabWidgets = false;
 		public List<String> tabWidgetNames = new ArrayList<>(List.of("Commissions", "Powders"));
 		public boolean fishingTimer = true;
@@ -434,6 +456,8 @@ public final class SkyToolsConfig {
 		public boolean runTimers = true;
 		/** A chat line at the end of a won run: your time against your best, and which parts were your fastest. */
 		public boolean runSummary = true;
+		/** HUD: time, score, secrets, deaths and chest profit in one box once the run is over. */
+		public boolean runRecap = true;
 		/** Floor -> part of the run (or "Total") -> your best time in milliseconds. */
 		public Map<String, Map<String, Long>> bestTimes = new HashMap<>();
 		/** F3 / M3: countdown to when to use the Fire Freeze Staff. */
@@ -503,6 +527,29 @@ public final class SkyToolsConfig {
 		public boolean bossMechanics = true;
 		/** Slayer menu tooltips: kills of each tier until your next slayer level. */
 		public boolean killsToLevel = true;
+		/** After a boss: what the quests until your next slayer level cost, in chat. */
+		public boolean levelCost = true;
+	}
+
+	/** RNG meters of the slayers and Catacombs floors. */
+	public static final class Rng {
+		/** Bosses or runs until the drop you picked is guaranteed, in the slayer and dungeon score boxes. */
+		public boolean enabled = true;
+		/** Also in chat after a dungeon run. */
+		public boolean runMessage = true;
+		/** "Apple/zombie", "Apple/F7" -> that meter. */
+		public Map<String, RngMeterState> meters = new HashMap<>();
+	}
+
+	public static final class RngMeterState {
+		/** The drop you picked, "" for none. */
+		public String goal = "";
+		/** What it needs to be guaranteed, 0 if unknown. */
+		public double need;
+		/** XP or score in the meter, -1 if unknown. */
+		public double stored = -1;
+		/** What the last boss or run added, 0 if unknown. */
+		public double each;
 	}
 
 	public static final class Fishing {
@@ -774,6 +821,11 @@ public final class SkyToolsConfig {
 		public boolean settingsKeyDefaulted = false;
 		/** Remind you a few minutes before a SkyBlock event starts. */
 		public boolean eventReminders = true;
+		public int eventReminderMinutes = 5;
+		/** Also a title on screen. */
+		public boolean eventReminderTitle = false;
+		/** Event name -> whether to remind you; ones that aren't in here follow CalendarEvents.remindsAtFirst. */
+		public Map<String, Boolean> eventReminderPicks = new HashMap<>();
 		/** Inside Hypixel's /calendar: the hourly and recurring events it leaves out (Dark Auction, Jacob's, Star Cult). */
 		public boolean calendarExtras = true;
 		/** Century Cakes on a private island: green when you can eat it for its buff, red while the buff is on. */
@@ -786,6 +838,30 @@ public final class SkyToolsConfig {
 		public boolean reminderAlert = true;
 		/** Reminders you've set, soonest first. */
 		public List<Reminder> reminderList = new ArrayList<>();
+	}
+
+	/** One profile's Accessory Bag: how many pages it has, and what was on the ones you opened (Accessories.Owned lines). */
+	public static final class AccessoryBag {
+		public int count;
+		public java.util.TreeMap<Integer, List<String>> pages = new java.util.TreeMap<>();
+	}
+
+	/** Tell me when an item's price goes below or above {@code price}. */
+	public static final class PriceAlert {
+		/** The item's price ID (SkyblockItems.priceId). */
+		public String id;
+		public String name;
+		public boolean above;
+		public double price;
+		/** It went off, and waits for the price to come back before it can again. */
+		public boolean reached;
+
+		public PriceAlert(String id, String name, boolean above, double price) {
+			this.id = id;
+			this.name = name;
+			this.above = above;
+			this.price = price;
+		}
 	}
 
 	/** One /sbr remind reminder. */
@@ -806,6 +882,22 @@ public final class SkyToolsConfig {
 	public static final class ProfileViewer {
 		/** Backend URL for /pv; overrides the baked-in default. Empty = use the build's default (or your own key in dev). */
 		public String backendUrl = "";
+	}
+
+	/** How one place's HUD differs from your usual one, by box id. */
+	public static final class HudPreset {
+		public Map<String, HudPos> positions = new HashMap<>();
+		public Map<String, Float> scales = new HashMap<>();
+		/** true: hidden there, false: shown there even though it's hidden at first. */
+		public Map<String, Boolean> hidden = new HashMap<>();
+
+		public HudPreset copy() {
+			HudPreset p = new HudPreset();
+			p.positions.putAll(positions);
+			p.scales.putAll(scales);
+			p.hidden.putAll(hidden);
+			return p;
+		}
 	}
 
 	public static final class HudPos {
@@ -829,6 +921,8 @@ public final class SkyToolsConfig {
 		public String theme = "Original";
 		/** The game's font: Minecraft, Inter, Open Sans or Unifont. */
 		public String font = "Minecraft";
+		/** Your own setup from before you last used someone's setup code, as a code; empty if you haven't. */
+		public String setupBefore = "";
 		public int starredMobs = 0xFFAA00;
 		public int goblins = 0x55FF55;
 		public int enderNodes = 0xAA00FF;
@@ -852,16 +946,23 @@ public final class SkyToolsConfig {
 	/** How one of your items looks to you: "" / -1 = unchanged. */
 	public static final class ItemLook {
 		public String name = "";
-		/** Any item id ("diamond_sword") to draw this item as. */
+		/** What to draw this item as: an item id ("diamond_sword") or a SkyBlock one ("skyblock:HYPERION"). */
 		public String model = "";
 		public int dye = -1;
+		/** "" (one color), "fade" (from dye to dyeTo and back) or "rainbow". */
+		public String dyeStyle = "";
+		public int dyeTo = -1;
 		public String trimPattern = "";
 		public String trimMaterial = "";
 		/** "", "on" or "off". */
 		public String glint = "";
 
 		public boolean isEmpty() {
-			return name.isEmpty() && model.isEmpty() && dye < 0 && trimPattern.isEmpty() && glint.isEmpty();
+			return name.isEmpty() && model.isEmpty() && !dyed() && trimPattern.isEmpty() && glint.isEmpty();
+		}
+
+		public boolean dyed() {
+			return dye >= 0 || dyeStyle.equals("rainbow");
 		}
 	}
 
@@ -969,6 +1070,10 @@ public final class SkyToolsConfig {
 		if (end == null) end = d.end;
 		if (solvers == null) solvers = d.solvers;
 		if (slayer == null) slayer = d.slayer;
+		if (rng == null) rng = d.rng;
+		if (rng.meters == null) rng.meters = new HashMap<>();
+		rng.meters.values().removeIf(java.util.Objects::isNull);
+		rng.meters.values().forEach(m -> { if (m.goal == null) m.goal = ""; });
 		if (fishing == null) fishing = d.fishing;
 		if (fishing.trophyCounts == null) fishing.trophyCounts = new HashMap<>();
 		fishing.trophyCounts.values().removeIf(java.util.Objects::isNull);
@@ -987,6 +1092,7 @@ public final class SkyToolsConfig {
 		misc.reminderList.removeIf(r -> r == null || r.text == null);
 		if (items.museumMissing == null) items.museumMissing = new ArrayList<>();
 		if (items.looks == null) items.looks = new java.util.HashMap<>();
+		items.looks.values().removeIf(java.util.Objects::isNull);
 		if (items.lockedItems == null) items.lockedItems = new ArrayList<>();
 		if (solvers.chestSell == null || !com.sbrat.feature.solver.ChestPrices.WAYS.contains(solvers.chestSell)) solvers.chestSell = com.sbrat.feature.solver.ChestPrices.NOW;
 		solvers.chestItems = Math.max(0, Math.min(12, solvers.chestItems));
@@ -1012,6 +1118,12 @@ public final class SkyToolsConfig {
 		if (profileViewer == null) profileViewer = d.profileViewer;
 		if (hudPositions == null) hudPositions = new HashMap<>();
 		if (hudScales == null) hudScales = new HashMap<>();
+		if (hudPresets == null) hudPresets = new HashMap<>();
+		hudPresets.values().removeIf(p -> p == null || p.positions == null || p.scales == null || p.hidden == null);
+		if (misc.eventReminderPicks == null) misc.eventReminderPicks = new HashMap<>();
+		misc.eventReminderPicks.values().removeIf(java.util.Objects::isNull);
+		misc.eventReminderMinutes = Math.max(1, Math.min(30, misc.eventReminderMinutes));
+		if (look.setupBefore == null) look.setupBefore = "";
 		if (waypoints == null) waypoints = new HashMap<>();
 		if (chat.customFilters == null) chat.customFilters = new ArrayList<>();
 		if (chat.chatRules == null) chat.chatRules = new ArrayList<>();
@@ -1024,8 +1136,13 @@ public final class SkyToolsConfig {
 		if (misc.questGuidesDone == null) misc.questGuidesDone = new ArrayList<>();
 		if (misc.questGuide == null) misc.questGuide = "";
 		if (misc.searchAbbreviationsCustom == null) misc.searchAbbreviationsCustom = new ArrayList<>();
-		if (items.ownedAccessories == null) items.ownedAccessories = new ArrayList<>();
+		if (items.accessoryBags == null) items.accessoryBags = new HashMap<>();
+		items.accessoryBags.values().removeIf(b -> b == null || b.pages == null);
+		items.accessoryBags.values().forEach(b -> b.pages.values().removeIf(java.util.Objects::isNull));
+		if (items.priceAlertList == null) items.priceAlertList = new ArrayList<>();
+		items.priceAlertList.removeIf(a -> a == null || a.id == null || a.name == null);
 		if (items.quickNavTabs == null) items.quickNavTabs = new ArrayList<>(com.sbrat.feature.item.QuickNav.DEFAULTS);
+		items.quickNavTabs.removeIf(java.util.Objects::isNull);
 		if (misc.mobHighlightNames == null) misc.mobHighlightNames = new ArrayList<>(com.sbrat.feature.combat.MobHighlights.DEFAULTS);
 		if (misc.lastVersion == null) misc.lastVersion = "";
 		if (configVersion < 3) {
@@ -1035,7 +1152,7 @@ public final class SkyToolsConfig {
 			configVersion = 3;
 		}
 		if (configVersion < 4) {
-			// 0.8.0: the fairy soul finder is now off by default (turn it on in Settings › Islands or Settings › Islands).
+			// 0.8.0: the fairy soul finder is now off by default (turn it on in Settings › Islands).
 			fairySouls.enabled = false;
 			configVersion = 4;
 		}
@@ -1044,6 +1161,7 @@ public final class SkyToolsConfig {
 			items.quickNavTabs.replaceAll(t -> t.equals("Wardrobe | wardrobe | leather_chestplate") ? "Loadouts | loadout | armor_stand" : t);
 			configVersion = 5;
 		}
+		com.sbrat.feature.item.QuickNav.upgrade(items.quickNavTabs);
 		items.priceRefreshMinutes = Math.max(1, items.priceRefreshMinutes);
 		chat.chatHistory = com.sbrat.feature.chat.ChatStack.clampHistory(chat.chatHistory);
 	}

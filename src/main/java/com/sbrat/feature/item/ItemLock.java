@@ -35,7 +35,8 @@ public final class ItemLock {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (!(screen instanceof AbstractContainerScreen<?> container)) return;
 			ScreenKeyboardEvents.allowKeyPress(screen).register((s, event) -> {
-				if (Keybinds.itemLock == null || !Keybinds.itemLock.matches(event) || !SkyblockState.inSkyblock()) return true;
+				if (Keybinds.itemLock == null || !Keybinds.itemLock.matches(event) || !SkyblockState.inSkyblock()
+						|| s.getFocused() instanceof net.minecraft.client.gui.components.EditBox) return true;
 				Slot slot = ((ContainerScreenAccessor) container).sbrat$hoveredSlot();
 				if (slot == null || !slot.hasItem()) return true;
 				toggle(slot.getItem());
@@ -71,15 +72,20 @@ public final class ItemLock {
 		SkyToolsConfig.save();
 		Notify.chat(Component.literal(now ? "Locked " : "Unlocked ").withStyle(now ? ChatFormatting.GOLD : ChatFormatting.GRAY)
 				.append(stack.getHoverName().copy())
-				.append(Component.literal(now ? ". It can't be dropped, sold, salvaged or auctioned until you press L on it again." : ".")
+				.append(Component.literal(now ? ". It can't be dropped, sold, salvaged or auctioned until you press " + keyName() + " on it again." : ".")
 						.withStyle(ChatFormatting.GRAY)));
+	}
+
+	/** The key as it's bound now, not always L. */
+	private static String keyName() {
+		return Keybinds.itemLock.getTranslatedKeyMessage().getString();
 	}
 
 	/** Says once in a while that a locked item was protected. */
 	static void warn(ItemStack stack, String what) {
 		if (System.currentTimeMillis() - lastWarned < 1500) return;
 		lastWarned = System.currentTimeMillis();
-		Notify.chat(stack.getHoverName().copy().append(Component.literal(" is locked, so it can't be " + what + ". Press L on it to unlock.")
+		Notify.chat(stack.getHoverName().copy().append(Component.literal(" is locked, so it can't be " + what + ". Press " + keyName() + " on it to unlock.")
 				.withStyle(ChatFormatting.GRAY)));
 	}
 

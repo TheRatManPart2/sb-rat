@@ -13,7 +13,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![Minecraft 26.2 | 26.3](https://img.shields.io/badge/Minecraft-26.2%20%7C%2026.3-brightgreen)
 ![Fabric](https://img.shields.io/badge/loader-Fabric-c29d61)
-[![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?logo=discord&logoColor=white)](https://discord.gg/PCD9daTxdC)
+[![Discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2FPCD9daTxdC%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&label=Discord&suffix=%20members&color=5865F2&logo=discord&logoColor=white)](https://discord.gg/PCD9daTxdC)
 
 [**⬇ Download**](https://github.com/TheRatManPart2/sb-rat/releases/latest) · [**💬 Discord**](https://discord.gg/PCD9daTxdC) · [**🌐 Website**](https://theratmanpart2.github.io/sb-rat/) · [**📝 Changelog**](CHANGELOG.md) · [**🐞 Report a bug**](https://github.com/TheRatManPart2/sb-rat/issues)
 
@@ -65,18 +65,19 @@ Coflnet and Autotip, but every line of code is our own.
 That's it. SB-Rat keeps itself and its libraries up to date from then on ([how that stays safe](#safety)).
 
 Stuck, got an idea, or found a bug? Ask on [Discord](https://discord.gg/PCD9daTxdC) or
-[open an issue](https://github.com/TheRatManPart2/sb-rat/issues).
+[open an issue](https://github.com/TheRatManPart2/sb-rat/issues). For a bug, press **Tools › Bug report** first and paste
+what it copies.
 
 ## Features
 
 Solvers and helpers only show you things. You still do all the clicking.
 
 **Prices & items**
-- Bazaar, lowest BIN and NPC prices in tooltips, plus the total value of chests, backpacks, vaults and sacks.
-- Estimated item value that counts enchants, recombs, books, gemstones, stars and scrolls. Hold **Shift** for the
-  breakdown, missing enchants, craft cost, and auction or bazaar details (median, sales per day, flip profit).
+- Bazaar, lowest BIN and NPC prices in tooltips, what George pays for your pets, plus the total value of chests, backpacks, vaults and sacks.
+- Estimated item value that counts enchants, recombs, books, gemstones, stars and scrolls. Hold **Shift** for what
+  each one adds, missing enchants, craft cost, and auction or bazaar details (median, sales per day, flip profit).
 - Search and calculator bar on every inventory (try `1.5m*64`).
-- Cooldown timers, slot numbers (pet level, minion tier, stars), rarity borders, scrollable tooltips, and **F4** to
+- Cooldown timers, slot numbers (pet level, minion tier, stars), a clock and star on Elizabeth's upgrades, rarity borders, scrollable tooltips, and **F4** to
   look an item up on the wiki.
 - Hover the item name in a RARE DROP! message to see the item.
 - Etherwarp and teleport previews show where you'd land.
@@ -85,14 +86,21 @@ Solvers and helpers only show you things. You still do all the clicking.
 - Every backpack and ender chest page is remembered, even after a restart. Hover a page in /storage to peek, or
   search them all at once in Tools › Storage.
 - **Crafting menu (O):** any recipe, how much to make, and the cheapest way to craft it from scratch.
+- Craft flips, price alerts, and an upgrade advisor for the cheapest Accessory Power.
 - Helpers for missing accessories, museum donations and anvil combos.
 - **Item lock (L)** stops an item from being dropped, sold, salvaged or traded by accident.
-- Inventory tabs, Shift-drag to move lots of items at once, Builder's Wand placement preview, and item
-  customisation (name, look, dye, trim, glint) that only you can see.
+- Number keys put on sets in the wardrobe and loadout menus and summon pets in the pets menu, one click per press.
+- **Inventory buttons** around every inventory, one click for any command. Drag them where you want, and give each its
+  own icon, color, width and text.
+- Shift-drag to move lots of items at once, and Builder's Wand placement preview.
+- **Item customisation (K):** rename an item, make it look like any other Minecraft or SkyBlock item (also when you wear
+  it), dye it, trim it or change its glint. Only you can see it.
 
 **HUD & look**
 - A custom scoreboard, health and mana bars, skill tracker, pet, calendar, mayor, clock and more. Move, resize or
   hide anything with `/sbr hud`.
+- **Smart presets:** the HUD switches by itself in dungeons, Kuudra, farming, fishing, slayer, mining and more.
+- Share your layout and theme with a friend as a code (`/sbr setup copy`).
 - 12 themes, your own highlight colors, a font picker and a compact tab list.
 
 **Chat & party**
@@ -112,6 +120,7 @@ Solvers and helpers only show you things. You still do all the clicking.
 - A solver for every puzzle and every F7 terminal.
 - Live score estimate with S / S+ alerts, Livid finder, blood room alerts, and an F7 / M7 role helper.
 - Run timers: every part of the run next to your best on that floor, plus a Fire Freeze countdown for F3 / M3.
+- Run recap: time, score, secrets, deaths and chest profit in one box when the run is over.
 - Chest profit in Croesus, dungeons and Kuudra: every chest ranked after tax and cost, the best one marked, with what's in it.
 - **Salvage All** (off by default) fills the salvage menu with dungeon junk. It never presses salvage for you, but
   one press makes several clicks, so use it at your own risk.
@@ -125,7 +134,8 @@ Solvers and helpers only show you things. You still do all the clicking.
 - Experimentation table (Chronomatron, Ultrasequencer, Superpairs) and the 9f™ Network Relay fairy puzzle.
 
 **Slayer, fishing, farming, foraging, hunting**
-- **Slayer:** quest HUD, kill times, XP per hour, boss and miniboss alerts, boss outline and mechanics.
+- **Slayer:** quest HUD, kill times, XP per hour, coins left to your next slayer level, boss and miniboss alerts, boss outline and mechanics.
+- **RNG meter:** how many more slayer bosses or dungeon runs until the drop you picked is guaranteed.
 - **Fishing:** a ? over your bobber when a fish is coming and a ! when to reel in (water and lava), rare sea creature alerts, double hook, catch messages, tooltips when you hover a catch in chat, a tracker, bait warnings, and alerts for a full inventory, a bad cast, no bite, or getting hit or moved.
 - **Garden:** blocks per second, crops per minute, milestone ETA, pest alerts, a visitors HUD with each request's cost, copper and profit (rare rewards flagged), and Jacob's contest crop timers.
 - **Profit tracker:** your drops and coins per hour from slayer, fishing, Diana and pests.
@@ -153,6 +163,7 @@ Every `/sbr` command also works as `/sbrat`. Most screens are also on the Tools 
 |---|---|
 | `/sbr` | Tools and settings |
 | `/sbr hud` | Move, resize or hide HUD boxes |
+| `/sbr setup copy` · `paste` · `undo` | Share your HUD layout and theme as a code, use a friend's, or go back |
 | `/sbr party` | Party panel (or press **P**) |
 | `/sbr price <item>` | Bazaar, lowest BIN and NPC price |
 | `/sbr crafting [item]` | Crafting menu (or press **O**) |
@@ -162,6 +173,8 @@ Every `/sbr` command also works as `/sbrat`. Most screens are also on the Tools 
 | `/sbr waypoints add [name]` | Save a waypoint where you're standing |
 | `/sbr calendar` · `/sbr mayor` | Upcoming events · current mayor and minister |
 | `/sbr museum` · `/sbr accessories` | Cheapest museum donations · cheapest missing accessories |
+| `/sbr craftflips` · `/sbr upgrades` | Items that sell for more than their parts · cheapest Accessory Power and skill levels |
+| `/sbr alert <item> below\|above <price>` | A ping when an item gets to a price (no item: the one you hold) |
 | `/sbr hunting` · `/sbr flips [count]` | Hunting guide · best bazaar flips right now |
 | `/sbr minions [tier]` · `/sbr minions mine` | Best minions by coins/hour · what your own minions make |
 | `/sbr calc <sum>` | Quick math with k / m / b, like `1.5m*64 - 20k` |
@@ -170,15 +183,18 @@ Every `/sbr` command also works as `/sbrat`. Most screens are also on the Tools 
 | `/sbr souls` | Fairy souls found on this island |
 | `/sbr scamcheck <player>` | Check a player before trading |
 | `/sbr profit` | What slayer, fishing, Diana and pests made you, item by item |
+| `/sbr rng` | Bosses and runs left until your RNG meter drops are guaranteed |
 | `/sbr reset <tracker>` | Reset `slayer`, `fishing`, `trophy`, `diana`, `profit`, `powder`, `shards`, `foraging` or `all` |
 | `/sbr update` · `/sbr refresh` | Check for an update · re-download prices and item data |
+| `/sbr settings <words>` | Find a setting |
+| `/sbr bugreport` | Copy a bug report to paste on Discord or GitHub (nothing private in it) |
 | `/sbr reload` · `/sbr debug` | Reload settings · show what SB-Rat reads |
 | `/pv [player]` | Profile viewer |
 | `/bz <item>` · `/ahs <item>` | Bazaar or auction search, with Tab autofill |
 | `/w <place>` | Short for `/warp` (`/w <player> <message>` still whispers) |
 | `/wiki <term>` | Search the Hypixel SkyBlock Wiki |
 
-**Keys** (change them in Options › Controls › SB-Rat): **R** settings, **P** party panel, **O** crafting menu,
+**Keys** (change them in Options › Controls › SB-Rat): **R** settings, **P** party panel, **O** crafting menu, **K** customise the hovered or held item,
 **V** zoom, **Z** peek at chat, **L** lock item, **Y** accept the trapper's quest, **F4** wiki lookup.
 
 ## Hypixel's rules
@@ -221,10 +237,10 @@ when you join any world, and the crafting menu loads its item list and recipes w
 |---|---|---|
 | `api.hypixel.net` | Bazaar prices, items, mayor, fire sales | every 5 min to daily |
 | `sky.coflnet.com` | Lowest BIN prices, and auction details for an item you hover | every 5 min / on hover (cached) |
-| `raw.githubusercontent.com/NotEnoughUpdates/...` | Recipes, level tables, fairy souls, museum and shard lists | daily or when needed |
+| `raw.githubusercontent.com/NotEnoughUpdates/...` | Recipes, level tables, fairy souls, museum, shard and RNG meter lists | daily or when needed |
 | `raw.githubusercontent.com/SkyblockerMod/Skyblocker/...` | Dungeon room data for secret waypoints (each file SHA-256 checked) | once per room shape |
 | `raw.githubusercontent.com/skyblockz/pricecheckbot/...` | Known scammer and ratter list for scam warnings | every 6 hours |
-| `api.mojang.com` | Player name to UUID for `/pv` | when you use `/pv` |
+| `api.mojang.com` | Player name to UUID for `/pv` and scam warnings | when you use `/pv`, or when someone who isn't in your lobby chats, invites or trades with you |
 | Mojang's player and skin servers | Skins of party members who aren't in your lobby, through the game's own skin loader | when you open the party panel |
 | SB-Rat's profile backend (Cloudflare Worker) | SkyBlock profiles for `/pv` | when you use `/pv` (cached) |
 | `api.github.com` / `github.com` (this repo) | Update check and update download | on join, then every 3 hours |

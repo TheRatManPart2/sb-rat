@@ -37,7 +37,7 @@ public final class DungeonScore extends HudWidget {
 	private static final Pattern MIMIC = Pattern.compile("(?i)mimic (?:dead|killed)!?$");
 
 	private static boolean mimic, said270, said300;
-	private static String lastFloor = "";
+	private static net.minecraft.client.multiplayer.ClientLevel lastLevel;
 
 	/** Everything the score is built from. */
 	public record Input(String floor, double secretsPct, int clearedPct, int rooms, int crypts, int deaths, int incompletePuzzles,
@@ -113,18 +113,17 @@ public final class DungeonScore extends HudWidget {
 						+ (m.group(2) == null ? 0 : Integer.parseInt(m.group(2)) * 60) + Integer.parseInt(m.group(3));
 			}
 		}
-		boolean paul = hasPerk(com.sbrat.data.Election.mayor(), "EZPZ") || hasPerk(com.sbrat.data.Election.minister(), "EZPZ");
+		boolean paul = com.sbrat.data.Election.hasPerk("EZPZ");
 		return new Input(SkyblockState.dungeonFloor(), secrets, cleared, rooms, crypts, Devices.deaths(), incomplete, seconds, mimic, paul);
 	}
 
-	private static boolean hasPerk(com.sbrat.data.Election.Official o, String perk) {
-		return o != null && o.perks() != null && o.perks().stream().anyMatch(p -> p.contains(perk));
-	}
-
 	public static void tick(net.minecraft.client.Minecraft mc) {
+		if (mc.level != lastLevel) { // a requeue goes from one run straight to the next
+			lastLevel = mc.level;
+			mimic = said270 = said300 = false;
+		}
 		if (!SkyblockState.inDungeon()) {
 			mimic = said270 = said300 = false;
-			lastFloor = "";
 			return;
 		}
 		if (mc.player == null || mc.player.tickCount % 20 != 0 || !SkyToolsConfig.get().dungeons.scoreAlerts) return;
@@ -158,7 +157,13 @@ public final class DungeonScore extends HudWidget {
 
 	@Override
 	public List<Component> lines() {
-		return build(read());
+		if (DungeonRecap.showing()) return List.of();
+		List<Component> out = build(read());
+		var meter = com.sbrat.feature.rng.RngMeter.get(SkyblockState.dungeonFloor());
+		if (SkyToolsConfig.get().rng.enabled && meter != null && !meter.goal.isEmpty()) {
+			out.add(com.sbrat.feature.rng.RngMeter.row(SkyblockState.dungeonFloor(), meter, 0));
+		}
+		return out;
 	}
 
 	@Override

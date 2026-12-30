@@ -87,7 +87,7 @@ public final class InventorySearch {
 
 	/** True while a search (not a calculation) is typed: items get dimmed. */
 	public static boolean active() {
-		return !query.isBlank() && calculate(query) == null;
+		return SkyToolsConfig.get().items.inventorySearch && !query.isBlank() && calculate(query) == null;
 	}
 
 	public static boolean matches(ItemStack stack) {

@@ -60,12 +60,14 @@ Font Name. Every font keeps its own license (the full text ships in the jar). Th
 | Enigma Soul positions (`assets/sbrat/data/enigma_souls.json`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/blob/b24fce21c328/src/main/resources/assets/skyblocker/rift/enigma_soul_waypoints.json |
 | Kuudra safe spots and pearl spots (`assets/sbrat/data/kuudra_*.json`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/tree/2ba8ff9/src/main/resources/assets/skyblocker/crimson/kuudra |
 | NPC positions (`assets/sbrat/data/npc_locations.json`: the name, island and x/y/z of each `*_NPC.json` entry) | NotEnoughUpdates repo (Copyright (c) 2020 Moulberry) | MIT | https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/tree/5752763bbc6b/items |
+| All crafting and Forge recipes, and accessory families, rarities and power (`assets/sbrat/data/craft_recipes.json`, `accessories.json`, written by `tools/make_craft_data.py`) | NotEnoughUpdates repo (Copyright (c) 2020 Moulberry) | MIT | https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/tree/ac01500ee3e5 |
 | Mirrorverse safe blocks (`assets/sbrat/data/mirrorverse_safe_blocks.json`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/blob/e37d416/src/main/resources/assets/skyblocker/rift/mirrorverse_waypoints.json |
 | Sharpshooter target positions (in `Devices.java`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/blob/e37d416/src/main/java/de/hysky/skyblocker/skyblock/dungeon/device/TargetPractice.java |
 | Forest and Desert Temple block positions and wall-to-floor directions (in `TemplePuzzles.java`), Tune Frequency slots, color order, pitches and speed timings (in `BeaconTuner.java`) | Skyblocker (SkyblockerMod) | LGPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/tree/a82a6ab/src/main/java/de/hysky/skyblocker/skyblock/foraging |
 | Dance Room move list (in `Mirrorverse.java`) | SkyHanni repo (hannibal002) | MIT | https://github.com/hannibal002/SkyHanni-REPO/blob/main/constants/DanceRoomInstructions.json |
 | Drops per activity and Magma Fish per trophy fish (`assets/sbrat/data/profit_drops.json`, written by `tools/make_profit_drops.py`) | SkyHanni repo (hannibal002) | MIT | https://github.com/hannibal002/SkyHanni-REPO/tree/main/constants |
 | Sea creature places, rarities and XP (in `CatchTooltips.java`, `Fishing.java`), and how each trophy fish is caught (in `TrophyFish.java`, reworded) | SkyHanni repo (hannibal002) | MIT | https://github.com/hannibal002/SkyHanni-REPO/tree/main/constants |
+| What George pays per pet and rarity (`assets/sbrat/data/george_prices.json`) | Hypixel SkyBlock Wiki, George page (read Dec 29, 2026) | Only the numbers are used, no text | https://hypixelskyblock.minecraft.wiki/w/George |
 
 ## Skyblocker data (Water Board timings, Enigma Soul and Kuudra positions) — GNU LGPL 3.0
 
@@ -81,7 +83,7 @@ SB-Rat downloads these public files while you play; none of them are in the jar.
 | Data | From | License | Source |
 |---|---|---|---|
 | Dungeon room files (each room's notable blocks and secret positions), used for secret waypoints | Skyblocker (SkyblockerMod), many derived from DungeonRoomsMod by Quantizr | Skyblocker: LGPL-3.0; DungeonRoomsMod: GPL-3.0 | https://github.com/SkyblockerMod/Skyblocker/tree/2ba8ff93cfdda05e9f0a33ac53edb36b0a874fbf/src/main/resources/assets/skyblocker/dungeons/catacombs |
-| Recipes, museum sets, attribute shards, level tables, enchants, fairy souls, pets | NotEnoughUpdates repo | MIT | https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO |
+| Recipes, museum sets, attribute shards, level tables, enchants, fairy souls, pets, RNG meter requirements | NotEnoughUpdates repo | MIT | https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO |
 | Known scammer / ratter list (player UUIDs and reasons), used for scam warnings | SkyblockZ (pricecheckbot) | No license stated; read only, never redistributed | https://github.com/skyblockz/pricecheckbot/blob/master/scammer.json |
 
 The jar only carries `assets/sbrat/data/dungeon_rooms.txt`: the names, sizes and SHA-256 hashes of the room

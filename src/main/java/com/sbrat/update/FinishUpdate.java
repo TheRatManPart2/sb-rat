@@ -133,13 +133,8 @@ public final class FinishUpdate {
 		for (int i = 0; i < Math.max(1, tries); i++) {
 			boolean oldMoved = false;
 			try {
-				if (keep != null) {
-					Files.createDirectories(keep.getParent());
-					clearBackups(keep.getParent());
-					Files.move(oldJar, keep, StandardCopyOption.REPLACE_EXISTING);
-				} else {
-					Files.deleteIfExists(oldJar);
-				}
+				if (keep != null) backUp(oldJar, keep);
+				else Files.deleteIfExists(oldJar);
 				oldMoved = true;
 				try {
 					Files.move(pending, finalJar, StandardCopyOption.ATOMIC_MOVE);
@@ -152,7 +147,7 @@ public final class FinishUpdate {
 				if (oldMoved && keep != null && Files.isRegularFile(keep) && !Files.exists(oldJar)) {
 					// The new jar didn't go in: put the old one back so SB-Rat is still installed.
 					try {
-						Files.copy(keep, oldJar);
+						Files.move(keep, oldJar);
 					} catch (IOException restore) {
 						System.out.println("Could not put the old jar back: " + restore);
 					}
@@ -198,6 +193,17 @@ public final class FinishUpdate {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Moves the old jar into the backup folder. If an earlier try already did and couldn't put it back, the
+	 * backup is the only copy left, so it stays as it is and the update can go on.
+	 */
+	static void backUp(Path oldJar, Path keep) throws IOException {
+		if (!Files.exists(oldJar) && Files.isRegularFile(keep)) return;
+		Files.createDirectories(keep.getParent());
+		clearBackups(keep.getParent());
+		Files.move(oldJar, keep, StandardCopyOption.REPLACE_EXISTING);
 	}
 
 	/** Only one previous version is kept: removes older SB-Rat jars from the backup folder. */

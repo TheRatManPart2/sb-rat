@@ -36,6 +36,8 @@ public final class Leveling {
 	private static volatile Map<String, Integer> petOffsets = Map.of();
 	private static volatile Map<String, List<Double>> customPetLevels = Map.of();
 	private static volatile Map<String, Integer> customPetMax = Map.of();
+	/** Pets with their own rarity offsets (Bingo levels as fast as a common pet at every rarity). */
+	private static volatile Map<String, Map<String, Integer>> customPetOffsets = Map.of();
 
 	private Leveling() {}
 
@@ -101,16 +103,11 @@ public final class Leveling {
 			for (JsonElement el : root.getAsJsonArray("pet_levels")) lv.add(el.getAsDouble());
 			petLevels = List.copyOf(lv);
 		}
-		if (root.has("pet_rarity_offset")) {
-			Map<String, Integer> off = new HashMap<>();
-			for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("pet_rarity_offset").entrySet()) {
-				off.put(e.getKey(), e.getValue().getAsInt());
-			}
-			petOffsets = Map.copyOf(off);
-		}
+		if (root.has("pet_rarity_offset")) petOffsets = offsets(root.getAsJsonObject("pet_rarity_offset"));
 		if (root.has("custom_pet_leveling")) {
 			Map<String, List<Double>> levels = new HashMap<>();
 			Map<String, Integer> max = new HashMap<>();
+			Map<String, Map<String, Integer>> own = new HashMap<>();
 			for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("custom_pet_leveling").entrySet()) {
 				JsonObject o = e.getValue().getAsJsonObject();
 				if (o.has("pet_levels")) {
@@ -118,11 +115,19 @@ public final class Leveling {
 					for (JsonElement el : o.getAsJsonArray("pet_levels")) l.add(el.getAsDouble());
 					levels.put(e.getKey(), List.copyOf(l));
 				}
+				if (o.has("rarity_offset")) own.put(e.getKey(), offsets(o.getAsJsonObject("rarity_offset")));
 				if (o.has("max_level")) max.put(e.getKey(), o.get("max_level").getAsInt());
 			}
 			customPetLevels = Map.copyOf(levels);
 			customPetMax = Map.copyOf(max);
+			customPetOffsets = Map.copyOf(own);
 		}
+	}
+
+	private static Map<String, Integer> offsets(JsonObject o) {
+		Map<String, Integer> out = new HashMap<>();
+		for (Map.Entry<String, JsonElement> e : o.entrySet()) out.put(e.getKey(), e.getValue().getAsInt());
+		return Map.copyOf(out);
 	}
 
 	/** Per-level XP list → cumulative totals, limited to {@code limit} levels. */
@@ -171,7 +176,7 @@ public final class Leveling {
 	}
 
 	public static Level pet(String type, String tier, double xp) {
-		int offset = petOffsets.getOrDefault(tier, 0);
+		int offset = customPetOffsets.getOrDefault(type, petOffsets).getOrDefault(tier, 0);
 		List<Double> table = new ArrayList<>();
 		for (int i = offset; i < Math.min(petLevels.size(), offset + 99); i++) table.add(petLevels.get(i));
 		int max = 100;

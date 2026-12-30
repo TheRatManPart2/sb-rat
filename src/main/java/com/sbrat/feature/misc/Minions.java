@@ -174,6 +174,10 @@ public final class Minions {
 			Notify.chat("SB-Rat doesn't know your minions yet. Open each one's menu on your island once and they'll be listed here.");
 			return;
 		}
+		if (Prices.bazaarCount() == 0) {
+			Notify.chat("Bazaar prices haven't loaded yet. Give it a minute, or try /sbr refresh.");
+			return;
+		}
 		List<Profit> list = new ArrayList<>();
 		for (String v : placed.values()) {
 			String[] p = v.split(":");
@@ -187,7 +191,7 @@ public final class Minions {
 		list.sort((a, b) -> Double.compare(b.perHour(), a.perHour()));
 		double total = 0;
 		for (Profit p : list) total += p.perHour();
-		Notify.chat(Component.literal("Your " + list.size() + " minions make about ").withStyle(ChatFormatting.YELLOW)
+		Notify.chat(Component.literal(list.size() == 1 ? "Your minion makes about " : "Your " + list.size() + " minions make about ").withStyle(ChatFormatting.YELLOW)
 				.append(Component.literal(Numbers.coins(total) + "/h").withStyle(ChatFormatting.GOLD))
 				.append(Component.literal(" (" + Numbers.coins(total * 24) + " a day)").withStyle(ChatFormatting.GRAY)));
 		for (Profit p : list) Notify.chat(row("  ", p));

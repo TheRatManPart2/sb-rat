@@ -24,6 +24,7 @@ public final class Prices {
 	private static volatile long lastBazaarFetch;
 	private static volatile long lastBinFetch;
 	private static volatile long bazaarUpdatedAt;
+	private static volatile long binsUpdatedAt;
 	private static final AtomicBoolean fetchingBazaar = new AtomicBoolean();
 	private static final AtomicBoolean fetchingBin = new AtomicBoolean();
 
@@ -68,7 +69,9 @@ public final class Prices {
 
 	public static int bazaarCount() { return bazaar.size(); }
 	public static int binCount() { return lowestBin.size(); }
+	/** When the prices were last downloaded; 0 while they're still the ones from last time. */
 	public static long bazaarUpdatedAt() { return bazaarUpdatedAt; }
+	public static long binsUpdatedAt() { return binsUpdatedAt; }
 
 	/** Shows the prices from last time until the first download arrives. Read in the background (the files are big). */
 	public static void loadCache() {
@@ -109,7 +112,9 @@ public final class Prices {
 		lastBazaarFetch = System.currentTimeMillis();
 		Http.get(Http.Endpoints.BAZAAR)
 				.thenAccept(body -> {
-					setBazaar(parseBazaar(body), false);
+					Map<String, Bazaar> prices = parseBazaar(body);
+					if (prices.isEmpty()) throw new IllegalStateException("no prices in the answer"); // keep the old ones
+					setBazaar(prices, false);
 					bazaarUpdatedAt = System.currentTimeMillis();
 					Http.writeCache("bazaar.json", body);
 				})
@@ -125,7 +130,10 @@ public final class Prices {
 		lastBinFetch = System.currentTimeMillis();
 		Http.get(Http.Endpoints.LOWEST_BIN)
 				.thenAccept(body -> {
-					setBins(parseBins(body), false);
+					Map<String, Double> prices = parseBins(body);
+					if (prices.isEmpty()) throw new IllegalStateException("no prices in the answer");
+					setBins(prices, false);
+					binsUpdatedAt = System.currentTimeMillis();
 					Http.writeCache("lowestbin.json", body);
 				})
 				.exceptionally(e -> {

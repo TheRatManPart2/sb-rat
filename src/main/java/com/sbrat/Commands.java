@@ -6,6 +6,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.HudEditorScreen;
+import com.sbrat.core.Keybinds;
 import com.sbrat.core.Notify;
 import com.sbrat.data.Election;
 import com.sbrat.data.ItemRepo;
@@ -103,7 +104,10 @@ public final class Commands {
 						.then(literal("clear").executes(c -> ok(com.sbrat.feature.misc.Reminders::clear)))
 						.then(literal("cancel")
 								.then(argument("number", IntegerArgumentType.integer(1))
-										.executes(c -> ok(() -> com.sbrat.feature.misc.Reminders.cancel(IntegerArgumentType.getInteger(c, "number"))))))
+										.executes(c -> ok(() -> com.sbrat.feature.misc.Reminders.cancel(IntegerArgumentType.getInteger(c, "number"))))
+										.then(argument("text", StringArgumentType.greedyString()) // the [Cancel] buttons
+												.executes(c -> ok(() -> com.sbrat.feature.misc.Reminders.cancel(
+														IntegerArgumentType.getInteger(c, "number"), StringArgumentType.getString(c, "text")))))))
 						.then(argument("reminder", StringArgumentType.greedyString())
 								.executes(c -> ok(() -> com.sbrat.feature.misc.Reminders.add(StringArgumentType.getString(c, "reminder"))))))
 				.then(literal("sendcoords")
@@ -170,11 +174,27 @@ public final class Commands {
 	 */
 	private static void registerToolShortcuts(CommandDispatcher<FabricClientCommandSource> d) {
 		d.register(literal("sbrat")
-				.then(literal("settings").executes(c -> ok(Commands::openSettings)))
+				.then(literal("settings").executes(c -> ok(Commands::openSettings))
+						.then(argument("search", StringArgumentType.greedyString())
+								.executes(c -> ok(() -> {
+									String search = StringArgumentType.getString(c, "search");
+									openLater(p -> new com.sbrat.config.ui.SettingsScreen(p, search));
+								}))))
+				.then(literal("bugreport").executes(c -> ok(com.sbrat.feature.misc.BugReport::copy)))
 				.then(literal("calendar").executes(c -> ok(Commands::printCalendar)))
+				.then(literal("setup")
+						.executes(c -> ok(com.sbrat.config.SetupShare::copy))
+						.then(literal("copy").executes(c -> ok(com.sbrat.config.SetupShare::copy)))
+						.then(literal("paste").executes(c -> ok(com.sbrat.config.SetupShare::paste)))
+						.then(literal("undo").executes(c -> ok(com.sbrat.config.SetupShare::undo))))
 				.then(literal("mayor").executes(c -> ok(Commands::mayor)))
 				.then(literal("museum").executes(c -> ok(com.sbrat.feature.item.Museum::show)))
-				.then(literal("accessories").executes(c -> ok(com.sbrat.feature.item.Accessories::show)))
+				.then(money("accessories", com.sbrat.feature.money.MoneyScreen.Tab.ACCESSORIES))
+				.then(money("craftflips", com.sbrat.feature.money.MoneyScreen.Tab.FLIPS))
+				.then(money("upgrades", com.sbrat.feature.money.MoneyScreen.Tab.UPGRADES))
+				.then(money("alert", com.sbrat.feature.money.MoneyScreen.Tab.ALERTS)
+						.then(argument("item below or above price", StringArgumentType.greedyString()).suggests(ITEM_NAMES)
+								.executes(c -> ok(() -> com.sbrat.feature.money.PriceAlerts.command(StringArgumentType.getString(c, "item below or above price"))))))
 				.then(literal("hunting").executes(c -> ok(com.sbrat.feature.hunting.Hunting::guide)))
 				.then(literal("flips")
 						.executes(c -> ok(() -> PriceCommands.bazaarFlips(10)))
@@ -190,6 +210,7 @@ public final class Commands {
 				.then(crafting("recipe"))
 				.then(crafting("recipes"))
 				.then(literal("profit").executes(c -> ok(com.sbrat.feature.profit.ProfitTracker::show)))
+				.then(literal("rng").executes(c -> ok(com.sbrat.feature.rng.RngMeter::show)))
 				.then(literal("ready").executes(c -> ok(com.sbrat.feature.misc.ReadyAlerts::show)))
 				.then(literal("storage").executes(c -> ok(() -> openLater(com.sbrat.feature.item.StorageOverlayScreen::new))))
 				.then(literal("waypoints").executes(c -> ok(() -> openLater(com.sbrat.core.WaypointsScreen::new)))
@@ -242,6 +263,10 @@ public final class Commands {
 					if (open) com.sbrat.compat.Compat.openUri(java.net.URI.create(com.sbrat.config.ui.SettingsRegistry.DISCORD_URL));
 					Minecraft.getInstance().setScreenAndShow(null);
 				}, java.net.URI.create(com.sbrat.config.ui.SettingsRegistry.DISCORD_URL)))))));
+	}
+
+	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<FabricClientCommandSource> money(String name, com.sbrat.feature.money.MoneyScreen.Tab tab) {
+		return literal(name).executes(c -> ok(() -> openLater(p -> new com.sbrat.feature.money.MoneyScreen(p, tab))));
 	}
 
 	/** Trackers /sbr reset can start over, and what each one is called in chat. */
@@ -303,9 +328,11 @@ public final class Commands {
 
 	private static void help() {
 		String[] lines = {
-				"/sbr - open tools and settings (or just press R)",
+				"/sbr - open tools and settings" + Keybinds.hint(Keybinds.openConfig, " (or just press %s)"),
+				"/sbr settings <words> - find a setting",
 				"/sbr hud - move, resize or hide your HUD boxes",
-				"/sbr party - open the Party Panel (or press P)",
+				"/sbr setup copy · paste · undo - share your HUD layout and theme as a code",
+				"/sbr party - open the Party Panel" + Keybinds.hint(Keybinds.partyPanel, " (or press %s)"),
 				"/sbr price <item> - what something's worth right now",
 				"/sbr sendcoords [party] - post where you're standing",
 				"/sbr remind <time> <message> - remind me later (10m, 1h30m, at 18:30, every 20m); /sbr remind list",
@@ -316,15 +343,19 @@ public final class Commands {
 				"/wiki <term> - search the SkyBlock wiki",
 				"/pd - disband your party",
 				"/sbr calendar · mayor · museum · accessories · hunting · flips - the lists from Tools",
+				"/sbr craftflips · upgrades - items that sell for more than their parts, and the cheapest way to more Accessory Power",
+				"/sbr alert <item> below|above <price> - tell me when an item gets there (no item: the one you're holding)",
 				"/sbr crafting [item] · storage · waypoints · customise - open a Tools screen",
 				"/sbr waypoints add [name] - save a waypoint where you're standing",
 				"/sbr minions [tier] · minions mine - best minions by coins/hour, and what yours make",
 				"/sbr ready - what's in the Forge and how long your composter lasts",
 				"/sbr profit - what slayer, fishing, Diana and pests made you, item by item",
+				"/sbr rng - bosses and runs left until your RNG meter drops are guaranteed",
 				"/sbr calc <sum> - quick math with k / m / b (1.5m*64 - 20k)",
 				"/sbr reset <slayer|fishing|trophy|diana|profit|powder|shards|foraging|all> - start a tracker over",
 				"/sbr quest [guide|next|back|stop] - step-by-step quest guides with waypoints",
 				"/sbr npc <name> - a waypoint to any NPC (no name clears it)",
+				"/sbr bugreport - copy a bug report to paste on Discord or GitHub (nothing private in it)",
 				"/sbr souls · update · refresh · discord",
 				"Shortcuts: /f1-/f7 and /m1-/m7 for dungeons, /t1-/t5 for Kuudra, /w <place> to warp"};
 		Notify.chat(Component.literal("Here's what SB-Rat can do from chat:").withStyle(ChatFormatting.YELLOW));

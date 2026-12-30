@@ -29,7 +29,7 @@ public final class NpcLocations {
 
 	/** Island keys -> names people know them by. */
 	private static final Map<String, String> ISLAND_NAMES = Map.ofEntries(
-			Map.entry("hub", "the Hub"), Map.entry("mining_1", "the Gold Mine"), Map.entry("mining_2", "the Deep Caverns"),
+			Map.entry("hub", "the Hub"), Map.entry("mining_1", "Golemforge"), Map.entry("mining_2", "the Deep Caverns"),
 			Map.entry("mining_3", "the Dwarven Mines"), Map.entry("crystal_hollows", "the Crystal Hollows"),
 			Map.entry("combat_1", "the Spider's Den"), Map.entry("combat_3", "The End"), Map.entry("farming_1", "The Farming Islands"),
 			Map.entry("foraging_1", "The Park"), Map.entry("foraging_2", "Galatea"), Map.entry("foraging_3", "Torrhus Canyon"),

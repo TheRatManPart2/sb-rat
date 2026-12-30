@@ -63,7 +63,7 @@ public final class UpdateChecker {
 		String current = currentVersion();
 		if (misc.lastVersion.isEmpty()) { // first time SB-Rat runs: a short how-to
 			Notify.chat(Component.literal("Thanks for installing SB-Rat! ").withStyle(ChatFormatting.GREEN)
-					.append(Component.literal("Press R or type /sbr for tools and settings, /sbr hud to move HUD boxes. ").withStyle(ChatFormatting.GRAY))
+					.append(Component.literal((com.sbrat.core.Keybinds.openConfig.isUnbound() ? "Type" : com.sbrat.core.Keybinds.hint(com.sbrat.core.Keybinds.openConfig, "Press %s or type")) + " /sbr for tools and settings, /sbr hud to move HUD boxes. ").withStyle(ChatFormatting.GRAY))
 					.append(Component.literal("[Open SB-Rat]").withStyle(s -> s.withColor(ChatFormatting.AQUA)
 							.withClickEvent(new ClickEvent.RunCommand("/sbr")))));
 		}

@@ -52,6 +52,7 @@ public final class ChestValue {
 		ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
 			if (!(screen instanceof AbstractContainerScreen<?> container) || screen instanceof InventoryScreen) return;
 			if (!STORAGE_TITLE.matcher(screen.getTitle().getString()).find()) return;
+			if (TradeValue.isTrade(screen.getTitle())) return; // a trade with someone called "Chest..."
 			// Chest profit already says all of this for reward chests, after what they cost
 			if (SkyToolsConfig.get().solvers.chestProfit && com.sbrat.feature.solver.ContainerSolvers.forTitle(
 					com.sbrat.util.Text.strip(screen.getTitle()).trim()) instanceof com.sbrat.feature.solver.DungeonChests.RewardChest) return;
@@ -86,8 +87,10 @@ public final class ChestValue {
 		for (String l : lines) width = Math.max(width, font.width(l));
 		var acc = (com.sbrat.mixin.ContainerScreenAccessor) screen;
 		int left = acc.sbrat$left(), right = left + acc.sbrat$imageWidth();
-		boolean leftSide = com.sbrat.feature.item.QuickNav.onRight() || right + 8 + width + 6 > screen.width;
-		int x = leftSide ? Math.max(2, left - width - 12) : right + 8;
+		// past the inventory buttons on that side; a side without any is better
+		int buttonsLeft = QuickNav.reach("Left"), buttonsRight = QuickNav.reach("Right");
+		boolean leftSide = buttonsRight > 0 && buttonsLeft == 0 || right + buttonsRight + 8 + width + 6 > screen.width;
+		int x = leftSide ? Math.max(2, left - buttonsLeft - width - 12) : right + buttonsRight + 8;
 		int y = acc.sbrat$top();
 		int ph = lines.size() * 10 + 6;
 		com.sbrat.core.Theme.hudBox(g, x - 4, y - 3, width + 8, ph);
@@ -110,7 +113,7 @@ public final class ChestValue {
 		return "§7" + name + count + " §6" + Numbers.coins(value);
 	}
 
-	private static void highlight(AbstractContainerScreen<?> screen, GuiGraphicsExtractor g, com.sbrat.mixin.ContainerScreenAccessor acc, List<Integer> slots) {
+	static void highlight(AbstractContainerScreen<?> screen, GuiGraphicsExtractor g, com.sbrat.mixin.ContainerScreenAccessor acc, List<Integer> slots) {
 		var all = screen.getMenu().slots;
 		for (int i : slots) {
 			if (i < 0 || i >= all.size()) continue;
@@ -130,6 +133,8 @@ public final class ChestValue {
 		boolean minion = MINION_TITLE.matcher(title).find();
 		boolean reward = REWARD_CHEST.matcher(title.trim()).matches();
 		cachedCost = Double.NaN;
+		cached = List.of(); // never the last chest's numbers
+		cachedTotal = 0;
 		if (huntingBox && !SkyToolsConfig.get().hunting.shardPrices) return;
 		Map<String, Group> byName = new HashMap<>();
 		double total = 0;

@@ -19,7 +19,7 @@ import java.util.TreeMap;
  */
 public final class ProfileData {
 	public static final List<String> SKILL_ORDER = List.of("FARMING", "MINING", "COMBAT", "FORAGING", "FISHING",
-			"ENCHANTING", "ALCHEMY", "TAMING", "CARPENTRY", "RUNECRAFTING", "SOCIAL");
+			"ENCHANTING", "ALCHEMY", "TAMING", "CARPENTRY", "HUNTING", "RUNECRAFTING", "SOCIAL");
 	/** Skills that count towards the skill average. */
 	public static final List<String> AVERAGE_SKILLS = List.of("FARMING", "MINING", "COMBAT", "FORAGING", "FISHING",
 			"ENCHANTING", "ALCHEMY", "TAMING", "CARPENTRY");

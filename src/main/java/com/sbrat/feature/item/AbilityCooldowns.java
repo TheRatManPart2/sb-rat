@@ -83,11 +83,12 @@ public final class AbilityCooldowns {
 				}
 			} else if ((m = PICKAXE_COOLDOWN.matcher(plain)).find()) {
 				Entry e = running.get("pickaxe");
-				put("pickaxe", e != null ? e.name() : "Pickaxe Ability", Double.parseDouble(m.group(1)));
+				String name = e != null ? e.name() : "Pickaxe Ability";
+				running.put("pickaxe", corrected(e, "pickaxe", name, Double.parseDouble(m.group(1)), System.currentTimeMillis()));
 			} else if ((m = PICKAXE_READY.matcher(plain)).find()) {
 				Entry e = running.get("pickaxe");
 				if (e != null && e.name().equalsIgnoreCase(m.group(1).trim())) {
-					running.put("pickaxe", new Entry("pickaxe", e.name(), e.startedAt(), System.currentTimeMillis()));
+					running.put("pickaxe", readyNow(e, System.currentTimeMillis()));
 				}
 			}
 		});
@@ -109,12 +110,26 @@ public final class AbilityCooldowns {
 		}
 		if (seconds <= 0) return;
 		String name = abilityName != null ? abilityName : running.containsKey(id) ? running.get(id).name() : held.getHoverName().getString();
-		put(id, name, seconds);
+		running.put(id, knownSeconds < 0 ? started(id, name, seconds, now) : corrected(running.get(id), id, name, seconds, now));
+	}
+
+	/** Hypixel said how long is left. Keeps when it started, so it still counts as a long cooldown. Public for the self-test. */
+	public static Entry corrected(Entry running, String key, String name, double secondsLeft, long now) {
+		long start = running != null && running.readyAt() > now ? running.startedAt() : now;
+		return new Entry(key, name, start, now + (long) (secondsLeft * 1000));
+	}
+
+	/** Hypixel said it's ready. Our own timer may have run out first: then nothing changes, or it'd alert twice. Public for the self-test. */
+	public static Entry readyNow(Entry e, long now) {
+		return e.readyAt() <= now ? e : new Entry(e.key(), e.name(), e.startedAt(), now);
 	}
 
 	private static void put(String key, String name, double seconds) {
-		long now = System.currentTimeMillis();
-		running.put(key, new Entry(key, name, now, now + (long) (seconds * 1000)));
+		running.put(key, started(key, name, seconds, System.currentTimeMillis()));
+	}
+
+	private static Entry started(String key, String name, double seconds, long now) {
+		return new Entry(key, name, now, now + (long) (seconds * 1000));
 	}
 
 	private static double heldPickaxeCooldown(String abilityName) {

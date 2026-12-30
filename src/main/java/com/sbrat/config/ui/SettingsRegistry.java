@@ -11,6 +11,7 @@ import com.sbrat.config.ui.Setting.Toggle;
 import com.sbrat.core.HudEditorScreen;
 import com.sbrat.core.Icon;
 import com.sbrat.core.WaypointsScreen;
+import com.sbrat.feature.calendar.CalendarEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 
@@ -29,6 +30,9 @@ public final class SettingsRegistry {
 	/** Our guild Discord (the SB-Rat community server). */
 	public static final String DISCORD_URL = "https://discord.gg/PCD9daTxdC";
 
+	/** The section on General that repeats rows from other pages. */
+	public static final String QUICK_SWITCHES = "Quick switches";
+
 	private static List<Category> categories;
 
 	private SettingsRegistry() {}
@@ -44,22 +48,27 @@ public final class SettingsRegistry {
 		out.add(cat("Tools", Icon.TOOLS, "Everything SB-Rat can open for you. Lists pop up in chat.",
 				sec("Screens", "",
 						open("HUD layout", "Drag boxes to move them, scroll over a box to resize it (/sbr hud).", "Edit", HudEditorScreen::new),
-						open("Storage", "Every backpack and ender chest page you've opened this session, on one screen, with search.", "Open",
+						open("Storage", "Every backpack and ender chest page you've opened, on one screen, with search.", "Open",
 								com.sbrat.feature.item.StorageOverlayScreen::new),
-						open("Crafting", "Search any item's recipe, plan how many to make and the cheapest way to craft it (also O).", "Open",
+						open("Crafting", "Search any item's recipe, plan how many to make and the cheapest way to craft it (O by default).", "Open",
 								p -> new com.sbrat.feature.item.RecipeBrowserScreen(p, "")),
 						open("Waypoints", "Your chat and saved waypoints: hide, keep, delete or add your own.", "Open", WaypointsScreen::new),
-						open("Party Panel", "Your party: transfer, promote, kick, warp, invite (also P or /sbr party).", "Open",
+						open("Party Panel", "Your party: transfer, promote, kick, warp, invite (P by default, or /sbr party).", "Open",
 								com.sbrat.feature.party.PartyPanelScreen::new),
-						open("Inventory tabs", "Edit the tab buttons under your inventory. You can also right-click a tab.", "Edit",
+						open("Inventory buttons", "Edit the buttons around your inventory: spot, command, icon, text and color. You can also right-click a button.", "Edit",
 								p -> new com.sbrat.feature.item.QuickNavEditScreen(p, 0)),
-						open("Customise items", "Name your items (& for colors), make them look like another item, dye or trim armor, or change the glint. Only you see it.", "Open",
+						open("Customise items", "Rename items, make them look like any other item, dye or trim armor, or change the glint. The customise key (K by default) over an item opens it too. Only you see it.", "Open",
 								com.sbrat.feature.item.ItemCustomiseScreen::new)),
+				sec("Money", "",
+						money("Craft flips", "Items that sell for more than their parts cost, after tax (/sbr craftflips).", com.sbrat.feature.money.MoneyScreen.Tab.FLIPS),
+						money("Upgrade advisor", "The cheapest way to more Accessory Power (it used to be called Magical Power), and to the next Alchemy and Carpentry level (/sbr upgrades).",
+								com.sbrat.feature.money.MoneyScreen.Tab.UPGRADES),
+						money("Missing accessories", "The accessories you don't have, cheapest first. Open every page of your Accessory Bag once first (/sbr accessories).",
+								com.sbrat.feature.money.MoneyScreen.Tab.ACCESSORIES),
+						money("Price alerts", "Pick an item and a price, and SB-Rat tells you when it gets there (/sbr alert).", com.sbrat.feature.money.MoneyScreen.Tab.ALERTS)),
 				sec("Lists", "",
 						chat("Museum donations", "The cheapest items you haven't donated. Look through your museum's pages once first.", "Show",
 								com.sbrat.feature.item.Museum::show),
-						chat("Missing accessories", "The cheapest accessories you don't have. Open your Accessory Bag once first.", "Show",
-								com.sbrat.feature.item.Accessories::show),
 						chat("Hunting guide", "What you can hunt, where, and what its shard is worth.", "Show", com.sbrat.feature.hunting.Hunting::guide),
 						chat("Bazaar flips", "The best bazaar order flips right now, after tax.", "Show",
 								() -> com.sbrat.feature.misc.PriceCommands.bazaarFlips(10)),
@@ -78,6 +87,8 @@ public final class SettingsRegistry {
 								s -> ConfirmLinkScreen.confirmLinkNow(s, java.net.URI.create(REPO_URL))),
 						new Action("Discord", "Join our Discord for help, ideas and update news.", "Join",
 								s -> ConfirmLinkScreen.confirmLinkNow(s, java.net.URI.create(DISCORD_URL))),
+						chat("Bug report", "Copies your versions, the settings you changed and SB-Rat's recent errors, to paste on Discord or GitHub. No names, chat, coins or keys.", "Copy",
+								com.sbrat.feature.misc.BugReport::copy),
 						chat("Forget museum", "Clear what SB-Rat remembers about your museum.", "Forget", com.sbrat.feature.item.Museum::reset),
 						chat("Forget accessories", "Clear what SB-Rat remembers about your Accessory Bag.", "Forget", com.sbrat.feature.item.Accessories::reset)),
 				sec("Addons", "",
@@ -86,7 +97,7 @@ public final class SettingsRegistry {
 
 		out.add(cat("General", Icon.SLIDERS, "The theme, the font and the switches people use most.",
 				sec("Get started", "",
-						new Info("Start typing to search for any setting. Click a row to change it, right-click it to put it back. "
+						new Info("Start typing to search for any setting, then press Enter to go to it. Click a row to change it, right-click it to put it back. "
 								+ "SB-Rat's other screens and lists are under Tools."),
 						new Setting.Choice("Theme", "The colors for SB-Rat's screens and HUD boxes. Click to try the next one, Shift+click to go back.",
 								com.sbrat.core.Theme.names(), c -> c.look.theme, (c, v) -> {
@@ -95,7 +106,7 @@ public final class SettingsRegistry {
 								}).withNotes(n -> com.sbrat.core.Theme.blurb()),
 						new Setting.Choice("Font", "The font for all of Minecraft's text. Symbols a font doesn't have still use Minecraft's.",
 								com.sbrat.core.Fonts.NAMES, c -> c.look.font, (c, v) -> c.look.font = v).withNotes(com.sbrat.core.Fonts::blurb)),
-				sec("Quick switches", "",
+				sec(QUICK_SWITCHES, "",
 						t("Custom scoreboard", "SB-Rat's movable scoreboard with K / M / B / T money.", c -> c.hud.scoreboard, (c, v) -> c.hud.scoreboard = v),
 						t("Chat channel buttons", "All / Party / Guild / Co-op / Officer buttons when chat is open.", c -> c.chat.channelButtons, (c, v) -> c.chat.channelButtons = v),
 						t("Scrollable tooltips", "Scroll over a tall tooltip to read the rest. Shift scrolls faster.", c -> c.items.scrollableTooltips, (c, v) -> c.items.scrollableTooltips = v),
@@ -112,17 +123,21 @@ public final class SettingsRegistry {
 						t("Bazaar prices", "What you'd pay to buy it instantly, and get for selling it instantly, on the bazaar.", c -> c.items.tooltipBazaar, (c, v) -> c.items.tooltipBazaar = v),
 						t("Lowest BIN", "Cheapest Buy It Now on the auction house (Coflnet).", c -> c.items.tooltipLowestBin, (c, v) -> c.items.tooltipLowestBin = v),
 						t("NPC sell price", "What an NPC pays for it.", c -> c.items.tooltipNpc, (c, v) -> c.items.tooltipNpc = v),
-						t("Estimated item value", "Item price plus what's on it: enchants, Recombobulator, potato books, gemstones, master stars, scrolls. Hold Shift for the breakdown.",
+						t("George's pet price", "What George in the Hub pays for a pet, and when that beats the auction house.", c -> c.items.tooltipGeorge, (c, v) -> c.items.tooltipGeorge = v),
+						t("Estimated item value", "Item price plus what's on it: enchants, Recombobulator, potato books, gemstones, stars, scrolls. Hold Shift to see what each enchant, star and gem adds.",
 								c -> c.items.estimatedValue, (c, v) -> c.items.estimatedValue = v),
 						t("Missing enchants (Shift)", "Hold Shift over a weapon, tool or armor piece to see the enchants it could still get.",
 								c -> c.items.missingEnchants, (c, v) -> c.items.missingEnchants = v),
-						t("Craft cost (Shift)", "What a craftable item's ingredients cost and whether crafting beats buying. Tools › Crafting (O) has every recipe.", c -> c.items.craftCost, (c, v) -> c.items.craftCost = v),
+						t("Craft cost (Shift)", "What a craftable item's ingredients cost and whether crafting beats buying. Tools › Crafting has every recipe.", c -> c.items.craftCost, (c, v) -> c.items.craftCost = v),
 						t("Stack total", "Also show the price for the whole stack.", c -> c.items.tooltipStackTotal, (c, v) -> c.items.tooltipStackTotal = v),
 						t("SkyBlock ID", "Show the item's internal ID (handy for bug reports and custom rules).", c -> c.items.tooltipSkyblockId, (c, v) -> c.items.tooltipSkyblockId = v),
 						t("\"Press Shift for more info\"", "A last line on tooltips that show more while you hold Shift (price details, value breakdown, missing enchants, when you got it, craft cost).",
 								c -> c.items.shiftHint, (c, v) -> c.items.shiftHint = v),
 						s("Price refresh", "How often bazaar and lowest BIN prices are downloaded.", 1, 30, 1, v -> v + " min",
 								c -> c.items.priceRefreshMinutes, (c, v) -> c.items.priceRefreshMinutes = v)),
+				sec("Price alerts", "A ping when an item goes below or above a price you pick: /sbr alert Hyperion below 900m, or Tools › Price alerts.",
+						t("Price alerts", "Checks your list each time prices are downloaded, while you're on SkyBlock.", c -> c.items.priceAlerts, (c, v) -> c.items.priceAlerts = v),
+						t("Price alert title", "Also a title on screen. In dungeons it stays a chat message.", c -> c.items.priceAlertTitle, (c, v) -> c.items.priceAlertTitle = v)),
 				sec("Auction house", "Shown in the auction house, or anywhere while holding Shift.",
 						t("Compare to lowest BIN", "How a listing's price compares to the lowest BIN.", c -> c.items.ahComparison, (c, v) -> c.items.ahComparison = v),
 						t("Auction details", "Median price, sales per day, 2nd-lowest BIN and resale profit after AH tax.", c -> c.items.auctionInfo, (c, v) -> c.items.auctionInfo = v)),
@@ -145,9 +160,10 @@ public final class SettingsRegistry {
 						s("Chest loot listed", "How many of a chest's most valuable items to list.", 0, 12, 1, Integer::toString,
 								c -> c.solvers.chestItems, (c, v) -> c.solvers.chestItems = v),
 						t("Croesus runs", "In Croesus's list, runs you haven't opened a chest from are outlined green and finished ones are dimmed.", c -> c.solvers.croesusRuns, (c, v) -> c.solvers.croesusRuns = v)),
-				sec("Inventory value", "Totals over open chests, backpacks and sacks.",
+				sec("Inventory value", "Totals over open chests, backpacks, sacks and trades.",
 						t("Chest / sack value", "What the items in an open chest, backpack, ender chest or sack are worth, with how many when there's more than one. Hover a line to light up those items' slots.", c -> c.items.chestValue, (c, v) -> c.items.chestValue = v),
-						s("Top items listed", "How many of the most valuable items to list.", 0, 15, 1, Integer::toString,
+						t("Trade value", "Trading with a player: what each side's items and coins are worth, and who comes out ahead. Items without a known price show a ?. Hover a line to light up its slots.", c -> c.items.tradeValue, (c, v) -> c.items.tradeValue = v),
+						s("Top items listed", "How many of the most valuable items to list, in chests and on each side of a trade.", 0, 15, 1, Integer::toString,
 								c -> c.items.chestValueTopItems, (c, v) -> c.items.chestValueTopItems = v))));
 
 		out.add(cat("Items", Icon.SWORD, "Little helpers for your items: slot numbers, cooldowns, previews, the search bar, item lock and more.",
@@ -156,7 +172,8 @@ public final class SettingsRegistry {
 						t("Minion tier", "Tier on minion items.", c -> c.items.slotMinionTier, (c, v) -> c.items.slotMinionTier = v),
 						t("Enchanted book level", "Level on single-enchant books.", c -> c.items.slotBookLevel, (c, v) -> c.items.slotBookLevel = v),
 						t("Dungeon stars", "Star count on dungeon items.", c -> c.items.slotDungeonStars, (c, v) -> c.items.slotDungeonStars = v),
-						t("Menu levels", "Skill, collection and slayer levels in SkyBlock menus.", c -> c.items.slotMenuLevels, (c, v) -> c.items.slotMenuLevels = v)),
+						t("Menu levels", "Skill, collection and slayer levels in SkyBlock menus.", c -> c.items.slotMenuLevels, (c, v) -> c.items.slotMenuLevels = v),
+						t("Elizabeth's upgrades", "In the Community Shop: a clock on the upgrade in progress and a star on maxed ones.", c -> c.items.upgradeMarkers, (c, v) -> c.items.upgradeMarkers = v)),
 				sec("Visuals", "",
 						t("Rarity border", "Thin colored border showing item rarity.", c -> c.items.rarityBorder, (c, v) -> c.items.rarityBorder = v),
 						t("Hide potion effects", "Don't show the list of active potion effects next to your inventory on SkyBlock.",
@@ -173,7 +190,7 @@ public final class SettingsRegistry {
 						col("Teleport preview color", "Click for the next color, right-click to reset.", c -> c.look.teleport, (c, v) -> c.look.teleport = v),
 						t("Teleport preview matches the item", "Use the held item's rarity color (gold for Legendary, pink for Mythic…) instead of the color above.",
 								c -> c.look.teleportMatchItem, (c, v) -> c.look.teleportMatchItem = v),
-						t("Item lock", "Hover an item and press L to lock it: it can't be dropped, and you can't click it into sell, salvage, auction, bazaar or shop menus. Press L again to unlock.",
+						t("Item lock", "Hover an item and press L (the default key) to lock it: it can't be dropped, and you can't click it into sell, salvage, auction, bazaar or shop menus. Press it again to unlock.",
 								c -> c.items.itemLock, (c, v) -> c.items.itemLock = v),
 						t("Placement preview", "On your island and in the Garden: where the Builder's Wand, Builder's Ruler or Infinidirt Wand will put blocks (red: what the ruler removes while sneaking).",
 								c -> c.items.placementPreview, (c, v) -> c.items.placementPreview = v),
@@ -182,13 +199,17 @@ public final class SettingsRegistry {
 						t("Scrollable tooltips", "Scroll over a tall tooltip to read the rest. The name stays on top; Shift scrolls faster.", c -> c.items.scrollableTooltips, (c, v) -> c.items.scrollableTooltips = v),
 						t("Search & calculator bar", "A bar above every chest and inventory: type to dim items that don't match, or type maths (1.5m*64) to calculate; Enter copies the answer. Ctrl+F jumps to it.",
 								c -> c.items.inventorySearch, (c, v) -> c.items.inventorySearch = v),
-						t("Quick-nav tabs", "A row of tabs under every inventory: one click opens the SkyBlock Menu, Bazaar, Auction House, Storage, Pets…", c -> c.items.quickNav, (c, v) -> c.items.quickNav = v),
-						open("Edit tabs", "Change, add, remove or reorder the tabs. You can also right-click a tab in any inventory.", "Edit",
+						t("Inventory buttons", "Buttons around every inventory: one click opens the SkyBlock Menu, Bazaar, Auction House, Storage, Pets…", c -> c.items.quickNav, (c, v) -> c.items.quickNav = v),
+						open("Edit buttons", "Add, move, color and label the buttons, and pick what each one does. You can also right-click a button in any inventory.", "Edit",
 								p -> new com.sbrat.feature.item.QuickNavEditScreen(p, 0)),
-						new Setting.Choice("Tab position", "Where the tabs sit: below, above, or down the left or right side of the inventory.",
-								com.sbrat.feature.item.QuickNav.PLACES, c -> c.items.quickNavPlacement, (c, v) -> c.items.quickNavPlacement = v),
-						new Setting.Choice("Tab size", "How big the tab buttons are.", com.sbrat.feature.item.QuickNav.SIZES,
+						new Setting.Choice("Button position", "Puts all the buttons on one side of the inventory. To move them one by one, drag them in the editor.",
+								com.sbrat.feature.item.QuickNav.PLACES, c -> c.items.quickNavPlacement, (c, v) -> com.sbrat.feature.item.QuickNav.moveAll(c.items, v)),
+						new Setting.Choice("Button size", "How big the inventory buttons are.", com.sbrat.feature.item.QuickNav.SIZES,
 								c -> c.items.quickNavSize, (c, v) -> c.items.quickNavSize = v),
+						t("Wardrobe hotkeys", "In the armor set, equipment set and loadout menus, press a number key to put on the set with that number. One press is one click, and it never takes off what you're wearing.",
+								c -> c.items.wardrobeHotkeys, (c, v) -> c.items.wardrobeHotkeys = v),
+						t("Pet hotkeys", "In the pets menu, press a number key to summon the pet with that number. Your favorites get the first numbers. One press is one click.",
+								c -> c.items.petHotkeys, (c, v) -> c.items.petHotkeys = v),
 						t("Anvil helper", "With one item in the anvil, the items in your inventory it combines with light up. Two books that won't combine mark the result red.", c -> c.items.anvilHelper, (c, v) -> c.items.anvilHelper = v),
 						t("Museum helper", "Look through your museum's pages once: items you haven't donated get a 'Not in your museum yet' line, and Tools › Museum donations lists the cheapest.", c -> c.items.museumTooltip, (c, v) -> c.items.museumTooltip = v),
 						t("Museum price estimates", "On your museum's pages, hover an item (donated or not) to see what it costs to buy, its museum XP and coins per XP. Needs Museum helper on.", c -> c.items.museumPrices, (c, v) -> c.items.museumPrices = v),
@@ -205,7 +226,7 @@ public final class SettingsRegistry {
 						t("Colored channel tags", "A colored bar in front of party, guild, co-op, officer and private messages.", c -> c.chat.channelTags, (c, v) -> c.chat.channelTags = v),
 						t("Keep my channel after rejoining", "Every time you join Hypixel, SB-Rat checks you're back in the channel you last used (e.g. guild) and the buttons show the real one.",
 								c -> c.chat.keepChannel, (c, v) -> c.chat.keepChannel = v),
-						t("Chat peek (hold Z)", "Hold the peek key to see the whole chat without opening it. Rebind it in Controls.", c -> c.chat.chatPeek, (c, v) -> c.chat.chatPeek = v),
+						t("Chat peek", "Hold the peek key (Z by default) to see the whole chat without opening it. Rebind it in Controls.", c -> c.chat.chatPeek, (c, v) -> c.chat.chatPeek = v),
 						t("Ctrl+click to copy", "Hold Ctrl and click a chat message to copy it.", c -> c.chat.copyOnClick, (c, v) -> c.chat.copyOnClick = v),
 						t("Alt+click to party", "Hold Alt and click a chat message with a player's name in it (their chat, a party invite, a join...) to invite them to your party.",
 								c -> c.chat.altClickParty, (c, v) -> c.chat.altClickParty = v),
@@ -268,9 +289,16 @@ public final class SettingsRegistry {
 				sec("Layout", "",
 						new Action("HUD layout", "Drag boxes to move them, scroll over a box to resize it.", "Edit",
 								s -> Minecraft.getInstance().setScreenAndShow(new HudEditorScreen(s))),
+						t("Smart presets", "Your HUD follows what you're doing: dungeons, Kuudra, farming, fishing, slayer, mining and more. Pick a place with the arrows in the HUD layout editor, then move, resize or hide boxes just for there. Dungeons and Kuudra start without the calendar, mayor and skill tracker, and trackers go away once you're doing something else.",
+								c -> c.hud.smartPresets, (c, v) -> c.hud.smartPresets = v),
 						t("Box backgrounds", "A dark background behind HUD boxes.", c -> c.hud.backgrounds, (c, v) -> c.hud.backgrounds = v),
 						t("Compact tab list", "On SkyBlock, the tab list without blank rows, player heads, ping bars or the advert lines, in one tidy panel.",
 								c -> c.hud.compactTab, (c, v) -> c.hud.compactTab = v)),
+				sec("Share your setup", "Your HUD layout, smart presets, theme and font as one line of text. Nothing else is in it: no name, waypoints or custom text.",
+						chat("Copy setup code", "Puts your code on the clipboard, to paste to a friend (/sbr setup copy).", "Copy", com.sbrat.config.SetupShare::copy),
+						chat("Use a setup code", "Copy a friend's code first, then press this (/sbr setup paste). It replaces your layout, and you can go back.", "Paste",
+								com.sbrat.config.SetupShare::paste),
+						chat("Undo the last code", "Your own setup from before you used a code (/sbr setup undo).", "Undo", com.sbrat.config.SetupShare::undo)),
 				master("Scoreboard", "", board,
 						t("Hide vanilla scoreboard", "Hide Hypixel's sidebar while SB-Rat's is showing.", c -> c.hud.scoreboardHideVanilla, (c, v) -> c.hud.scoreboardHideVanilla = v),
 						t("Compact money", "Purse, bank and bits as 12.3K / 4.56M / 1.2B / 3T.", c -> c.hud.scoreboardCompactNumbers, (c, v) -> c.hud.scoreboardCompactNumbers = v),
@@ -386,12 +414,14 @@ public final class SettingsRegistry {
 								c -> c.dungeons.runTimers, (c, v) -> c.dungeons.runTimers = v),
 						t("Run summary in chat", "After a win: your time against your best, and which parts were your fastest yet.",
 								c -> c.dungeons.runSummary, (c, v) -> c.dungeons.runSummary = v),
+						t("Run recap", "Once the run is over, one box with your time, score, secrets, deaths and what the reward chests make (look inside them first). It takes over from the score box and stays until you leave.",
+								c -> c.dungeons.runRecap, (c, v) -> c.dungeons.runRecap = v),
 						t("Fire Freeze timer (F3 / M3)", "With a Fire Freeze Staff in your inventory: counts down to when to use it so the Professor gets frozen, with a title and a sound. It follows the server's speed, so lag doesn't throw it off.",
 								c -> c.dungeons.fireFreezeTimer, (c, v) -> c.dungeons.fireFreezeTimer = v),
 						s("Fire Freeze delay", "How long after the Professor's \"Oh? You found my Guardians' one weakness?\" to use the staff. Freezing too early? Raise it. Too late? Lower it.",
 								20, 90, 1, v -> v / 10 + "." + v % 10 + "s", c -> c.dungeons.fireFreezeDelay, (c, v) -> c.dungeons.fireFreezeDelay = v)),
 				sec("Party classes", "",
-						t("Duplicate class warning", "The party panel (P) shows each member's dungeon class and flags anyone sharing a class, plus which classes nobody has. You also get a chat warning when someone joins your Party Finder group on a class that's already taken. Classes come from Party Finder messages, the dungeon tab list, or the class selected on their profile.",
+						t("Duplicate class warning", "The party panel shows each member's dungeon class and flags anyone sharing a class, plus which classes nobody has. You also get a chat warning when someone joins your Party Finder group on a class that's already taken. Classes come from Party Finder messages, the dungeon tab list, or the class selected on their profile.",
 								c -> c.dungeons.dupeClassWarning, (c, v) -> c.dungeons.dupeClassWarning = v)),
 				sec("Starred mobs", "", starred,
 						t("Through walls", "Starred mob outlines show through walls (ESP). Off: only where you can see them.",
@@ -462,7 +492,7 @@ public final class SettingsRegistry {
 						s("Profit items shown", "How many of your most valuable drops the box lists.", 0, 15, 1, Integer::toString,
 								c -> c.misc.profitItems, (c, v) -> c.misc.profitItems = v)),
 				sec("Slayer", "",
-						t("Slayer HUD", "Your quest and progress, kills, average and best kill time, bosses and XP per hour, XP to the next level.",
+						t("Slayer HUD", "Your quest and progress, kills, average and best kill time, bosses and XP per hour, XP and coins to the next level, RNG meter.",
 								c -> c.slayer.hud, (c, v) -> c.slayer.hud = v),
 						t("Boss spawn alert", "Title, sound and a chat line when your boss spawns.", c -> c.slayer.spawnAlert, (c, v) -> c.slayer.spawnAlert = v),
 						t("Carry mode", "For carries: party members' bosses get alerts and outlines too, and minibosses of any slayer show, not just yours. Off: only your own slayer.",
@@ -478,7 +508,14 @@ public final class SettingsRegistry {
 						t("Boss mechanics", "Voidgloom beacons outlined, Inferno attunement, Bloodfiend twinclaws / mania / stake warnings.",
 								c -> c.slayer.bossMechanics, (c, v) -> c.slayer.bossMechanics = v),
 						t("Kills to next level", "Slayer menu tooltips: how many T1, T2, T3… kills until your next slayer level. Hold Shift for what it costs.",
-								c -> c.slayer.killsToLevel, (c, v) -> c.slayer.killsToLevel = v)),
+								c -> c.slayer.killsToLevel, (c, v) -> c.slayer.killsToLevel = v),
+						t("Cost to next level", "After a boss, a chat line with the coins in quests left until your next slayer level, at the tier you just did.",
+								c -> c.slayer.levelCost, (c, v) -> c.slayer.levelCost = v)),
+				sec("RNG meter", "Open a meter in /rngmeter once so SB-Rat knows your drop. /sbr rng lists them all.",
+						t("RNG meter countdown", "How many more bosses or dungeon runs until the drop you picked is guaranteed, in the Slayer and Score boxes.",
+								c -> c.rng.enabled, (c, v) -> c.rng.enabled = v),
+						t("RNG meter after a run", "Also a chat line at the end of an S or S+ dungeon run.",
+								c -> c.rng.runMessage, (c, v) -> c.rng.runMessage = v)),
 				master("Fishing", "", seaAlert,
 						s("Alert from rarity", "The lowest sea creature rarity that gets the alert.", 0, 5, 1, v -> com.sbrat.feature.fishing.Fishing.RARITY[v],
 								c -> c.fishing.alertRarity, (c, v) -> c.fishing.alertRarity = v),
@@ -548,9 +585,9 @@ public final class SettingsRegistry {
 						t("Shard prices", "In the Hunting Box and Attribute Menu: what each shard you own is worth, how many shards the next level and the max level need (and their bazaar cost), or Maxed. The Hunting Box also gets a total value box.",
 								c -> c.hunting.shardPrices, (c, v) -> c.hunting.shardPrices = v)),
 				sec("Trapper", "Trevor's animal quests in the Mushroom Desert.",
-						t("Trapper helper", "Mushroom Desert: press Y (Controls › SB-Rat) to accept Trevor's quest, then one green waypoint shows the area your animal is in (and moves onto the animal once it is in sight) until the quest ends.",
+						t("Trapper helper", "Mushroom Desert: press the accept key (Y by default, change it in Controls › SB-Rat) to accept Trevor's quest, then one green waypoint shows the area your animal is in (and moves onto the animal once it is in sight) until the quest ends.",
 								c -> c.farming.trapper, (c, v) -> c.farming.trapper = v),
-						t("Auto-accept trapper quest", "Accept Trevor's quest by itself as soon as he asks, so you don't need to press Y.",
+						t("Auto-accept trapper quest", "Accept Trevor's quest by itself as soon as he asks, so you don't need to press the key.",
 								c -> c.farming.trapperAutoAccept, (c, v) -> c.farming.trapperAutoAccept = v),
 						t("Auto-back to Trapper", "Once your animal is caught, warp back to Trevor by itself (/warp trapper) so you can take the next quest.",
 								c -> c.farming.trapperAutoBack, (c, v) -> c.farming.trapperAutoBack = v),
@@ -571,7 +608,7 @@ public final class SettingsRegistry {
 		Toggle tip = t("Auto tip", "Runs /tip all on a timer while on Hypixel.", c -> c.misc.autoTip, (c, v) -> c.misc.autoTip = v);
 		Toggle wp = t("Waypoints", "Show saved, chat and mining waypoints.", c -> c.misc.waypoints, (c, v) -> c.misc.waypoints = v);
 		Toggle chatWp = t("Chat waypoints", "Coordinates posted in chat become waypoints you can manage under Tools › Waypoints.", c -> c.chat.coordsToWaypoint, (c, v) -> c.chat.coordsToWaypoint = v);
-		Toggle zoom = t("Zoom", "Hold V (rebind in Controls › SB-Rat) to zoom in.", c -> c.misc.zoom, (c, v) -> c.misc.zoom = v);
+		Toggle zoom = t("Zoom", "Hold the zoom key (V by default, change it in Controls › SB-Rat) to zoom in.", c -> c.misc.zoom, (c, v) -> c.misc.zoom = v);
 		out.add(cat("Misc", Icon.GEAR, "Everything else: zoom, auto tip, waypoints, safety, commands and updates.",
 				master("Zoom", "", zoom,
 						s("Zoom level", "How far each zoom starts. Scroll while zoomed to go further or back.", 2, 10, 1, v -> v + "×",
@@ -581,7 +618,7 @@ public final class SettingsRegistry {
 						t("Smooth zoom", "Ease in and out instead of jumping.", c -> c.misc.zoomSmooth, (c, v) -> c.misc.zoomSmooth = v),
 						t("Slower mouse while zoomed", "Turn slower the further you zoom, so aiming stays steady.",
 								c -> c.misc.zoomSensitivity, (c, v) -> c.misc.zoomSensitivity = v),
-						t("Press to toggle", "Press V once to zoom and again to stop, instead of holding it.",
+						t("Press to toggle", "Press the zoom key once to zoom and again to stop, instead of holding it.",
 								c -> c.misc.zoomToggle, (c, v) -> c.misc.zoomToggle = v)),
 				master("Auto tip", "Every 15 minutes, the best rate (boosters come in 15-minute waves).", tip,
 						t("Line up with booster waves", "Tip at :00 / :15 / :30 / :45 (+30s) so every new booster is caught.", c -> c.misc.autoTipAligned, (c, v) -> c.misc.autoTipAligned = v),
@@ -686,8 +723,8 @@ public final class SettingsRegistry {
 						t("Scam warnings", "Warns when a known scammer or ratter (on the SkyblockZ scammer list) chats, invites you, joins your party or sends a trade or friend request. Nobody else is flagged.", c -> c.misc.scamWarnings, (c, v) -> c.misc.scamWarnings = v),
 						t("Block rat mods", "Every start, SB-Rat checks your mods for rats (mods that steal your Minecraft, Discord or browser logins). If one is found, Minecraft won't start until you delete it. Off: you're only warned. Takes effect next start.",
 								c -> c.misc.blockRatMods, (c, v) -> c.misc.blockRatMods = v)),
+				eventReminders(),
 				sec("Events", "",
-						t("Event reminders", "A chat message and a sound a few minutes before a SkyBlock event starts (see Tools › Calendar).", c -> c.misc.eventReminders, (c, v) -> c.misc.eventReminders = v),
 						t("More events in /calendar", "Inside Hypixel's calendar (it still looks the same): Dark Auction, Jacob's Farming Contest and the Cult of the Fallen Star fill empty slots in the full calendar, with how long until each and its start – end time. In a month's view, each day lists them with their SkyBlock times.",
 								c -> c.misc.calendarExtras, (c, v) -> c.misc.calendarExtras = v),
 						t("Fire sale notifications", "Chat message when a fire sale starts.", c -> c.misc.fireSaleNotify, (c, v) -> c.misc.fireSaleNotify = v)),
@@ -712,6 +749,21 @@ public final class SettingsRegistry {
 		return List.copyOf(out);
 	}
 
+	/** The event reminder switch, and one for each event under it. */
+	private static Section eventReminders() {
+		List<Setting> rows = new ArrayList<>();
+		rows.add(s("Remind me", "How long before an event starts.", 1, 30, 1, v -> v + " min before",
+				c -> c.misc.eventReminderMinutes, (c, v) -> c.misc.eventReminderMinutes = v));
+		rows.add(t("Event title", "Also a title on screen. In dungeons it stays a chat message.", c -> c.misc.eventReminderTitle, (c, v) -> c.misc.eventReminderTitle = v));
+		for (String event : CalendarEvents.pickable()) {
+			String about = event.equals(CalendarEvents.OTHERS) ? "Anything else Hypixel's /calendar lists. Open it once so SB-Rat knows about them."
+					: CalendarEvents.HOURLY.contains(event) ? "Every hour, so it's off at first." : "";
+			rows.add(t(event, about, c -> CalendarEvents.reminds(c, event), (c, v) -> CalendarEvents.setReminds(c, event, v)));
+		}
+		return master("Event reminders", "", t("Event reminders", "A chat message and a sound before the SkyBlock events you pick below (see Tools › Calendar).",
+				c -> c.misc.eventReminders, (c, v) -> c.misc.eventReminders = v), rows.toArray(Setting[]::new));
+	}
+
 	// ---- tiny builders ----
 
 	static Toggle t(String name, String desc, Function<SkyToolsConfig, Boolean> get, BiConsumer<SkyToolsConfig, Boolean> set) {
@@ -731,6 +783,10 @@ public final class SettingsRegistry {
 	/** A row whose button opens one of SB-Rat's screens (Back returns here). */
 	static Action open(String name, String desc, String button, Function<net.minecraft.client.gui.screens.Screen, net.minecraft.client.gui.screens.Screen> screen) {
 		return new Action(name, desc, button, s -> Minecraft.getInstance().setScreenAndShow(screen.apply(s)));
+	}
+
+	private static Action money(String name, String desc, com.sbrat.feature.money.MoneyScreen.Tab tab) {
+		return open(name, desc, "Open", p -> new com.sbrat.feature.money.MoneyScreen(p, tab));
 	}
 
 	/** A row whose button closes settings and prints something in chat. */

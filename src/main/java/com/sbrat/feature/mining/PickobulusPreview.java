@@ -100,8 +100,9 @@ public final class PickobulusPreview {
 		for (int i = lore.size() - 1; i >= 0; i--) {
 			String line = lore.get(i).trim();
 			if (line.isEmpty()) continue;
-			String upper = line.toUpperCase(Locale.ROOT);
-			return upper.endsWith("PICKAXE") || upper.endsWith("DRILL") || upper.endsWith("GAUNTLET");
+			// a recombobulated item has a stray letter on each side: "a LEGENDARY DRILL a"
+			String upper = " " + line.toUpperCase(Locale.ROOT) + " ";
+			return upper.contains(" PICKAXE ") || upper.contains(" DRILL ") || upper.contains(" GAUNTLET ");
 		}
 		return false;
 	}

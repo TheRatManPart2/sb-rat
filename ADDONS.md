@@ -50,4 +50,4 @@ carries on, so one broken addon can't stop the game.
 
 `com.sbrat.api` is the part of SB-Rat meant for addons. Put the SB-Rat jar from a
 [release](https://github.com/TheRatManPart2/sb-rat/releases) in your project, for example in `libs/`, and add it with
-`modCompileOnly files("libs/sbrat-X.Y.Z.jar")`. Players install SB-Rat themselves.
+`compileOnly files("libs/sbrat-X.Y.Z.jar")`. Players install SB-Rat themselves.

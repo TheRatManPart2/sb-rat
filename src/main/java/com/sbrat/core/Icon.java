@@ -10,7 +10,7 @@ import net.minecraft.resources.Identifier;
  */
 public enum Icon {
 	TOOLS, SLIDERS, COINS, SWORD, CHAT, SCREEN, PICKAXE, ISLAND, SKULL, PUZZLE, BARS, GEAR,
-	SEARCH, CLOSE, STAR, LEFT, RIGHT, PLUS, MINUS, ARROW;
+	SEARCH, CLOSE, STAR, LEFT, RIGHT, PLUS, MINUS, ARROW, CLOCK;
 
 	public static final int SIZE = 11;
 	private static final Identifier SHEET = Identifier.fromNamespaceAndPath("sbrat", "textures/gui/icons.png");

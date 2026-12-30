@@ -44,6 +44,7 @@ public class SkyTools implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		com.sbrat.core.RecentErrors.init();
 		SkyToolsConfig.load();
 		com.sbrat.core.Theme.apply(SkyToolsConfig.get().look.theme);
 		SkyToolsConfig.onReload(() -> com.sbrat.core.Theme.apply(SkyToolsConfig.get().look.theme));
@@ -85,12 +86,14 @@ public class SkyTools implements ClientModInitializer {
 		PriceTooltip.init();
 		com.sbrat.feature.chat.DropTooltips.init(); // after the price tooltip: it may swap in the real item's whole tooltip
 		ChestValue.init();
+		com.sbrat.feature.item.TradeValue.init();
 		com.sbrat.feature.misc.Minions.init();
 		SlotText.init();
 		AbilityCooldowns.init();
 		com.sbrat.feature.mining.PickobulusPreview.init();
 		InventorySearch.init();
 		ItemHotkeys.init();
+		com.sbrat.feature.item.MenuHotkeys.init();
 		com.sbrat.feature.tooltip.TooltipScroll.init();
 
 		// HUD (registration order = drawing order)
@@ -113,6 +116,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.mining.CrystalHollowsMap.init();
 		com.sbrat.feature.slayer.Slayers.init();
 		com.sbrat.feature.slayer.SlayerKillsTooltip.init();
+		com.sbrat.feature.rng.RngMeter.init();
 		com.sbrat.feature.fishing.Fishing.init();
 		com.sbrat.feature.fishing.TrophyFish.init();
 		com.sbrat.feature.farming.Garden.init();
@@ -129,6 +133,7 @@ public class SkyTools implements ClientModInitializer {
 		com.sbrat.feature.dungeon.DungeonScore.init();
 		com.sbrat.feature.dungeon.F7Roles.init();
 		com.sbrat.feature.dungeon.DungeonTimers.init();
+		com.sbrat.feature.dungeon.DungeonRecap.init(); // after the timers, which it reads
 		com.sbrat.feature.dungeon.FireFreeze.init();
 		com.sbrat.feature.mining.MetalDetector.init();
 		com.sbrat.feature.mining.MiningAlerts.init();
@@ -213,6 +218,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("rat warnings", () -> com.sbrat.feature.safety.RatWarnings.tick(mc));
 		tickSafely("quest helper", () -> com.sbrat.feature.misc.QuestHelper.tick(mc));
 		tickSafely("skyblock state", () -> SkyblockState.tick(mc));
+		tickSafely("HUD presets", () -> com.sbrat.core.HudPresets.tick(mc));
 		tickSafely("chat channels", () -> com.sbrat.feature.chat.ChatChannels.tick(mc));
 
 		if (SkyblockState.inSkyblock() && !dataLoaded) {
@@ -237,17 +243,20 @@ public class SkyTools implements ClientModInitializer {
 			while (Keybinds.openConfig.consumeClick()) Commands.openSettings();
 			while (Keybinds.openHudEditor.consumeClick()) Commands.openLater(HudEditorScreen::new);
 			while (Keybinds.addWaypoint.consumeClick()) com.sbrat.core.Waypoints.addHere("");
+			while (Keybinds.customiseItem.consumeClick()) if (SkyblockState.inSkyblock()) Commands.openLater(com.sbrat.feature.item.ItemCustomiseScreen::new);
 			while (Keybinds.craftingMenu.consumeClick()) Commands.openLater(p -> new com.sbrat.feature.item.RecipeBrowserScreen(p, ""));
 		}
 
 		tickSafely("prices", Prices::tick);
 		tickSafely("item list", ItemRepo::tick);
+		tickSafely("price alerts", () -> com.sbrat.feature.money.PriceAlerts.tick(mc));
 		tickSafely("election", Election::tick);
 		tickSafely("fire sales", FireSales::tick);
 		tickSafely("alerts", Alerts::tick);
 		tickSafely("rat party", () -> com.sbrat.feature.chat.RatCelebration.tick(mc));
 		tickSafely("calendar", com.sbrat.feature.calendar.CalendarEvents::tick);
 		tickSafely("ender nodes", () -> com.sbrat.feature.misc.EnderNodes.tick(mc));
+		tickSafely("menu hotkeys", com.sbrat.feature.item.MenuHotkeys::tick);
 		tickSafely("storage memory", () -> com.sbrat.feature.item.StoragePreview.tick(mc));
 		tickSafely("auto tip", () -> AutoTip.tick(mc));
 		tickSafely("fishing helper", () -> FishingHelper.tick(mc));
@@ -257,6 +266,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("water board", () -> com.sbrat.feature.dungeon.WaterBoard.tick(mc));
 		tickSafely("devices", () -> com.sbrat.feature.dungeon.Devices.tick(mc));
 		tickSafely("slayer", () -> com.sbrat.feature.slayer.Slayers.tick(mc));
+		tickSafely("rng meter", () -> com.sbrat.feature.rng.RngMeter.tick(mc));
 		tickSafely("fishing", () -> com.sbrat.feature.fishing.Fishing.tick(mc));
 		tickSafely("profit", () -> com.sbrat.feature.profit.ProfitTracker.tick(mc));
 		tickSafely("sea creatures", () -> com.sbrat.feature.fishing.SeaCreatures.tick(mc));
@@ -291,6 +301,7 @@ public class SkyTools implements ClientModInitializer {
 		tickSafely("f7 roles", () -> com.sbrat.feature.dungeon.F7Roles.tick(mc));
 		tickSafely("server ticks", () -> com.sbrat.util.ServerTicks.tick(mc));
 		tickSafely("dungeon timers", () -> com.sbrat.feature.dungeon.DungeonTimers.tick(mc));
+		tickSafely("dungeon recap", () -> com.sbrat.feature.dungeon.DungeonRecap.tick(mc));
 		tickSafely("fire freeze", () -> com.sbrat.feature.dungeon.FireFreeze.tick(mc));
 		tickSafely("secret waypoints", () -> com.sbrat.feature.dungeon.SecretWaypoints.tick(mc));
 		tickSafely("scam guard", () -> ScamGuard.tick(mc));

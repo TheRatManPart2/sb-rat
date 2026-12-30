@@ -70,6 +70,7 @@ public final class SkyblockState {
 
 	/** Reads the floor from the "entered The Catacombs" chat line. Public for the self-test. */
 	public static String floorFromChat(String plain) {
+		if (plain.contains(": ")) return ""; // someone typing it
 		Matcher m = ENTERED.matcher(plain);
 		if (!m.find()) return "";
 		if (m.group(3) != null) return "E";
