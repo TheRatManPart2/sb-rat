@@ -10,7 +10,6 @@ import com.sbrat.util.Locraw;
 import com.sbrat.util.Numbers;
 import com.sbrat.util.SkyblockItems;
 import com.sbrat.util.SkyblockState;
-import com.sbrat.util.Text;
 import net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -192,11 +191,20 @@ public final class Garden extends HudWidget {
 		return 0;
 	}
 
+	/** The name tags of the pests around you. */
+	private static final com.sbrat.util.PerTick<List<ArmorStand>> PEST_TAGS = new com.sbrat.util.PerTick<>(() -> {
+		Minecraft mc = Minecraft.getInstance();
+		List<ArmorStand> out = new ArrayList<>();
+		for (com.sbrat.util.NameTags.Tag t : com.sbrat.util.NameTags.in(mc, mc.player.getBoundingBox().inflate(96))) {
+			if (t.text().contains("ൠ")) out.add(t.stand());
+		}
+		return out;
+	});
+
 	public static void render(Minecraft mc) {
 		if (!SkyToolsConfig.get().farming.pestHighlight || mc.player == null || mc.level == null || !inGarden()) return;
-		for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(96), ArmorStand::hasCustomName)) {
-			String n = Text.strip(s.getCustomName());
-			if (!n.contains("ൠ")) continue;
+		for (ArmorStand s : PEST_TAGS.get()) {
+			if (s.isRemoved()) continue;
 			var box = Waypoints.lerpedBox(s);
 			Waypoints.solid(new net.minecraft.world.phys.AABB(box.getCenter().x - 0.4, box.minY - 1.2, box.getCenter().z - 0.4,
 					box.getCenter().x + 0.4, box.minY - 0.4, box.getCenter().z + 0.4), SkyToolsConfig.get().look.pests, true);

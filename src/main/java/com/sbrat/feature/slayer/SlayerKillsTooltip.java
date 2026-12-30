@@ -53,43 +53,66 @@ public final class SlayerKillsTooltip {
 	/** What we know per slayer ("zombie"): {next level, XP left}. XP left 0 means maxed. */
 	private static final Map<String, int[]> known = new ConcurrentHashMap<>();
 
+	/** The lines added last, what they were for, and whether Shift would show more. */
+	private static List<Component> made = List.of();
+	private static ItemStack madeFor = ItemStack.EMPTY;
+	private static boolean madeWithShift, madeMore;
+	private static int madeAt = -1;
+
 	private SlayerKillsTooltip() {}
 
 	public static void init() {
 		com.sbrat.core.SafeTooltip.register((stack, context, flag, lines) -> {
 			if (!SkyToolsConfig.get().slayer.killsToLevel || !SkyblockState.inSkyblock()) return;
 			if (!(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen)) return;
-			String title = Text.strip(screen.getTitle()).trim();
-			boolean slayerMenu = title.equals("Slayer") || TIER_ITEM.matcher(title).matches();
-			// learn from every progress item in a slayer menu, so tier items in the same menu can use it
-			// (only there: this runs every frame a tooltip is up)
-			if (slayerMenu) {
-				for (Slot s : screen.getMenu().slots) {
-					ItemStack it = s.getItem();
-					if (it.isEmpty()) continue;
-					List<String> l = SkyblockItems.lore(it);
-					learn(l);
-					learnFee(SkyblockItems.name(it).trim(), l);
-				}
-			}
+			// a tooltip is built every frame, but this only changes between ticks
 			boolean shift = Minecraft.getInstance().hasShiftDown();
-			List<String> lore = SkyblockItems.lore(stack);
-			Progress own = progress(lore);
-			if (own != null) {
-				lines.addAll(lines(own.type(), own.nextLevel(), own.left(), 0, shift));
-				if (!shift && own.left() > 0) com.sbrat.feature.tooltip.ShiftHint.more(stack);
-				return;
+			int now = com.sbrat.util.ClientTicks.now();
+			if (madeAt != now || madeFor != stack || madeWithShift != shift) {
+				made = List.of(); // stays empty if something in this menu can't be read
+				madeMore = false;
+				madeAt = now;
+				madeFor = stack;
+				madeWithShift = shift;
+				List<Component> fresh = new ArrayList<>();
+				madeMore = append(screen, stack, shift, fresh);
+				made = fresh;
 			}
-			if (!slayerMenu) return;
-			Matcher item = TIER_ITEM.matcher(SkyblockItems.name(stack).trim());
-			if (!item.matches()) return;
-			String type = type(item.group(1));
-			int[] k = known.get(type);
-			if (k == null) return;
-			int tier = item.group(2) == null ? 0 : Numbers.roman(item.group(2));
-			lines.addAll(lines(type, k[0], k[1], tier, shift));
-			if (!shift && k[1] > 0) com.sbrat.feature.tooltip.ShiftHint.more(stack);
+			lines.addAll(made);
+			if (madeMore) com.sbrat.feature.tooltip.ShiftHint.more(stack);
 		});
+	}
+
+	/** Adds the kills you still need; true if holding Shift would show more. */
+	private static boolean append(AbstractContainerScreen<?> screen, ItemStack stack, boolean shift, List<Component> lines) {
+		String title = Text.strip(screen.getTitle()).trim();
+		boolean slayerMenu = title.equals("Slayer") || TIER_ITEM.matcher(title).matches();
+		// learn from every progress item in a slayer menu, so tier items in the same menu can use it
+		// (only there: this runs every tick a tooltip is up)
+		if (slayerMenu) {
+			for (Slot s : screen.getMenu().slots) {
+				ItemStack it = s.getItem();
+				if (it.isEmpty()) continue;
+				List<String> l = SkyblockItems.lore(it);
+				learn(l);
+				learnFee(SkyblockItems.name(it).trim(), l);
+			}
+		}
+		List<String> lore = SkyblockItems.lore(stack);
+		Progress own = progress(lore);
+		if (own != null) {
+			lines.addAll(lines(own.type(), own.nextLevel(), own.left(), 0, shift));
+			return !shift && own.left() > 0;
+		}
+		if (!slayerMenu) return false;
+		Matcher item = TIER_ITEM.matcher(SkyblockItems.name(stack).trim());
+		if (!item.matches()) return false;
+		String type = type(item.group(1));
+		int[] k = known.get(type);
+		if (k == null) return false;
+		int tier = item.group(2) == null ? 0 : Numbers.roman(item.group(2));
+		lines.addAll(lines(type, k[0], k[1], tier, shift));
+		return !shift && k[1] > 0;
 	}
 
 	/** The last "Next LVL in" chat line for a slayer ("Zombie"). Called by {@link Slayers}. */

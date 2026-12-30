@@ -3,7 +3,6 @@ package com.sbrat.feature.fishing;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.Waypoints;
 import com.sbrat.util.SkyblockState;
-import com.sbrat.util.Text;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -58,8 +57,9 @@ public final class Hotspots {
 			return;
 		}
 		List<Hotspot> out = new ArrayList<>();
-		for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(96), ArmorStand::hasCustomName)) {
-			String text = Text.strip(s.getCustomName()).trim();
+		for (com.sbrat.util.NameTags.Tag named : com.sbrat.util.NameTags.in(mc, mc.player.getBoundingBox().inflate(96))) {
+			ArmorStand s = named.stand();
+			String text = named.text().trim();
 			Type type = typeOf(text);
 			if (type == null) continue;
 			// The ring sits on the liquid surface just under the tag.

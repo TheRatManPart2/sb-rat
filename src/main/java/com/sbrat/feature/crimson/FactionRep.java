@@ -75,6 +75,8 @@ public final class FactionRep extends HudWidget {
 		return TITLES[titleIndex(rep)];
 	}
 
+	private static final com.sbrat.util.FromLines<Rep> SHOWN = new com.sbrat.util.FromLines<>(FactionRep::parse);
+
 	@Override
 	public boolean enabled() {
 		return SkyToolsConfig.get().crimson.factionRep;
@@ -82,12 +84,12 @@ public final class FactionRep extends HudWidget {
 
 	@Override
 	public boolean visible() {
-		return SkyblockState.inSkyblock() && Locraw.mode().equalsIgnoreCase("crimson_isle") && parse(SkyblockState.tabLines()) != null;
+		return SkyblockState.inSkyblock() && Locraw.mode().equalsIgnoreCase("crimson_isle") && SHOWN.of(SkyblockState.tabLines()) != null;
 	}
 
 	@Override
 	public List<Component> lines() {
-		Rep r = parse(SkyblockState.tabLines());
+		Rep r = SHOWN.of(SkyblockState.tabLines());
 		if (r == null) return List.of();
 		long now = System.currentTimeMillis();
 		if (!r.faction().equals(sessionFaction) || sessionStart < 0 || r.rep() < sessionStart) {

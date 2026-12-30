@@ -135,12 +135,23 @@ public final class ItemLock {
 		return false;
 	}
 
+	/** The slots with a locked item, looked up once a tick. */
+	private static final List<Slot> lockedSlots = new java.util.ArrayList<>();
+	private static AbstractContainerScreen<?> lockedIn;
+	private static int lockedAt = -1;
+
 	/** A small padlock in the top-left corner of every locked item. */
 	private static void drawLocks(AbstractContainerScreen<?> screen, GuiGraphicsExtractor g) {
 		if (!SkyToolsConfig.get().items.itemLock || SkyToolsConfig.get().items.lockedItems.isEmpty()) return;
 		ContainerScreenAccessor acc = (ContainerScreenAccessor) screen;
-		for (Slot slot : screen.getMenu().slots) {
-			if (!slot.hasItem() || !isLocked(slot.getItem())) continue;
+		if (lockedAt != com.sbrat.util.ClientTicks.now() || lockedIn != screen) {
+			lockedAt = com.sbrat.util.ClientTicks.now();
+			lockedIn = screen;
+			lockedSlots.clear();
+			for (Slot slot : screen.getMenu().slots) if (slot.hasItem() && isLocked(slot.getItem())) lockedSlots.add(slot);
+		}
+		for (Slot slot : lockedSlots) {
+			if (!slot.hasItem()) continue;
 			int x = acc.sbrat$left() + slot.x, y = acc.sbrat$top() + slot.y;
 			padlock(g, x, y);
 		}

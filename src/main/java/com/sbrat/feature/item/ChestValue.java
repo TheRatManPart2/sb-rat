@@ -69,22 +69,13 @@ public final class ChestValue {
 			cachedMenu = new java.lang.ref.WeakReference<>(screen.getMenu());
 			compute(screen);
 			cachedAt = now;
+			linesAt = -1;
 		}
 		if (cachedTotal <= 0) return;
 
-		Font font = Minecraft.getInstance().font;
-		List<String> lines = new ArrayList<>();
-		lines.add("§6Value: §e" + Numbers.coins(cachedTotal));
-		if (!Double.isNaN(cachedCost)) { // a dungeon reward chest: what it costs to open, and what's left
-			double profit = cachedTotal - cachedCost;
-			lines.add("§7Cost: §f" + Numbers.coins(cachedCost));
-			lines.add((profit >= 0 ? "§aProfit: +" : "§cLoss: -") + Numbers.coins(Math.abs(profit)));
-		}
-		int firstItem = lines.size();
-		List<Entry> shown = cached.subList(0, Math.min(c.chestValueTopItems, cached.size()));
-		for (Entry e : shown) lines.add(line(e.name(), e.amount(), e.value()));
-		int width = 0;
-		for (String l : lines) width = Math.max(width, font.width(l));
+		if (linesAt != c.chestValueTopItems || linesFont != com.sbrat.core.RichText.fontVersion()) write(c.chestValueTopItems);
+		int width = linesWidth, firstItem = linesHead;
+		List<com.sbrat.core.RichText.Line> lines = written;
 		var acc = (com.sbrat.mixin.ContainerScreenAccessor) screen;
 		int left = acc.sbrat$left(), right = left + acc.sbrat$imageWidth();
 		// past the inventory buttons on that side; a side without any is better
@@ -99,12 +90,39 @@ public final class ChestValue {
 		if (row >= firstItem && row < lines.size()) {
 			int rowY = y + row * 10;
 			g.fill(x - 3, rowY - 1, x + width + 3, rowY + 9, 0x30FFFFFF);
-			highlight(screen, g, acc, shown.get(row - firstItem).slots());
+			highlight(screen, g, acc, cached.get(row - firstItem).slots());
 		}
-		for (String l : lines) {
-			com.sbrat.core.RichText.draw(g, net.minecraft.network.chat.Component.literal(l), x, y, 0xFFFFFFFF, false);
+		for (com.sbrat.core.RichText.Line l : lines) {
+			l.drawKept(g, x, y, 0xFFFFFFFF, false);
 			y += 10;
 		}
+	}
+
+	/** The box's text, how wide it is and how many lines come before the items. Written again when the values, the setting or the font change. */
+	private static List<com.sbrat.core.RichText.Line> written = List.of();
+	/** {@code linesAt} is how many items the list was written for, -1 if it has to be written again. */
+	private static int linesAt = -1, linesFont, linesWidth, linesHead;
+
+	private static void write(int items) {
+		Font font = Minecraft.getInstance().font;
+		List<String> lines = new ArrayList<>();
+		lines.add("§6Value: §e" + Numbers.coins(cachedTotal));
+		if (!Double.isNaN(cachedCost)) { // a dungeon reward chest: what it costs to open, and what's left
+			double profit = cachedTotal - cachedCost;
+			lines.add("§7Cost: §f" + Numbers.coins(cachedCost));
+			lines.add((profit >= 0 ? "§aProfit: +" : "§cLoss: -") + Numbers.coins(Math.abs(profit)));
+		}
+		linesHead = lines.size();
+		for (Entry e : cached.subList(0, Math.min(items, cached.size()))) lines.add(line(e.name(), e.amount(), e.value()));
+		linesWidth = 0;
+		List<com.sbrat.core.RichText.Line> ready = new ArrayList<>(lines.size());
+		for (String l : lines) {
+			linesWidth = Math.max(linesWidth, font.width(l));
+			ready.add(com.sbrat.core.RichText.line(net.minecraft.network.chat.Component.literal(l)));
+		}
+		written = ready;
+		linesAt = items;
+		linesFont = com.sbrat.core.RichText.fontVersion();
 	}
 
 	/** "Enchanted Diamond x5 1.2M": the amount only when there's more than one. Public for the self-test. */

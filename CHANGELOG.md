@@ -2,6 +2,24 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## 1.1.0
+
+SB-Rat's own work per frame is down 50 to 64% compared to 1.0.0, measured scene by scene on a test server.
+
+### Changed
+- **SB-Rat takes a lot less time out of every frame.** Nothing looks or works differently; the same things are just not
+  worked out over and over between two game ticks any more:
+  - HUD boxes are written once per game tick instead of every frame, and text that didn't change isn't laid out again.
+  - The compact tab list is only put together again when something in it changed.
+  - Name tags are searched once per tick for every feature together (slayer minibosses, starred mobs, goblins, pests, sea
+    creatures, hotspots, puzzles, Kuudra, Dojo and more). Each feature used to do its own search, some of them every frame.
+  - Waypoints for commissions, Emissaries, pests, Fairy Souls, Enigma Souls, frozen treasure and dungeon puzzles are looked
+    up once per tick. Boxes around moving mobs still follow them smoothly.
+  - Item prices in tooltips, chest value, item locks and the names and price ids of items are remembered while they stay
+    the same.
+  - Rarity borders, levels and stars on item slots are worked out a few times a second and drawn in fewer pieces.
+  - Dungeon score, powder, faction and calendar boxes only read the tab list and sidebar again when there's a new one.
+
 ## 1.0.0
 
 The first official release.

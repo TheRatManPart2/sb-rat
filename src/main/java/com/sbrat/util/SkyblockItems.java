@@ -30,6 +30,9 @@ public final class SkyblockItems {
 	private static final Map<CustomData, CompoundTag> TAGS = new MapMaker().weakKeys().makeMap();
 	private static final Map<ItemLore, List<String>> LORE = new MapMaker().weakKeys().makeMap();
 	private static final Map<ItemLore, String> RARITY = new MapMaker().weakKeys().makeMap();
+	private static final Map<net.minecraft.world.item.component.ResolvableProfile, String> SKINS = new MapMaker().weakKeys().makeMap();
+	private static final Map<Component, String> NAMES = new MapMaker().weakKeys().makeMap();
+	private static final Map<CustomData, String> PRICE_IDS = new MapMaker().weakKeys().makeMap();
 
 	private SkyblockItems() {}
 
@@ -69,17 +72,15 @@ public final class SkyblockItems {
 	public static String headTexture(ItemStack stack) {
 		if (stack == null || stack.isEmpty()) return "";
 		net.minecraft.world.item.component.ResolvableProfile p = com.sbrat.feature.item.ItemCustomiser.raw(() -> stack.get(DataComponents.PROFILE));
-		if (p == null) return "";
-		for (com.mojang.authlib.properties.Property prop : p.partialProfile().properties().get("textures")) {
-			String hash = textureHash(prop.value());
-			if (!hash.isEmpty()) return hash;
-		}
-		return "";
+		return profileTexture(p);
 	}
 
 	/** The skin hash of a player-head profile (a placed head), or "". */
 	public static String profileTexture(net.minecraft.world.item.component.ResolvableProfile p) {
-		if (p == null) return "";
+		return p == null ? "" : SKINS.computeIfAbsent(p, SkyblockItems::readTexture);
+	}
+
+	private static String readTexture(net.minecraft.world.item.component.ResolvableProfile p) {
 		for (com.mojang.authlib.properties.Property prop : p.partialProfile().properties().get("textures")) {
 			String hash = textureHash(prop.value());
 			if (!hash.isEmpty()) return hash;
@@ -99,7 +100,10 @@ public final class SkyblockItems {
 	}
 
 	public static String name(ItemStack stack) {
-		return stack == null || stack.isEmpty() ? "" : com.sbrat.feature.item.ItemCustomiser.raw(() -> Text.strip(stack.getHoverName()));
+		return stack == null || stack.isEmpty() ? "" : com.sbrat.feature.item.ItemCustomiser.raw(() -> {
+			Component given = stack.get(DataComponents.CUSTOM_NAME);
+			return given == null ? Text.strip(stack.getHoverName()) : NAMES.computeIfAbsent(given, Text::strip);
+		});
 	}
 
 	public static List<Component> loreComponents(ItemStack stack) {
@@ -194,7 +198,14 @@ public final class SkyblockItems {
 	 * NEU-style IDs for pets ("ENDER_DRAGON;4") and runes ("RUNE_ZAP_3"), otherwise the SkyBlock ID.
 	 */
 	public static String priceId(ItemStack stack) {
-		return priceId(customData(stack));
+		if (stack == null || stack.isEmpty()) return "";
+		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		return data == null ? "" : priceIdOf(data);
+	}
+
+	/** The price id for an item's data component. Public for the self-test, which can't build items. */
+	public static String priceIdOf(CustomData data) {
+		return PRICE_IDS.computeIfAbsent(data, d -> priceId(dataOf(d)));
 	}
 
 	public static String priceId(CompoundTag data) {

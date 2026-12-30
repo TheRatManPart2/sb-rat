@@ -1,11 +1,20 @@
 package com.sbrat.util;
 
+import com.google.common.collect.MapMaker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.phys.AABB;
 
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -18,7 +27,77 @@ public final class NameTags {
 	/** The furthest a mob may be from that spot. */
 	private static final double MAX_DISTANCE = 3;
 
+	/** A name tag in the world and its plain text. */
+	public record Tag(ArmorStand stand, Component name, String text) {}
+
+	private static List<Tag> tags = List.of();
+	private static final Map<ArmorStand, Tag> known = new IdentityHashMap<>();
+	private static ClientLevel level;
+	private static int readAt = -1;
+
 	private NameTags() {}
+
+	/**
+	 * Every name tag that touches {@code box}. The world is only searched once a tick, however many features ask, and a
+	 * tag's text is only read again when it changes.
+	 */
+	public static List<Tag> in(Minecraft mc, AABB box) {
+		if (mc.level != level || readAt != ClientTicks.now()) read(mc);
+		List<Tag> out = new ArrayList<>();
+		for (Tag t : tags) if (!t.stand.isRemoved() && t.stand.getBoundingBox().intersects(box)) out.add(t);
+		return out;
+	}
+
+	/** Every name tag in the world. */
+	public static List<Tag> all(Minecraft mc) {
+		if (mc.level != level || readAt != ClientTicks.now()) read(mc);
+		return tags;
+	}
+
+	private static void read(Minecraft mc) {
+		if (level != mc.level) known.clear();
+		level = mc.level;
+		readAt = ClientTicks.now();
+		List<Tag> now = new ArrayList<>(tags.size() + 8);
+		if (level != null) {
+			for (Entity e : level.entitiesForRendering()) {
+				if (!(e instanceof ArmorStand stand)) continue;
+				Component name = stand.getCustomName();
+				if (name == null) continue;
+				Tag t = known.get(stand);
+				if (t == null || t.name != name) known.put(stand, t = new Tag(stand, name, Text.strip(name)));
+				now.add(t);
+			}
+		}
+		tags = now;
+		if (known.size() > now.size() * 2 + 64) { // mostly tags that are gone
+			known.clear();
+			for (Tag t : now) known.put(t.stand, t);
+		}
+	}
+
+	/** What a feature reads from a tag's text, only worked out when the text changes. */
+	public static final class Reader<T> {
+		private final Map<String, Optional<T>> known = new MapMaker().weakKeys().makeMap();
+		private final Function<String, T> read;
+
+		/** @param read gives null for a tag that isn't interesting */
+		public Reader(Function<String, T> read) {
+			this.read = read;
+		}
+
+		public T of(Tag tag) {
+			return known.computeIfAbsent(tag.text, text -> Optional.ofNullable(read.apply(text))).orElse(null);
+		}
+	}
+
+	/** Lets go of the last world's tags. */
+	public static void forget() {
+		tags = List.of();
+		known.clear();
+		level = null;
+		readAt = -1;
+	}
 
 	/** A living mob that isn't you or another name tag. */
 	private static boolean isMob(Minecraft mc, Entity e) {

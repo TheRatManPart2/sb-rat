@@ -113,9 +113,20 @@ public abstract class HudWidget {
 	/** Extra room under the title, under a line with a bar, and how high an empty line is. */
 	private static final int TITLE_GAP = 4, BAR_GAP = 5, BLANK = 5;
 
+	/** The lines as they were last drawn, ready to draw again. */
+	private RichText.Line[] prepared = {};
+
+	/** Line {@code i}, only worked out again when its text changed. */
+	private RichText.Line line(List<Component> lines, int i) {
+		if (prepared.length < lines.size()) prepared = java.util.Arrays.copyOf(prepared, lines.size() + 4);
+		RichText.Line p = prepared[i];
+		if (p == null || !p.shows(lines.get(i))) prepared[i] = p = RichText.line(lines.get(i));
+		return p;
+	}
+
 	public int width(Font font, List<Component> lines) {
 		int w = 0;
-		for (Component line : lines) w = Math.max(w, RichText.width(line));
+		for (int i = 0; i < lines.size(); i++) w = Math.max(w, line(lines, i).width());
 		return w + PAD * 2 - 1; // a text's width counts the empty pixel behind its last letter
 	}
 
@@ -127,13 +138,8 @@ public abstract class HudWidget {
 
 	private int height(Font font, List<Component> lines, int line) {
 		if (line == 0 && lines.size() > 1 && hasTitle()) return LINE + TITLE_GAP;
-		if (blank(font, lines.get(line))) return BLANK;
+		if (line(lines, line).blank()) return BLANK;
 		return progress(line) < 0 ? LINE : LINE + BAR_GAP;
-	}
-
-	/** Only spaces and color codes. */
-	private static boolean blank(Font font, Component line) {
-		return font.width(line) < 16 && com.sbrat.util.Text.strip(line).isBlank();
 	}
 
 	public void draw(GuiGraphicsExtractor g, Font font, int x, int y, List<Component> lines) {
@@ -142,7 +148,7 @@ public abstract class HudWidget {
 		if (box) Theme.hudBox(g, x, y, w, height(font, lines));
 		int ty = y + PAD;
 		for (int i = 0; i < lines.size(); i++) {
-			RichText.draw(g, lines.get(i), x + PAD, ty, 0xFFFFFFFF, true);
+			line(lines, i).drawKept(g, x + PAD, ty, 0xFFFFFFFF, true);
 			if (i == 0 && box && lines.size() > 1 && hasTitle()) g.fill(x + PAD, ty + LINE, x + w - PAD, ty + LINE + 1, 0x28FFFFFF);
 			else if (progress(i) >= 0) Ui.bar(g, x + PAD, ty + LINE, w - PAD * 2, 2, progress(i), progressColor(i));
 			ty += height(font, lines, i);

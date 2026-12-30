@@ -30,13 +30,35 @@ public final class PriceTooltip {
 	private static ItemStack lastHovered = ItemStack.EMPTY;
 	private static long lastHoveredAt;
 
+	/** The lines added last, what they were for, and whether Shift would show more. */
+	private static List<Component> made = List.of();
+	private static ItemStack madeFor = ItemStack.EMPTY;
+	private static boolean madeWithShift, madeMore;
+	private static int madeAt = -1, madeCount;
+
 	private PriceTooltip() {}
 
 	public static void init() {
 		com.sbrat.core.SafeTooltip.register((stack, context, flag, lines) -> {
 			lastHovered = stack;
 			lastHoveredAt = System.currentTimeMillis();
-			if (SkyblockState.inSkyblock()) append(stack, lines);
+			if (!SkyblockState.inSkyblock()) return;
+			// a tooltip is built every frame, but prices barely move: four times a second is plenty
+			boolean shift = Minecraft.getInstance().hasShiftDown();
+			int now = com.sbrat.util.ClientTicks.now();
+			if (madeAt < 0 || now - madeAt >= 5 || madeFor != stack || madeCount != stack.getCount() || madeWithShift != shift) {
+				made = List.of(); // stays empty if something in this item can't be read
+				madeMore = false;
+				madeAt = now;
+				madeCount = stack.getCount();
+				madeFor = stack;
+				madeWithShift = shift;
+				List<Component> fresh = new java.util.ArrayList<>();
+				madeMore = append(stack, fresh);
+				made = fresh;
+			}
+			lines.addAll(made);
+			if (madeMore) com.sbrat.feature.tooltip.ShiftHint.more(stack);
 		});
 	}
 
@@ -45,14 +67,15 @@ public final class PriceTooltip {
 		return System.currentTimeMillis() - lastHoveredAt < 250 ? lastHovered : ItemStack.EMPTY;
 	}
 
-	private static void append(ItemStack stack, List<Component> lines) {
+	/** Adds everything known about the item's price; true if holding Shift would show more. */
+	private static boolean append(ItemStack stack, List<Component> lines) {
 		String id = SkyblockItems.skyblockId(stack);
 		String priceId;
 		if (id.isEmpty()) {
 			// Bazaar menu items have no SkyBlock ID; look them up by name.
-			if (!inBazaar()) return;
+			if (!inBazaar()) return false;
 			id = com.sbrat.data.ItemRepo.idByName(com.sbrat.util.Text.strip(stack.getHoverName()));
-			if (id.isEmpty() || Prices.bazaar(id) == null) return;
+			if (id.isEmpty() || Prices.bazaar(id) == null) return false;
 			priceId = id;
 		} else {
 			priceId = SkyblockItems.priceId(stack);
@@ -79,7 +102,7 @@ public final class PriceTooltip {
 		long ts = SkyblockItems.customData(stack).getLongOr("timestamp", 0L);
 		String when = obtained(ts, System.currentTimeMillis());
 		if (shift && !when.isEmpty()) lines.add(Component.literal(when).withStyle(ChatFormatting.DARK_GRAY));
-		if (!shift && (more || !when.isEmpty())) com.sbrat.feature.tooltip.ShiftHint.more(stack);
+		return !shift && (more || !when.isEmpty());
 	}
 
 	/**

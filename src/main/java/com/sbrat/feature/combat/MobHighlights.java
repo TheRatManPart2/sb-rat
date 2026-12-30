@@ -4,7 +4,6 @@ import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.ChatBus;
 import com.sbrat.core.Notify;
 import com.sbrat.util.SkyblockState;
-import com.sbrat.util.Text;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -44,12 +43,22 @@ public final class MobHighlights {
 
 	/** Which listed name a name tag shows, or null. Public for the self-test. */
 	public static String match(String tag, List<String> names) {
-		String t = tag.toLowerCase(Locale.ROOT);
-		for (String n : names) {
-			if (n != null && !n.isBlank() && t.contains(n.toLowerCase(Locale.ROOT).trim())) return n;
-		}
+		return matchLower(tag.toLowerCase(Locale.ROOT), names, lower(names));
+	}
+
+	private static String matchLower(String tag, List<String> names, String[] lower) {
+		for (int i = 0; i < lower.length; i++) if (!lower[i].isEmpty() && tag.contains(lower[i])) return names.get(i);
 		return null;
 	}
+
+	/** The names in small letters, empty for ones to skip. */
+	private static String[] lower(List<String> names) {
+		String[] out = new String[names.size()];
+		for (int i = 0; i < out.length; i++) out[i] = names.get(i) == null ? "" : names.get(i).toLowerCase(Locale.ROOT).trim();
+		return out;
+	}
+
+	private static final com.sbrat.util.NameTags.Reader<String> LOWER = new com.sbrat.util.NameTags.Reader<>(text -> text.toLowerCase(Locale.ROOT));
 
 	/** The mobs your unfinished commissions ask for ("Goblin Slayer" -> "Goblin"). Public for the self-test. */
 	public static List<String> commissionMobs(List<com.sbrat.feature.mining.Commissions.Commission> list) {
@@ -98,18 +107,22 @@ public final class MobHighlights {
 			return;
 		}
 		Int2IntOpenHashMap next = new Int2IntOpenHashMap();
+		String held = com.sbrat.util.SkyblockItems.skyblockId(mc.player.getMainHandItem());
 		List<String> wanted = commissionGlow ? commissionMobs(com.sbrat.feature.mining.Commissions.current()) : List.of();
-		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(c.espRange()), ArmorStand::hasCustomName)) {
-			String text = Text.strip(tag.getCustomName());
-			int dojo = disciplineColor(text, com.sbrat.util.SkyblockItems.skyblockId(mc.player.getMainHandItem()));
+		String[] listed = c.mobHighlights ? lower(c.mobHighlightNames) : new String[0], wantedLower = lower(wanted);
+		for (com.sbrat.util.NameTags.Tag named : com.sbrat.util.NameTags.in(mc, mc.player.getBoundingBox().inflate(c.espRange()))) {
+			ArmorStand tag = named.stand();
+			String text = named.text();
+			int dojo = disciplineColor(text, held);
 			if (dojo != -1 && SkyToolsConfig.get().crimson.disciplineDojo && com.sbrat.util.Locraw.mode().equalsIgnoreCase("crimson_isle")) {
 				for (Entity e : mc.level.getEntities(tag, tag.getBoundingBox().inflate(1, 3, 1), e -> !(e instanceof ArmorStand) && e != mc.player && e.isAlive())) next.put(e.getId(), dojo);
 				continue;
 			}
-			String name = c.mobHighlights ? match(text, c.mobHighlightNames) : null;
+			String small = LOWER.of(named);
+			String name = matchLower(small, c.mobHighlightNames, listed);
 			boolean commission = false;
 			if (name == null) {
-				name = match(text, wanted);
+				name = matchLower(small, wanted, wantedLower);
 				commission = name != null;
 			}
 			if (name == null) continue;

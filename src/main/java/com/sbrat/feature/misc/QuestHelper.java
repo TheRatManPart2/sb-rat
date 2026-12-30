@@ -110,8 +110,9 @@ public final class QuestHelper extends HudWidget {
 	/** Whether a name tag belongs to this NPC: same name, ignoring colors, case and a leading rank/level tag. Public for the self-test. */
 	public static boolean nameMatches(String tag, String npc) {
 		if (npc.isEmpty()) return false;
-		String t = tag.replaceAll("^\\[[^]]*] ", "").trim().toLowerCase(Locale.ROOT);
-		return t.equals(npc.toLowerCase(Locale.ROOT));
+		// "[NPC] Jerry" and "[Lv5] Jerry" count too
+		int end = tag.startsWith("[") ? tag.indexOf("] ") : -1;
+		return (end < 0 ? tag : tag.substring(end + 2)).trim().equalsIgnoreCase(npc);
 	}
 
 	private static List<String> objective() {
@@ -164,6 +165,11 @@ public final class QuestHelper extends HudWidget {
 	}
 
 	/** Twice a second: work out the target and look for the NPC's name tag among loaded entities. */
+	/** Where the objective in the sidebar points, and which objective and island that was worked out for. */
+	private static Target fromObjective;
+	private static List<String> lastObjective = List.of();
+	private static String lastIsland = "";
+
 	public static void tick(Minecraft mc) {
 		if (++tick % 10 != 0) return;
 		var c = SkyToolsConfig.get().misc;
@@ -174,13 +180,27 @@ public final class QuestHelper extends HudWidget {
 		}
 		Target t = manual;
 		if (t == null) t = forStep(QuestGuides.step());
-		if (t == null) t = forObjective(objective(), Locraw.mode());
+		if (t == null) {
+			List<String> objective = objective();
+			String island = Locraw.mode();
+			if (!objective.equals(lastObjective) || !island.equals(lastIsland)) {
+				fromObjective = forObjective(objective, island);
+				lastObjective = objective;
+				lastIsland = island;
+			}
+			t = fromObjective;
+		}
 		Entity found = null;
 		if (t != null && here(t) && !t.npc().isEmpty()) {
-			double bestDist = Double.MAX_VALUE;
+			// NPC names sit on an armor stand above the NPC (some NPCs carry the name themselves).
+			java.util.List<Entity> named = new java.util.ArrayList<>();
+			for (com.sbrat.util.NameTags.Tag tag : com.sbrat.util.NameTags.all(mc)) if (nameMatches(tag.text(), t.npc())) named.add(tag.stand());
 			for (Entity e : mc.level.entitiesForRendering()) {
-				// NPC names sit on an armor stand above the NPC (some NPCs carry the name themselves).
-				if (!e.hasCustomName() || !nameMatches(Text.strip(e.getCustomName()), t.npc())) continue;
+				if (!(e instanceof net.minecraft.world.entity.decoration.ArmorStand) && e.hasCustomName()
+						&& nameMatches(Text.strip(e.getCustomName()), t.npc())) named.add(e);
+			}
+			double bestDist = Double.MAX_VALUE;
+			for (Entity e : named) {
 				double d = e.distanceToSqr(mc.player);
 				if (d < bestDist) {
 					bestDist = d;

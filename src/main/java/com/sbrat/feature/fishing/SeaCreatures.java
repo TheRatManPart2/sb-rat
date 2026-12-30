@@ -3,7 +3,6 @@ package com.sbrat.feature.fishing;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.Notify;
 import com.sbrat.util.SkyblockState;
-import com.sbrat.util.Text;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -44,6 +43,8 @@ public final class SeaCreatures {
 
 	public static int alive() { return alive; }
 
+	private static final com.sbrat.util.NameTags.Reader<Fishing.Creature> CREATURE = new com.sbrat.util.NameTags.Reader<>(SeaCreatures::creatureInTag);
+
 	public static void tick(Minecraft mc) {
 		SkyToolsConfig.Fishing c = SkyToolsConfig.get().fishing;
 		if (mc.player == null || mc.level == null || !SkyblockState.inSkyblock()) {
@@ -56,10 +57,11 @@ public final class SeaCreatures {
 		Int2IntOpenHashMap next = new Int2IntOpenHashMap();
 		List<Nearby> list = new ArrayList<>();
 		int count = 0;
-		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(40), ArmorStand::hasCustomName)) {
-			String text = Text.strip(tag.getCustomName());
+		for (com.sbrat.util.NameTags.Tag named : com.sbrat.util.NameTags.in(mc, mc.player.getBoundingBox().inflate(40))) {
+			ArmorStand tag = named.stand();
+			String text = named.text();
 			if (!text.contains("❤")) continue;
-			Fishing.Creature cr = creatureInTag(text);
+			Fishing.Creature cr = CREATURE.of(named);
 			if (cr == null) continue;
 			if (tag.distanceTo(mc.player) <= 30) count++;
 			if (cr.rarity() < c.alertRarity) continue;

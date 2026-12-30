@@ -36,8 +36,21 @@ public final class EventsHud extends HudWidget {
 		return SkyToolsConfig.get().hud.events;
 	}
 
+	private List<Component> made = List.of();
+	private int madeAt = -1;
+
+	/** Nothing in here is finer than a minute, so twice a second is plenty. */
 	@Override
 	public List<Component> lines() {
+		int now = com.sbrat.util.ClientTicks.now();
+		if (madeAt < 0 || now - madeAt >= 10) {
+			made = write();
+			madeAt = now;
+		}
+		return made;
+	}
+
+	private static List<Component> write() {
 		SkyblockTime.Date date = SkyblockTime.now();
 		List<Component> out = new ArrayList<>();
 		out.add(head(date.dateString(), date.timeString()));

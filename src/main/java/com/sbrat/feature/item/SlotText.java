@@ -1,6 +1,7 @@
 package com.sbrat.feature.item;
 
 import com.sbrat.config.SkyToolsConfig;
+import com.sbrat.util.ClientTicks;
 import com.sbrat.util.Numbers;
 import com.sbrat.util.SkyblockItems;
 import com.sbrat.util.SkyblockState;
@@ -10,9 +11,15 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -34,16 +41,55 @@ public final class SlotText {
 		ExtractItemDecorationsCallback.EVENT.register(SlotText::decorate);
 	}
 
+	/** One thing drawn on a slot: a border, a tint over the whole slot, or a small text. Positions are inside the slot. */
+	private record Mark(int kind, FormattedCharSequence text, int x, int y, int color) {}
+
+	private static final int FRAME = 0, TINT = 1, TEXT = 2, SMALL = 3;
+	private static final Mark[] NOTHING = {};
+
+	/** How many ticks an item's marks are kept, unless a cooldown or a search can change them any moment. */
+	private static final int KEEP = 5;
+
+	/** What each item in view shows. A changed item is a new one here, so it never waits for the old one's marks. */
+	private static final Map<ItemStack, Mark[]> marks = new IdentityHashMap<>();
+	private static int marksAt = -KEEP;
+	private static Screen marksIn;
+	private static boolean marksLive;
+
 	private static void decorate(GuiGraphicsExtractor g, Font font, ItemStack stack, int x, int y) {
 		if (stack.isEmpty()) return;
-		Minecraft mc = Minecraft.getInstance();
-		Screen screen = mc.gui.screen();
+		Screen screen = Minecraft.getInstance().gui.screen();
+		int now = ClientTicks.now();
+		boolean live = InventorySearch.active() || AbilityCooldowns.any();
+		if (now - marksAt >= (live || marksLive ? 1 : KEEP) || marksIn != screen) {
+			marks.clear();
+			marksAt = now;
+			marksIn = screen;
+			marksLive = live;
+		}
+		Mark[] show = marks.get(stack);
+		if (show == null) {
+			List<Mark> out = new ArrayList<>(3);
+			read(out, font, stack, screen);
+			marks.put(stack, show = out.isEmpty() ? NOTHING : out.toArray(NOTHING));
+		}
+		for (Mark m : show) {
+			switch (m.kind) {
+				case FRAME -> frame(g, x, y, m.color);
+				case TINT -> g.fill(x, y, x + 16, y + 16, m.color);
+				case TEXT -> g.text(font, m.text, x + m.x, y + m.y, m.color, true);
+				default -> small(g, font, m.text, x, y, m.color);
+			}
+		}
+	}
+
+	private static void read(List<Mark> out, Font font, ItemStack stack, Screen screen) {
 
 		if (InventorySearch.active() && screen instanceof AbstractContainerScreen<?>) {
 			if (InventorySearch.matches(stack)) {
-				frame(g, x, y, 0xFFFFFF55);
+				out.add(new Mark(FRAME, null, 0, 0, 0xFFFFFF55));
 			} else {
-				g.fill(x, y, x + 16, y + 16, 0xC0000000);
+				out.add(new Mark(TINT, null, 0, 0, 0xC0000000));
 			}
 		}
 
@@ -52,7 +98,7 @@ public final class SlotText {
 
 		if (c.rarityBorder) {
 			int color = SkyblockItems.rarityColor(SkyblockItems.rarity(stack));
-			if (color >= 0) frame(g, x, y, 0xC0000000 | color);
+			if (color >= 0) out.add(new Mark(FRAME, null, 0, 0, 0xC0000000 | color));
 		}
 
 		if (c.abilityCooldowns) {
@@ -62,13 +108,13 @@ public final class SlotText {
 				if (left > 0) {
 					// Counting down: red -> orange -> yellow as it gets closer to ready.
 					double total = Math.max(0.001, (cd.readyAt() - cd.startedAt()) / 1000.0);
-					g.fill(x, y, x + 16, y + 16, 0x60000000);
+					out.add(new Mark(TINT, null, 0, 0, 0x60000000));
 					String t = left >= 10 ? String.valueOf((int) Math.ceil(left)) : String.format(Locale.ROOT, "%.1f", left);
-					g.text(font, t, x + 8 - font.width(t) / 2, y + 4, AbilityCooldowns.countdownColor(left / total), true);
+					out.add(new Mark(TEXT, letters(t), 8 - font.width(t) / 2, 4, AbilityCooldowns.countdownColor(left / total)));
 					return;
 				}
 				// Ready: a green R in the corner.
-				corner(g, font, "R", x, y, 0xFF55FF55);
+				corner(out, font, "R", 0xFF55FF55);
 				return;
 			}
 		}
@@ -79,7 +125,7 @@ public final class SlotText {
 		if (c.slotPetLevel && id.equals("PET")) {
 			String level = petLevel(name);
 			if (!level.isEmpty()) {
-				corner(g, font, level, x, y, 0xFFFFFF55);
+				corner(out, font, level, 0xFFFFFF55);
 				return;
 			}
 		}
@@ -88,7 +134,7 @@ public final class SlotText {
 			if (m.find()) {
 				int tier = Numbers.roman(m.group(1));
 				if (tier > 0) {
-					corner(g, font, String.valueOf(tier), x, y, 0xFF55FFFF);
+					corner(out, font, String.valueOf(tier), 0xFF55FFFF);
 					return;
 				}
 			}
@@ -97,24 +143,35 @@ public final class SlotText {
 			String priceId = SkyblockItems.priceId(stack);
 			int us = priceId.lastIndexOf('_');
 			if (priceId.startsWith("ENCHANTMENT_") && us > 0) {
-				corner(g, font, priceId.substring(us + 1), x, y, 0xFFFFFFFF);
+				corner(out, font, priceId.substring(us + 1), 0xFFFFFFFF);
 				return;
 			}
 		}
 		if (c.slotDungeonStars) {
 			int stars = SkyblockItems.stars(stack);
 			if (stars > 0 && !id.isEmpty()) {
-				small(g, font, stars + "✪", x, y, stars > 5 ? 0xFFFF5555 : 0xFFFFAA00);
+				out.add(new Mark(SMALL, letters(stars + "✪"), 0, 0, stars > 5 ? 0xFFFF5555 : 0xFFFFAA00));
 			}
 		}
-		if (c.slotMenuLevels && id.isEmpty() && stack.getCount() == 1 && screen != null
-				&& MENU_TITLES.matcher(screen.getTitle().getString().trim()).find()) {
+		if (c.slotMenuLevels && id.isEmpty() && stack.getCount() == 1 && screen != null && showsLevels(screen)) {
 			Matcher m = TRAILING_LEVEL.matcher(name);
 			if (m.find()) {
 				int level = Numbers.level(m.group(1));
-				if (level > 0 && level <= 100) corner(g, font, String.valueOf(level), x, y, 0xFFFFFF55);
+				if (level > 0 && level <= 100) corner(out, font, String.valueOf(level), 0xFFFFFF55);
 			}
 		}
+	}
+
+	private static java.lang.ref.WeakReference<Screen> lastScreen = new java.lang.ref.WeakReference<>(null);
+	private static boolean lastShows;
+
+	/** Whether this is a menu that lists levels (skills, collections...). Asked for every slot, so the answer is kept. */
+	private static boolean showsLevels(Screen screen) {
+		if (lastScreen.get() != screen) {
+			lastScreen = new java.lang.ref.WeakReference<>(screen);
+			lastShows = MENU_TITLES.matcher(screen.getTitle().getString().trim()).find();
+		}
+		return lastShows;
 	}
 
 	/** The level in a pet's name ("[Lvl 100] Wolf", starred or not), or empty. Public for the tests. */
@@ -124,12 +181,16 @@ public final class SlotText {
 	}
 
 	/** Text in the bottom-right corner, where the stack count normally goes. */
-	private static void corner(GuiGraphicsExtractor g, Font font, String text, int x, int y, int color) {
-		g.text(font, text, x + 19 - 2 - font.width(text), y + 6 + 3, color, true);
+	private static void corner(List<Mark> out, Font font, String text, int color) {
+		out.add(new Mark(TEXT, letters(text), 19 - 2 - font.width(text), 6 + 3, color));
+	}
+
+	private static FormattedCharSequence letters(String text) {
+		return Component.literal(text).getVisualOrderText();
 	}
 
 	/** Three-quarter size text at the given position. */
-	private static void small(GuiGraphicsExtractor g, Font font, String text, float x, float y, int color) {
+	private static void small(GuiGraphicsExtractor g, Font font, FormattedCharSequence text, float x, float y, int color) {
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
 		g.pose().scale(0.75f, 0.75f);
@@ -137,10 +198,10 @@ public final class SlotText {
 		g.pose().popMatrix();
 	}
 
+	private static final net.minecraft.resources.Identifier BORDER = net.minecraft.resources.Identifier.fromNamespaceAndPath("sbrat", "textures/gui/slot_frame.png");
+
+	/** A 1px border. One picture and not four thin boxes: the game compares everything it draws with what's already there. */
 	private static void frame(GuiGraphicsExtractor g, int x, int y, int color) {
-		g.fill(x, y, x + 16, y + 1, color);
-		g.fill(x, y + 15, x + 16, y + 16, color);
-		g.fill(x, y + 1, x + 1, y + 15, color);
-		g.fill(x + 15, y + 1, x + 16, y + 15, color);
+		com.sbrat.compat.Compat.blit(g, BORDER, x, y, 0, 0, 16, 16, 16, 16, 16, 16, color);
 	}
 }

@@ -81,6 +81,9 @@ public final class Keybinds {
 		com.sbrat.config.SkyToolsConfig.save();
 	}
 
+	private static KeyMapping[] friendsKeysOf;
+	private static java.util.List<KeyMapping> friendsKeys = java.util.List.of();
+
 	/**
 	 * Minecraft's Friends screen (Social Interactions in older versions) can share a key with the crafting menu
 	 * (O) or the party panel (P).
@@ -91,8 +94,11 @@ public final class Keybinds {
 		defaultSettingsKey(mc);
 		if (mc.options == null || mc.options.keyMappings == null) return;
 		boolean replaceForParty = com.sbrat.config.SkyToolsConfig.get().chat.replaceSocialMenu;
-		for (KeyMapping k : mc.options.keyMappings) {
-			if (k == null || !isFriendsKey(k)) continue;
+		if (friendsKeysOf != mc.options.keyMappings) {
+			friendsKeysOf = mc.options.keyMappings;
+			friendsKeys = java.util.Arrays.stream(friendsKeysOf).filter(k -> k != null && isFriendsKey(k)).toList();
+		}
+		for (KeyMapping k : friendsKeys) {
 			// The crafting menu (O) always wins over the Friends screen when they share a key.
 			boolean crafting = craftingMenu != null && !craftingMenu.isUnbound() && k.same(craftingMenu);
 			boolean party = replaceForParty && partyPanel != null && !partyPanel.isUnbound() && k.same(partyPanel);

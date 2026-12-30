@@ -113,6 +113,8 @@ public final class F7Roles extends HudWidget {
 		return "";
 	}
 
+	private static final com.sbrat.util.FromLines<String> MY_CLASS = new com.sbrat.util.FromLines<>(tab -> classOf(tab, Minecraft.getInstance().player.getGameProfile().name()));
+
 	@Override
 	public boolean enabled() {
 		return SkyToolsConfig.get().dungeons.roleHelper;
@@ -126,7 +128,7 @@ public final class F7Roles extends HudWidget {
 	@Override
 	public List<Component> lines() {
 		Minecraft mc = Minecraft.getInstance();
-		String cls = mc.player == null ? "" : classOf(SkyblockState.tabLines(), mc.player.getGameProfile().name());
+		String cls = mc.player == null ? "" : MY_CLASS.of(SkyblockState.tabLines());
 		if (cls.isEmpty()) return List.of();
 		return build(cls, step, (System.currentTimeMillis() - stepSince) / 1000);
 	}

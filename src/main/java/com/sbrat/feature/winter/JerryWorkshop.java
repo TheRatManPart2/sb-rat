@@ -347,19 +347,8 @@ public final class JerryWorkshop {
 	public static void render(Minecraft mc) {
 		if (!onIsland() || mc.level == null || mc.player == null) return;
 		SkyToolsConfig.Winter cfg = SkyToolsConfig.get().winter;
-		AABB area = mc.player.getBoundingBox().inflate(64, 32, 64);
-
-		if (cfg.frozenTreasure && inGlacialCave(mc)) {
-			for (ArmorStand stand : mc.level.getEntitiesOfClass(ArmorStand.class, area, JerryWorkshop::isFrozenTreasure)) {
-				ItemStack item = treasureItem(stand);
-				com.sbrat.data.ItemRepo.Info info = com.sbrat.data.ItemRepo.get(treasureId(item));
-				String name = info != null ? Text.strip(info.name()) : Text.strip(item.getHoverName());
-				if (name.isBlank() || name.equals("Player Head") || name.equals("Head")) name = "Frozen Treasure";
-				int rarity = info != null && info.tier() != null ? com.sbrat.util.SkyblockItems.rarityColor(info.tier()) : -1;
-				int color = rarity >= 0 ? rarity : TREASURE;
-				BlockPos ice = isIce(mc.level, treasureBlock(stand)) ? treasureBlock(stand) : iceBlock(mc.level, headCentre(stand));
-				Waypoints.drawBox(mc, name, new AABB(ice), color, color);
-			}
+		if (cfg.frozenTreasure) {
+			for (Treasure t : TREASURES.get()) Waypoints.drawBox(mc, t.name(), t.box(), t.color(), t.color());
 		}
 		if (cfg.giftFinder) {
 			String label = "White Gift" + (giftsFound >= 0 ? " (" + giftsFound + "/20)" : "");
@@ -368,6 +357,29 @@ public final class JerryWorkshop {
 				Waypoints.draw(mc, label, p, GIFT);
 			}
 		}
+	}
+
+	private record Treasure(String name, AABB box, int color) {}
+
+	/** The treasures in the ice around you, while you're in the Glacial Cave. */
+	private static final com.sbrat.util.PerTick<java.util.List<Treasure>> TREASURES = new com.sbrat.util.PerTick<>(() -> treasures(Minecraft.getInstance()));
+
+	private static java.util.List<Treasure> treasures(Minecraft mc) {
+		java.util.List<Treasure> out = new java.util.ArrayList<>();
+		if (inGlacialCave(mc)) {
+			AABB area = mc.player.getBoundingBox().inflate(64, 32, 64);
+			for (ArmorStand stand : mc.level.getEntitiesOfClass(ArmorStand.class, area, JerryWorkshop::isFrozenTreasure)) {
+				ItemStack item = treasureItem(stand);
+				com.sbrat.data.ItemRepo.Info info = com.sbrat.data.ItemRepo.get(treasureId(item));
+				String name = info != null ? Text.strip(info.name()) : Text.strip(item.getHoverName());
+				if (name.isBlank() || name.equals("Player Head") || name.equals("Head")) name = "Frozen Treasure";
+				int rarity = info != null && info.tier() != null ? com.sbrat.util.SkyblockItems.rarityColor(info.tier()) : -1;
+				int color = rarity >= 0 ? rarity : TREASURE;
+				BlockPos ice = isIce(mc.level, treasureBlock(stand)) ? treasureBlock(stand) : iceBlock(mc.level, headCentre(stand));
+				out.add(new Treasure(name, new AABB(ice), color));
+			}
+		}
+		return out;
 	}
 
 	/**

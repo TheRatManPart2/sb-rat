@@ -10,7 +10,6 @@ import com.sbrat.util.Locraw;
 import com.sbrat.util.Numbers;
 import com.sbrat.util.SkyblockItems;
 import com.sbrat.util.SkyblockState;
-import com.sbrat.util.Text;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -168,8 +167,9 @@ public final class Hunting extends HudWidget {
 
 	private static List<Entity> sparklingCritters(Minecraft mc) {
 		List<Entity> out = new ArrayList<>();
-		for (ArmorStand tag : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(48), ArmorStand::hasCustomName)) {
-			if (!Text.strip(tag.getCustomName()).contains("SPARKLING")) continue;
+		for (com.sbrat.util.NameTags.Tag named : com.sbrat.util.NameTags.in(mc, mc.player.getBoundingBox().inflate(48))) {
+			ArmorStand tag = named.stand();
+			if (!named.text().contains("SPARKLING")) continue;
 			Entity under = com.sbrat.util.NameTags.closest(mc, tag, tag.getBoundingBox().inflate(1.5, 3, 1.5), 0, 3,
 					e -> !(e instanceof ArmorStand) && e != mc.player);
 			if (under != null) out.add(under);
@@ -200,7 +200,8 @@ public final class Hunting extends HudWidget {
 			case "EVERSTRETCH_LASSO" -> 4;
 			default -> 0;
 		};
-		for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, lassoed.getBoundingBox().inflate(4), ArmorStand::hasCustomName)) {
+		for (com.sbrat.util.NameTags.Tag named : com.sbrat.util.NameTags.in(mc, lassoed.getBoundingBox().inflate(4))) {
+			ArmorStand s = named.stand();
 			Component name = s.getCustomName();
 			int p = lassoProgress(name.getString(), name.getSiblings().size(), name.getSiblings().isEmpty() ? "" : name.getSiblings().getFirst().getString(), reel);
 			if (p < 0) continue;

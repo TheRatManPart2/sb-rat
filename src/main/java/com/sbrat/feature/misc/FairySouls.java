@@ -169,13 +169,15 @@ public final class FairySouls {
 	}
 
 	/** Called every frame from {@link com.sbrat.core.WorldOverlays}. */
+	private static final com.sbrat.util.PerTick<List<BlockPos>> LEFT = new com.sbrat.util.PerTick<>(() -> missing(island(), Minecraft.getInstance().player.position()));
+
 	public static void render(Minecraft mc) {
 		SkyToolsConfig.FairySouls cfg = SkyToolsConfig.get().fairySouls;
 		if (!cfg.enabled || mc.player == null || !SkyblockState.inSkyblock() || !SkyToolsConfig.get().misc.waypoints) return;
 		if (souls.isEmpty()) load(); // the first download may have failed; load() waits a few minutes between tries
 		String island = island();
 		if (island.isEmpty()) return;
-		List<BlockPos> left = missing(island, mc.player.position());
+		List<BlockPos> left = LEFT.get();
 		for (int i = 0; i < left.size(); i++) {
 			Vec3 at = Vec3.atCenterOf(left.get(i));
 			int color = SkyToolsConfig.get().look.fairySouls;

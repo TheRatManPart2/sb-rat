@@ -88,11 +88,19 @@ public final class DungeonScore extends HudWidget {
 		return score >= 300 ? "S+" : score >= 270 ? "S" : score >= 230 ? "A" : score >= 160 ? "B" : score >= 100 ? "C" : "D";
 	}
 
-	static Input read() {
+	/** What the tab list and the sidebar say. */
+	private record Tab(double secrets, int crypts, int rooms, int incomplete) {}
+
+	private record Sidebar(int cleared, int seconds) {}
+
+	private static final com.sbrat.util.FromLines<Tab> TAB = new com.sbrat.util.FromLines<>(DungeonScore::readTab);
+	private static final com.sbrat.util.FromLines<Sidebar> SIDEBAR = new com.sbrat.util.FromLines<>(DungeonScore::readSidebar);
+
+	private static Tab readTab(List<String> lines) {
 		double secrets = 0;
-		int crypts = 0, rooms = 0, cleared = 0, seconds = 0, incomplete = 0;
+		int crypts = 0, rooms = 0, incomplete = 0;
 		boolean inPuzzles = false;
-		for (String raw : SkyblockState.tabLines()) {
+		for (String raw : lines) {
 			String line = raw.trim();
 			Matcher m;
 			if ((m = SECRETS.matcher(line)).find()) secrets = Double.parseDouble(m.group(1));
@@ -105,7 +113,12 @@ public final class DungeonScore extends HudWidget {
 				else inPuzzles = false;
 			}
 		}
-		for (String line : SkyblockState.sidebar()) {
+		return new Tab(secrets, crypts, rooms, incomplete);
+	}
+
+	private static Sidebar readSidebar(List<String> lines) {
+		int cleared = 0, seconds = 0;
+		for (String line : lines) {
 			Matcher m;
 			if ((m = CLEARED.matcher(line)).find()) cleared = Integer.parseInt(m.group(1));
 			if ((m = TIME.matcher(line)).find()) {
@@ -113,8 +126,14 @@ public final class DungeonScore extends HudWidget {
 						+ (m.group(2) == null ? 0 : Integer.parseInt(m.group(2)) * 60) + Integer.parseInt(m.group(3));
 			}
 		}
+		return new Sidebar(cleared, seconds);
+	}
+
+	static Input read() {
+		Tab tab = TAB.of(SkyblockState.tabLines());
+		Sidebar side = SIDEBAR.of(SkyblockState.sidebar());
 		boolean paul = com.sbrat.data.Election.hasPerk("EZPZ");
-		return new Input(SkyblockState.dungeonFloor(), secrets, cleared, rooms, crypts, Devices.deaths(), incomplete, seconds, mimic, paul);
+		return new Input(SkyblockState.dungeonFloor(), tab.secrets, side.cleared, tab.rooms, tab.crypts, Devices.deaths(), tab.incomplete, side.seconds, mimic, paul);
 	}
 
 	public static void tick(net.minecraft.client.Minecraft mc) {
