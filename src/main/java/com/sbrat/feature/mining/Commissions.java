@@ -415,11 +415,12 @@ public final class Commissions {
 	/** An area's marker, with its commission or the mining event in the label. */
 	private record Marker(String label, Vec3 at, int color) {}
 
+	private static final com.sbrat.util.FromLines<String> EVENT_ZONE = new com.sbrat.util.FromLines<>(Commissions::eventZone);
 	private static final PerTick<List<Marker>> MARKERS = new PerTick<>(() -> {
 		Map<String, String> labels = activeAreaLabels(current);
 		List<String> tab = SkyblockState.tabLines();
-		String zone = eventZone(tab);
-		String event = PowderTracker.miningEvent(tab);
+		String zone = EVENT_ZONE.of(tab);
+		String event = PowderTracker.EVENT.of(tab);
 		List<Marker> out = new ArrayList<>();
 		for (Spot s : AREA_SPOTS) {
 			String label = labels.get(s.name());

@@ -44,6 +44,8 @@ public final class FactionQuests extends HudWidget {
 		return out;
 	}
 
+	private static final com.sbrat.util.FromLines<List<Quest>> SHOWN = new com.sbrat.util.FromLines<>(FactionQuests::parse);
+
 	@Override
 	public boolean enabled() {
 		return SkyToolsConfig.get().crimson.factionQuests;
@@ -51,12 +53,12 @@ public final class FactionQuests extends HudWidget {
 
 	@Override
 	public boolean visible() {
-		return SkyblockState.inSkyblock() && Locraw.mode().equalsIgnoreCase("crimson_isle") && !parse(SkyblockState.tabLines()).isEmpty();
+		return SkyblockState.inSkyblock() && Locraw.mode().equalsIgnoreCase("crimson_isle") && !SHOWN.of(SkyblockState.tabLines()).isEmpty();
 	}
 
 	@Override
 	public List<Component> lines() {
-		return build(parse(SkyblockState.tabLines()));
+		return build(SHOWN.of(SkyblockState.tabLines()));
 	}
 
 	@Override

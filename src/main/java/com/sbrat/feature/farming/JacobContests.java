@@ -102,10 +102,16 @@ public final class JacobContests extends HudWidget {
 		}
 	}
 
+	private static List<String> lastSidebar;
+
 	/** Every tick: reads crops from an open calendar month page (once a second) and the medal from the scoreboard. */
 	static void tick(Minecraft mc) {
 		load();
-		readSidebar(SkyblockState.sidebar());
+		List<String> sidebar = SkyblockState.sidebar();
+		if (sidebar != lastSidebar) { // a new list twice a second
+			readSidebar(sidebar);
+			lastSidebar = sidebar;
+		}
 		if (--scanCooldown > 0) return;
 		scanCooldown = 20;
 		if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> screen)) return;

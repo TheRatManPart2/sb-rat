@@ -165,6 +165,11 @@ public final class QuestHelper extends HudWidget {
 	}
 
 	/** Twice a second: work out the target and look for the NPC's name tag among loaded entities. */
+	/** Where the objective in the sidebar points, and which objective and island that was worked out for. */
+	private static Target fromObjective;
+	private static List<String> lastObjective = List.of();
+	private static String lastIsland = "";
+
 	public static void tick(Minecraft mc) {
 		if (++tick % 10 != 0) return;
 		var c = SkyToolsConfig.get().misc;
@@ -175,7 +180,16 @@ public final class QuestHelper extends HudWidget {
 		}
 		Target t = manual;
 		if (t == null) t = forStep(QuestGuides.step());
-		if (t == null) t = forObjective(objective(), Locraw.mode());
+		if (t == null) {
+			List<String> objective = objective();
+			String island = Locraw.mode();
+			if (!objective.equals(lastObjective) || !island.equals(lastIsland)) {
+				fromObjective = forObjective(objective, island);
+				lastObjective = objective;
+				lastIsland = island;
+			}
+			t = fromObjective;
+		}
 		Entity found = null;
 		if (t != null && here(t) && !t.npc().isEmpty()) {
 			// NPC names sit on an armor stand above the NPC (some NPCs carry the name themselves).

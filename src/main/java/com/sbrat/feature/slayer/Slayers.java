@@ -355,7 +355,7 @@ public final class Slayers extends HudWidget {
 		// so look 20 blocks out, but only alert for tags that just appeared, not another player's miniboss walking up.
 		for (com.sbrat.util.NameTags.Tag named : com.sbrat.util.NameTags.in(mc, mc.player.getBoundingBox().inflate(20))) {
 			ArmorStand tag = named.stand();
-			String name = minibossName(named);
+			String name = MINIBOSS_ON_TAG.of(named);
 			if (name == null) continue;
 			boolean isNew = minibossMemory.isNew(minibossServer, tag.getId(), name, tag.position());
 			if (!isNew || !minibossCounts(name) || !minibossScanPrimed || tag.tickCount > NEW_TAG_TICKS) continue;
@@ -380,7 +380,7 @@ public final class Slayers extends HudWidget {
 		AABB espArea = mc.player.getBoundingBox().inflate(SkyToolsConfig.get().misc.espRange());
 		for (com.sbrat.util.NameTags.Tag named : com.sbrat.util.NameTags.in(mc, mc.player.getBoundingBox().inflate(160))) {
 			ArmorStand tag = named.stand();
-			String name = minibossName(named);
+			String name = MINIBOSS_ON_TAG.of(named);
 			if (name == null) continue;
 			loaded.add(tag.getId());
 			minibossMemory.see(tag.getId(), name, tag.position(), player, SkyblockState.location(), now);
@@ -421,16 +421,8 @@ public final class Slayers extends HudWidget {
 		return "";
 	}
 
-	private static final java.util.Map<String, String> MINIBOSS_NAMES = new com.google.common.collect.MapMaker().weakKeys().makeMap();
-
-	/** The miniboss on this name tag, or null. Only worked out when the tag's text changes. */
-	private static String minibossName(com.sbrat.util.NameTags.Tag tag) {
-		String name = MINIBOSS_NAMES.computeIfAbsent(tag.text(), text -> {
-			String found = minibossName(text);
-			return found == null ? "" : found;
-		});
-		return name.isEmpty() ? null : name;
-	}
+	/** The miniboss on a name tag, or null. */
+	private static final com.sbrat.util.NameTags.Reader<String> MINIBOSS_ON_TAG = new com.sbrat.util.NameTags.Reader<>(Slayers::minibossName);
 
 	/** "Revenant Champion" from a miniboss name tag, or null. Public for the self-test. */
 	public static String minibossName(String tag) {

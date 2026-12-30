@@ -15,6 +15,8 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
     up once per tick. Boxes around moving mobs still follow them smoothly.
   - Item prices in tooltips, chest value, item locks and the names and price ids of items are remembered while they stay
     the same.
+  - Rarity borders, levels and stars on item slots are worked out a few times a second and drawn in fewer pieces.
+  - Dungeon score, powder, faction and calendar boxes only read the tab list and sidebar again when there's a new one.
 
 ## 1.0.0
 

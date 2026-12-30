@@ -109,9 +109,10 @@ public final class Theme {
 			g.fill(x, y, x + w, y + h, color);
 			return;
 		}
+		// the big part last: the game quickly finds the spot for something that lies inside the last thing drawn
 		g.fill(x + 1, y, x + w - 1, y + 1, color);
-		g.fill(x, y + 1, x + w, y + h - 1, color);
 		g.fill(x + 1, y + h - 1, x + w - 1, y + h, color);
+		g.fill(x, y + 1, x + w, y + h - 1, color);
 	}
 
 	/** A 1px outline that follows {@link #panel}'s corners. */

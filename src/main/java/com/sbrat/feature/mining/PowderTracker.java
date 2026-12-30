@@ -59,6 +59,9 @@ public final class PowderTracker extends HudWidget {
 		}
 	}
 
+	/** {@link #miningEvent}, for the HUD and the waypoints. */
+	static final com.sbrat.util.FromLines<String> EVENT = new com.sbrat.util.FromLines<>(PowderTracker::miningEvent);
+
 	/** The current mining event from the tab list ("Goblin Raid (ends in 27h)"), or "". Public for the self-test. */
 	public static String miningEvent(List<String> tab) {
 		String name = "", ends = "";
@@ -110,7 +113,7 @@ public final class PowderTracker extends HudWidget {
 			}
 			out.add(line);
 		}
-		String event = miningEvent(SkyblockState.tabLines());
+		String event = EVENT.of(SkyblockState.tabLines());
 		if (!event.isEmpty()) out.add(Component.literal("Event: ").withStyle(ChatFormatting.GRAY).append(Component.literal(event).withStyle(ChatFormatting.GOLD)));
 		if (MiningAlerts.worms() > 0 && Locraw.mode().equalsIgnoreCase("crystal_hollows")) {
 			long s = MiningAlerts.secondsSinceWorm();

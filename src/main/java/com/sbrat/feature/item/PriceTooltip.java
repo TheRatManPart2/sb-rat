@@ -34,7 +34,7 @@ public final class PriceTooltip {
 	private static List<Component> made = List.of();
 	private static ItemStack madeFor = ItemStack.EMPTY;
 	private static boolean madeWithShift, madeMore;
-	private static int madeAt = -1;
+	private static int madeAt = -1, madeCount;
 
 	private PriceTooltip() {}
 
@@ -43,12 +43,14 @@ public final class PriceTooltip {
 			lastHovered = stack;
 			lastHoveredAt = System.currentTimeMillis();
 			if (!SkyblockState.inSkyblock()) return;
-			// a tooltip is built every frame, but these lines only change between ticks
+			// a tooltip is built every frame, but prices barely move: four times a second is plenty
 			boolean shift = Minecraft.getInstance().hasShiftDown();
-			if (madeAt != com.sbrat.util.ClientTicks.now() || madeFor != stack || madeWithShift != shift) {
+			int now = com.sbrat.util.ClientTicks.now();
+			if (madeAt < 0 || now - madeAt >= 5 || madeFor != stack || madeCount != stack.getCount() || madeWithShift != shift) {
 				made = List.of(); // stays empty if something in this item can't be read
 				madeMore = false;
-				madeAt = com.sbrat.util.ClientTicks.now();
+				madeAt = now;
+				madeCount = stack.getCount();
 				madeFor = stack;
 				madeWithShift = shift;
 				List<Component> fresh = new java.util.ArrayList<>();

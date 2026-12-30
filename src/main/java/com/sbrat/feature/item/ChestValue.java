@@ -73,7 +73,7 @@ public final class ChestValue {
 		}
 		if (cachedTotal <= 0) return;
 
-		if (linesAt != com.sbrat.util.ClientTicks.now()) write(c.chestValueTopItems);
+		if (linesAt != c.chestValueTopItems || linesFont != com.sbrat.core.RichText.fontVersion()) write(c.chestValueTopItems);
 		int width = linesWidth, firstItem = linesHead;
 		List<com.sbrat.core.RichText.Line> lines = written;
 		var acc = (com.sbrat.mixin.ContainerScreenAccessor) screen;
@@ -98,9 +98,10 @@ public final class ChestValue {
 		}
 	}
 
-	/** The box's text, how wide it is and how many lines come before the items. Written again every tick. */
+	/** The box's text, how wide it is and how many lines come before the items. Written again when the values, the setting or the font change. */
 	private static List<com.sbrat.core.RichText.Line> written = List.of();
-	private static int linesAt = -1, linesWidth, linesHead;
+	/** {@code linesAt} is how many items the list was written for, -1 if it has to be written again. */
+	private static int linesAt = -1, linesFont, linesWidth, linesHead;
 
 	private static void write(int items) {
 		Font font = Minecraft.getInstance().font;
@@ -120,7 +121,8 @@ public final class ChestValue {
 			ready.add(com.sbrat.core.RichText.line(net.minecraft.network.chat.Component.literal(l)));
 		}
 		written = ready;
-		linesAt = com.sbrat.util.ClientTicks.now();
+		linesAt = items;
+		linesFont = com.sbrat.core.RichText.fontVersion();
 	}
 
 	/** "Enchanted Diamond x5 1.2M": the amount only when there's more than one. Public for the self-test. */

@@ -43,6 +43,8 @@ public final class SeaCreatures {
 
 	public static int alive() { return alive; }
 
+	private static final com.sbrat.util.NameTags.Reader<Fishing.Creature> CREATURE = new com.sbrat.util.NameTags.Reader<>(SeaCreatures::creatureInTag);
+
 	public static void tick(Minecraft mc) {
 		SkyToolsConfig.Fishing c = SkyToolsConfig.get().fishing;
 		if (mc.player == null || mc.level == null || !SkyblockState.inSkyblock()) {
@@ -59,7 +61,7 @@ public final class SeaCreatures {
 			ArmorStand tag = named.stand();
 			String text = named.text();
 			if (!text.contains("❤")) continue;
-			Fishing.Creature cr = creatureInTag(text);
+			Fishing.Creature cr = CREATURE.of(named);
 			if (cr == null) continue;
 			if (tag.distanceTo(mc.player) <= 30) count++;
 			if (cr.rarity() < c.alertRarity) continue;

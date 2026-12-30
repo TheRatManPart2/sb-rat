@@ -169,6 +169,11 @@ public final class AbilityCooldowns {
 		return e;
 	}
 
+	/** Whether any ability was used yet, so items can have a countdown or an "R". */
+	static boolean any() {
+		return !running.isEmpty();
+	}
+
 	/** Seconds left on this item's ability, or 0. */
 	public static double remaining(ItemStack stack) {
 		Entry e = entryFor(stack);

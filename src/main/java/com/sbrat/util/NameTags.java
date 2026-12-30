@@ -1,5 +1,6 @@
 package com.sbrat.util;
 
+import com.google.common.collect.MapMaker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
@@ -12,6 +13,8 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -70,6 +73,21 @@ public final class NameTags {
 		if (known.size() > now.size() * 2 + 64) { // mostly tags that are gone
 			known.clear();
 			for (Tag t : now) known.put(t.stand, t);
+		}
+	}
+
+	/** What a feature reads from a tag's text, only worked out when the text changes. */
+	public static final class Reader<T> {
+		private final Map<String, Optional<T>> known = new MapMaker().weakKeys().makeMap();
+		private final Function<String, T> read;
+
+		/** @param read gives null for a tag that isn't interesting */
+		public Reader(Function<String, T> read) {
+			this.read = read;
+		}
+
+		public T of(Tag tag) {
+			return known.computeIfAbsent(tag.text, text -> Optional.ofNullable(read.apply(text))).orElse(null);
 		}
 	}
 

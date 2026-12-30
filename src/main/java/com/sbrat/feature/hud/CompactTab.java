@@ -96,9 +96,9 @@ public final class CompactTab {
 		Minecraft mc = Minecraft.getInstance();
 		int line = mc.font.lineHeight + 1;
 		double guiScale = mc.getWindow().getGuiScale();
-		// the list only changes between ticks, so there's no need to read and measure it all again every frame
+		// four times a second is plenty for a list, no need to read and measure it all again every frame
 		int font = RichText.fontVersion();
-		if (madeAt != ClientTicks.now() || madeFor != guiScale || madeIn != font) {
+		if (madeAt < 0 || ClientTicks.now() - madeAt >= 5 || madeFor != guiScale || madeIn != font) {
 			panel = make(overlay, line, madeFor == guiScale && madeIn == font);
 			madeAt = ClientTicks.now();
 			madeFor = guiScale;
