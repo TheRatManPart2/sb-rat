@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 
-/** All SkyTools key bindings (changeable in Options → Controls → Key Binds → SkyTools). */
+/** All SB-Rat key bindings (changeable in Options → Controls → Key Binds → SB-Rat). */
 public final class Keybinds {
 	private static final KeyMapping.Category CATEGORY =
 			KeyMapping.Category.register(Identifier.fromNamespaceAndPath(SkyTools.MOD_ID, "main"));
@@ -32,6 +32,11 @@ public final class Keybinds {
 	public static KeyMapping customiseItem;
 
 	private Keybinds() {}
+
+	/** {@code text} with %s as the key's current name, or "" if the key isn't set to anything. */
+	public static String hint(KeyMapping key, String text) {
+		return key == null || key.isUnbound() ? "" : text.replace("%s", key.getTranslatedKeyMessage().getString());
+	}
 
 	public static void register() {
 		openConfig = KeyMappingHelper.registerKeyMapping(new KeyMapping(

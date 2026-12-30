@@ -3,6 +3,7 @@ package com.sbrat.feature.item;
 import com.sbrat.compat.Keys;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.Icon;
+import com.sbrat.core.Keybinds;
 import com.sbrat.core.SearchClear;
 import com.sbrat.core.Theme;
 import com.sbrat.core.Ui;
@@ -494,7 +495,7 @@ public final class ItemCustomiseScreen extends Screen {
 			}
 		}
 		if (selected.isEmpty()) {
-			Ui.empty(g, "Pick an item", "Click one on the left. You can also press K over an item in any inventory.", rx(), bodyY(), rw());
+			Ui.empty(g, "Pick an item", "Click one on the left." + Keybinds.hint(Keybinds.customiseItem, " You can also press %s over an item in any inventory."), rx(), bodyY(), rw());
 		} else if (!editable()) {
 			Ui.empty(g, "This item can't be customised", "Only items SkyBlock tracks one by one can: gear, tools, pets and accessories, not stacks or menu items.",
 					rx(), bodyY(), rw());

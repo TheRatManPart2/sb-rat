@@ -9,7 +9,7 @@ public final class Calc {
 	private int pos;
 
 	private Calc(String input) {
-		this.input = input.replace(",", "").replace(" ", "").toLowerCase();
+		this.input = input.replace(",", "").replace(" ", "").toLowerCase(java.util.Locale.ROOT);
 	}
 
 	/**

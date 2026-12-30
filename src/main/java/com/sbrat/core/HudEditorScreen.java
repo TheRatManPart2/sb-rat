@@ -346,7 +346,7 @@ public class HudEditorScreen extends Screen {
 		for (int i = list.size() - 1; i >= 0; i--) {
 			HudWidget w = list.get(i);
 			if (shown(w) && hit(w, mouseX, mouseY)) {
-				HudManager.nudgeScale(w, dy);
+				if (dy != 0) HudManager.nudgeScale(w, dy); // a sideways scroll has no dy
 				return true;
 			}
 		}

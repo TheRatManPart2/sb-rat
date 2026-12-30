@@ -138,7 +138,7 @@ public final class F7Roles extends HudWidget {
 		String[] role = ROLES.get(cls);
 		List<Component> out = new ArrayList<>();
 		out.add(title(cls + " · " + STEPS[s], ChatFormatting.GOLD)
-				.append(Component.literal(String.format("  %d:%02d", seconds / 60, seconds % 60)).withStyle(ChatFormatting.GRAY)));
+				.append(Component.literal(String.format(java.util.Locale.ROOT, "  %d:%02d", seconds / 60, seconds % 60)).withStyle(ChatFormatting.GRAY)));
 		out.add(Component.literal("Now: ").withStyle(ChatFormatting.GRAY).append(Component.literal(role[s]).withStyle(ChatFormatting.WHITE)));
 		if (s + 1 < role.length) {
 			out.add(Component.literal("Next: ").withStyle(ChatFormatting.DARK_GRAY)

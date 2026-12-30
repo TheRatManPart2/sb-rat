@@ -271,7 +271,7 @@ public final class SkyToolsConfig {
 		public boolean yawPitch = false;
 		public boolean customText = false;
 		/** Lines for the custom text box. Use & for colour codes. */
-		public List<String> customTextLines = new ArrayList<>(List.of("&bSkyTools &7custom text"));
+		public List<String> customTextLines = new ArrayList<>(List.of("&bSB-Rat &7custom text"));
 		public boolean tabWidgets = false;
 		public List<String> tabWidgetNames = new ArrayList<>(List.of("Commissions", "Powders"));
 		public boolean fishingTimer = true;

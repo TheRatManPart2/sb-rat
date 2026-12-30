@@ -37,6 +37,11 @@ public final class Text {
 		return sb.toString();
 	}
 
+	/** Turns "&a", "&l"... into "§" colour codes. An "&" that isn't part of a code stays ("Tom & Jerry"). */
+	public static String codes(String text) {
+		return text.replaceAll("&(?=[0-9a-fk-orA-FK-OR])", "§");
+	}
+
 	/** Raw text including any legacy § codes Hypixel embeds in the text itself. */
 	public static String raw(Component component) {
 		return component == null ? "" : component.getString();

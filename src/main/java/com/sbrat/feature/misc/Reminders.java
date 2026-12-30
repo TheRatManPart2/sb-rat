@@ -87,7 +87,7 @@ public final class Reminders {
 					.append(Component.literal(" (" + clock(r.atMs) + (r.repeatMs > 0 ? ", every " + ReminderTime.every(r.repeatMs) : "") + ") ")
 							.withStyle(ChatFormatting.DARK_GRAY))
 					.append(Component.literal("[Cancel]").withStyle(s -> s.withColor(ChatFormatting.RED)
-							.withClickEvent(new ClickEvent.RunCommand("/sbrat remind cancel " + n))
+							.withClickEvent(new ClickEvent.RunCommand("/sbrat remind cancel " + n + " " + r.text))
 							.withHoverEvent(new HoverEvent.ShowText(Component.literal("Cancel this reminder")))));
 			Notify.chat(line);
 		}
@@ -102,6 +102,21 @@ public final class Reminders {
 		SkyToolsConfig.Reminder r = all.remove(number - 1);
 		SkyToolsConfig.save();
 		Notify.chat("Cancelled: " + r.text);
+	}
+
+	/** From a [Cancel] button: the numbers in an older list may be out of date, so the text has to match too. */
+	public static void cancel(int number, String text) {
+		List<String> texts = list().stream().map(r -> r.text).toList();
+		int n = find(texts, number, text);
+		if (n < 0) Notify.chat("That reminder is already gone.");
+		else cancel(n);
+	}
+
+	/** The number of the reminder saying {@code text}: {@code number} if that's the one, or else the first match; -1 if none. */
+	static int find(List<String> texts, int number, String text) {
+		if (number >= 1 && number <= texts.size() && texts.get(number - 1).equals(text)) return number;
+		int i = texts.indexOf(text);
+		return i < 0 ? -1 : i + 1;
 	}
 
 	public static void clear() {

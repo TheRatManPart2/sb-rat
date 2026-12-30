@@ -6,6 +6,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.HudEditorScreen;
+import com.sbrat.core.Keybinds;
 import com.sbrat.core.Notify;
 import com.sbrat.data.Election;
 import com.sbrat.data.ItemRepo;
@@ -103,7 +104,10 @@ public final class Commands {
 						.then(literal("clear").executes(c -> ok(com.sbrat.feature.misc.Reminders::clear)))
 						.then(literal("cancel")
 								.then(argument("number", IntegerArgumentType.integer(1))
-										.executes(c -> ok(() -> com.sbrat.feature.misc.Reminders.cancel(IntegerArgumentType.getInteger(c, "number"))))))
+										.executes(c -> ok(() -> com.sbrat.feature.misc.Reminders.cancel(IntegerArgumentType.getInteger(c, "number"))))
+										.then(argument("text", StringArgumentType.greedyString()) // the [Cancel] buttons
+												.executes(c -> ok(() -> com.sbrat.feature.misc.Reminders.cancel(
+														IntegerArgumentType.getInteger(c, "number"), StringArgumentType.getString(c, "text")))))))
 						.then(argument("reminder", StringArgumentType.greedyString())
 								.executes(c -> ok(() -> com.sbrat.feature.misc.Reminders.add(StringArgumentType.getString(c, "reminder"))))))
 				.then(literal("sendcoords")
@@ -324,11 +328,11 @@ public final class Commands {
 
 	private static void help() {
 		String[] lines = {
-				"/sbr - open tools and settings (or just press R)",
+				"/sbr - open tools and settings" + Keybinds.hint(Keybinds.openConfig, " (or just press %s)"),
 				"/sbr settings <words> - find a setting",
 				"/sbr hud - move, resize or hide your HUD boxes",
 				"/sbr setup copy · paste · undo - share your HUD layout and theme as a code",
-				"/sbr party - open the Party Panel (or press P)",
+				"/sbr party - open the Party Panel" + Keybinds.hint(Keybinds.partyPanel, " (or press %s)"),
 				"/sbr price <item> - what something's worth right now",
 				"/sbr sendcoords [party] - post where you're standing",
 				"/sbr remind <time> <message> - remind me later (10m, 1h30m, at 18:30, every 20m); /sbr remind list",

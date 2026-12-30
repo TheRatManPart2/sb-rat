@@ -98,7 +98,12 @@ The first official release.
 - The lock, wiki and price keys do nothing while you're typing in a menu.
 - The profile viewer shows the Hunting skill.
 - The upgrade advisor keeps your profile when a refresh fails, instead of forgetting it for 10 minutes.
-- Item lock messages name the key you picked, not always L.
+- Messages and hints name the key you picked, not always the default one.
+- **A plain & stays in custom text and chat rules.** "Tom & Jerry" used to lose the & and the space after it.
+- An old [Cancel] button in the reminder list can't cancel a different reminder anymore.
+- Scrolling sideways no longer shrinks a HUD box in the editor or lowers the amount in the crafting menu.
+- The calculator and the Floor 7 role timer work with every system language.
+- NPC directions say Golemforge, the Gold Mine's new name, and the custom text box starts with SB-Rat's own name.
 
 ## 0.31.1
 

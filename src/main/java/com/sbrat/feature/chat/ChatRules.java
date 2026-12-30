@@ -5,6 +5,7 @@ import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.ChatBus;
 import com.sbrat.core.Notify;
 import com.sbrat.util.SafeRegex;
+import com.sbrat.util.Text;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
@@ -60,7 +61,7 @@ public final class ChatRules {
 	}
 
 	private static String expand(String template, Matcher m) {
-		String out = template.replace('&', '§');
+		String out = Text.codes(template);
 		for (int i = m.groupCount(); i >= 1; i--) {
 			String g = m.group(i);
 			out = out.replace("$" + i, g == null ? "" : g);

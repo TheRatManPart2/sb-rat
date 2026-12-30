@@ -353,7 +353,7 @@ public final class Http {
 		}
 	}
 
-	/** Every URL SkyTools talks to. */
+	/** Every URL SB-Rat talks to. */
 	public static final class Endpoints {
 		public static final URI BAZAAR = URI.create("https://api.hypixel.net/v2/skyblock/bazaar");
 		public static final URI ITEMS = URI.create("https://api.hypixel.net/v2/resources/skyblock/items");

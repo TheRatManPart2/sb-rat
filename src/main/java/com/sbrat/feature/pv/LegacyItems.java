@@ -38,7 +38,7 @@ import java.util.UUID;
 
 /**
  * Turns the inventory data from Hypixel's API (base64 gzipped NBT in the old 1.8 item format)
- * into item stacks we can draw and hover. Items keep their SkyBlock data, so SkyTools'
+ * into item stacks we can draw and hover. Items keep their SkyBlock data, so SB-Rat'
  * own tooltips (prices etc.) work on them too.
  */
 public final class LegacyItems {
