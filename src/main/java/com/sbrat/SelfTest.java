@@ -2737,6 +2737,7 @@ public final class SelfTest implements Runnable {
 		check("pet level 1 at 0 xp", () -> Leveling.pet("ENDER_DRAGON", "LEGENDARY", 0).level() == 1);
 		check("legendary pet 100", () -> Leveling.pet("ENDER_DRAGON", "LEGENDARY", 25_353_230).level() == 100);
 		check("golden dragon past 100", () -> Leveling.pet("GOLDEN_DRAGON", "LEGENDARY", 30_000_000).level() == 102);
+		check("bingo pet levels like a common one", () -> Leveling.pet("BINGO", "LEGENDARY", 5_624_785).level() == 100);
 
 		check("legacy material skull", () -> LegacyItems.material("SKULL_ITEM", 3) == net.minecraft.world.item.Items.PLAYER_HEAD);
 		check("legacy material glass", () -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(LegacyItems.material("STAINED_GLASS_PANE", 14)).getPath().equals("red_stained_glass_pane"));
@@ -3298,7 +3299,8 @@ public final class SelfTest implements Runnable {
 			var tab = java.util.List.of("Party (5)", "[42] Steve (Mage 42)", "[40] Alex (Tank XL)");
 			boolean cls = com.sbrat.feature.dungeon.F7Roles.classOf(tab, "Steve").equals("Mage")
 					&& com.sbrat.feature.dungeon.F7Roles.classOf(tab, "Alex").equals("Tank")
-					&& com.sbrat.feature.dungeon.F7Roles.classOf(tab, "Nobody").isEmpty();
+					&& com.sbrat.feature.dungeon.F7Roles.classOf(tab, "Nobody").isEmpty()
+					&& com.sbrat.feature.dungeon.F7Roles.classOf(java.util.List.of("[40] Alex (Tank XL)", "[38] Al (Healer X)"), "Al").equals("Healer");
 			boolean steps = com.sbrat.feature.dungeon.F7Roles.stepFor("[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!", 0) == 1
 					&& com.sbrat.feature.dungeon.F7Roles.stepFor("[BOSS] Storm: Pathetic Maxor, just like expected.", 1) == 2
 					&& com.sbrat.feature.dungeon.F7Roles.stepFor("[BOSS] Goldor: Who dares trespass into my domain?", 2) == 3

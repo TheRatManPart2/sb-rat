@@ -133,6 +133,8 @@ public final class ChestValue {
 		boolean minion = MINION_TITLE.matcher(title).find();
 		boolean reward = REWARD_CHEST.matcher(title.trim()).matches();
 		cachedCost = Double.NaN;
+		cached = List.of(); // never the last chest's numbers
+		cachedTotal = 0;
 		if (huntingBox && !SkyToolsConfig.get().hunting.shardPrices) return;
 		Map<String, Group> byName = new HashMap<>();
 		double total = 0;

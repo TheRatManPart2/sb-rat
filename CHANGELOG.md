@@ -108,6 +108,10 @@ The first official release.
 - Shift-dragging moves locked items again when the item lock is off.
 - The update check says when it couldn't reach a library's page, instead of calling everything up to date.
 - Text a chat rule catches is put in exactly as it was, even when it has a $1 in it.
+- A dungeon teammate whose name starts like someone else's (Al and Alex) no longer gets the other one's class.
+- Opening the Hunting Box with shard prices off no longer shows the last chest's value.
+- Bingo pets show the right level in the profile viewer.
+- The rat celebration's firework twinkle can be heard now.
 
 ## 0.31.1
 

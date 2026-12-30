@@ -103,10 +103,12 @@ public final class F7Roles extends HudWidget {
 
 	/** Your class, from your own line in the tab list ("[42] You (Mage 42)"), or "". Public for the self-test. */
 	public static String classOf(List<String> tab, String name) {
+		Pattern whole = Pattern.compile("(?<!\\w)" + Pattern.quote(name) + "(?!\\w)"); // "Al" isn't "Alex"
 		for (String line : tab) {
-			if (!line.contains(name)) continue;
-			Matcher m = CLASS.matcher(line.substring(line.indexOf(name)));
-			if (m.find()) return m.group(1);
+			Matcher at = whole.matcher(line);
+			if (!at.find()) continue;
+			Matcher m = CLASS.matcher(line);
+			if (m.find(at.end())) return m.group(1);
 		}
 		return "";
 	}

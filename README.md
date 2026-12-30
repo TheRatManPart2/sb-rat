@@ -240,7 +240,7 @@ when you join any world, and the crafting menu loads its item list and recipes w
 | `raw.githubusercontent.com/NotEnoughUpdates/...` | Recipes, level tables, fairy souls, museum, shard and RNG meter lists | daily or when needed |
 | `raw.githubusercontent.com/SkyblockerMod/Skyblocker/...` | Dungeon room data for secret waypoints (each file SHA-256 checked) | once per room shape |
 | `raw.githubusercontent.com/skyblockz/pricecheckbot/...` | Known scammer and ratter list for scam warnings | every 6 hours |
-| `api.mojang.com` | Player name to UUID for `/pv` | when you use `/pv` |
+| `api.mojang.com` | Player name to UUID for `/pv` and scam warnings | when you use `/pv`, or when someone who isn't in your lobby chats, invites or trades with you |
 | Mojang's player and skin servers | Skins of party members who aren't in your lobby, through the game's own skin loader | when you open the party panel |
 | SB-Rat's profile backend (Cloudflare Worker) | SkyBlock profiles for `/pv` | when you use `/pv` (cached) |
 | `api.github.com` / `github.com` (this repo) | Update check and update download | on join, then every 3 hours |
