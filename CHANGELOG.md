@@ -2,7 +2,9 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
-## Unreleased
+## 1.1.0
+
+SB-Rat's own work per frame is down 50 to 64% compared to 1.0.0, measured scene by scene on a test server.
 
 ### Changed
 - **SB-Rat takes a lot less time out of every frame.** Nothing looks or works differently; the same things are just not
