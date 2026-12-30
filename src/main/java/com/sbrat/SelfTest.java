@@ -2684,15 +2684,13 @@ public final class SelfTest implements Runnable {
 			var pet = com.sbrat.feature.chat.DropTooltips.petStandIn("BABY_YETI;3", "Baby Yeti");
 			return color && "BABY_YETI;3".equals(com.sbrat.util.SkyblockItems.priceId(pet)) && "EPIC".equals(com.sbrat.util.SkyblockItems.rarity(pet));
 		});
-		check("George's price on pet items", () -> {
-			// one with Hypixel's data, and one from a menu that only has the name
-			var real = com.sbrat.feature.chat.DropTooltips.petStandIn("GHOUL;3", "Ghoul");
-			var menu = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PLAYER_HEAD);
-			menu.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("§7[Lvl 1] §5Ghoul"));
-			for (var stack : List.of(real, menu)) {
-				List<Component> lines = new ArrayList<>();
-				com.sbrat.feature.item.PriceTooltip.append(stack, lines);
-				if (lines.stream().noneMatch(l -> com.sbrat.util.Text.strip(l).equals("George pays: " + com.sbrat.util.Numbers.coins(250_000)))) return false;
+		check("George's price on pets", () -> {
+			// from Hypixel's data, and from a menu that only has the name (whole items can't be built without a world)
+			var stored = new CompoundTag();
+			stored.putString("petInfo", "{\"type\":\"GHOUL\",\"tier\":\"EPIC\"}");
+			for (var pet : java.util.Arrays.asList(SkyblockItems.petInfo(stored), SkyblockItems.petFromName(Component.literal("§7[Lvl 1] §5Ghoul")))) {
+				List<Component> lines = com.sbrat.feature.item.PriceTooltip.georgeLines(com.sbrat.data.GeorgePrices.price(pet), Double.NaN);
+				if (lines.size() != 1 || !Text.strip(lines.getFirst()).equals("George pays: " + com.sbrat.util.Numbers.coins(250_000))) return false;
 			}
 			return true;
 		});

@@ -45,8 +45,8 @@ public final class PriceTooltip {
 		return System.currentTimeMillis() - lastHoveredAt < 250 ? lastHovered : ItemStack.EMPTY;
 	}
 
-	/** Every price line for an item. Public for the self-test. */
-	public static void append(ItemStack stack, List<Component> lines) {
+	/** Every price line for an item. */
+	private static void append(ItemStack stack, List<Component> lines) {
 		String id = SkyblockItems.skyblockId(stack);
 		com.google.gson.JsonObject pet = id.isEmpty() || id.equals("PET") ? SkyblockItems.petInfo(stack) : null;
 		String priceId;
