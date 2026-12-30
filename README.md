@@ -13,7 +13,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![Minecraft 26.2 | 26.3](https://img.shields.io/badge/Minecraft-26.2%20%7C%2026.3-brightgreen)
 ![Fabric](https://img.shields.io/badge/loader-Fabric-c29d61)
-[![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?logo=discord&logoColor=white)](https://discord.gg/PCD9daTxdC)
+[![Discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2FPCD9daTxdC%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&label=Discord&suffix=%20members&color=5865F2&logo=discord&logoColor=white)](https://discord.gg/PCD9daTxdC)
 
 [**⬇ Download**](https://github.com/TheRatManPart2/sb-rat/releases/latest) · [**💬 Discord**](https://discord.gg/PCD9daTxdC) · [**🌐 Website**](https://theratmanpart2.github.io/sb-rat/) · [**📝 Changelog**](CHANGELOG.md) · [**🐞 Report a bug**](https://github.com/TheRatManPart2/sb-rat/issues)
 
