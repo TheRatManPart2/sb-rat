@@ -2684,6 +2684,18 @@ public final class SelfTest implements Runnable {
 			var pet = com.sbrat.feature.chat.DropTooltips.petStandIn("BABY_YETI;3", "Baby Yeti");
 			return color && "BABY_YETI;3".equals(com.sbrat.util.SkyblockItems.priceId(pet)) && "EPIC".equals(com.sbrat.util.SkyblockItems.rarity(pet));
 		});
+		check("George's price on pet items", () -> {
+			// one with Hypixel's data, and one from a menu that only has the name
+			var real = com.sbrat.feature.chat.DropTooltips.petStandIn("GHOUL;3", "Ghoul");
+			var menu = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PLAYER_HEAD);
+			menu.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("§7[Lvl 1] §5Ghoul"));
+			for (var stack : List.of(real, menu)) {
+				List<Component> lines = new ArrayList<>();
+				com.sbrat.feature.item.PriceTooltip.append(stack, lines);
+				if (lines.stream().noneMatch(l -> com.sbrat.util.Text.strip(l).equals("George pays: " + com.sbrat.util.Numbers.coins(250_000)))) return false;
+			}
+			return true;
+		});
 		check("search short names point at real items", () -> {
 			if (ItemRepo.count() == 0) return true;
 			var pets = java.util.Set.of("Golden Dragon", "Ender Dragon");

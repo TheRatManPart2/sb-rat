@@ -6,6 +6,7 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
 ### Fixed
 - **The clock on Elizabeth's upgrades** now shows for more ways the menu can say an upgrade is running, like a countdown.
+- **Pets in menus** get their prices (lowest BIN and George's) even when the menu's item only has the pet's name.
 
 ## 1.0.0
 

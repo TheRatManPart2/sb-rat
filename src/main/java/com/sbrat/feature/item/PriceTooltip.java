@@ -45,10 +45,15 @@ public final class PriceTooltip {
 		return System.currentTimeMillis() - lastHoveredAt < 250 ? lastHovered : ItemStack.EMPTY;
 	}
 
-	private static void append(ItemStack stack, List<Component> lines) {
+	/** Every price line for an item. Public for the self-test. */
+	public static void append(ItemStack stack, List<Component> lines) {
 		String id = SkyblockItems.skyblockId(stack);
+		com.google.gson.JsonObject pet = id.isEmpty() || id.equals("PET") ? SkyblockItems.petInfo(stack) : null;
 		String priceId;
-		if (id.isEmpty()) {
+		if (pet != null) {
+			id = "PET"; // pets in menus can come without an ID
+			priceId = SkyblockItems.petPriceId(pet);
+		} else if (id.isEmpty()) {
 			// Bazaar menu items have no SkyBlock ID; look them up by name.
 			if (!inBazaar()) return;
 			id = com.sbrat.data.ItemRepo.idByName(com.sbrat.util.Text.strip(stack.getHoverName()));
@@ -61,7 +66,7 @@ public final class PriceTooltip {
 		int before = lines.size();
 		boolean more = appendPrices(id, priceId, stack.getCount(), () -> SkyblockItems.lore(stack), lines);
 		if (SkyToolsConfig.get().items.tooltipGeorge && id.equals("PET")) {
-			List<Component> george = georgeLines(com.sbrat.data.GeorgePrices.price(SkyblockItems.petInfo(stack)), Prices.lowestBin(priceId));
+			List<Component> george = georgeLines(com.sbrat.data.GeorgePrices.price(pet), Prices.lowestBin(priceId));
 			if (!george.isEmpty() && lines.size() == before) lines.add(Component.empty());
 			lines.addAll(george);
 		}

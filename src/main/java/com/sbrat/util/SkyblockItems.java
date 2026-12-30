@@ -166,12 +166,51 @@ public final class SkyblockItems {
 		};
 	}
 
-	/** Pet info JSON stored on pet items, or null. */
+	/** Pet info JSON stored on pet items, or null. Read from the pet's name when the item doesn't carry it, as menus may not. */
 	public static JsonObject petInfo(ItemStack stack) {
-		return petInfo(customData(stack));
+		JsonObject stored = petInfo(customData(stack));
+		if (stored != null || stack == null || stack.isEmpty()) return stored;
+		return petFromName(com.sbrat.feature.item.ItemCustomiser.raw(stack::getHoverName));
 	}
 
+	private static final java.util.regex.Pattern PET_NAME = java.util.regex.Pattern.compile("^\\W*\\[Lvl \\d+] ([A-Za-z' -]+)");
+	/** Pets whose ID isn't their name. */
+	private static final Map<String, String> PET_IDS = Map.of("T_REX", "TYRANNOSAURUS", "IRON_GOLEM", "GOLEM");
+
+	/** The type and tier in a pet's name ("[Lvl 5] Wolf", its color is its rarity), or null. Public for the tests. */
+	public static JsonObject petFromName(Component full) {
+		java.util.regex.Matcher m = PET_NAME.matcher(Text.strip(full));
+		if (!m.find()) return null;
+		String name = m.group(1).trim();
+		String tier = full.<String>visit((style, text) -> {
+			int i = text.indexOf(name);
+			if (i < 0) return java.util.Optional.empty();
+			String codes = Text.legacyCodesBefore(text, i);
+			int code = codes.isEmpty() ? -1 : "fa956dc".indexOf(codes.charAt(1));
+			if (code >= 0) return java.util.Optional.of(PET_COLORS.get(code));
+			int color = style.getColor() == null ? -1 : style.getColor().getValue();
+			for (String t : PET_COLORS) if (rarityColor(t) == color) return java.util.Optional.of(t);
+			return java.util.Optional.empty();
+		}, net.minecraft.network.chat.Style.EMPTY).orElse("");
+		if (tier.isEmpty()) return null;
+		String id = name.toUpperCase(Locale.ROOT).replace("'", "").replaceAll("[ -]+", "_");
+		JsonObject pet = new JsonObject();
+		pet.addProperty("type", PET_IDS.getOrDefault(id, id));
+		pet.addProperty("tier", tier);
+		return pet;
+	}
+
+	/** Tiers in the order of their color codes, f a 9 5 6 d c. */
+	private static final List<String> PET_COLORS = List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC", "SPECIAL");
+
 	public static JsonObject petInfo(CompoundTag data) {
+		CompoundTag tag = data.getCompoundOrEmpty("petInfo");
+		if (tag.contains("type") && tag.contains("tier")) { // in case it's stored as data instead of JSON text
+			JsonObject pet = new JsonObject();
+			pet.addProperty("type", tag.getStringOr("type", ""));
+			pet.addProperty("tier", tag.getStringOr("tier", ""));
+			return pet;
+		}
 		String json = data.getStringOr("petInfo", "");
 		if (json.isEmpty()) return null;
 		try {
@@ -194,7 +233,18 @@ public final class SkyblockItems {
 	 * NEU-style IDs for pets ("ENDER_DRAGON;4") and runes ("RUNE_ZAP_3"), otherwise the SkyBlock ID.
 	 */
 	public static String priceId(ItemStack stack) {
-		return priceId(customData(stack));
+		String id = priceId(customData(stack));
+		return id.equals("PET") ? petPriceId(petInfo(stack)) : id;
+	}
+
+	/** "WOLF;4", or "PET" if the type or tier isn't known. */
+	public static String petPriceId(JsonObject pet) {
+		if (pet != null && pet.has("type") && pet.has("tier")) {
+			String tier = pet.get("tier").getAsString();
+			int index = List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC").indexOf(tier);
+			if (PET_TIERS.contains(tier)) return pet.get("type").getAsString() + ";" + index;
+		}
+		return "PET";
 	}
 
 	public static String priceId(CompoundTag data) {
@@ -210,13 +260,7 @@ public final class SkyblockItems {
 			return id;
 		}
 		if (id.equals("PET")) {
-			JsonObject pet = petInfo(data);
-			if (pet != null && pet.has("type") && pet.has("tier")) {
-				String tier = pet.get("tier").getAsString();
-				int index = List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC").indexOf(tier);
-				if (PET_TIERS.contains(tier)) return pet.get("type").getAsString() + ";" + index;
-			}
-			return id;
+			return petPriceId(petInfo(data));
 		}
 		if (id.equals("RUNE") || id.equals("UNIQUE_RUNE")) {
 			CompoundTag runes = data.getCompoundOrEmpty("runes");
