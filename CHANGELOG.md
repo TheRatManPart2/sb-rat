@@ -2,6 +2,11 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Fixed
+- **The clock on Elizabeth's upgrades** now shows for more ways the menu can say an upgrade is running, like a countdown.
+
 ## 1.0.0
 
 The first official release.
