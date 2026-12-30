@@ -55,5 +55,6 @@ class PickobulusPreviewTest {
 		assertEquals(50, PickobulusPreview.loreCooldown(drill));
 		assertFalse(PickobulusPreview.isMiningTool(List.of("Ability: Instant Transmission", "LEGENDARY SWORD")));
 		assertTrue(PickobulusPreview.isMiningTool(List.of("RARE PICKAXE", "")));
+		assertTrue(PickobulusPreview.isMiningTool(List.of("a LEGENDARY DRILL a")), "recombobulated");
 	}
 }

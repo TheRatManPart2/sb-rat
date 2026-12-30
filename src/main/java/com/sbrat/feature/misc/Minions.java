@@ -174,6 +174,10 @@ public final class Minions {
 			Notify.chat("SB-Rat doesn't know your minions yet. Open each one's menu on your island once and they'll be listed here.");
 			return;
 		}
+		if (Prices.bazaarCount() == 0) {
+			Notify.chat("Bazaar prices haven't loaded yet. Give it a minute, or try /sbr refresh.");
+			return;
+		}
 		List<Profit> list = new ArrayList<>();
 		for (String v : placed.values()) {
 			String[] p = v.split(":");

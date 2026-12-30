@@ -120,6 +120,9 @@ The first official release.
 - The Slayer box counts kills, not XP, during a Riftstalker Bloodfiend quest, and the profile viewer says Accessory Power, its
   new name.
 - An update that can't be put in place on the first try no longer risks losing the old SB-Rat jar and its backup.
+- The Pickobulus preview works with recombobulated pickaxes and drills too.
+- `/sbr minions mine` says prices are still loading, instead of showing 0 coins per hour.
+- The Slayer box's XP per hour counts the mayor's bonus XP.
 
 ## 0.31.1
 

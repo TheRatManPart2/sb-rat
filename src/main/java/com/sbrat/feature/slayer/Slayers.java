@@ -167,7 +167,7 @@ public final class Slayers extends HudWidget {
 					kills++;
 					totalKillMs += took;
 					if (bestKillMs == 0 || took < bestKillMs) bestKillMs = took;
-					xpGained += xpFor(boss, tier);
+					xpGained += xpPerBoss(slayerFamily(boss), tier); // with the mayor's bonus, like "Next level"
 					SlayerKillsTooltip.learnPaid(lastFamily, lastTier, questPaid);
 					questPaid = 0;
 					if (c.killTime) {
