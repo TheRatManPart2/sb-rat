@@ -9,8 +9,7 @@
 **Hypixel SkyBlock quality-of-life for Fabric, Minecraft 26.2 and 26.3**
 
 [![Latest release](https://img.shields.io/github/v/release/TheRatManPart2/sb-rat?label=download&color=8c6cff)](https://github.com/TheRatManPart2/sb-rat/releases/latest)
-[![GitHub downloads](https://img.shields.io/github/downloads/TheRatManPart2/sb-rat/total?label=GitHub%20downloads&color=4fd1c5)](https://github.com/TheRatManPart2/sb-rat/releases)
-![Active users: 15,000+](https://img.shields.io/badge/active%20users-15%2C000%2B-4fd1c5)
+[![Downloads](https://img.shields.io/github/downloads/TheRatManPart2/sb-rat/total?color=4fd1c5)](https://github.com/TheRatManPart2/sb-rat/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![Minecraft 26.2 | 26.3](https://img.shields.io/badge/Minecraft-26.2%20%7C%2026.3-brightgreen)
 ![Fabric](https://img.shields.io/badge/loader-Fabric-c29d61)
