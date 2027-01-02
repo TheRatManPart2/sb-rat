@@ -2,6 +2,13 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Fixed
+- **Bosses don't look see-through any more.** The box around your slayer boss, minibosses and the real Livid was drawn on
+  top of the mob, back edges included, and Livid's was filled in too. Now only the edges on your side are drawn, with no
+  fill. The boxes still show through walls.
+
 ## 1.1.1
 
 ### Fixed

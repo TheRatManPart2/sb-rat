@@ -16,6 +16,7 @@ public final class WorldOverlays {
 			Minecraft mc = Minecraft.getInstance();
 			if (mc.player == null || mc.level == null) return;
 			Waypoints.setPartialTick(ctx.deltaTracker().getGameTimeDeltaPartialTick(false));
+			Waypoints.setEye(ctx.camera().position());
 			run("waypoints", () -> Waypoints.render(mc));
 			run("mining", () -> com.sbrat.feature.mining.Commissions.render(mc));
 			run("crystal hollows", () -> com.sbrat.feature.mining.CrystalHollowsMap.render(mc));
