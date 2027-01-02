@@ -10,6 +10,9 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Kills until your next slayer level show in Maddox's boss menus after a restart.** SB-Rat forgot your slayer XP every
   time the game closed and could only learn it again from a menu line or a boss kill. It's remembered per profile now,
   and that menu line can be worded in more ways.
+- **Not everything glows during a Voidgloom quest any more.** Zealots and Voidling Extremists are on the mob highlight list,
+  so every one you had to kill for the quest glowed. They, and any Endermen or Voidling Fanatics you added, now stay plain while you're
+  on a Voidgloom quest, so your boss and its minibosses stand out. Special Zealots still glow.
 
 ## 1.1.0
 
