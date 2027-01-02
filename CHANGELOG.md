@@ -2,6 +2,13 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Fixed
+- **Not everything glows during a Voidgloom quest any more.** Zealots and Voidling Extremists are on the mob highlight list,
+  so every one you had to kill for the quest glowed. They now stay plain while you're on a Voidgloom quest, so your boss and
+  its minibosses stand out. Special Zealots still glow.
+
 ## 1.1.0
 
 SB-Rat's own work per frame is down 50 to 64% compared to 1.0.0, measured scene by scene on a test server.
