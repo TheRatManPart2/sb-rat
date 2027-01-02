@@ -31,7 +31,19 @@ final class BeaconTracker {
 		}
 	}
 
-	private record Unknown(BlockPos pos, long at, int tick) {}
+	private static final class Unknown {
+		final BlockPos pos;
+		final long at;
+		final int tick;
+		/** The flying beacon that became this block, null if none was seen. */
+		Flying from;
+
+		Unknown(BlockPos pos, long at, int tick) {
+			this.pos = pos;
+			this.at = at;
+			this.tick = tick;
+		}
+	}
 
 	private static final class Flying {
 		final int firstTick;
@@ -50,7 +62,9 @@ final class BeaconTracker {
 	private final List<Landed> landed = new ArrayList<>();
 	private final List<Unknown> unknown = new ArrayList<>();
 	private boolean holding;
+	/** Where and when your boss was last seen with a beacon it hasn't been seen to throw, null for none. */
 	private Vec3 heldAt;
+	private int heldTick;
 	/** When and where your boss last threw one that hasn't been matched to a flying beacon yet. */
 	private int thrownTick;
 	private Vec3 thrownAt;
@@ -59,12 +73,17 @@ final class BeaconTracker {
 
 	/** Your boss this tick: where it is, and whether it has a beacon in its hands. */
 	void boss(int tick, Vec3 at, boolean holdsBeacon) {
-		if (holding && !holdsBeacon) {
-			thrownTick = tick;
-			thrownAt = heldAt;
-		}
 		holding = holdsBeacon;
-		if (holdsBeacon) heldAt = at;
+		if (holdsBeacon) {
+			heldAt = at;
+			heldTick = tick;
+		} else if (heldAt != null) {
+			if (tick - heldTick <= LATE_TICKS) { // also when the boss was out of sight for a moment in between
+				thrownTick = heldTick + 1;
+				thrownAt = heldAt;
+			}
+			heldAt = null;
+		}
 	}
 
 	/** Your boss can't be seen, so nothing is known about its hands. */
@@ -118,14 +137,16 @@ final class BeaconTracker {
 		}
 		if (alone) for (Flying f : flying.values()) if (!f.mine) claim(f);
 		unknown.removeIf(u -> {
-			Flying from = null;
-			Vec3 at = Vec3.atCenterOf(u.pos);
-			for (Flying f : flying.values()) {
-				if (f.landed || f.last.distanceTo(at) > LAND_RANGE) continue;
-				if (from == null || f.last.distanceTo(at) < from.last.distanceTo(at)) from = f;
+			if (u.from == null) {
+				Vec3 at = Vec3.atCenterOf(u.pos);
+				for (Flying f : flying.values()) {
+					if (f.landed || f.last.distanceTo(at) > LAND_RANGE) continue;
+					if (u.from == null || f.last.distanceTo(at) < u.from.last.distanceTo(at)) u.from = f;
+				}
+				if (u.from != null) u.from.landed = true; // anyone's: it can't become a second block
 			}
-			if (from != null && from.mine) {
-				from.landed = true;
+			if (u.from != null && u.from.mine) {
+				// its alert was for the throw
 			} else if (alone) {
 				fresh = true; // never seen flying
 			} else {
@@ -158,7 +179,7 @@ final class BeaconTracker {
 		return landed;
 	}
 
-	/** True once for each new beacon of yours. */
+	/** Whether any beacon of yours is new since the last call. */
 	boolean takeNew() {
 		boolean was = fresh;
 		fresh = false;

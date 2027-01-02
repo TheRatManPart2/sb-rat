@@ -88,4 +88,36 @@ class BeaconTrackerTest {
 		assertEquals(1, t.landed().size());
 		assertTrue(t.takeNew());
 	}
+
+	@Test
+	void aBlockNextToSomeoneElsesFreshBlockIsStillYours() {
+		hold(0, 40);
+		t.boss(40, MY_BOSS, false);
+		t.fly(40, 7, new Vec3(0, 62, 0));
+		t.fly(40, 9, new Vec3(12, 62, 0));
+		t.update(40, false);
+		t.fly(45, 9, new Vec3(9, 60.5, 0.5));
+		t.fly(45, 7, new Vec3(6, 61, 0.5));
+		t.land(45, new BlockPos(9, 60, 0), 0); // theirs
+		t.update(45, false);
+		t.fly(46, 7, new Vec3(7, 61, 0.5)); // drawn late: still closer to their block than to its own
+		BlockPos mine = new BlockPos(10, 60, 0);
+		t.land(46, mine, 0);
+		t.update(46, false);
+		assertEquals(List.of(mine), t.landed().stream().map(BeaconTracker.Landed::pos).toList());
+	}
+
+	@Test
+	void aThrowWhileTheBossIsOutOfSightForAMomentCounts() {
+		hold(0, 40);
+		t.bossGone();
+		assertFalse(t.holding());
+		t.fly(41, 7, new Vec3(0, 62, 0));
+		t.update(41, false);
+		t.boss(44, new Vec3(20, 60, 0), false);
+		t.update(44, false);
+		t.fly(45, 7, new Vec3(2, 62, 0));
+		t.update(45, false);
+		assertEquals(List.of(7), t.inAir());
+	}
 }

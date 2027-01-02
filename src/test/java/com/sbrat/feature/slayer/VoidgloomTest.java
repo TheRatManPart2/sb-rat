@@ -15,6 +15,7 @@ class VoidgloomTest {
 		assertEquals(94, Voidgloom.shieldHits("☠ Voidgloom Seraph IV 94 Hits"));
 		assertEquals(1, Voidgloom.shieldHits("[Lv655]  Voidgloom Seraph IV 1 Hit"));
 		assertEquals(0, Voidgloom.shieldHits("☠ Voidgloom Seraph IV 140M❤"));
+		assertEquals(0, Voidgloom.shieldHits("☠ Voidgloom Seraph IV 99999999999 Hits"));
 	}
 
 	@Test
@@ -23,6 +24,17 @@ class VoidgloomTest {
 		assertTrue(Voidgloom.closest(new Vec3(3, 1, 0), me, List.of(other)));
 		assertFalse(Voidgloom.closest(new Vec3(8, 1, 0), me, List.of(other)));
 		assertTrue(Voidgloom.closest(new Vec3(8, 1, 0), me, List.of()));
+	}
+
+	@Test
+	void aHeadIsLookedAtAgainWhenAnotherFightersTagArrivesLate() {
+		Voidgloom.Head late = new Voidgloom.Head(0);
+		assertTrue(late.mine(0, false, () -> false));
+		assertFalse(late.mine(3, true, () -> false));
+		assertFalse(late.mine(4, true, () -> true)); // decided
+		Voidgloom.Head settled = new Voidgloom.Head(0);
+		for (int i = 0; i <= 20; i++) assertTrue(settled.mine(i, false, () -> false));
+		assertTrue(settled.mine(60, true, () -> false)); // someone walked up later
 	}
 
 	@Test

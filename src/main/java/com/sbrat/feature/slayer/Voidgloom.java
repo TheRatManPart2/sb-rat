@@ -43,7 +43,7 @@ public final class Voidgloom {
 	/** The skin of the heads the boss spawns. */
 	public static final String HEAD_SKIN = "eb07594e2df273921a77c101d0bfdfa1115abed5b9b2029eb496ceba9bdbb4b3";
 	/** "☠ Voidgloom Seraph IV 94 Hits": its name tag while the shield is up. */
-	public static final Pattern SHIELD = Pattern.compile("Voidgloom Seraph(?: [IV]+)?\\s+(\\d+) Hits?\\b");
+	public static final Pattern SHIELD = Pattern.compile("Voidgloom Seraph(?: [IV]+)?\\s+(\\d{1,4}) Hits?\\b");
 	/** It sits still for this long, lasers included. */
 	private static final long LASER_MS = 8000;
 	private static final int BEACON = 0xFF5555, HEAD = 0x55FFFF, LASER = 0xD070FF, HOLDING = 0xFFAA00, HITS = 0xFFFF55;
@@ -52,13 +52,35 @@ public final class Voidgloom {
 	private static BeaconTracker beacons = new BeaconTracker();
 	private static List<Entity> flying = List.of();
 	private static List<Entity> heads = List.of();
-	/** Every head seen in this fight, and whether it's after you. */
-	private static final Map<Integer, Boolean> headIsMine = new HashMap<>();
+	/** Every head seen in this fight. */
+	private static final Map<Integer, Head> seenHeads = new HashMap<>();
+	/** Name tags can arrive a moment after a head: one nobody else was around for is looked at again this long. */
+	private static final int HEAD_RECHECK_TICKS = 20;
 	private static int hits;
 	private static long laserSince;
 
 	/** What the slayer box says about the fight, "" for nothing. */
 	public record Status(String text, int color) {}
+
+	/** Whether a head is after you: decided once another fighter is known, or never if none shows up in time. */
+	static final class Head {
+		private final int firstTick;
+		private boolean decided, mine = true;
+
+		Head(int tick) {
+			firstTick = tick;
+		}
+
+		boolean mine(int tick, boolean othersAround, java.util.function.BooleanSupplier closestToMe) {
+			if (!decided && othersAround) {
+				mine = closestToMe.getAsBoolean();
+				decided = true;
+			} else if (tick - firstTick >= HEAD_RECHECK_TICKS) {
+				decided = true;
+			}
+			return mine;
+		}
+	}
 
 	private Voidgloom() {}
 
@@ -68,7 +90,7 @@ public final class Voidgloom {
 		beacons = new BeaconTracker();
 		flying = List.of();
 		heads = List.of();
-		headIsMine.clear();
+		seenHeads.clear();
 		hits = 0;
 		laserSince = 0;
 	}
@@ -102,7 +124,7 @@ public final class Voidgloom {
 			if (worn.is(Items.BEACON)) {
 				beacons.fly(tick, e.getId(), headOf(stand, e.position()));
 			} else if (SkyblockItems.headTexture(worn).equals(HEAD_SKIN)
-					&& headIsMine.computeIfAbsent(e.getId(), id -> closestToMe(mc, e.position(), others))) {
+					&& seenHeads.computeIfAbsent(e.getId(), id -> new Head(tick)).mine(tick, !others.isEmpty(), () -> closestToMe(mc, e.position(), others))) {
 				foundHeads.add(e);
 			}
 		}
