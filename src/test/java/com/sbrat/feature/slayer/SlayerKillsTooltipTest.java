@@ -16,6 +16,18 @@ class SlayerKillsTooltipTest {
 		assertEquals(40_000, p.left());
 		assertNull(SlayerKillsTooltip.progress(List.of("Reward: 1,500 Slayer XP")));
 		assertNull(SlayerKillsTooltip.progress(List.of("Wolf XP to LVL 3:", "no numbers")));
+		assertNull(SlayerKillsTooltip.progress(List.of("Wolf XP to LVL 3:", "250/250"))); // full, but not maxed
+	}
+
+	@Test
+	void readsOtherWaysToWriteIt() {
+		var line = SlayerKillsTooltip.progress(List.of("Zombie Slayer XP to LVL 8: 960,000/1,000,000"));
+		assertEquals(new SlayerKillsTooltip.Progress("zombie", 8, 40_000), line);
+		var unnamed = List.of("XP to Level VIII", "", "960k/1M");
+		assertEquals(new SlayerKillsTooltip.Progress("wolf", 8, 40_000), SlayerKillsTooltip.progress(unnamed, "wolf"));
+		assertNull(SlayerKillsTooltip.progress(unnamed)); // a skill, not a slayer
+		assertTrue(SlayerKillsTooltip.TIER_ITEM.matcher("☠ Revenant Horror").matches());
+		assertEquals(50_000, SlayerKillsTooltip.fee(List.of("Cost to start: 50,000 Coins")).amount());
 	}
 
 	@Test
