@@ -52,15 +52,14 @@ public final class MobHighlights {
 	}
 
 	/**
-	 * Whether a mob is just one of the many you kill for your Enderman slayer quest. Those would all glow at once and hide
-	 * the boss and its minibosses. Special Zealots still glow. Public for the tests.
+	 * Whether the name list is off for now: on a Voidgloom quest in the End, only the boss and its minibosses are highlighted
+	 * (by {@link com.sbrat.feature.slayer.Slayers}), nothing else. Public for the tests.
 	 *
-	 * @param tagLower the mob's name tag in small letters
 	 * @param questBoss the boss of your slayer quest, "" without one
+	 * @param island the island's mode from /locraw, "" while it isn't known
 	 */
-	public static boolean slayerFodder(String tagLower, String questBoss) {
-		if (!questBoss.equals("Voidgloom Seraph") || tagLower.contains("special zealot")) return false;
-		return tagLower.contains("enderman") || tagLower.contains("zealot") || tagLower.contains("voidling extremist") || tagLower.contains("voidling fanatic");
+	public static boolean quietForSlayer(String questBoss, String island) {
+		return questBoss.equals("Voidgloom Seraph") && (island.isEmpty() || island.equalsIgnoreCase("combat_3"));
 	}
 
 	/** The names in small letters, empty for ones to skip. */
@@ -119,10 +118,10 @@ public final class MobHighlights {
 			return;
 		}
 		Int2IntOpenHashMap next = new Int2IntOpenHashMap();
-		String questBoss = com.sbrat.feature.slayer.Slayers.boss();
+		boolean list = c.mobHighlights && !quietForSlayer(com.sbrat.feature.slayer.Slayers.boss(), com.sbrat.util.Locraw.mode());
 		String held = com.sbrat.util.SkyblockItems.skyblockId(mc.player.getMainHandItem());
 		List<String> wanted = commissionGlow ? commissionMobs(com.sbrat.feature.mining.Commissions.current()) : List.of();
-		String[] listed = c.mobHighlights ? lower(c.mobHighlightNames) : new String[0], wantedLower = lower(wanted);
+		String[] listed = list ? lower(c.mobHighlightNames) : new String[0], wantedLower = lower(wanted);
 		for (com.sbrat.util.NameTags.Tag named : com.sbrat.util.NameTags.in(mc, mc.player.getBoundingBox().inflate(c.espRange()))) {
 			ArmorStand tag = named.stand();
 			String text = named.text();
@@ -133,7 +132,6 @@ public final class MobHighlights {
 			}
 			String small = LOWER.of(named);
 			String name = matchLower(small, c.mobHighlightNames, listed);
-			if (name != null && slayerFodder(small, questBoss)) continue;
 			boolean commission = false;
 			if (name == null) {
 				name = matchLower(small, wanted, wantedLower);
