@@ -11,10 +11,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -29,6 +29,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -85,8 +86,7 @@ public final class Voidgloom {
 			hits = 0;
 			laserSince = 0;
 		} else {
-			BlockState held = boss instanceof Enderman e ? e.getCarriedBlock() : null;
-			beacons.boss(tick, boss.position(), held != null && held.is(Blocks.BEACON));
+			beacons.boss(tick, boss.position(), holdsBeacon(boss));
 			hits = shieldHits(mc, boss);
 			// it sits on an armor stand while it spins its lasers
 			if (boss.getVehicle() == null) laserSince = 0;
@@ -121,6 +121,19 @@ public final class Voidgloom {
 					Component.literal("Stand on it or next to it").withStyle(ChatFormatting.YELLOW), 25);
 			Notify.ping();
 		}
+	}
+
+	/**
+	 * Whether an Enderman carries a beacon. Read from the data the server sent about it: Minecraft 26.2 and 26.3 name the
+	 * Enderman class differently, and one jar runs on both. A carried block is the only block an Enderman's data has.
+	 */
+	private static boolean holdsBeacon(Entity boss) {
+		List<SynchedEntityData.DataValue<?>> data = boss.getEntityData().getNonDefaultValues();
+		if (data == null) return false;
+		for (SynchedEntityData.DataValue<?> d : data) {
+			if (d.value() instanceof Optional<?> o && o.orElse(null) instanceof BlockState held && held.is(Blocks.BEACON)) return true;
+		}
+		return false;
 	}
 
 	/** The server changed a block. Called while packets are handled, before the block is in the world. */
