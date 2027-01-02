@@ -173,7 +173,7 @@ public final class SettingsRegistry {
 						t("Enchanted book level", "Level on single-enchant books.", c -> c.items.slotBookLevel, (c, v) -> c.items.slotBookLevel = v),
 						t("Dungeon stars", "Star count on dungeon items.", c -> c.items.slotDungeonStars, (c, v) -> c.items.slotDungeonStars = v),
 						t("Menu levels", "Skill, collection and slayer levels in SkyBlock menus.", c -> c.items.slotMenuLevels, (c, v) -> c.items.slotMenuLevels = v),
-						t("Elizabeth's upgrades", "In the Community Shop: a clock on the upgrade in progress and a star on maxed ones.", c -> c.items.upgradeMarkers, (c, v) -> c.items.upgradeMarkers = v)),
+						t("Elizabeth's upgrades", "In the Community Shop: a yellow clock on a running upgrade, a green one when it can be claimed, and a star on maxed ones.", c -> c.items.upgradeMarkers, (c, v) -> c.items.upgradeMarkers = v)),
 				sec("Visuals", "",
 						t("Rarity border", "Thin colored border showing item rarity.", c -> c.items.rarityBorder, (c, v) -> c.items.rarityBorder = v),
 						t("Hide potion effects", "Don't show the list of active potion effects next to your inventory on SkyBlock.",

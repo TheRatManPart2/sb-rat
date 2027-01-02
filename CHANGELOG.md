@@ -2,6 +2,12 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Fixed
+- **Elizabeth's clock also shows on upgrades that already started**, including ones you started long before opening the
+  menu. It's yellow while the upgrade runs and turns green when you can claim it.
+
 ## 1.1.0
 
 SB-Rat's own work per frame is down 50 to 64% compared to 1.0.0, measured scene by scene on a test server.
