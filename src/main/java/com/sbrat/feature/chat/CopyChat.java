@@ -4,6 +4,7 @@ import com.sbrat.compat.Keys;
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.core.ChatBus;
 import com.sbrat.core.Notify;
+import com.sbrat.util.Text;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.ChatFormatting;
@@ -19,7 +20,7 @@ import net.minecraft.network.chat.Style;
  * Hold Ctrl and click a chat message to copy its text to the clipboard. Hold Alt and click one that names a player
  * to invite them to your party.
  *
- * How it works without a mixin: every incoming message gets its plain text stored on its style's
+ * How it works without a mixin: every incoming message (and every [SB-Rat] message, see {@link #own}) gets its plain text stored on its style's
  * "insertion" field. When you Ctrl+click in the open chat, we ask vanilla's own clickable-text
  * finder which style is under the cursor and copy that style's stored text.
  */
@@ -94,6 +95,15 @@ public final class CopyChat {
 		if (style == null) return null;
 		String insertion = style.getInsertion();
 		return insertion == null || insertion.isBlank() ? null : insertion;
+	}
+
+	/**
+	 * SB-Rat's own chat lines are added straight to the chat and never pass through ChatBus, so Notify tags them here.
+	 * Buttons in the line keep working: only Ctrl+click copies.
+	 */
+	public static Component own(Component line) {
+		if (!SkyToolsConfig.get().chat.copyOnClick) return line;
+		return tag(line, Text.strip(line));
 	}
 
 	/** Testable core: the insertion we attach to a message. */

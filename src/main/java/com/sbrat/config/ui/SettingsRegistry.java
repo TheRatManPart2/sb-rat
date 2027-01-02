@@ -227,7 +227,7 @@ public final class SettingsRegistry {
 						t("Keep my channel after rejoining", "Every time you join Hypixel, SB-Rat checks you're back in the channel you last used (e.g. guild) and the buttons show the real one.",
 								c -> c.chat.keepChannel, (c, v) -> c.chat.keepChannel = v),
 						t("Chat peek", "Hold the peek key (Z by default) to see the whole chat without opening it. Rebind it in Controls.", c -> c.chat.chatPeek, (c, v) -> c.chat.chatPeek = v),
-						t("Ctrl+click to copy", "Hold Ctrl and click a chat message to copy it.", c -> c.chat.copyOnClick, (c, v) -> c.chat.copyOnClick = v),
+						t("Ctrl+click to copy", "Hold Ctrl and click a chat message to copy it. Works on SB-Rat's own messages too.", c -> c.chat.copyOnClick, (c, v) -> c.chat.copyOnClick = v),
 						t("Alt+click to party", "Hold Alt and click a chat message with a player's name in it (their chat, a party invite, a join...) to invite them to your party.",
 								c -> c.chat.altClickParty, (c, v) -> c.chat.altClickParty = v),
 						t("Stack repeated messages", "When the same message comes in twice in a row, the old one goes and the new one gets a gray (x2), (x3)... so spam takes one line.",

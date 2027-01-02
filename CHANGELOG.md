@@ -2,6 +2,12 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Ctrl+click copies SB-Rat's own chat messages too.** Lines starting with [SB-Rat] can be copied like any other chat
+  message. Buttons in them still work with a normal click.
+
 ## 1.1.1
 
 ### Fixed

@@ -2430,6 +2430,20 @@ public final class SelfTest implements Runnable {
 				&& com.sbrat.feature.chat.CopyChat.fromStyle(net.minecraft.network.chat.Style.EMPTY) == null);
 		check("copy tag sets insertion", () -> "full message".equals(com.sbrat.feature.chat.CopyChat.tag(
 				net.minecraft.network.chat.Component.literal("x"), "full message").getStyle().getInsertion()));
+		check("own messages can be copied", () -> {
+			boolean old = c.chat.copyOnClick;
+			try {
+				c.chat.copyOnClick = true;
+				Component line = com.sbrat.feature.chat.CopyChat.own(com.sbrat.core.Notify.prefix()
+						.append(net.minecraft.network.chat.Component.literal("Boss spawned!")));
+				c.chat.copyOnClick = false;
+				Component off = com.sbrat.feature.chat.CopyChat.own(net.minecraft.network.chat.Component.literal("x"));
+				return "[SB-Rat] Boss spawned!".equals(com.sbrat.feature.chat.CopyChat.fromStyle(line.getStyle()))
+						&& off.getStyle().getInsertion() == null;
+			} finally {
+				c.chat.copyOnClick = old;
+			}
+		});
 
 		check("hud scale default 1", () -> com.sbrat.core.HudManager.scaleOf("clock") == 1f);
 		com.sbrat.core.HudWidget status = com.sbrat.core.HudManager.widgets().stream()
