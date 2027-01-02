@@ -2,6 +2,13 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Fixed
+- **"(last seen)" slayer miniboss markers go away.** They used to stay for 3 minutes, also when the miniboss had been
+  killed, and could be far across the map. Now one only shows for a miniboss you really walked away from, for 45 seconds
+  and within 100 blocks.
+
 ## 1.1.0
 
 SB-Rat's own work per frame is down 50 to 64% compared to 1.0.0, measured scene by scene on a test server.

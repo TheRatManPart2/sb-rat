@@ -383,7 +383,7 @@ public final class Slayers extends HudWidget {
 			String name = MINIBOSS_ON_TAG.of(named);
 			if (name == null) continue;
 			loaded.add(tag.getId());
-			minibossMemory.see(tag.getId(), name, tag.position(), player, SkyblockState.location(), now);
+			minibossMemory.see(tag.getId(), name, tag.position(), dying(mc, named), player, SkyblockState.location(), now);
 			// a tag that just appeared is left to tickMinibosses, which may still alert for it
 			if (tag.tickCount > NEW_TAG_TICKS && !minibossServer.isEmpty()) minibossMemory.isNew(minibossServer, tag.getId(), name, tag.position());
 			if (!minibossCounts(name) || !espArea.intersects(tag.getBoundingBox())) continue;
@@ -423,6 +423,15 @@ public final class Slayers extends HudWidget {
 
 	/** The miniboss on a name tag, or null. */
 	private static final com.sbrat.util.NameTags.Reader<String> MINIBOSS_ON_TAG = new com.sbrat.util.NameTags.Reader<>(Slayers::minibossName);
+
+	/** Whether the mob under a name tag is dying: the tag says 0 health, or the only mob there is playing its death animation. */
+	private static boolean dying(Minecraft mc, com.sbrat.util.NameTags.Tag named) {
+		if (MinibossMemory.noHealth(named.text())) return true;
+		ArmorStand tag = named.stand();
+		return com.sbrat.util.NameTags.near(mc, tag, 1, 3) == null
+				&& com.sbrat.util.NameTags.closest(mc, tag, tag.getBoundingBox().inflate(1, 3, 1), 1.5, 3,
+						e -> e instanceof LivingEntity mob && !(e instanceof ArmorStand) && e != mc.player && mob.isDeadOrDying()) != null;
+	}
 
 	/** "Revenant Champion" from a miniboss name tag, or null. Public for the self-test. */
 	public static String minibossName(String tag) {
@@ -613,11 +622,11 @@ public final class Slayers extends HudWidget {
 	}
 
 	public static void render(Minecraft mc) {
-		if (SkyToolsConfig.get().slayer.minibossEsp && minibossLevel == mc.level) {
+		if (SkyToolsConfig.get().slayer.minibossEsp && minibossLevel == mc.level && mc.player != null) {
 			for (Entity e : minibosses) {
 				if (e.isAlive() && !e.isRemoved()) Waypoints.outline(Waypoints.lerpedBox(e).inflate(0.1), SkyToolsConfig.get().look.slayerMiniboss, true);
 			}
-			for (MinibossMemory.LastSeen m : minibossMemory.lastSeen(SkyblockState.location())) {
+			for (MinibossMemory.LastSeen m : minibossMemory.lastSeen(SkyblockState.location(), mc.player.position(), System.currentTimeMillis())) {
 				if (minibossCounts(m.name())) Waypoints.drawMarker(mc, m.name() + " (last seen)", m.at(), SkyToolsConfig.get().look.slayerMiniboss);
 			}
 		}

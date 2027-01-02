@@ -20,10 +20,14 @@ class MinibossMemoryTest {
 	private static MinibossMemory left() {
 		MinibossMemory m = new MinibossMemory();
 		assertTrue(m.isNew("m1A", 1, CHAMPION, MOB));
-		m.see(1, CHAMPION, MOB, NEAR, "Crypts", 0);
+		m.see(1, CHAMPION, MOB, false, NEAR, "Crypts", 0);
 		m.update(Set.of(1), NEAR, 0);
 		m.update(Set.of(), FAR, 1000);
 		return m;
+	}
+
+	private static List<MinibossMemory.LastSeen> marks(MinibossMemory m, String area) {
+		return m.lastSeen(area, FAR, 1000);
 	}
 
 	@Test
@@ -53,7 +57,7 @@ class MinibossMemoryTest {
 	void nextOneAtTheSameSpotIsNew() {
 		MinibossMemory m = new MinibossMemory();
 		m.isNew("m1A", 1, CHAMPION, MOB);
-		m.see(1, CHAMPION, MOB, NEAR, "Crypts", 0);
+		m.see(1, CHAMPION, MOB, false, NEAR, "Crypts", 0);
 		m.update(Set.of(), NEAR, 250); // killed next to you
 		assertTrue(m.isNew("m1A", 2, CHAMPION, MOB));
 	}
@@ -61,42 +65,81 @@ class MinibossMemoryTest {
 	@Test
 	void markedInItsAreaOnly() {
 		MinibossMemory m = left();
-		assertEquals(List.of(new MinibossMemory.LastSeen(CHAMPION, MOB)), m.lastSeen("Crypts"));
-		assertTrue(m.lastSeen("Graveyard").isEmpty());
+		assertEquals(List.of(new MinibossMemory.LastSeen(CHAMPION, MOB)), marks(m, "Crypts"));
+		assertTrue(marks(m, "Graveyard").isEmpty());
 	}
 
 	@Test
 	void areaIsWhereYouWereClosest() {
 		MinibossMemory m = new MinibossMemory();
-		m.see(1, CHAMPION, MOB, NEAR, "Crypts", 0);
-		m.see(1, CHAMPION, MOB, new Vec3(40, 60, 0), "Graveyard", 500);
+		m.see(1, CHAMPION, MOB, false, NEAR, "Crypts", 0);
+		m.see(1, CHAMPION, MOB, false, new Vec3(40, 60, 0), "Graveyard", 500);
 		m.update(Set.of(), FAR, 1000);
-		assertEquals(1, m.lastSeen("Crypts").size());
-		assertTrue(m.lastSeen("Graveyard").isEmpty());
+		assertEquals(1, marks(m, "Crypts").size());
+		assertTrue(marks(m, "Graveyard").isEmpty());
 	}
 
 	@Test
 	void markGoesAway() {
 		MinibossMemory dead = new MinibossMemory();
-		dead.see(1, CHAMPION, MOB, NEAR, "Crypts", 0);
+		dead.see(1, CHAMPION, MOB, false, NEAR, "Crypts", 0);
 		dead.update(Set.of(), NEAR, 250);
 		dead.update(Set.of(), FAR, 500);
-		assertTrue(dead.lastSeen("Crypts").isEmpty());
+		assertTrue(marks(dead, "Crypts").isEmpty());
 
 		MinibossMemory back = left();
 		back.update(Set.of(), NEAR, 2000);
-		assertTrue(back.lastSeen("Crypts").isEmpty());
+		assertTrue(marks(back, "Crypts").isEmpty());
 		back.update(Set.of(), NEAR, 2000 + MinibossMemory.RELOAD_MS + 1);
 		back.update(Set.of(), FAR, 5000);
-		assertTrue(back.lastSeen("Crypts").isEmpty());
+		assertTrue(marks(back, "Crypts").isEmpty());
 
 		MinibossMemory old = left();
 		old.update(Set.of(), FAR, MinibossMemory.FORGET_MS + 1);
-		assertTrue(old.lastSeen("Crypts").isEmpty());
+		assertTrue(marks(old, "Crypts").isEmpty());
 
 		MinibossMemory visible = left();
-		visible.see(1, CHAMPION, MOB, FAR, "Crypts", 2000);
+		visible.see(1, CHAMPION, MOB, false, FAR, "Crypts", 2000);
 		visible.update(Set.of(1), FAR, 2000);
-		assertTrue(visible.lastSeen("Crypts").isEmpty()); // outlined instead
+		assertTrue(marks(visible, "Crypts").isEmpty()); // outlined instead
+	}
+
+	@Test
+	void killedOutsideYourReachIsNotMarked() {
+		Vec3 away = new Vec3(30, 60, 0); // closer than where Hypixel stops sending mobs
+		MinibossMemory m = new MinibossMemory();
+		m.isNew("m1A", 1, CHAMPION, MOB);
+		m.see(1, CHAMPION, MOB, false, away, "Crypts", 0);
+		m.update(Set.of(), away, 250);
+		assertTrue(marks(m, "Crypts").isEmpty());
+		m.update(Set.of(), FAR, 500); // walking on doesn't bring it back
+		assertTrue(marks(m, "Crypts").isEmpty());
+		assertFalse(m.isNew("m1A", 9, CHAMPION, MOB)); // but it still doesn't alert twice
+	}
+
+	@Test
+	void dyingIsNotMarked() {
+		MinibossMemory m = new MinibossMemory();
+		m.see(1, CHAMPION, MOB, true, NEAR, "Crypts", 0);
+		m.update(Set.of(), FAR, 250);
+		assertTrue(marks(m, "Crypts").isEmpty());
+	}
+
+	@Test
+	void marksAreShortAndClose() {
+		MinibossMemory m = left();
+		assertEquals(1, m.lastSeen("Crypts", FAR, MinibossMemory.MARK_MS).size());
+		assertTrue(m.lastSeen("Crypts", FAR, MinibossMemory.MARK_MS + 1).isEmpty());
+		assertEquals(1, m.lastSeen("Crypts", new Vec3(99, 60, 0), 1000).size());
+		assertTrue(m.lastSeen("Crypts", new Vec3(101, 60, 0), 1000).isEmpty());
+	}
+
+	@Test
+	void readsZeroHealth() {
+		assertTrue(MinibossMemory.noHealth("Voidling Devotee 0❤"));
+		assertTrue(MinibossMemory.noHealth("Voidling Devotee 0/12M❤"));
+		assertFalse(MinibossMemory.noHealth("Voidling Devotee 10❤"));
+		assertFalse(MinibossMemory.noHealth("Voidling Devotee 12,000❤"));
+		assertFalse(MinibossMemory.noHealth("Voidling Devotee 1.0M❤"));
 	}
 }
