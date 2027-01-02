@@ -168,8 +168,8 @@ public final class SlayerKillsTooltip {
 				Matcher f = FRACTION.matcher(j == i ? line.substring(m.end()) : lore.get(j));
 				if (!f.find()) continue;
 				double have = Numbers.parse(f.group(1)), need = Numbers.parse(f.group(2));
-				if (!(need > 0) || Double.isNaN(have)) break;
-				return new Progress(type, level, (int) Math.max(0, Math.ceil(need - have)));
+				if (!(need > 0) || Double.isNaN(have) || have >= need) break; // a full bar is a level-up, not the last level
+				return new Progress(type, level, (int) Math.ceil(need - have));
 			}
 		}
 		return null;

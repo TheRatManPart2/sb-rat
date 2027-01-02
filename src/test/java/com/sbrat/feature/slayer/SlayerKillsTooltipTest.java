@@ -16,6 +16,7 @@ class SlayerKillsTooltipTest {
 		assertEquals(40_000, p.left());
 		assertNull(SlayerKillsTooltip.progress(List.of("Reward: 1,500 Slayer XP")));
 		assertNull(SlayerKillsTooltip.progress(List.of("Wolf XP to LVL 3:", "no numbers")));
+		assertNull(SlayerKillsTooltip.progress(List.of("Wolf XP to LVL 3:", "250/250"))); // full, but not maxed
 	}
 
 	@Test
