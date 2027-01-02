@@ -2,6 +2,11 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Fixed
+- The boss count next to "Next level" in the Slayer box has its comma: 15,929 bosses, not 15929.
+
 ## 1.1.1
 
 ### Fixed

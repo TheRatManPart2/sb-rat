@@ -702,7 +702,7 @@ public final class Slayers extends HudWidget {
 		}
 		if (!mechanic.isEmpty()) out.add(Component.literal(mechanic).withStyle(s -> s.withColor(mechanicColor).withBold(true)));
 		if (kills > 0) {
-			MutableComponent k = kv("Kills", String.valueOf(kills), ChatFormatting.GREEN)
+			MutableComponent k = kv("Kills", Numbers.full(kills), ChatFormatting.GREEN)
 					.append(Component.literal("  avg " + secs(totalKillMs / kills) + "  best " + secs(bestMs)).withStyle(ChatFormatting.GRAY));
 			out.add(k);
 			if (sessionMs > 60_000) {
@@ -713,7 +713,7 @@ public final class Slayers extends HudWidget {
 		}
 		if (rng != null) out.add(rng);
 		if (toNext > 0) {
-			String left = per > 0 ? "  (" + (int) Math.ceil(toNext / per) + " bosses)" : "";
+			String left = per > 0 ? "  (" + Numbers.full(Math.ceil(toNext / per)) + " bosses)" : "";
 			out.add(kv("Next level", Numbers.full(toNext) + " XP", ChatFormatting.LIGHT_PURPLE)
 					.append(Component.literal(left).withStyle(ChatFormatting.DARK_GRAY)));
 			if (!cost.isEmpty()) out.add(kv("Cost to level", cost, ChatFormatting.GOLD));
