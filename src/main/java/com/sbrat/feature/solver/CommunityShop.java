@@ -23,7 +23,7 @@ public final class CommunityShop extends ContainerSolver {
 			+ "|armor wardrobe slots?|equipment wardrobe slots?|loadout slots?|heart of the (mountain|forest)|ender chest pages?|accessory bag"
 			+ "|sack of sacks|magic find|bazaar flipper|garden farming fortune)\\b.*$");
 	/** Looser, for those upgrades only: any line that says it's running or counts down. "Duration: 4 days" is just how long it takes. */
-	private static final Pattern RUNNING = Pattern.compile("(?i)\\b(upgrading|in progress|underway|time left|time remaining|remaining|(ready|ends|finishes|completes|done) in)\\b");
+	private static final Pattern RUNNING = Pattern.compile("(?i)\\b(upgrading|in progress|underway|time left|time remaining|remaining: \\d+ ?[dhms]|\\d+ ?(d|h|m|s|days?|hours?|minutes?|seconds?) remaining|(ready|ends|finishes|completes|done) in)\\b");
 	/** A countdown by itself: "3d 4h", "12m 5s", "4:03:02". */
 	private static final Pattern COUNTDOWN = Pattern.compile("(?i)\\b(\\d+d \\d+h|\\d+h \\d+m|\\d+m \\d+s|\\d+:\\d\\d:\\d\\d)\\b");
 	private static final Pattern CLAIM = Pattern.compile("(?i)^click (here )?to claim\\b|\\bready to (be )?claim(ed)?\\b");
