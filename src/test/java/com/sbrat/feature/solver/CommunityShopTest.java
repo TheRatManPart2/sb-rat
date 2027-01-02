@@ -29,7 +29,7 @@ class CommunityShopTest {
 
 	@Test
 	void runningInOtherWords() {
-		for (String line : List.of("Upgrading... 3d 4h", "Time left: 3d 4h", "Time remaining: 12h", "Ready in 5h 2m", "Remaining: 1d", "3 days remaining", "3d 4h", "Ends: 4:03:02")) {
+		for (String line : List.of("Upgrading... 3d 4h", "Time left: 3d 4h", "Time remaining: 12h", "Ready in 5h 2m", "Remaining: 1d", "Remaining: 3 hours", "3 days remaining", "3d 4h", "Ends: 4:03:02")) {
 			assertEquals(UPGRADING, state("Minion Slots III", List.of("", line)), line);
 			assertEquals(NONE, state("Fire Sale", List.of("", line)), line);
 		}
