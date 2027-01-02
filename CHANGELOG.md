@@ -7,6 +7,9 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 ### Fixed
 - **Elizabeth's clock also shows on upgrades that already started**, including ones you started long before opening the
   menu. It's yellow while the upgrade runs and turns green when you can claim it.
+- **Kills until your next slayer level show in Maddox's boss menus after a restart.** SB-Rat forgot your slayer XP every
+  time the game closed and could only learn it again from a menu line or a boss kill. It's remembered per profile now,
+  and that menu line can be worded in more ways.
 
 ## 1.1.0
 
