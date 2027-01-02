@@ -711,7 +711,7 @@ public final class SettingsRegistry {
 				sec("Mobs & combat", "",
 						s("ESP range", "How far away miniboss, goblin and ender node boxes and mob glows still show. Hypixel only sends mobs within about 48-64 blocks, so past that a higher number won't find more.",
 								32, 160, 8, v -> v + " blocks", c -> c.misc.espRange, (c, v) -> c.misc.espRange = v),
-						t("Highlight mobs by name", "Mobs whose name tag contains a name on the list glow (Zealots purple, Keepers red, Corleone gold…). During a Voidgloom quest, normal Zealots and Voidlings don't glow.", c -> c.misc.mobHighlights, (c, v) -> c.misc.mobHighlights = v),
+						t("Highlight mobs by name", "Mobs whose name tag contains a name on the list glow (Zealots purple, Keepers red, Corleone gold…). During a Voidgloom quest, normal Endermen, Zealots and Voidlings don't glow.", c -> c.misc.mobHighlights, (c, v) -> c.misc.mobHighlights = v),
 						l("Mob names to highlight", "Any part of a mob's name tag, one per line.", c -> c.misc.mobHighlightNames, (c, v) -> c.misc.mobHighlightNames = v, "Zealot"),
 						t("Hide damage numbers", "The floating damage numbers (✧12,345✧) over mobs.", c -> c.misc.hideDamageSplash, (c, v) -> c.misc.hideDamageSplash = v),
 						t("Hide Hyperion particles", "The explosion clouds when you or anyone near you uses a Hyperion, Astraea, Scylla or Valkyrie. Other explosions still show.",

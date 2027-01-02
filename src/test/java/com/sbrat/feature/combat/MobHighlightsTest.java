@@ -13,6 +13,7 @@ class MobHighlightsTest {
 		// by the mob's own name, so a list entry like "Extremist" or "Voidling" can't bring them back
 		assertTrue(MobHighlights.slayerFodder("[lv100] voidling extremist 8m❤", VOIDGLOOM));
 		assertTrue(MobHighlights.slayerFodder("[lv85] voidling fanatic 750k❤", VOIDGLOOM));
+		assertTrue(MobHighlights.slayerFodder("[lv50] enderman 9,000❤", VOIDGLOOM));
 		assertTrue(MobHighlights.slayerFodder("[lv55] zealot 13,000❤", VOIDGLOOM));
 		assertTrue(MobHighlights.slayerFodder("[lv100] zealot bruiser 65,000❤", VOIDGLOOM));
 	}

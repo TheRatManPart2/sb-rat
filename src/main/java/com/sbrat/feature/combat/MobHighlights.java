@@ -60,7 +60,7 @@ public final class MobHighlights {
 	 */
 	public static boolean slayerFodder(String tagLower, String questBoss) {
 		if (!questBoss.equals("Voidgloom Seraph") || tagLower.contains("special zealot")) return false;
-		return tagLower.contains("zealot") || tagLower.contains("voidling extremist") || tagLower.contains("voidling fanatic");
+		return tagLower.contains("enderman") || tagLower.contains("zealot") || tagLower.contains("voidling extremist") || tagLower.contains("voidling fanatic");
 	}
 
 	/** The names in small letters, empty for ones to skip. */
