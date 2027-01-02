@@ -1,5 +1,6 @@
 package com.sbrat.core;
 
+import com.sbrat.feature.chat.CopyChat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -21,7 +22,7 @@ public final class Notify {
 	public static void chat(Component message) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.gui == null || mc.gui.hud == null) return;
-		mc.gui.hud.getChat().addClientSystemMessage(prefix().append(message));
+		mc.gui.hud.getChat().addClientSystemMessage(CopyChat.own(prefix().append(message)));
 	}
 
 	public static void chat(String message) {

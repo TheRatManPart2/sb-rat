@@ -105,7 +105,7 @@ Solvers and helpers only show you things. You still do all the clicking.
 
 **Chat & party**
 - Channel buttons, spam filters that really hide stuff, your own chat rules, and stacked repeats (x2, x3…).
-- Ctrl+click copies a message, Alt+click parties the player in it.
+- Ctrl+click copies a message (SB-Rat's own too), Alt+click parties the player in it.
 - **Party panel (P)** with everyone's skin, online status and dungeon class, plus transfer, kick, warp and invite buttons.
 - `!w` for party members, `!pt` for the players you pick, and shortcuts like `/f7`, `/m7`, `/t5` and `/pd`.
 - Item autofill and short names for `/bz` and `/ahs` (`aotv`, `hpb`, `gs`…).
