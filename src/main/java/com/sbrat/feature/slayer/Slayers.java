@@ -12,13 +12,11 @@ import com.sbrat.util.SkyblockState;
 import com.sbrat.util.Text;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -35,7 +33,7 @@ import java.util.regex.Pattern;
 
 /**
  * Slayer helpers: your quest and progress, boss spawn and miniboss alerts, an outline on your own boss,
- * party members' boss spawn alerts, kill times, bosses and XP per hour, and boss mechanics (Voidgloom beacons, Inferno attunement,
+ * party members' boss spawn alerts, kill times, bosses and XP per hour, and boss mechanics ({@link Voidgloom}, Inferno attunement,
  * Bloodfiend twinclaws / stake).
  */
 public final class Slayers extends HudWidget {
@@ -100,10 +98,8 @@ public final class Slayers extends HudWidget {
 	private static String gainFamily = "";
 	private static int gainTier;
 	private static double gain;
-	private static long laserSince;
 	public static final Pattern HP = Pattern.compile("([\\d.,]+[kKmMbB]?)(?:/[\\d.,]+[kKmMbB]?)?❤");
 	private static int mechanicColor = 0xFFFFFF;
-	private static final List<BlockPos> beacons = new ArrayList<>();
 	private static long lastTwinclaws;
 
 	// party bosses: "Spawned by" tags already alerted on, and the last alert per player
@@ -239,6 +235,7 @@ public final class Slayers extends HudWidget {
 		if (mc.player == null || mc.level == null || !SkyblockState.inSkyblock()) {
 			minibosses = List.of(); // don't keep outlining mobs from a world you've left
 			partyBosses = List.of();
+			Voidgloom.reset();
 			return;
 		}
 		List<String> sidebar = SkyblockState.sidebar();
@@ -255,15 +252,22 @@ public final class Slayers extends HudWidget {
 		}
 		if (!bossAlive) {
 			mechanic = "";
-			beacons.clear();
+			Voidgloom.reset();
 			return;
 		}
 		if (bossEntity == null || !bossEntity.isAlive() || bossEntity.isRemoved()) bossEntity = findBoss(mc);
 		if (bossEntity != null && SkyToolsConfig.get().slayer.bossMechanics) {
 			tickMechanics(mc);
-		} else { // out of sight: an old "BEACON!" or attunement would be wrong by now
+		} else { // out of sight: an old attunement would be wrong by now
 			mechanic = "";
-			beacons.clear();
+		}
+		if (boss.equals(Voidgloom.NAME)) { // also with the boss out of sight: its beacon still goes off
+			Voidgloom.tick(mc, bossEntity);
+			if (SkyToolsConfig.get().slayer.bossMechanics) {
+				Voidgloom.Status now = Voidgloom.status();
+				mechanic = now.text();
+				mechanicColor = now.color();
+			}
 		}
 		bossHp = bossEntity == null ? "" : readHp(mc);
 	}
@@ -590,25 +594,6 @@ public final class Slayers extends HudWidget {
 			mechanic = "STAKE IT NOW";
 			mechanicColor = 0xFF5555;
 		}
-		// Voidgloom laser phase: the boss rides an armor stand while it spins its lasers.
-		if (boss.equals("Voidgloom Seraph") && bossEntity.getVehicle() != null) {
-			if (laserSince == 0) laserSince = System.currentTimeMillis();
-			mechanic = String.format(Locale.ROOT, "Laser phase %.1fs", (System.currentTimeMillis() - laserSince) / 1000.0);
-			mechanicColor = 0xD070FF;
-		} else {
-			laserSince = 0;
-		}
-		if (boss.equals("Voidgloom Seraph") && mc.player.tickCount % 5 == 0) {
-			beacons.clear();
-			BlockPos c = bossEntity.blockPosition();
-			for (BlockPos p : BlockPos.betweenClosed(c.offset(-12, -4, -12), c.offset(12, 6, 12))) {
-				if (mc.level.getBlockState(p).is(Blocks.BEACON)) beacons.add(p.immutable());
-			}
-		}
-		if (!beacons.isEmpty()) { // every tick, or the text blinks between the scans above
-			mechanic = "BEACON! Break it!";
-			mechanicColor = 0xFF5555;
-		}
 	}
 
 	private static boolean nameTagContains(Minecraft mc, String what) {
@@ -635,12 +620,9 @@ public final class Slayers extends HudWidget {
 				if (e.isAlive() && !e.isRemoved()) Waypoints.outline(Waypoints.lerpedBox(e).inflate(0.1), SkyToolsConfig.get().look.slayerBoss, true);
 			}
 		}
+		Voidgloom.render(mc);
 		if (!bossAlive || bossEntity == null || bossEntity.isRemoved() || bossEntity.level() != mc.level || !SkyToolsConfig.get().slayer.highlightBoss) return;
 		Waypoints.outline(Waypoints.lerpedBox(bossEntity).inflate(0.1), SkyToolsConfig.get().look.slayerBoss, true);
-		for (BlockPos b : beacons) {
-			Waypoints.solid(new AABB(b), 0xFF5555, true);
-			Waypoints.text(mc, "BEACON", Vec3.atCenterOf(b).add(0, 0.8, 0), 0xFF5555);
-		}
 	}
 
 	private static String secs(long ms) {
