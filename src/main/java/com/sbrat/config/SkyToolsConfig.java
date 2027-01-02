@@ -529,6 +529,8 @@ public final class SkyToolsConfig {
 		public boolean killsToLevel = true;
 		/** After a boss: what the quests until your next slayer level cost, in chat. */
 		public boolean levelCost = true;
+		/** "Apple/zombie" -> next level and the XP left until it (0: maxed). */
+		public Map<String, int[]> levels = new HashMap<>();
 	}
 
 	/** RNG meters of the slayers and Catacombs floors. */
@@ -1070,6 +1072,8 @@ public final class SkyToolsConfig {
 		if (end == null) end = d.end;
 		if (solvers == null) solvers = d.solvers;
 		if (slayer == null) slayer = d.slayer;
+		if (slayer.levels == null) slayer.levels = new HashMap<>();
+		slayer.levels.values().removeIf(l -> l == null || l.length != 2);
 		if (rng == null) rng = d.rng;
 		if (rng.meters == null) rng.meters = new HashMap<>();
 		rng.meters.values().removeIf(java.util.Objects::isNull);

@@ -2,6 +2,7 @@ package com.sbrat.feature.slayer;
 
 import com.sbrat.config.SkyToolsConfig;
 import com.sbrat.util.Numbers;
+import com.sbrat.util.Profile;
 import com.sbrat.util.SkyblockItems;
 import com.sbrat.util.SkyblockState;
 import com.sbrat.util.Text;
@@ -14,6 +15,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -32,10 +34,11 @@ import java.util.regex.Pattern;
  * Aatrox perk.
  */
 public final class SlayerKillsTooltip {
-	/** "Zombie XP to LVL 8:" on one line, then "431,000/1,000,000" on the next. */
-	public static final Pattern XP_TO_LVL = Pattern.compile("^(Zombie|Spider|Wolf|Enderman|Blaze|Vampire) XP to LVL (\\d+):?$");
+	/** "Zombie XP to LVL 8:", then "431,000/1,000,000" behind it or on the next line. */
+	public static final Pattern XP_TO_LVL = Pattern.compile("(?i)\\bXP to (?:LVL|Level) (\\d+|[IVX]+)\\b");
+	private static final Pattern SLAYER = Pattern.compile("\\b(Zombie|Spider|Wolf|Enderman|Blaze|Vampire)\\b");
 	public static final Pattern FRACTION = Pattern.compile("([\\d,.]+[kKmM]?)\\s*/\\s*([\\d,.]+[kKmM]?)");
-	public static final Pattern TIER_ITEM = Pattern.compile("^(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster|Packmaster Soul"
+	public static final Pattern TIER_ITEM = Pattern.compile("^[^A-Za-z]*(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster|Packmaster Soul"
 			+ "|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend|Bloodfiend)(?:\\s+(V|IV|III|II|I))?$");
 	private static final int[] XP = {5, 25, 100, 500, 1500};
 	private static final int[] VAMPIRE_XP = {10, 25, 60, 120, 150};
@@ -43,15 +46,26 @@ public final class SlayerKillsTooltip {
 	private static final long[] COST = {2_000, 7_500, 20_000, 50_000, 100_000};
 	private static final long[] BLAZE_COST = {10_000, 25_000, 60_000, 150_000};
 	/** "2,000 Coins" / "Cost: 7,500 Coins" in a tier item's lore. */
-	public static final Pattern COST_LINE = Pattern.compile("^(?:Cost:?\\s*)?([\\d,.]+[kKmM]?) (Coins|Motes)$");
+	public static final Pattern COST_LINE = Pattern.compile("^(?:Cost[^:\\d]*:?\\s*)?([\\d,.]+[kKmM]?) (Coins|Motes)$");
 
 	/** Fee per tier as shown in Maddox's menu (so discounts count), per slayer ("zombie"). */
 	private static final Map<String, Fee[]> fees = new ConcurrentHashMap<>();
 
 	public record Fee(long amount, String currency) {}
 
-	/** What we know per slayer ("zombie"): {next level, XP left}. XP left 0 means maxed. */
-	private static final Map<String, int[]> known = new ConcurrentHashMap<>();
+	/**
+	 * What we know about a slayer ("zombie") on this profile: {next level, XP left}, or null. XP left 0 means maxed. Kept in
+	 * the config: the menu where you pick a tier doesn't say it, so without that it's gone after every restart.
+	 */
+	private static int[] known(String type) {
+		return SkyToolsConfig.get().slayer.levels.get(Profile.name() + "/" + type);
+	}
+
+	private static void remember(String type, int nextLevel, int left) {
+		int[] now = {nextLevel, left};
+		if (Arrays.equals(now, SkyToolsConfig.get().slayer.levels.put(Profile.name() + "/" + type, now))) return;
+		SkyToolsConfig.save();
+	}
 
 	/** The lines added last, what they were for, and whether Shift would show more. */
 	private static List<Component> made = List.of();
@@ -86,7 +100,7 @@ public final class SlayerKillsTooltip {
 	/** Adds the kills you still need; true if holding Shift would show more. */
 	private static boolean append(AbstractContainerScreen<?> screen, ItemStack stack, boolean shift, List<Component> lines) {
 		String title = Text.strip(screen.getTitle()).trim();
-		boolean slayerMenu = title.equals("Slayer") || TIER_ITEM.matcher(title).matches();
+		boolean slayerMenu = title.equals("Slayer") || Slayers.QUEST.matcher(title).find();
 		// learn from every progress item in a slayer menu, so tier items in the same menu can use it
 		// (only there: this runs every tick a tooltip is up)
 		if (slayerMenu) {
@@ -94,12 +108,14 @@ public final class SlayerKillsTooltip {
 				ItemStack it = s.getItem();
 				if (it.isEmpty()) continue;
 				List<String> l = SkyblockItems.lore(it);
-				learn(l);
-				learnFee(SkyblockItems.name(it).trim(), l);
+				String name = SkyblockItems.name(it).trim();
+				Progress p = progress(l, slayerIn(name, title));
+				if (p != null) remember(p.type(), p.nextLevel(), p.left());
+				learnFee(name, l);
 			}
 		}
 		List<String> lore = SkyblockItems.lore(stack);
-		Progress own = progress(lore);
+		Progress own = progress(lore, slayerMenu ? slayerIn(SkyblockItems.name(stack), title) : "");
 		if (own != null) {
 			lines.addAll(lines(own.type(), own.nextLevel(), own.left(), 0, shift));
 			return !shift && own.left() > 0;
@@ -108,7 +124,7 @@ public final class SlayerKillsTooltip {
 		Matcher item = TIER_ITEM.matcher(SkyblockItems.name(stack).trim());
 		if (!item.matches()) return false;
 		String type = type(item.group(1));
-		int[] k = known.get(type);
+		int[] k = known(type);
 		if (k == null) return false;
 		int tier = item.group(2) == null ? 0 : Numbers.roman(item.group(2));
 		lines.addAll(lines(type, k[0], k[1], tier, shift));
@@ -117,30 +133,46 @@ public final class SlayerKillsTooltip {
 
 	/** The last "Next LVL in" chat line for a slayer ("Zombie"). Called by {@link Slayers}. */
 	public static void fromChat(String slayer, int level, int left) {
-		known.put(slayer.toLowerCase(Locale.ROOT), new int[]{left > 0 ? level + 1 : level, Math.max(0, left)});
+		remember(slayer.toLowerCase(Locale.ROOT), left > 0 ? level + 1 : level, Math.max(0, left));
 	}
 
 	public record Progress(String type, int nextLevel, int left) {}
 
-	/** "XP to LVL" progress from lore, or null. "Reached max level!" counts as maxed only with a slayer name. Public for the self-test. */
+	/** The slayer an item or menu is about ("Revenant Horror IV", "Zombie Slayer"), from the first text that names one, or "". */
+	private static String slayerIn(String... texts) {
+		for (String text : texts) {
+			Matcher boss = Slayers.QUEST.matcher(text);
+			if (boss.find()) return type(boss.group(1));
+			Matcher m = SLAYER.matcher(text);
+			if (m.find()) return m.group(1).toLowerCase(Locale.ROOT);
+		}
+		return "";
+	}
+
+	/** "XP to LVL" progress from lore, or null. Public for the self-test. */
 	public static Progress progress(List<String> lore) {
+		return progress(lore, "");
+	}
+
+	/** @param about the slayer it's about if the line doesn't name one, "" for unknown */
+	static Progress progress(List<String> lore, String about) {
 		for (int i = 0; i < lore.size(); i++) {
-			Matcher m = XP_TO_LVL.matcher(lore.get(i).trim());
-			if (!m.matches()) continue;
-			for (int j = i + 1; j < Math.min(lore.size(), i + 3); j++) {
-				Matcher f = FRACTION.matcher(lore.get(j));
+			String line = lore.get(i);
+			Matcher m = XP_TO_LVL.matcher(line);
+			if (!m.find()) continue;
+			String type = slayerIn(line.substring(0, m.start()));
+			if (type.isEmpty()) type = about;
+			int level = Numbers.level(m.group(1).toUpperCase(Locale.ROOT));
+			if (type.isEmpty() || level < 1) continue;
+			for (int j = i; j < Math.min(lore.size(), i + 3); j++) {
+				Matcher f = FRACTION.matcher(j == i ? line.substring(m.end()) : lore.get(j));
 				if (!f.find()) continue;
 				double have = Numbers.parse(f.group(1)), need = Numbers.parse(f.group(2));
 				if (!(need > 0) || Double.isNaN(have)) break;
-				return new Progress(m.group(1).toLowerCase(Locale.ROOT), Integer.parseInt(m.group(2)), (int) Math.max(0, Math.ceil(need - have)));
+				return new Progress(type, level, (int) Math.max(0, Math.ceil(need - have)));
 			}
 		}
 		return null;
-	}
-
-	private static void learn(List<String> lore) {
-		Progress p = progress(lore);
-		if (p != null) known.put(p.type(), new int[]{p.nextLevel(), p.left()});
 	}
 
 	/** Remembers a tier item's start fee ("Revenant Horror IV" with "Cost" / "50,000 Coins" in its lore). */
@@ -194,7 +226,7 @@ public final class SlayerKillsTooltip {
 
 	/** XP left until this slayer's next level, 0 if it's maxed, -1 if unknown. */
 	static int left(String type) {
-		int[] k = known.get(type);
+		int[] k = known(type);
 		return k == null ? -1 : k[1];
 	}
 

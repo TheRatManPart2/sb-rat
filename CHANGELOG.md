@@ -2,6 +2,13 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Fixed
+- **Kills until your next slayer level show in Maddox's boss menus after a restart.** SB-Rat forgot your slayer XP every
+  time the game closed and could only learn it again from a menu line or a boss kill. It's remembered per profile now,
+  and that menu line can be worded in more ways.
+
 ## 1.1.0
 
 SB-Rat's own work per frame is down 50 to 64% compared to 1.0.0, measured scene by scene on a test server.

@@ -19,6 +19,17 @@ class SlayerKillsTooltipTest {
 	}
 
 	@Test
+	void readsOtherWaysToWriteIt() {
+		var line = SlayerKillsTooltip.progress(List.of("Zombie Slayer XP to LVL 8: 960,000/1,000,000"));
+		assertEquals(new SlayerKillsTooltip.Progress("zombie", 8, 40_000), line);
+		var unnamed = List.of("XP to Level VIII", "", "960k/1M");
+		assertEquals(new SlayerKillsTooltip.Progress("wolf", 8, 40_000), SlayerKillsTooltip.progress(unnamed, "wolf"));
+		assertNull(SlayerKillsTooltip.progress(unnamed)); // a skill, not a slayer
+		assertTrue(SlayerKillsTooltip.TIER_ITEM.matcher("☠ Revenant Horror").matches());
+		assertEquals(50_000, SlayerKillsTooltip.fee(List.of("Cost to start: 50,000 Coins")).amount());
+	}
+
+	@Test
 	void countsPerTier() {
 		assertEquals("8,000 T1 · 1,600 T2 · 400 T3 · 80 T4 · 27 T5", SlayerKillsTooltip.counts("zombie", 40_000, 0));
 		assertEquals("4,000 T1 · 1,600 T2 · 667 T3 · 334 T4 · 267 T5", SlayerKillsTooltip.counts("vampire", 40_000, 0));
