@@ -624,7 +624,7 @@ public final class Slayers extends HudWidget {
 	public static void render(Minecraft mc) {
 		if (SkyToolsConfig.get().slayer.minibossEsp && minibossLevel == mc.level && mc.player != null) {
 			for (Entity e : minibosses) {
-				if (e.isAlive() && !e.isRemoved()) Waypoints.outline(Waypoints.lerpedBox(e).inflate(0.1), SkyToolsConfig.get().look.slayerMiniboss, true);
+				if (e.isAlive() && !e.isRemoved()) Waypoints.outlineMob(Waypoints.lerpedBox(e).inflate(0.1), SkyToolsConfig.get().look.slayerMiniboss);
 			}
 			for (MinibossMemory.LastSeen m : minibossMemory.lastSeen(SkyblockState.location(), mc.player.position(), System.currentTimeMillis())) {
 				if (minibossCounts(m.name())) Waypoints.drawMarker(mc, m.name() + " (last seen)", m.at(), SkyToolsConfig.get().look.slayerMiniboss);
@@ -632,11 +632,11 @@ public final class Slayers extends HudWidget {
 		}
 		if (SkyToolsConfig.get().slayer.carryMode && SkyToolsConfig.get().slayer.highlightBoss && minibossLevel == mc.level) {
 			for (Entity e : partyBosses) {
-				if (e.isAlive() && !e.isRemoved()) Waypoints.outline(Waypoints.lerpedBox(e).inflate(0.1), SkyToolsConfig.get().look.slayerBoss, true);
+				if (e.isAlive() && !e.isRemoved()) Waypoints.outlineMob(Waypoints.lerpedBox(e).inflate(0.1), SkyToolsConfig.get().look.slayerBoss);
 			}
 		}
 		if (!bossAlive || bossEntity == null || bossEntity.isRemoved() || bossEntity.level() != mc.level || !SkyToolsConfig.get().slayer.highlightBoss) return;
-		Waypoints.outline(Waypoints.lerpedBox(bossEntity).inflate(0.1), SkyToolsConfig.get().look.slayerBoss, true);
+		Waypoints.outlineMob(Waypoints.lerpedBox(bossEntity).inflate(0.1), SkyToolsConfig.get().look.slayerBoss);
 		for (BlockPos b : beacons) {
 			Waypoints.solid(new AABB(b), 0xFF5555, true);
 			Waypoints.text(mc, "BEACON", Vec3.atCenterOf(b).add(0, 0.8, 0), 0xFF5555);

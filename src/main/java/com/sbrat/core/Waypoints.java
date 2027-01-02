@@ -119,6 +119,13 @@ public final class Waypoints {
 		return partialTick;
 	}
 
+	/** Where the camera is this frame (behind you in third person). */
+	private static Vec3 eye = Vec3.ZERO;
+
+	public static void setEye(Vec3 position) {
+		eye = position;
+	}
+
 	/** An entity's hitbox at its on-screen (interpolated) position this frame, not its last-tick position. */
 	public static AABB lerpedBox(net.minecraft.world.entity.Entity e) {
 		Vec3 drawn = e.getPosition(partialTick);
@@ -191,11 +198,11 @@ public final class Waypoints {
 		if (SkyToolsConfig.get().misc.waypointsThroughWalls) dot.setAlwaysOnTop();
 	}
 
-	/** Outlines an entity (an NPC, a mob) with a label just above its head. */
+	/** Outlines an entity (a boss) with a label just above its head. */
 	public static void drawEntity(Minecraft mc, String label, net.minecraft.world.entity.Entity e, int rgb) {
 		AABB box = lerpedBox(e);
-		var outline = Gizmos.cuboid(box, GizmoStyle.strokeAndFill(0xFF000000 | rgb, 2.0f, 0x30000000 | rgb));
-		if (SkyToolsConfig.get().misc.waypointsThroughWalls) outline.setAlwaysOnTop();
+		if (SkyToolsConfig.get().misc.waypointsThroughWalls) outlineMob(box, rgb);
+		else outline(box, rgb, false);
 		label(mc, label, box.getCenter(), box.maxY, rgb);
 	}
 
@@ -270,6 +277,14 @@ public final class Waypoints {
 	/** A faint see-through block (a placement preview). */
 	public static void ghost(AABB box, int rgb) {
 		Gizmos.cuboid(box.deflate(0.002), GizmoStyle.strokeAndFill(0x90000000 | rgb, 1.0f, 0x30000000 | rgb));
+	}
+
+	/**
+	 * A box around a boss or miniboss that shows through walls but not through the mob itself: only the edges on your
+	 * side are drawn, and there's no fill, so the mob inside keeps looking solid.
+	 */
+	public static void outlineMob(AABB box, int rgb) {
+		for (BoxEdges.Edge e : BoxEdges.facing(box, eye)) line(e.from(), e.to(), rgb, 2.5f);
 	}
 
 	/** Outline box around an entity-sized area (used for marked players). */
