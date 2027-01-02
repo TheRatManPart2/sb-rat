@@ -52,17 +52,15 @@ public final class MobHighlights {
 	}
 
 	/**
-	 * Whether a listed mob is just one of the many you kill for your Enderman slayer quest. Those would all glow at once and
-	 * hide the boss and its minibosses. Special Zealots still glow. Public for the tests.
+	 * Whether a mob is just one of the many you kill for your Enderman slayer quest. Those would all glow at once and hide
+	 * the boss and its minibosses. Special Zealots still glow. Public for the tests.
 	 *
-	 * @param listedName the name on the list that matched
 	 * @param tagLower the mob's name tag in small letters
 	 * @param questBoss the boss of your slayer quest, "" without one
 	 */
-	public static boolean slayerFodder(String listedName, String tagLower, String questBoss) {
+	public static boolean slayerFodder(String tagLower, String questBoss) {
 		if (!questBoss.equals("Voidgloom Seraph") || tagLower.contains("special zealot")) return false;
-		String n = listedName.trim();
-		return n.equalsIgnoreCase("Zealot") || n.equalsIgnoreCase("Voidling Extremist");
+		return tagLower.contains("zealot") || tagLower.contains("voidling extremist") || tagLower.contains("voidling fanatic");
 	}
 
 	/** The names in small letters, empty for ones to skip. */
@@ -135,7 +133,7 @@ public final class MobHighlights {
 			}
 			String small = LOWER.of(named);
 			String name = matchLower(small, c.mobHighlightNames, listed);
-			if (name != null && slayerFodder(name, small, questBoss)) continue;
+			if (name != null && slayerFodder(small, questBoss)) continue;
 			boolean commission = false;
 			if (name == null) {
 				name = matchLower(small, wanted, wantedLower);
