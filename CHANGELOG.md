@@ -2,6 +2,18 @@
 
 All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 
+## Unreleased
+
+### Added
+- **Voidgloom helper.** While your own boss is alive:
+  - A red line from your crosshair to the beacon your boss threw, while it flies and once it landed, with the seconds left
+    to break it. Beacons from other players' bosses are left out.
+  - A light blue line to each head (Nukekubi Fixation), and a box around it.
+  - A "BEACON" title and sound when your boss throws one.
+  - The Slayer box shows when a beacon is coming, how many heads are up, hits left on the shield and seconds left of the
+    lasers.
+  - The lines and the alert each have their own setting under Slayer. "Play it safe" turns the lines off.
+
 ## 1.1.1
 
 ### Fixed

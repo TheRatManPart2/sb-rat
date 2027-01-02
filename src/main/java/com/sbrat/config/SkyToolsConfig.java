@@ -523,8 +523,14 @@ public final class SkyToolsConfig {
 		public boolean highlightBoss = true;
 		/** "Boss killed in 23.4s" in chat. */
 		public boolean killTime = true;
-		/** Voidgloom beacons, Inferno attunement, Bloodfiend twinclaws/stake. */
+		/** Voidgloom beacons, heads, shield and lasers, Inferno attunement, Bloodfiend twinclaws/stake. */
 		public boolean bossMechanics = true;
+		/** Voidgloom: a line to your own boss's beacons. */
+		public boolean beaconLine = true;
+		/** Voidgloom: a line to each head. */
+		public boolean headLine = true;
+		/** Voidgloom: title and sound when your boss throws a beacon. */
+		public boolean beaconAlert = true;
 		/** Slayer menu tooltips: kills of each tier until your next slayer level. */
 		public boolean killsToLevel = true;
 		/** After a boss: what the quests until your next slayer level cost, in chat. */
@@ -756,6 +762,8 @@ public final class SkyToolsConfig {
 		/** "Play it safe" is on, and which settings it turned off (see SafePlay). */
 		public boolean playItSafe = false;
 		public List<String> playItSafeTurnedOff = new ArrayList<>();
+		/** The newest settings "Play it safe" knew about when it was last turned on (see SafePlay). */
+		public int playItSafeVersion = 0;
 		/** Item-name suggestions (Tab) for /bz and /ahs. */
 		public boolean marketAutofill = true;
 		/** Short names in Auction House / Bazaar searches ("aotv" -> "Aspect of the Void"), on the search sign and in /ahs and /bz. */
@@ -1134,6 +1142,7 @@ public final class SkyToolsConfig {
 		if (chat.chatWaypointKeywords == null) chat.chatWaypointKeywords = new ArrayList<>();
 		if (chat.partyTransferPlayers == null) chat.partyTransferPlayers = new ArrayList<>();
 		if (misc.playItSafeTurnedOff == null) misc.playItSafeTurnedOff = new ArrayList<>();
+		SafePlay.update(this);
 		if (hud.customTextLines == null) hud.customTextLines = new ArrayList<>();
 		if (hud.tabWidgetNames == null) hud.tabWidgetNames = new ArrayList<>();
 		if (misc.commandAliases == null) misc.commandAliases = new ArrayList<>();

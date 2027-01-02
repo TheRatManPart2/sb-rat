@@ -1084,6 +1084,19 @@ public final class SelfTest implements Runnable {
 			return safe && noticed && c.slayer.minibossEsp && c.dungeons.starredMobsThroughWalls && !c.mining.goblinEsp
 					&& !com.sbrat.config.SafePlay.isOn(c) && c.misc.playItSafeTurnedOff.isEmpty();
 		});
+		check("play it safe covers settings added in an update", () -> {
+			SkyToolsConfig c = SkyToolsConfig.defaults();
+			com.sbrat.config.SafePlay.set(c, true);
+			c.misc.playItSafeVersion = 0; // saved before the Voidgloom lines existed
+			c.slayer.beaconLine = true;
+			com.sbrat.config.SafePlay.update(c);
+			boolean off = !c.slayer.beaconLine && !c.slayer.headLine && com.sbrat.config.SafePlay.isOn(c);
+			c.slayer.beaconLine = true; // by hand, after the update: stays on
+			com.sbrat.config.SafePlay.update(c);
+			boolean kept = c.slayer.beaconLine;
+			com.sbrat.config.SafePlay.set(c, false);
+			return off && kept && c.slayer.headLine;
+		});
 		{
 			SkyTools.LOGGER.warn("Self-test problem with {}: {}", "Bob_the_player", new java.io.IOException("/home/bob").toString());
 			com.sbrat.core.ErrorLog.once("Self-test box", new IllegalStateException("purse 123456789"));

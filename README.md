@@ -134,7 +134,7 @@ Solvers and helpers only show you things. You still do all the clicking.
 - Experimentation table (Chronomatron, Ultrasequencer, Superpairs) and the 9f™ Network Relay fairy puzzle.
 
 **Slayer, fishing, farming, foraging, hunting**
-- **Slayer:** quest HUD, kill times, XP per hour, coins left to your next slayer level, boss and miniboss alerts, boss outline and mechanics.
+- **Slayer:** quest HUD, kill times, XP per hour, coins left to your next slayer level, boss and miniboss alerts, boss outline and mechanics, lines to your Voidgloom beacons and heads.
 - **RNG meter:** how many more slayer bosses or dungeon runs until the drop you picked is guaranteed.
 - **Fishing:** a ? over your bobber when a fish is coming and a ! when to reel in (water and lava), rare sea creature alerts, double hook, catch messages, tooltips when you hover a catch in chat, a tracker, bait warnings, and alerts for a full inventory, a bad cast, no bite, or getting hit or moved.
 - **Garden:** blocks per second, crops per minute, milestone ETA, pest alerts, a visitors HUD with each request's cost, copper and profit (rare rewards flagged), and Jacob's contest crop timers.
