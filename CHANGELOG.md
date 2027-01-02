@@ -13,6 +13,9 @@ All notable changes to SB-Rat. Versions follow `MAJOR.MINOR.PATCH`.
 - **Not everything glows during a Voidgloom quest any more.** Zealots and Voidling Extremists are on the mob highlight list,
   so every one you had to kill for the quest glowed. They, and any Endermen or Voidling Fanatics you added, now stay plain while you're
   on a Voidgloom quest, so your boss and its minibosses stand out. Special Zealots still glow.
+- **"(last seen)" slayer miniboss markers go away.** They used to stay for 3 minutes, also when the miniboss had been
+  killed, and could be far across the map. Now one only shows for a miniboss you really walked away from, for 45 seconds
+  and within 100 blocks.
 
 ## 1.1.0
 
